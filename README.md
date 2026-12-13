@@ -1,0 +1,56 @@
+# Causal Quantum Gravity and the Standard Model from Quantum 2-Spheres
+
+Standalone Python verification scripts and figure generators for two companion papers by Dillon Berger (December 2026):
+
+1. **Causal Quantum Gravity from Quantum 2-Spheres** ([DOI: 10.5281/zenodo.25164896](https://doi.org/10.5281/zenodo.25164896); arXiv `hep-th, gr-qc` scheduled January 2027)
+2. **The Standard Model from Causal Spacetime Geometry** ([DOI: 10.5281/zenodo.25165889](https://doi.org/10.5281/zenodo.25165889); arXiv `hep-th, hep-ph, gr-qc` scheduled January 2027)
+
+Built on the operational clock foundation of *Fundamental Limits and Calibration-Free Spacetime Geometry of Gravitating Quantum Clocks* ([arXiv:2612.16548](https://arxiv.org/abs/2612.16548)).
+
+## Quick Start
+
+Requires Python 3.9+ with `numpy`, `scipy`, and `matplotlib`:
+
+```bash
+pip install -r requirements.txt
+
+# Run the Standard Model verification suite + figures (~15 seconds)
+python3 run_all.py --flagship2
+
+# Run the Causal Quantum Gravity verification suite + figures
+python3 run_all.py --flagship1
+
+# Run both suites end-to-end under strict -W error
+python3 run_all.py --all
+```
+
+Every script executes cleanly under `python3 -W error` and reproduces the exact numerical residuals, tables, and vector PDF figures reported in the two manuscripts.
+
+## Repository Layout
+
+### `flagship1_quantum_gravity/anc/`
+| Script | Physical Benchmarks Verified |
+| :--- | :--- |
+| `immirzi_parameter_lock.py` | Horizon energy bijection, Barbero-Immirzi lock $\gamma = \ln(2)/(2\pi)$, Chern-Simons rank-level parity $k_{\mathrm{U}(1)}/N^2 = 1.000$, and grand-canonical face-sum stability |
+| `quantum_tetrahedron_and_bounce.py` | Exact $\mathrm{SU}(2)$ four-sphere tetrahedron spectra, chiral parity, and relational-clock condensate quantum bounce ($\Lambda = 0$ and $\Lambda > 0$) |
+| `sphere_binding_and_3d_crystal.py` | Unconstrained four-sphere binding, zero-frustration shared-link and Kostant-shell gluing, and auxiliary 3D flux-matrix crystallization |
+| `lorentzian_twistor_vertex.py` | Penrose twistor $\mathrm{SL}(2,\mathbb{C})$ Casimirs, $1 \to 4$ Lorentzian 4-simplex Hessian, absence of vector-geometry saddles, and curved $K = 4$ ring continuum window |
+| `causal_orientation_projector.py` | Engle's gauge-invariant proper-vertex projector $\Pi_+^{(v)}$, backward-branch suppression, and removal of folded spacetime interference |
+| `graviton_propagator_and_uv.py` | Single-simplex $10 \times 10$ linearized 4D Regge/Einstein graviton propagator (at $\gamma = 1/2$ and locked $\gamma$), spike-vertex zero modes, and $\mathrm{SU}(2)_q$ one-loop UV/IR scaling |
+| `make_figures.py` | Generates vector PDF figures (`fig1`, `fig2`) in `flagship1_quantum_gravity/figures/` |
+
+### `flagship2_standard_model/anc/`
+| Script | Physical Benchmarks Verified |
+| :--- | :--- |
+| `simplex_algebra_and_anomalies.py` | Sparse 4096D $\mathrm{Cl}(24)$ $\mathfrak{su}(5)$ algebra and Kostant cubic Dirac operator $D_K^2 = 10 I$, chiral generation $\mathbf{16}_{\mathrm{even}}$ anomaly cancellation, and twistor chirality lock |
+| `causal_split_and_higgs.py` | Explicit spacelike $2 \to 3$ Lorentzian 4-simplex, traceless past-minus-future hypercharge $Y_{\mathrm{SM}}$, global $\mathbb{Z}_6$ charge quantization, and Higgs doublet vs. color triplet split |
+| `gauge_running_and_obstructions.py` | Two-loop SM gauge running to $M_P$, 2D primal/boost geometric weight obstructions, exact Model 4 null-boundary envelope, and single-cell three-generation audits |
+| `hodge_star_and_lattice_proca.py` | Closed-form 4D Lorentzian DEC Hodge bound $c_{pf}/c_{pp} \ge 3/2$, $12^4$ periodic Euclidean lattice Proca/Landau FFT propagator, and $\Lambda^{\mathrm{even}}(\mathbb{C}^6)$ vector-like check |
+| `quantized_areas_and_flavor.py` | Quantized coprime area triples, dimensionless four-volume extremum, and $\mathbb{Z}_3$ circulant ring obstructions |
+| `connes_geometry_and_causal_weights.py` | Connes KO-dimension 6 spectral triple on $\Lambda^*(\mathbb{C}^5)$ (including distinct Yukawas), Type-I Majorana seesaw, chiral causal projector $\Pi_{\mathrm{causal}}$ ($8 : 7 : 5$), and two-loop SM/2HDM running |
+| `spectral_higgs_and_generations.py` | Non-circular Connes first-order color-triplet exclusion, inner-fluctuation Higgs doublet, exact 1-loop BSM RGE vacuum stability ($m_H \approx 129$ to $144\,\mathrm{GeV}$), and $q = 3$ fuzzy 2-sphere Dirac index + complex-symmetric Autonne-Takagi mixing |
+| `make_figures.py` | Generates vector PDF figures (`fig1`, `fig2`) in `flagship2_standard_model/figures/` |
+
+## License
+
+MIT License (see `LICENSE`).
