@@ -384,7 +384,11 @@
             <button id="playBtn" class="ctrl primary" type="button">Pause</button>
             <button id="netFlatBtn" class="ctrl primary" type="button" style="display:none;">Flat Web (10 Tubes)</button>
             <button id="netCurvBtn" class="ctrl" type="button" style="display:none;">Curvature Lab (100 Tubes)</button>
+            <button id="netSlitBtn" class="ctrl" type="button" style="display:none;">Double Slit</button>
             <button id="netSignalBtn" class="ctrl" type="button" style="display:none;">Send Signal A -> B</button>
+            <button id="dsFire1Btn" class="ctrl" type="button" style="display:none;">Fire 1</button>
+            <button id="dsFire100Btn" class="ctrl" type="button" style="display:none;">+100 Burst</button>
+            <button id="dsClearBtn" class="ctrl" type="button" style="display:none;">Clear</button>
             <button id="resetCamBtn" class="ctrl" type="button">Reset View</button>
           </div>
 
@@ -405,6 +409,7 @@
           <label id="lblPhase"><input id="chkPhase" type="checkbox" checked /> Phase Flow</label>
           <label id="lblNetInterf" style="display:none;"><input id="chkNetInterf" type="checkbox" checked /> 2-Arc Phase</label>
           <label id="lblNetCut" style="display:none;"><input id="chkNetCut" type="checkbox" /> Boundary Cut (Area Law)</label>
+          <label id="lblDsDet" style="display:none;"><input id="chkDsDet" type="checkbox" /> Slit Detector (Which-Path)</label>
         </div>
 
         <div class="stage-wrap">
@@ -471,7 +476,11 @@
     const playBtn = document.getElementById("playBtn");
     const netFlatBtn = document.getElementById("netFlatBtn");
     const netCurvBtn = document.getElementById("netCurvBtn");
+    const netSlitBtn = document.getElementById("netSlitBtn");
     const netSignalBtn = document.getElementById("netSignalBtn");
+    const dsFire1Btn = document.getElementById("dsFire1Btn");
+    const dsFire100Btn = document.getElementById("dsFire100Btn");
+    const dsClearBtn = document.getElementById("dsClearBtn");
     const resetCamBtn = document.getElementById("resetCamBtn");
     const themeBtn = document.getElementById("themeBtn");
 
@@ -497,6 +506,8 @@
     const lblNetInterf = document.getElementById("lblNetInterf");
     const chkNetCut = document.getElementById("chkNetCut");
     const lblNetCut = document.getElementById("lblNetCut");
+    const chkDsDet = document.getElementById("chkDsDet");
+    const lblDsDet = document.getElementById("lblDsDet");
 
     const pillTL = document.getElementById("pillTL");
     const pillTR = document.getElementById("pillTR");
@@ -2289,14 +2300,28 @@
       netMode = mode;
       netFlatBtn.classList.toggle("primary", mode === "flat10");
       netCurvBtn.classList.toggle("primary", mode === "curv64");
-      lblNetInterf.style.display = (activeTab === "network" && mode === "curv64") ? "inline-flex" : "none";
+      netSlitBtn.classList.toggle("primary", mode === "slit");
+      const isSlit = (mode === "slit");
+      const isCurv = (mode === "curv64");
+      netSignalBtn.style.display = (activeTab === "network" && !isSlit) ? "inline-flex" : "none";
+      resetCamBtn.style.display = (activeTab === "network" && isSlit) ? "none" : "inline-flex";
+      dsFire1Btn.style.display = (activeTab === "network" && isSlit) ? "inline-flex" : "none";
+      dsFire100Btn.style.display = (activeTab === "network" && isSlit) ? "inline-flex" : "none";
+      dsClearBtn.style.display = (activeTab === "network" && isSlit) ? "inline-flex" : "none";
+      lblNetInterf.style.display = (activeTab === "network" && isCurv) ? "inline-flex" : "none";
+      lblNetCut.style.display = (activeTab === "network" && !isSlit) ? "inline-flex" : "none";
+      lblDsDet.style.display = (activeTab === "network" && isSlit) ? "inline-flex" : "none";
+      if (activeTab === "network") {
+        chkBones.parentElement.style.display = isSlit ? "none" : "inline-flex";
+        chkEdges.parentElement.style.display = isSlit ? "none" : "inline-flex";
+      }
       if (mode === "flat10") {
         primaryLabel.textContent = "Spacing";
         secondarySliderWrap.style.display = "none";
         pVal = 0.56;
         primarySlider.value = 560;
         pillBR.textContent = "Drag to rotate 3D | Scroll to zoom";
-      } else {
+      } else if (mode === "curv64") {
         primaryLabel.textContent = "Mass M";
         secondaryLabel.textContent = "Move Mass";
         secondarySliderWrap.style.display = "flex";
@@ -2304,6 +2329,14 @@
         primarySlider.value = 780; secondarySlider.value = 50;
         curvMassPos = [0.0, 0.0, 0.0];
         pillBR.textContent = "Drag orange Mass to move | Drag space to rotate 3D";
+      } else {
+        primaryLabel.textContent = "Mass / M_P";
+        secondaryLabel.textContent = "Gravity Shift";
+        secondarySliderWrap.style.display = "flex";
+        pVal = 0.0; sVal = 0.50;
+        primarySlider.value = 0; secondarySlider.value = 50;
+        pillBR.textContent = "Click Fire 1 or +100 Burst | Toggle Slit Detector";
+        if (dsTotalHits === 0) dsLaunchOne();
       }
       fireNetSignal();
       draw();
@@ -3023,8 +3056,368 @@
       whyBody.textContent = "Gravity is not an extra force painted on top: mass disturbs boundary entanglement density across the closed 6-rings, curving both the flux-tube metric and null A -> B trajectories.";
     }
 
+    // =========================================================================
+    // SCENE 3C: SINGLE-ELECTRON DOUBLE-SLIT SIMULATOR ON THE 2-SPHERE WEB
+    // Exact Born-rule PDF: P(y) = A1^2 + A2^2 + 2 V A1 A2 cos(k (r1 - r2) + phi_g)
+    //  - One indivisible N_e = 1 electron fired at a time -> spreads across BOTH
+    //    slits -> snaps to ONE quantized dot on the detector screen!
+    //  - Slit Detector (Which-Path): kills visibility V -> 0 (2 classical bands)
+    //  - Mass / M_P slider: spacetime's own 2-sphere phase backreaction decoheres
+    //    the slits V = exp(-5.5 (m / M_P)^2) as m approaches the Planck mass!
+    //  - Gravity Shift slider: shifts interference fringes via COW phase phi_g!
+    // =========================================================================
+    const DS_Y1 = 0.25, DS_Y2 = -0.25, DS_L = 1.65, DS_WENV = 0.25, DS_KWAVE = 56.0;
+    const DS_BINS = 48;
+    let dsDots = []; // { yNorm, xJit, slitChoice }
+    let dsHist = new Int32Array(DS_BINS);
+    let dsTotalHits = 0;
+    let dsPulses = []; // active in-flight single electrons: { prog, yHit, slitChoice, impactGlow }
+    let dsAutoTimer = 0.0;
+    let dsDetFlash = 0.0;
+    let dsRng = mulberry32(20261214);
+
+    function dsVisibility(massFrac, detOn) {
+      if (detOn) return 0.0;
+      return Math.exp(-5.5 * massFrac * massFrac);
+    }
+
+    function dsRawDensity(y, massFrac, gravShift01, detOn, onlySlit = 0) {
+      const r1 = Math.hypot(DS_L, y - DS_Y1);
+      const r2 = Math.hypot(DS_L, y - DS_Y2);
+      const a1 = Math.exp(-((y - DS_Y1) ** 2) / (2 * DS_WENV * DS_WENV));
+      const a2 = Math.exp(-((y - DS_Y2) ** 2) / (2 * DS_WENV * DS_WENV));
+      if (onlySlit === 1) return a1 * a1;
+      if (onlySlit === 2) return a2 * a2;
+      const V = dsVisibility(massFrac, detOn);
+      const phiG = (gravShift01 - 0.5) * 2.0 * Math.PI;
+      return Math.max(0.0, a1 * a1 + a2 * a2 + 2.0 * V * a1 * a2 * Math.cos(DS_KWAVE * (r1 - r2) + phiG));
+    }
+
+    // Exact inverse-CDF Born-rule sampler over y in [-1, +1]
+    function dsSampleHit(massFrac, gravShift01, detOn, onlySlit = 0) {
+      const N = 200;
+      const cdf = new Float64Array(N + 1);
+      let acc = 0.0;
+      for (let i = 0; i <= N; i++) {
+        const y = -1.0 + (2.0 * i) / N;
+        const p = dsRawDensity(y, massFrac, gravShift01, detOn, onlySlit);
+        if (i > 0) acc += 0.5 * (p + dsRawDensity(-1.0 + (2.0 * (i - 1)) / N, massFrac, gravShift01, detOn, onlySlit)) * (2.0 / N);
+        cdf[i] = acc;
+      }
+      const target = dsRng() * acc;
+      for (let i = 1; i <= N; i++) {
+        if (cdf[i] >= target) {
+          const frac = (target - cdf[i - 1]) / Math.max(1e-12, cdf[i] - cdf[i - 1]);
+          return -1.0 + (2.0 * (i - 1 + frac)) / N;
+        }
+      }
+      return 0.0;
+    }
+
+    function dsRecordHit(yHit, slitChoice) {
+      const bin = Math.max(0, Math.min(DS_BINS - 1, Math.floor(((yHit + 1.0) * 0.5) * DS_BINS)));
+      dsHist[bin]++;
+      dsTotalHits++;
+      dsDots.push({ yNorm: yHit, xJit: (dsRng() - 0.5), slitChoice });
+      if (dsDots.length > 1400) dsDots.shift();
+    }
+
+    function dsClear() {
+      dsDots = [];
+      dsHist.fill(0);
+      dsTotalHits = 0;
+      dsPulses = [];
+      dsDetFlash = 0.0;
+    }
+
+    function dsLaunchOne() {
+      const detOn = chkDsDet.checked;
+      const slitChoice = detOn ? (dsRng() < 0.5 ? 1 : 2) : 0; // 0 = coherent BOTH slits!
+      const yHit = dsSampleHit(pVal, sVal, detOn, slitChoice);
+      dsPulses.push({ prog: 0.0, yHit, slitChoice, recorded: false });
+      if (dsPulses.length > 8) dsPulses.shift();
+    }
+
+    function dsFireBurst(n) {
+      const detOn = chkDsDet.checked;
+      for (let k = 0; k < n; k++) {
+        const slitChoice = detOn ? (dsRng() < 0.5 ? 1 : 2) : 0;
+        const yHit = dsSampleHit(pVal, sVal, detOn, slitChoice);
+        dsRecordHit(yHit, slitChoice);
+      }
+      dsLaunchOne();
+    }
+
+    function renderDoubleSlitScene(w, h, pal) {
+      const massFrac = pVal; // 0 = electron, 1 = Planck mass M_P
+      const detOn = chkDsDet.checked;
+      const V = dsVisibility(massFrac, detOn);
+      const phiG = (sVal - 0.5) * 2.0 * Math.PI;
+
+      const xGun = w * 0.095;
+      const xBar = w * 0.34;
+      const xScr = w * 0.695;
+      const xHist0 = w * 0.775;
+      const histW = w * 0.175;
+      const yMid = h * 0.52;
+      const ySpan = h * 0.37; // maps yNorm in [-1, +1] -> [yMid - ySpan, yMid + ySpan]
+      const yOf = (yn) => yMid - yn * ySpan;
+      const yS1 = yOf(DS_Y1);
+      const yS2 = yOf(DS_Y2);
+      const slitHalfH = Math.max(9, ySpan * 0.055);
+
+      // 1. Subtle background quantum 2-sphere entanglement mesh (shows the underlying discrete spacetime web!)
+      ctx.save();
+      const cols = 12, rows = 8;
+      const gx0 = xGun, gx1 = xScr, gy0 = yMid - ySpan * 1.06, gy1 = yMid + ySpan * 1.06;
+      ctx.strokeStyle = pal.light ? "rgba(71,85,105,0.08)" : "rgba(156,130,216,0.085)";
+      ctx.lineWidth = 0.85;
+      for (let c = 0; c <= cols; c++) {
+        const x = gx0 + (c / cols) * (gx1 - gx0);
+        for (let r = 0; r <= rows; r++) {
+          const y = gy0 + (r / rows) * (gy1 - gy0);
+          if (c < cols) {
+            const nx = gx0 + ((c + 1) / cols) * (gx1 - gx0);
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(nx, y); ctx.stroke();
+          }
+          if (r < rows) {
+            const ny = gy0 + ((r + 1) / rows) * (gy1 - gy0);
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, ny); ctx.stroke();
+          }
+          ctx.fillStyle = pal.light ? "rgba(71,85,105,0.14)" : "rgba(156,130,216,0.16)";
+          ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      // 2. Live interfering quantum phase wavefront rings rippling from Slit 1 (cyan) & Slit 2 (violet) when Phase Flow is ON
+      if (chkPhase.checked) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(xBar, yMid - ySpan * 1.12, xScr - xBar, ySpan * 2.24);
+        ctx.clip();
+        const maxR = Math.hypot(xScr - xBar, ySpan * 1.3);
+        const waveStep = 28;
+        const drift = (clock * 38) % waveStep;
+        const gShiftPx = (phiG / (2 * Math.PI)) * waveStep;
+
+        for (let rad = drift; rad < maxR; rad += waveStep) {
+          const fade = Math.max(0, 1.0 - rad / maxR);
+          // Slit 1 (top, cyan)
+          const r1 = rad + gShiftPx;
+          if (r1 > 4) {
+            ctx.strokeStyle = `rgba(${pal.fut2[0]}, ${pal.fut2[1]}, ${pal.fut2[2]}, ${(0.28 * fade * (0.35 + 0.65 * V)).toFixed(3)})`;
+            ctx.lineWidth = 1.35;
+            ctx.beginPath(); ctx.arc(xBar, yS1, r1, -Math.PI * 0.48, Math.PI * 0.48); ctx.stroke();
+          }
+          // Slit 2 (bottom, violet)
+          if (rad > 4) {
+            ctx.strokeStyle = `rgba(${pal.past1[0]}, ${pal.past1[1]}, ${pal.past1[2]}, ${(0.28 * fade * (0.35 + 0.65 * V)).toFixed(3)})`;
+            ctx.lineWidth = 1.35;
+            ctx.beginPath(); ctx.arc(xBar, yS2, rad, -Math.PI * 0.48, Math.PI * 0.48); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 3. Draw Double-Slit Barrier (with clean cyan Slit 1 & violet Slit 2 gaps!)
+      ctx.save();
+      const barTop = yMid - ySpan * 1.08, barBot = yMid + ySpan * 1.08;
+      ctx.strokeStyle = pal.light ? "#334155" : "#4f4678";
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = "round";
+      const segs = [
+        [barTop, yS1 - slitHalfH],
+        [yS1 + slitHalfH, yS2 - slitHalfH],
+        [yS2 + slitHalfH, barBot],
+      ];
+      for (const [ya, yb] of segs) {
+        if (yb > ya) { ctx.beginPath(); ctx.moveTo(xBar, ya); ctx.lineTo(xBar, yb); ctx.stroke(); }
+      }
+      // Glowing slit apertures
+      ctx.strokeStyle = `rgba(${pal.fut2[0]}, ${pal.fut2[1]}, ${pal.fut2[2]}, 0.85)`;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(xBar, yS1 - slitHalfH); ctx.lineTo(xBar, yS1 + slitHalfH); ctx.stroke();
+      ctx.strokeStyle = `rgba(${pal.past1[0]}, ${pal.past1[1]}, ${pal.past1[2]}, 0.85)`;
+      ctx.beginPath(); ctx.moveTo(xBar, yS2 - slitHalfH); ctx.lineTo(xBar, yS2 + slitHalfH); ctx.stroke();
+
+      // Optional Gravity-Shift mass orb sitting right next to Slit 1 when Gravity Shift != 0
+      if (Math.abs(sVal - 0.5) > 0.02) {
+        const gMag = Math.abs(sVal - 0.5) * 2.0;
+        const mg = ctx.createRadialGradient(xBar + 22, yS1 - 22, 0, xBar + 22, yS1 - 22, 10 + 12 * gMag);
+        mg.addColorStop(0.0, "rgba(255,245,215,0.92)");
+        mg.addColorStop(0.45, `rgba(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]}, 0.65)`);
+        mg.addColorStop(1.0, `rgba(${pal.coral[0]}, ${pal.coral[1]}, ${pal.coral[2]}, 0.0)`);
+        ctx.fillStyle = mg;
+        ctx.beginPath(); ctx.arc(xBar + 22, yS1 - 22, 10 + 12 * gMag, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Optional Which-Path Observer Sensor right on Slit 1!
+      if (detOn) {
+        const pulseA = 0.55 + 0.45 * dsDetFlash;
+        ctx.fillStyle = `rgba(${pal.coral[0]}, ${pal.coral[1]}, ${pal.coral[2]}, ${pulseA.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(xBar - 16, yS1, 6.5 + 3.5 * dsDetFlash, 0, Math.PI * 2); ctx.fill();
+        drawStageBadge("Slit 1 Observer", xBar - 26, yS1 - 18, pal.coral, pal, "right");
+      }
+      ctx.restore();
+
+      // 4. Electron Gun A
+      ctx.save();
+      const gunGrad = ctx.createRadialGradient(xGun, yMid, 0, xGun, yMid, 20);
+      gunGrad.addColorStop(0.0, "rgba(255,255,255,0.92)");
+      gunGrad.addColorStop(0.45, `rgba(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]}, 0.65)`);
+      gunGrad.addColorStop(1.0, `rgba(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]}, 0.0)`);
+      ctx.fillStyle = gunGrad;
+      ctx.beginPath(); ctx.arc(xGun, yMid, 20, 0, Math.PI * 2); ctx.fill();
+      drawStageBadge("Gun A (1 e-)", xGun, yMid + 28, pal.fut1, pal);
+      ctx.restore();
+
+      // 5. Render In-Flight Single Electrons (1 delocalized wave -> collapses to 1 quantized dot at xScr!)
+      for (const p of dsPulses) {
+        ctx.save();
+        if (!pal.light) ctx.globalCompositeOperation = "lighter";
+        if (p.prog < 0.34) {
+          // Stage 1: Gun -> Barrier as single spreading phase wavepacket
+          const u = p.prog / 0.34;
+          const x = xGun + u * (xBar - xGun);
+          const rad = 10 + u * 26;
+          const g = ctx.createRadialGradient(x, yMid, 0, x, yMid, rad);
+          g.addColorStop(0.0, "rgba(255,255,255,0.92)");
+          g.addColorStop(0.45, `rgba(${pal.fut2[0]}, ${pal.fut2[1]}, ${pal.fut2[2]}, 0.55)`);
+          g.addColorStop(1.0, `rgba(${pal.fut2[0]}, ${pal.fut2[1]}, ${pal.fut2[2]}, 0.0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(x, yMid, rad, 0, Math.PI * 2); ctx.fill();
+        } else if (p.prog < 0.96) {
+          // Stage 2: Barrier -> Screen (BOTH slits coherently when slitChoice===0; single slit when observed!)
+          const u = (p.prog - 0.34) / 0.62;
+          const rCur = u * Math.hypot(xScr - xBar, ySpan * 0.45);
+          const envA = Math.sin(u * Math.PI);
+          if (p.slitChoice === 0 || p.slitChoice === 1) {
+            ctx.strokeStyle = `rgba(${pal.fut2[0]}, ${pal.fut2[1]}, ${pal.fut2[2]}, ${(0.82 * envA).toFixed(3)})`;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.arc(xBar, yS1, rCur, -Math.PI * 0.44, Math.PI * 0.44); ctx.stroke();
+          }
+          if (p.slitChoice === 0 || p.slitChoice === 2) {
+            ctx.strokeStyle = `rgba(${pal.past1[0]}, ${pal.past1[1]}, ${pal.past1[2]}, ${(0.82 * envA).toFixed(3)})`;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.arc(xBar, yS2, rCur, -Math.PI * 0.44, Math.PI * 0.44); ctx.stroke();
+          }
+          // Subtle converging quantum-absorption target shimmer as it approaches the screen
+          if (u > 0.72) {
+            const f = (u - 0.72) / 0.28;
+            const py = yOf(p.yHit);
+            const g = ctx.createRadialGradient(xScr, py, 0, xScr, py, 16 * f);
+            g.addColorStop(0.0, `rgba(255,255,255,${(0.95 * f).toFixed(2)})`);
+            g.addColorStop(0.5, `rgba(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]}, ${(0.65 * f).toFixed(2)})`);
+            g.addColorStop(1.0, `rgba(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]}, 0.0)`);
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(xScr, py, 16 * f, 0, Math.PI * 2); ctx.fill();
+          }
+        } else {
+          // Stage 3: Discrete single-dot absorption flash!
+          const f = 1.0 - (p.prog - 0.96) / 0.16;
+          if (f > 0) {
+            const py = yOf(p.yHit);
+            const g = ctx.createRadialGradient(xScr, py, 0, xScr, py, 20 * f);
+            g.addColorStop(0.0, `rgba(255,255,255,${f.toFixed(2)})`);
+            g.addColorStop(0.45, `rgba(${pal.fut2[0]}, ${pal.fut2[1]}, ${pal.fut2[2]}, ${(0.70 * f).toFixed(2)})`);
+            g.addColorStop(1.0, `rgba(${pal.fut2[0]}, ${pal.fut2[1]}, ${pal.fut2[2]}, 0.0)`);
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(xScr, py, 20 * f, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 6. Phosphor Detector Screen Strip (individual landed single-electron dots!)
+      ctx.save();
+      const scrW = w * 0.052;
+      ctx.fillStyle = pal.light ? "rgba(15,23,42,0.06)" : "rgba(255,255,255,0.04)";
+      ctx.strokeStyle = pal.light ? "rgba(15,23,42,0.22)" : "rgba(164,156,196,0.28)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(xScr - scrW * 0.5, barTop, scrW, barBot - barTop, 5); ctx.fill(); ctx.stroke();
+
+      for (const d of dsDots) {
+        const dx = xScr + d.xJit * (scrW * 0.78);
+        const dy = yOf(d.yNorm);
+        const rgb = d.slitChoice === 1 ? pal.coral : (d.slitChoice === 2 ? pal.past1 : pal.fut2);
+        ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.84)`;
+        ctx.beginPath(); ctx.arc(dx, dy, 2.0, 0, Math.PI * 2); ctx.fill();
+      }
+      drawStageBadge(`${dsTotalHits} Hits`, xScr, barTop - 13, pal.fut2, pal);
+      ctx.restore();
+
+      // 7. Live Binned Histogram + Exact Theoretical Born-Rule Curve P(y) = |psi1 + psi2|^2!
+      ctx.save();
+      ctx.strokeStyle = pal.wire; ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.moveTo(xHist0, barTop); ctx.lineTo(xHist0, barBot); ctx.stroke();
+
+      let maxBin = 1;
+      for (let b = 0; b < DS_BINS; b++) if (dsHist[b] > maxBin) maxBin = dsHist[b];
+
+      // Compute exact theoretical PDF curve over 160 samples & normalize to match histogram peak
+      const nCurve = 160;
+      const pdfVals = new Float64Array(nCurve + 1);
+      let pdfMax = 1e-9, pdfArea = 0.0;
+      for (let i = 0; i <= nCurve; i++) {
+        const y = -1.0 + (2.0 * i) / nCurve;
+        const p = dsRawDensity(y, massFrac, sVal, detOn);
+        pdfVals[i] = p;
+        if (p > pdfMax) pdfMax = p;
+        if (i > 0) pdfArea += 0.5 * (p + pdfVals[i - 1]) * (2.0 / nCurve);
+      }
+
+      // Draw horizontal histogram bars
+      const binH = (2.0 * ySpan) / DS_BINS;
+      const barCol = detOn ? pal.coral : (V < 0.25 ? pal.past1 : pal.fut1);
+      const expectedPeak = Math.max(maxBin, dsTotalHits > 12 ? (dsTotalHits * (2.0 / DS_BINS) * (pdfMax / pdfArea)) : maxBin);
+      for (let b = 0; b < DS_BINS; b++) {
+        if (dsHist[b] === 0) continue;
+        const ynCenter = -1.0 + ((b + 0.5) / DS_BINS) * 2.0;
+        const by = yOf(ynCenter) - binH * 0.42;
+        const bw = (dsHist[b] / Math.max(1, expectedPeak)) * histW;
+        ctx.fillStyle = `rgba(${barCol[0]}, ${barCol[1]}, ${barCol[2]}, 0.52)`;
+        ctx.beginPath(); ctx.roundRect(xHist0 + 1, by, Math.min(histW, bw), Math.max(2, binH * 0.84), 2); ctx.fill();
+      }
+
+      // Overlay crisp exact theoretical Born-rule curve in gold!
+      ctx.strokeStyle = `rgb(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]})`;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      for (let i = 0; i <= nCurve; i++) {
+        const yn = -1.0 + (2.0 * i) / nCurve;
+        const px = xHist0 + 1 + (pdfVals[i] / pdfMax) * histW * 0.96;
+        const py = yOf(yn);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      drawStageBadge(V > 0.25 ? "|psi1 + psi2|^2" : "|psi1|^2 + |psi2|^2", xHist0 + histW * 0.5, barTop - 13, pal.gold, pal);
+      ctx.restore();
+
+      // Update live pills & sidebar explanation
+      const regimeStr = detOn
+        ? "OBSERVER AT SLIT 1 (Which-Path Decoherence -> 2 Bands)"
+        : (massFrac > 0.55 ? "PLANCK MASS (m -> M_P: Spacetime Decoheres the Slits!)" : "COHERENT SINGLE ELECTRONS (N_e = 1 -> Interference Fringes)");
+      pillTL.textContent = `DOUBLE SLIT: ${regimeStr}`;
+      pillTR.textContent = `Hits: ${dsTotalHits} | Visibility V = ${Math.round(V * 100)}%`;
+      infoHeading.textContent = "Single-Electron Double Slit on the 2-Sphere Web";
+      infoBody.textContent = "Each electron leaves Gun A as one indivisible quantum excitation (N_e = 1) that spreads coherently through both slits at once, interferes across the entanglement web, and snaps into one discrete dot on the screen sampled from the exact Born rule.";
+      infoCallout.textContent = detOn
+        ? "Slit 1 Observer is ON: each electron entangles with an orthogonal detector record (|slit 1, clicked> vs. |slit 2, quiet>). Visibility drops to 0% and the stripes collapse into two plain classical clumps."
+        : (massFrac > 0.35
+            ? `At m = ${massFrac.toFixed(2)} M_P, the particle's own gravity distinguishes the left-slit vs. right-slit 2-sphere phases, washing visibility down to ${Math.round(V * 100)}% with ZERO human detector!`
+            : "Click +100 Burst to watch single dots build the |psi1 + psi2|^2 stripes, toggle Slit Detector to kill them, or drag Mass / M_P toward the Planck mass to watch spacetime itself decohere the slits!");
+      infoSub.textContent = "Drag Gravity Shift to add a COW gravitational phase shift across Slit 1 and slide the entire interference pattern smoothly up or down.";
+      k1.textContent = "Single Hits"; m1.textContent = `${dsTotalHits} e-`;
+      k2.textContent = "Visibility V"; m2.textContent = `${Math.round(V * 100)}%`;
+      k3.textContent = "Mass Scale"; m3.textContent = massFrac < 0.02 ? "Electron" : `${massFrac.toFixed(2)} M_P`;
+      k4.textContent = "Grav Phase"; m4.textContent = `${phiG >= 0 ? "+" : ""}${phiG.toFixed(2)} rad`;
+      whyBody.textContent = "Every electron in the universe is identical not because one particle zig-zags backward in time, but because every N_e = 1 excitation is an integer ripple of the exact same forward-causal quantum 2-sphere algebra.";
+    }
+
     function renderNetworkScene(w, h, pal) {
       if (netMode === "curv64") renderCurv64Scene(w, h, pal);
+      else if (netMode === "slit") renderDoubleSlitScene(w, h, pal);
       else renderFlat10Scene(w, h, pal);
     }
 
@@ -3256,9 +3649,15 @@
         playBtn.style.display = isNet ? "none" : "inline-flex";
         netFlatBtn.style.display = isNet ? "inline-flex" : "none";
         netCurvBtn.style.display = isNet ? "inline-flex" : "none";
-        netSignalBtn.style.display = isNet ? "inline-flex" : "none";
-        lblNetCut.style.display = isNet ? "inline-flex" : "none";
+        netSlitBtn.style.display = isNet ? "inline-flex" : "none";
+        netSignalBtn.style.display = (isNet && netMode !== "slit") ? "inline-flex" : "none";
+        dsFire1Btn.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
+        dsFire100Btn.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
+        dsClearBtn.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
+        resetCamBtn.style.display = (isNet && netMode === "slit") ? "none" : "inline-flex";
+        lblNetCut.style.display = (isNet && netMode !== "slit") ? "inline-flex" : "none";
         lblNetInterf.style.display = (isNet && netMode === "curv64") ? "inline-flex" : "none";
+        lblDsDet.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         secondarySliderWrap.style.display = "flex";
         pillBR.textContent = "Drag to rotate 3D | Scroll to zoom";
         if (tab === "flip") {
@@ -3324,8 +3723,10 @@
       else if (activeTab === "network") renderNetworkScene(w, h, pal);
       else renderMajoronScene(w, h, pal, false);
 
-      // Live 3D Orientation Compass (X/Y/Z triad + XZ horizon ring + click to reset view)
-      drawOrientationGizmo(w, h, pal);
+      // Live 3D Orientation Compass (Z-up X/Y/Z triad + XY horizon ring; hidden on 2D Double Slit)
+      if (!(activeTab === "network" && netMode === "slit")) {
+        drawOrientationGizmo(w, h, pal);
+      }
     }
 
     let lastTs = performance.now();
@@ -3348,7 +3749,25 @@
         }
       }
 
-      if (activeTab === "network" && netSignalActive) {
+      if (activeTab === "network" && netMode === "slit") {
+        dsAutoTimer += dt;
+        if (dsAutoTimer >= 0.42) {
+          dsAutoTimer = 0.0;
+          dsLaunchOne();
+        }
+        dsDetFlash = Math.max(0.0, dsDetFlash - dt * 3.5);
+        for (let i = dsPulses.length - 1; i >= 0; i--) {
+          const p = dsPulses[i];
+          const prevProg = p.prog;
+          p.prog += dt * 1.15;
+          if (p.slitChoice === 1 && prevProg < 0.34 && p.prog >= 0.34) dsDetFlash = 1.0;
+          if (!p.recorded && p.prog >= 0.96) {
+            p.recorded = true;
+            dsRecordHit(p.yHit, p.slitChoice);
+          }
+          if (p.prog > 1.14) dsPulses.splice(i, 1);
+        }
+      } else if (activeTab === "network" && netSignalActive) {
         netSignalClock += dt * (netMode === "curv64" ? 2.65 : 1.75);
       }
 
@@ -3421,10 +3840,15 @@
       yaw = 0.24; pitch = 0.22; zoom = 1.0;
       setNetMode("curv64");
     });
+    netSlitBtn.addEventListener("click", () => setNetMode("slit"));
     netSignalBtn.addEventListener("click", () => {
       fireNetSignal();
       draw();
     });
+    dsFire1Btn.addEventListener("click", () => { dsLaunchOne(); draw(); });
+    dsFire100Btn.addEventListener("click", () => { dsFireBurst(100); draw(); });
+    dsClearBtn.addEventListener("click", () => { dsClear(); draw(); });
+    chkDsDet.addEventListener("change", () => { dsClear(); dsLaunchOne(); draw(); });
     chkNetCut.addEventListener("change", () => draw());
     chkNetInterf.addEventListener("change", () => draw());
     resetCamBtn.addEventListener("click", () => {
@@ -3444,12 +3868,15 @@
     primarySlider.addEventListener("input", () => {
       if (activeTab !== "network") { playing = false; playBtn.textContent = "Play"; }
       pVal = Number(primarySlider.value) / 1000;
+      if (activeTab === "network" && netMode === "slit") { dsClear(); dsLaunchOne(); }
     });
     secondarySlider.addEventListener("input", () => {
       sVal = Number(secondarySlider.value) / 100;
       if (activeTab === "network" && netMode === "curv64") {
         // Sweep movable Mass M smoothly across the interior A -> B corridor!
         curvMassPos = [0.0, (sVal - 0.5) * 3.1, (sVal - 0.5) * 0.6];
+      } else if (activeTab === "network" && netMode === "slit") {
+        dsClear(); dsLaunchOne();
       }
     });
     const syncBones = (on) => {
