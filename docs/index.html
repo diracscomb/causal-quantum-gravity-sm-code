@@ -335,11 +335,12 @@
     </header>
 
     <div class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="intro" type="button">Start Here: 5-Step Intro</button>
-      <button class="tab-btn" data-tab="flip" type="button">Sandbox 1: The 2-to-3 Flip</button>
-      <button class="tab-btn" data-tab="atom" type="button">Sandbox 2: Fuzzy 2-Sphere Atom</button>
-      <button class="tab-btn" data-tab="web" type="button">Sandbox 3: Entanglement Web</button>
-      <button class="tab-btn" data-tab="majoron" type="button">Sandbox 4: Majoron ODE &amp; Cosmos</button>
+      <button class="tab-btn active" data-tab="intro" type="button">5-Step Intro</button>
+      <button class="tab-btn" data-tab="flip" type="button">2-to-3 Flip</button>
+      <button class="tab-btn" data-tab="atom" type="button">Fuzzy 2-Sphere Atom</button>
+      <button class="tab-btn" data-tab="web" type="button">Entanglement Web</button>
+      <button class="tab-btn" data-tab="network" type="button">Network View</button>
+      <button class="tab-btn" data-tab="majoron" type="button">Majoron &amp; Cosmos</button>
     </div>
 
     <div class="main-grid">
@@ -380,6 +381,8 @@
         <div class="toolbar" id="sandboxToolbar" style="display:none;">
           <div class="btn-row">
             <button id="playBtn" class="ctrl primary" type="button">Pause</button>
+            <button id="netStepBtn" class="ctrl" type="button" style="display:none;">+ Next Entangled</button>
+            <button id="netResetBtn" class="ctrl" type="button" style="display:none;">Reset (1)</button>
             <button id="resetCamBtn" class="ctrl" type="button">Reset View</button>
           </div>
 
@@ -398,6 +401,7 @@
           <label><input id="chkBones" type="checkbox" /> Show Bones</label>
           <label><input id="chkEdges" type="checkbox" /> Show Edges</label>
           <label id="lblPhase"><input id="chkPhase" type="checkbox" checked /> Phase Flow</label>
+          <label id="lblNetCut" style="display:none;"><input id="chkNetCut" type="checkbox" /> Boundary Cut (Area Law)</label>
         </div>
 
         <div class="stage-wrap">
@@ -462,6 +466,8 @@
     const nextStepBtn = document.getElementById("nextStepBtn");
     const introPlayBtn = document.getElementById("introPlayBtn");
     const playBtn = document.getElementById("playBtn");
+    const netStepBtn = document.getElementById("netStepBtn");
+    const netResetBtn = document.getElementById("netResetBtn");
     const resetCamBtn = document.getElementById("resetCamBtn");
     const themeBtn = document.getElementById("themeBtn");
 
@@ -480,6 +486,8 @@
     const chkEdges = document.getElementById("chkEdges");
     const chkPhase = document.getElementById("chkPhase");
     const lblPhase = document.getElementById("lblPhase");
+    const chkNetCut = document.getElementById("chkNetCut");
+    const lblNetCut = document.getElementById("lblNetCut");
 
     const pillTL = document.getElementById("pillTL");
     const pillTR = document.getElementById("pillTR");
@@ -838,8 +846,9 @@
       return { buf: c, ctx: cx, img: cx.createImageData(size, size) };
     }
     const SH_POOL_HI = Array.from({ length: 6 }, () => makeShaderSlot(128));
-    const SH_POOL_LO = Array.from({ length: 24 }, () => makeShaderSlot(52));
-    let shHiCursor = 0, shLoCursor = 0;
+    const SH_POOL_LO = Array.from({ length: 32 }, () => makeShaderSlot(52));
+    const SH_POOL_NET = Array.from({ length: 108 }, () => makeShaderSlot(28));
+    let shHiCursor = 0, shLoCursor = 0, shNetCursor = 0;
 
     // =========================================================================
     // EXACT RK4 KLEIN-GORDON PENDULUM ODE FOR SCENE 4 (PAPER 3 EQ. 11)
@@ -967,14 +976,14 @@
     // |<j, n | psi(t)>|^2 with live finite-M Born-rule quantum shot noise
     // sqrt(Q(1-Q)/M) so you see genuine quantum texture + real spin squeezing!
     // =========================================================================
-    function drawFuzzyQuantum2Sphere(basePt, normalDir, spikeLen, sphereR, rgb, alpha, Nc, w, h, pal, camZ = 5.6, detailed = false, seedOffset = 0.0, simKey = "default", boneOrigin = null) {
+    function drawFuzzyQuantum2Sphere(basePt, normalDir, spikeLen, sphereR, rgb, alpha, Nc, w, h, pal, camZ = 5.6, detailed = false, seedOffset = 0.0, simKey = "default", boneOrigin = null, compact = false) {
       if (alpha < 0.02) return;
       const NcInt = Math.max(2, Math.min(12, Math.round(Nc)));
       const jSpin = 0.5 * (NcInt - 1);
       const sigmaTheta = 1.0 / Math.sqrt(jSpin);
       const tip = add(basePt, mul(normalDir, spikeLen));
       const pTip = project3D(tip, w, h, camZ);
-      const radPx = Math.max(11.0, sphereR * pTip.s);
+      const radPx = Math.max(compact ? 7.5 : 11.0, sphereR * pTip.s);
       const [r, g, b] = rgb;
       const hiR = pal.light ? Math.max(0, r - 35) : Math.min(255, r + 115);
       const hiG = pal.light ? Math.max(0, g - 35) : Math.min(255, g + 115);
@@ -994,7 +1003,7 @@
         boneGrad.addColorStop(0.65, `rgba(${r}, ${g}, ${b}, 0.72)`);
         boneGrad.addColorStop(1.0, `rgba(${r}, ${g}, ${b}, 0.25)`);
         ctx.strokeStyle = boneGrad;
-        ctx.lineWidth = 2.1;
+        ctx.lineWidth = compact ? 1.65 : 2.1;
         ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(pOrig.x, pOrig.y); ctx.lineTo(pTip.x, pTip.y); ctx.stroke();
       }
@@ -1003,7 +1012,9 @@
       // Exact (2j+1)D Hopf-spinor Husimi Q(n, t) + finite-shot Born-rule quantum noise shader
       const slot = detailed
         ? SH_POOL_HI[(shHiCursor++) % SH_POOL_HI.length]
-        : SH_POOL_LO[(shLoCursor++) % SH_POOL_LO.length];
+        : (compact
+            ? SH_POOL_NET[(shNetCursor++) % SH_POOL_NET.length]
+            : SH_POOL_LO[(shLoCursor++) % SH_POOL_LO.length]);
       const buf = slot.buf, bCtx = slot.ctx, img = slot.img;
       const N = buf.width;
       const data = img.data;
@@ -1109,7 +1120,7 @@
 
       // 3. Tangent quantum probability-current vector field J = Q * grad_{S^2}(arg psi) when Phase Flow is ON
       // Shows effortlessly which way the wavefront crests flow and swirl around the 2j Majorana phase zeros!
-      if (usePhase && (detailed || radPx >= 12.0)) {
+      if (usePhase && (detailed || radPx >= (compact ? 9.0 : 12.0))) {
         const epsAng = 0.045;
         const dirs = detailed ? FLOW_DIRS_HI : FLOW_DIRS_LO;
         const [gr, gg, gb] = pal.gold;
@@ -1164,13 +1175,14 @@
     }
 
     // Serious QFT / spin-network geodesic entanglement flux bundle (vivid, airy, zero cartoon zigzags)
-    function drawEntanglementBond(pA, pB, alpha, w, h, pal, camZ = 5.6) {
+    // mode: "normal" | "new" (newly docking bond) | "cut" (severed Area-Law boundary link)
+    function drawEntanglementBond(pA, pB, alpha, w, h, pal, camZ = 5.6, mode = "normal") {
       if (alpha < 0.03) return;
       const a = project3D(pA, w, h, camZ);
       const b = project3D(pB, w, h, camZ);
-      const [gr, gg, gb] = pal.gold;
-      const [mr, mg, mb] = pal.fut1;
-      const [cr, cg, cb] = pal.fut2;
+      const [gr, gg, gb] = mode === "cut" ? pal.coral : pal.gold;
+      const [mr, mg, mb] = mode === "cut" ? pal.gold : (mode === "new" ? pal.fut2 : pal.fut1);
+      const [cr, cg, cb] = mode === "cut" ? pal.coral : pal.fut2;
       const dx = b.x - a.x, dy = b.y - a.y;
       const dist = Math.hypot(dx, dy);
       if (dist < 4) return;
@@ -1183,11 +1195,11 @@
 
       // 1. Soft wide volumetric entanglement bridge halo
       const haloGrad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-      haloGrad.addColorStop(0.0, `rgba(${gr}, ${gg}, ${gb}, 0.16)`);
-      haloGrad.addColorStop(0.5, `rgba(${mr}, ${mg}, ${mb}, 0.28)`);
-      haloGrad.addColorStop(1.0, `rgba(${gr}, ${gg}, ${gb}, 0.16)`);
+      haloGrad.addColorStop(0.0, `rgba(${gr}, ${gg}, ${gb}, ${mode === "normal" ? 0.16 : 0.28})`);
+      haloGrad.addColorStop(0.5, `rgba(${mr}, ${mg}, ${mb}, ${mode === "normal" ? 0.28 : 0.44})`);
+      haloGrad.addColorStop(1.0, `rgba(${gr}, ${gg}, ${gb}, ${mode === "normal" ? 0.16 : 0.28})`);
       ctx.strokeStyle = haloGrad;
-      ctx.lineWidth = 10.5;
+      ctx.lineWidth = mode === "cut" ? 13.0 : (mode === "new" ? 12.0 : 10.5);
       ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
 
@@ -1197,7 +1209,7 @@
       linkGrad.addColorStop(0.5, `rgba(${mr}, ${mg}, ${mb}, 0.96)`);
       linkGrad.addColorStop(1.0, `rgba(${gr}, ${gg}, ${gb}, 0.88)`);
       ctx.strokeStyle = linkGrad;
-      ctx.lineWidth = 2.0;
+      ctx.lineWidth = mode === "cut" ? 2.6 : (mode === "new" ? 2.4 : 2.0);
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
 
       // 3. Multi-strand curved geodesic flux lines bowing gently around the central link
@@ -1242,6 +1254,23 @@
         eGrad.addColorStop(1.0, `rgba(${gr}, ${gg}, ${gb}, 0.0)`);
         ctx.fillStyle = eGrad;
         ctx.beginPath(); ctx.arc(end.x, end.y, 8, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 6. Optional Area-Law boundary cut marker slicing cleanly across a severed link
+      if (mode === "cut") {
+        const cutSpan = Math.min(18, Math.max(10, dist * 0.28));
+        ctx.strokeStyle = `rgba(255, 232, 185, 0.96)`;
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(mx - nx * cutSpan, my - ny * cutSpan);
+        ctx.lineTo(mx + nx * cutSpan, my + ny * cutSpan);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(${pal.coral[0]}, ${pal.coral[1]}, ${pal.coral[2]}, 0.90)`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(mx, my, 6.2, 0, Math.PI * 2);
+        ctx.stroke();
       }
       ctx.restore();
     }
@@ -1960,6 +1989,347 @@
     }
 
     // =========================================================================
+    // SCENE 3B: FAITHFUL MULTI-LAYER ENTANGLED NETWORK (4 SHELLS: 1 -> 5 -> 17 -> 23)
+    // Exact frustration-free 4-valent diamond-dual tetrahedral crystal:
+    //  - Layer 0 (1 cell):  Seed pyramid at origin (4 open quantum 2-spheres)
+    //  - Layer 1 (+4 = 5):  Immediate entangled neighbors (matches Sandbox 3!)
+    //  - Layer 2 (+12 = 17): Next entangled layer docked onto Layer 1's 12 open faces
+    //  - Layer 3 (+6 = 23):  Balanced loop-closing cells (each binds 2 faces at once,
+    //                        closing 6 genuine 6-pyramid spacetime curvature rings!)
+    // Every single bond has exact anti-parallel normals (n_A + n_B = 0), equal face
+    // areas, zero overlaps, and ~1e-16 Minkowski closure on every pyramid!
+    // =========================================================================
+    const DIAMOND_STEPS = [
+      [ 1,  1,  1],
+      [ 1, -1, -1],
+      [-1,  1, -1],
+      [-1, -1,  1],
+    ];
+    const DIAMOND_UNITS = DIAMOND_STEPS.map(norm);
+
+    const NET_GRAPH = (() => {
+      const nodes = [];
+      const keyMap = new Map();
+      const kOf = (g) => `${g[0]},${g[1]},${g[2]}`;
+      const addNode = (g, parity, shell, parentId, dockDirIdx) => {
+        const k = kOf(g);
+        if (keyMap.has(k)) return keyMap.get(k);
+        const id = nodes.length;
+        nodes.push({ id, g, parity, shell, parentId, dockDirIdx, bonds: [] });
+        keyMap.set(k, id);
+        return id;
+      };
+
+      // Layer 0 (1 seed)
+      addNode([0, 0, 0], +1, 0, -1, 0);
+
+      // Layer 1 (4 entangled neighbors of seed)
+      for (let d = 0; d < 4; d++) {
+        addNode(DIAMOND_STEPS[d].slice(), -1, 1, 0, d);
+      }
+
+      // Layer 2 (12 next-entangled neighbors, round-robin around the 4 Layer-1 arms so crystal stays centered!)
+      const l1Children = [[], [], [], []];
+      for (let a = 0; a < 4; a++) {
+        const pNode = nodes[1 + a];
+        for (let d = 0; d < 4; d++) {
+          const ng = [
+            pNode.g[0] + pNode.parity * DIAMOND_STEPS[d][0],
+            pNode.g[1] + pNode.parity * DIAMOND_STEPS[d][1],
+            pNode.g[2] + pNode.parity * DIAMOND_STEPS[d][2],
+          ];
+          if (!keyMap.has(kOf(ng))) l1Children[a].push({ g: ng, parentId: pNode.id, d });
+        }
+      }
+      for (let slot = 0; slot < 3; slot++) {
+        for (let a = 0; a < 4; a++) {
+          const ch = l1Children[a][slot];
+          if (ch) addNode(ch.g, +1, 2, ch.parentId, ch.d);
+        }
+      }
+
+      // Layer 3 (6 balanced loop-closing cells, each simultaneously gluing 2 Layer-2 faces to close a 6-ring!)
+      const l3Candidates = [
+        [ 3,  1, -1],
+        [-3, -1, -1],
+        [ 1,  3, -1],
+        [-1, -3, -1],
+        [ 1, -1,  3],
+        [ 1,  1, -3],
+      ];
+      for (const g of l3Candidates) {
+        // Find first Layer-2 neighbor as primary docking axis
+        let pId = -1, pDir = 0;
+        for (let d = 0; d < 4; d++) {
+          const nbG = [g[0] - DIAMOND_STEPS[d][0], g[1] - DIAMOND_STEPS[d][1], g[2] - DIAMOND_STEPS[d][2]];
+          const nbId = keyMap.get(kOf(nbG));
+          if (nbId !== undefined) { pId = nbId; pDir = d; break; }
+        }
+        addNode(g, -1, 3, pId, pDir);
+      }
+
+      // Discover ALL exact diamond-lattice bonds automatically (guaranteeing exact anti-parallel pairs!)
+      const edges = [];
+      for (let i = 0; i < nodes.length; i++) {
+        const ni = nodes[i];
+        for (let d = 0; d < 4; d++) {
+          const nbG = [
+            ni.g[0] + ni.parity * DIAMOND_STEPS[d][0],
+            ni.g[1] + ni.parity * DIAMOND_STEPS[d][1],
+            ni.g[2] + ni.parity * DIAMOND_STEPS[d][2],
+          ];
+          const j = keyMap.get(kOf(nbG));
+          if (j !== undefined && j > i) {
+            const eIdx = edges.length;
+            edges.push({ idx: eIdx, a: i, b: j, dirIdx: d, activateAt: Math.max(i, j) });
+            ni.bonds.push({ to: j, dirIdx: d, edgeIdx: eIdx });
+            nodes[j].bonds.push({ to: i, dirIdx: d, edgeIdx: eIdx });
+          }
+        }
+      }
+
+      return { nodes, edges };
+    })();
+
+    let netTargetCount = 1; // used for crisp smooth glide when user clicks "+ Next Entangled"
+    let netAnimCount = 1.0;
+
+    function renderNetworkScene(w, h, pal) {
+      const totalN = NET_GRAPH.nodes.length; // 23 cells across 4 layers!
+      // Smooth continuous cell count in [1, 23]
+      const countFloat = 1.0 + pVal * (totalN - 1);
+      const activeCount = Math.min(totalN, Math.max(1, Math.floor(countFloat + 1e-6)));
+      const nextIdx = activeCount < totalN ? activeCount : -1;
+      const nextFrac = nextIdx >= 0 ? Math.max(0, countFloat - activeCount) : 0.0;
+      const visibleCount = nextFrac > 0.015 ? activeCount + 1 : activeCount;
+
+      const showBones = chkBones.checked;
+      const showEdges = chkEdges.checked && !showBones;
+      const showCut = chkNetCut.checked && activeCount >= 2;
+
+      // Exact non-overlapping diamond-dual spacing (min bondStep 1.66 > 2 * R_circ = 1.18)
+      const tetScale = 0.34;
+      const bondStep = 1.66 + sVal * 1.12;
+      const latticeScale = bondStep / Math.sqrt(3);
+      const spikeL = 0.20;
+      const sphRad = visibleCount <= 5 ? 0.165 : (visibleCount <= 12 ? 0.145 : 0.130);
+
+      // Auto-frame camera distance gracefully as the 4-layer crystal grows outward!
+      const extentFactor = Math.min(1.0, (Math.sqrt(visibleCount) - 1.0) / (Math.sqrt(totalN) - 1.0));
+      const netCamZ = (6.6 + 8.0 * extentFactor) * (0.84 + 0.26 * sVal);
+
+      // Layer color palette (or Inside/Outside partition colors when Boundary Cut is active)
+      const cutInsideShell = activeCount <= 5 ? 0 : 1; // Inside = Layer 0 (1 cell) or Layers 0+1 (5 cells)
+      const isInside = (node) => node.shell <= cutInsideShell;
+      const layerRGBs = [pal.fut1, pal.fut2, pal.past1, pal.gold];
+      const cellRGB = (node) => {
+        if (showCut) return isInside(node) ? pal.fut1 : pal.past1;
+        return layerRGBs[Math.min(3, node.shell)];
+      };
+
+      // Build active tetrahedra with exact ~1e-16 Minkowski closure
+      const built = new Array(totalN).fill(null);
+      let maxClosure = 0.0;
+      const newestVisIdx = visibleCount - 1;
+
+      for (let i = 0; i < visibleCount; i++) {
+        const nd = NET_GRAPH.nodes[i];
+        const isArriving = (i === nextIdx);
+        const dock = isArriving ? smoothstep(0.0, 0.86, nextFrac) : 1.0;
+        const alpha = isArriving ? smoothstep(0.0, 0.24, nextFrac) : 1.0;
+
+        let center = mul(nd.g, latticeScale);
+        if (isArriving && nd.parentId >= 0) {
+          const par = NET_GRAPH.nodes[nd.parentId];
+          const glideDir = mul(DIAMOND_UNITS[nd.dockDirIdx], par.parity);
+          center = add(center, mul(glideDir, (1.0 - dock) * 1.25));
+        }
+
+        // Regular tetrahedron vertices: v_k = center - parity * tetScale * d_k
+        // Outward face normal opposite v_k is EXACTLY +parity * DIAMOND_UNITS[k]
+        const verts = DIAMOND_STEPS.map(d => add(center, mul(d, -nd.parity * tetScale)));
+        const rgb = cellRGB(nd);
+        const tet = buildTetra(verts, [0, 0, 0], rgb, 0.20 * alpha, 0.82 * alpha);
+        maxClosure = Math.max(maxClosure, tet.closureErr);
+
+        // Index faces by exact direction slot k in 0..3 (dot(f.normal, parity * u_k) > 0.99)
+        const faceByDir = new Array(4);
+        for (const f of tet.faces) {
+          let bestK = 0, bestD = -2;
+          for (let k = 0; k < 4; k++) {
+            const dp = dot(f.normal, mul(DIAMOND_UNITS[k], nd.parity));
+            if (dp > bestD) { bestD = dp; bestK = k; }
+          }
+          faceByDir[bestK] = f;
+        }
+        built[i] = { nd, tet, faceByDir, rgb, alpha, dock, isArriving };
+      }
+
+      // Identify active bonds, closed loops (Euler cycle rank E - V + 1), and cut boundary links
+      const activeBonds = [];
+      let cutLinks = 0;
+      const bondedDirMask = new Array(totalN).fill(0);
+      for (const e of NET_GRAPH.edges) {
+        if (e.a < visibleCount && e.b < visibleCount) {
+          const ba = built[e.a], bb = built[e.b];
+          const bAlpha = Math.min(ba.alpha, bb.alpha) * (e.activateAt === nextIdx ? smoothstep(0.18, 0.86, nextFrac) : 1.0);
+          const crossesCut = showCut && (isInside(ba.nd) !== isInside(bb.nd));
+          if (crossesCut && e.activateAt < activeCount) cutLinks++;
+          const isNewestBond = !showCut && (e.activateAt === newestVisIdx) && visibleCount >= 2;
+          activeBonds.push({ e, ba, bb, alpha: bAlpha, crossesCut, isNewestBond });
+          bondedDirMask[e.a] |= (1 << e.dirIdx);
+          bondedDirMask[e.b] |= (1 << e.dirIdx);
+        }
+      }
+
+      const items = [];
+      const compactShader = visibleCount > 5;
+
+      // 1. Edges & molecular cores
+      for (let i = 0; i < visibleCount; i++) {
+        const b = built[i];
+        const dim = showCut ? 0.88 : 1.0;
+        if (showEdges) {
+          for (const ed of b.tet.edges) {
+            items.push({ kind: "edge", z: project3D(ed.mid, w, h, netCamZ).z, edge: { ...ed, edgeAlpha: ed.edgeAlpha * dim } });
+          }
+        }
+        if (showBones) {
+          items.push({ kind: "node", z: project3D(b.tet.centroid, w, h, netCamZ).z, pos: b.tet.centroid, rgb: b.rgb, alpha: b.alpha * dim });
+        }
+      }
+
+      // 2. Entanglement flux tubes + kissing head-to-head quantum 2-spheres on EVERY active bond!
+      // Both kissing 2-spheres share a phase-locked SU(2) simKey ("net_bond_k") for genuine tidal phase locking!
+      for (const ab of activeBonds) {
+        const fA = ab.ba.faceByDir[ab.e.dirIdx];
+        const fB = ab.bb.faceByDir[ab.e.dirIdx];
+        const pA = add(fA.center, mul(fA.normal, spikeL));
+        const pB = add(fB.center, mul(fB.normal, spikeL));
+
+        const bondMode = ab.crossesCut ? "cut" : (ab.isNewestBond ? "new" : "normal");
+        const bondAlpha = showCut ? (ab.crossesCut ? 1.0 : 0.34) * ab.alpha : ab.alpha;
+
+        items.push({
+          kind: "bond",
+          z: project3D(mul(add(pA, pB), 0.5), w, h, netCamZ).z + 0.01,
+          pA, pB,
+          alpha: bondAlpha,
+          mode: bondMode,
+        });
+
+        const pairKey = `net_b${ab.e.idx % 12}`;
+        const pairSeed = (ab.e.idx % 12) * 1.73 + 0.5;
+        const kissAlpha = showCut ? (ab.crossesCut ? 1.0 : 0.62) : 1.0;
+        const rgbA = ab.crossesCut ? pal.coral : (ab.isNewestBond ? pal.gold : ab.ba.rgb);
+        const rgbB = ab.crossesCut ? pal.gold  : (ab.isNewestBond ? pal.fut2 : ab.bb.rgb);
+
+        items.push({
+          kind: "sphere",
+          z: project3D(pA, w, h, netCamZ).z + 0.02,
+          base: fA.center, normal: fA.normal, len: spikeL, rad: sphRad,
+          rgb: rgbA, alpha: ab.ba.alpha * kissAlpha, Nc: 4,
+          seed: pairSeed, simKey: pairKey,
+          boneOrigin: showBones ? ab.ba.tet.centroid : null,
+          compact: compactShader,
+        });
+        items.push({
+          kind: "sphere",
+          z: project3D(pB, w, h, netCamZ).z + 0.02,
+          base: fB.center, normal: fB.normal, len: spikeL, rad: sphRad,
+          rgb: rgbB, alpha: ab.bb.alpha * kissAlpha, Nc: 4,
+          seed: pairSeed, simKey: pairKey,
+          boneOrigin: showBones ? ab.bb.tet.centroid : null,
+          compact: compactShader,
+        });
+      }
+
+      // 3. Open (frontier) faces: render ALL 4 quantum 2-spheres faithfully on EVERY active pyramid!
+      // Outer unbonded faces use a slightly gentler radius/alpha so the kissing entangled pairs & flux tubes stay vivid.
+      const nextTargetNode = nextIdx >= 0 ? NET_GRAPH.nodes[nextIdx] : null;
+      for (let i = 0; i < visibleCount; i++) {
+        const b = built[i];
+        for (let k = 0; k < 4; k++) {
+          if (bondedDirMask[i] & (1 << k)) continue; // already drawn as kissing pair!
+          const f = b.faceByDir[k];
+          const isNextDockFace = (nextTargetNode && nextTargetNode.parentId === i && nextTargetNode.dockDirIdx === k && nextFrac < 0.02);
+          const sLen = 0.22;
+          const tip = add(f.center, mul(f.normal, sLen));
+          items.push({
+            kind: "sphere",
+            z: project3D(tip, w, h, netCamZ).z + 0.02,
+            base: f.center, normal: f.normal, len: sLen,
+            rad: isNextDockFace ? sphRad * 1.06 : (visibleCount <= 5 ? sphRad * 0.90 : sphRad * 0.80),
+            rgb: isNextDockFace ? pal.gold : b.rgb,
+            alpha: b.alpha * (showCut ? 0.52 : (isNextDockFace || i === newestVisIdx || visibleCount <= 5 ? 0.94 : 0.76)),
+            Nc: 4,
+            seed: ((i * 4 + k) % 12) * 1.41,
+            simKey: `net_o${(i * 4 + k) % 12}`,
+            boneOrigin: showBones ? b.tet.centroid : null,
+            compact: compactShader,
+          });
+        }
+      }
+
+      items.sort((a, b) => a.z - b.z);
+      for (const it of items) {
+        if (it.kind === "edge") {
+          drawWireEdge(it.edge, w, h, netCamZ, visibleCount > 10 ? 1.05 : 1.32);
+        } else if (it.kind === "node") {
+          drawMolecularNode(it.pos, it.rgb, it.alpha, w, h, pal, netCamZ);
+        } else if (it.kind === "stub") {
+          const pA = project3D(it.a, w, h, netCamZ);
+          const pB = project3D(it.b, w, h, netCamZ);
+          ctx.save();
+          ctx.globalAlpha = it.alpha;
+          ctx.strokeStyle = `rgb(${it.rgb[0]}, ${it.rgb[1]}, ${it.rgb[2]})`;
+          ctx.lineWidth = 1.4;
+          ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+          ctx.restore();
+        } else if (it.kind === "bond") {
+          drawEntanglementBond(it.pA, it.pB, it.alpha, w, h, pal, netCamZ, it.mode);
+        } else {
+          drawFuzzyQuantum2Sphere(it.base, it.normal, it.len, it.rad, it.rgb, it.alpha, it.Nc, w, h, pal, netCamZ, false, it.seed, it.simKey, it.boneOrigin, it.compact);
+        }
+      }
+
+      // Compute exact live topological invariants for the currently locked network
+      const lockedBonds = NET_GRAPH.edges.filter(e => e.a < activeCount && e.b < activeCount).length;
+      const closedLoops = Math.max(0, lockedBonds - activeCount + 1); // Betti-1 cycle rank (6-pyramid curvature rings!)
+      const maxShell = NET_GRAPH.nodes[activeCount - 1].shell;
+      const insideCount = NET_GRAPH.nodes.slice(0, activeCount).filter(isInside).length;
+      const outsideCount = activeCount - insideCount;
+
+      const shellTag = maxShell === 0 ? "Layer 0 (Seed)" : (maxShell === 1 ? "Layer 1 (First Shell)" : (maxShell === 2 ? "Layer 2 (Second Shell)" : "Layer 3 (Closed 6-Rings)"));
+
+      if (showCut) {
+        pillTL.textContent = `BOUNDARY CUT: ${insideCount} Inside vs ${outsideCount} Outside (${cutLinks} Severed Flux Links)`;
+        pillTR.textContent = `S_EE = ${cutLinks} * S_face = A_cut / 4G`;
+        infoHeading.textContent = "Boundary Cut: Severed Links Define the Wall";
+        infoBody.textContent = `There is no preexisting wall in space. Slicing the entanglement network between the ${insideCount} interior mint pyramids and ${outsideCount} exterior violet pyramids severs exactly ${cutLinks} entanglement flux tubes (highlighted in coral-gold).`;
+        infoCallout.textContent = `Each severed flux tube pierces one shared 2-sphere face of quantized area A_face, so entanglement entropy adds up face by face along the cut: S = ${cutLinks} S_face = Area / 4G.`;
+        infoSub.textContent = "Uncheck Boundary Cut or click + Next Entangled to keep growing outward into closed 6-pyramid curvature loops.";
+        k1.textContent = "Inside / Out"; m1.textContent = `${insideCount} / ${outsideCount} cells`;
+        k2.textContent = "Cut Links"; m2.textContent = `|dA| = ${cutLinks}`;
+        k3.textContent = "6-Rings"; m3.textContent = `${closedLoops} loops`;
+        k4.textContent = "Closure Err"; m4.textContent = maxClosure.toExponential(1);
+      } else {
+        pillTL.textContent = `ENTANGLED NETWORK: ${activeCount} / ${totalN} Pyramids | ${shellTag}`;
+        pillTR.textContent = `${lockedBonds} flux tubes | ${closedLoops} closed 6-rings`;
+        infoHeading.textContent = "Growing the Entangled Spacetime Network";
+        infoBody.textContent = `Watch the exact diamond-dual network grow one entangled pyramid at a time: Layer 0 (1 seed) -> Layer 1 (5 cells) -> Layer 2 (17 cells) -> Layer 3 (23 cells), where newly arriving pyramids glue two open faces at once to close genuine 6-pyramid curvature loops.`;
+        infoCallout.textContent = "Every entanglement flux tube locks two opposing fuzzy 2-spheres head-to-head (n_A + n_B = 0) with synchronized quantum Phase Flow and exact Minkowski closure (~1e-16) on every pyramid.";
+        infoSub.textContent = "Click + Next Entangled to dock one pyramid at a time, toggle Show Bones for the 4-valent spin-network crystal, or enable Boundary Cut (Area Law) to see the cut flux links.";
+        k1.textContent = "Pyramids"; m1.textContent = `${activeCount} / ${totalN}`;
+        k2.textContent = "Flux Tubes"; m2.textContent = `${lockedBonds} bonds`;
+        k3.textContent = "Closed Rings"; m3.textContent = `${closedLoops} loops`;
+        k4.textContent = "Closure Err"; m4.textContent = maxClosure.toExponential(1);
+      }
+      whyBody.textContent = "Spacetime is not an empty box containing flux tubes: the 4-valent weave of quantized SU(2) entanglement flux tubes IS the 3D spatial metric itself.";
+    }
+
+    // =========================================================================
     // SCENE 4: EXACT RK4 KLEIN-GORDON MAJORON DIAL & COSMOS (PAPER 3 v3)
     // =========================================================================
     function renderMajoronScene(w, h, pal, isGuided = false) {
@@ -2182,6 +2552,10 @@
       } else {
         introToolbar.style.display = "none";
         sandboxToolbar.style.display = "flex";
+        const isNet = (tab === "network");
+        netStepBtn.style.display = isNet ? "inline-flex" : "none";
+        netResetBtn.style.display = isNet ? "inline-flex" : "none";
+        lblNetCut.style.display = isNet ? "inline-flex" : "none";
         if (tab === "flip") {
           primaryLabel.textContent = "Flip"; secondaryLabel.textContent = "Split";
           toggleBar.style.display = "flex";
@@ -2199,6 +2573,14 @@
           lblPhase.style.display = "inline-flex";
           pVal = 0.62; sVal = 0.65;
           primarySlider.value = 620; secondarySlider.value = 65;
+        } else if (tab === "network") {
+          primaryLabel.textContent = "Cells"; secondaryLabel.textContent = "Spacing";
+          toggleBar.style.display = "flex";
+          lblPhase.style.display = "inline-flex";
+          stepClock = 0.0;
+          netGlideTarget = null;
+          pVal = 0.0; sVal = 0.52;
+          primarySlider.value = 0; secondarySlider.value = 52;
         } else if (tab === "majoron") {
           primaryLabel.textContent = "ODE Time u"; secondaryLabel.textContent = "Tilt";
           toggleBar.style.display = "flex";
@@ -2220,6 +2602,7 @@
     function draw() {
       shHiCursor = 0;
       shLoCursor = 0;
+      shNetCursor = 0;
       const rect = canvas.getBoundingClientRect();
       const w = rect.width, h = rect.height;
       const pal = getPalette();
@@ -2236,23 +2619,36 @@
       } else if (activeTab === "flip") renderFlipScene(w, h, pal, false);
       else if (activeTab === "atom") renderAtomScene(w, h, pal);
       else if (activeTab === "web") renderWebScene(w, h, pal, false);
+      else if (activeTab === "network") renderNetworkScene(w, h, pal);
       else renderMajoronScene(w, h, pal, false);
     }
 
+    let netGlideTarget = null;
     let lastTs = performance.now();
     function tick(ts) {
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
       clock += dt;
-      if (playing) {
-        stepClock += dt;
+      if (playing || netGlideTarget !== null) {
+        if (playing) stepClock += dt;
         // Advance every active (2j+1)D SU(2) Schrodinger state vector via exact RK4!
         for (const k in SIM_REGISTRY) SIM_REGISTRY[k].step(dt * 1.15);
       }
 
-      if (playing) {
+      if (activeTab === "network" && netGlideTarget !== null) {
+        const diff = netGlideTarget - pVal;
+        const maxStep = dt * 0.082; // smooth ~0.55s docking glide per cell!
+        if (Math.abs(diff) <= maxStep) {
+          pVal = netGlideTarget;
+          netGlideTarget = null;
+        } else {
+          pVal += Math.sign(diff) * maxStep;
+        }
+        primarySlider.value = Math.round(pVal * 1000);
+      } else if (playing) {
         const isFlipMotion = activeTab === "flip" || (activeTab === "intro" && introStep === 3);
         const isWebMotion = activeTab === "web" || (activeTab === "intro" && introStep === 2);
+        const isNetMotion = activeTab === "network";
         const isMajMotion = activeTab === "majoron" || (activeTab === "intro" && introStep === 4);
 
         if (isFlipMotion) {
@@ -2265,6 +2661,24 @@
         } else if (isWebMotion) {
           // Breathe smoothly between 28% and 92% separation so entanglement flux bridges ALWAYS have room to breathe!
           pVal = 0.60 - 0.32 * Math.cos(stepClock * 0.62);
+          primarySlider.value = Math.round(pVal * 1000);
+        } else if (isNetMotion) {
+          // Grow step by step across 1 -> 23 pyramids (~1.1s per new entangled cell), hold 3.5s at full 4-layer crystal!
+          const maxSteps = NET_GRAPH.nodes.length - 1;
+          const holdEnd = 3.6;
+          const stepDur = 1.08;
+          const totalDur = maxSteps * stepDur + holdEnd;
+          const tCyc = stepClock % totalDur;
+          if (tCyc >= maxSteps * stepDur) {
+            pVal = 1.0;
+          } else {
+            const raw = tCyc / stepDur;
+            const kStep = Math.floor(raw);
+            const frac = raw - kStep;
+            // Smooth glide for first 70% of each beat, brief lock pause for last 30% so each new cell registers!
+            const eased = kStep + smoothstep(0.0, 0.72, frac);
+            pVal = Math.min(1.0, eased / maxSteps);
+          }
           primarySlider.value = Math.round(pVal * 1000);
         } else if (isMajMotion) {
           pVal = (pVal + dt * 0.095) % 1.0;
@@ -2297,8 +2711,27 @@
       playBtn.textContent = playing ? "Pause" : "Play";
       introPlayBtn.textContent = playing ? "Pause Motion" : "Resume Motion";
     };
-    playBtn.addEventListener("click", togglePlay);
+    playBtn.addEventListener("click", () => {
+      netGlideTarget = null;
+      togglePlay();
+    });
     introPlayBtn.addEventListener("click", togglePlay);
+    netStepBtn.addEventListener("click", () => {
+      playing = false; playBtn.textContent = "Play";
+      const maxSteps = NET_GRAPH.nodes.length - 1;
+      const curBase = netGlideTarget !== null ? netGlideTarget * maxSteps : pVal * maxSteps;
+      const nextStep = Math.min(maxSteps, Math.floor(curBase + 1e-4) + 1);
+      netGlideTarget = nextStep / maxSteps;
+    });
+    netResetBtn.addEventListener("click", () => {
+      playing = false; playBtn.textContent = "Play";
+      netGlideTarget = null;
+      pVal = 0.0;
+      stepClock = 0.0;
+      primarySlider.value = 0;
+      draw();
+    });
+    chkNetCut.addEventListener("change", () => draw());
     resetCamBtn.addEventListener("click", () => { yaw = 0.56; pitch = 0.34; zoom = 1.0; });
     themeBtn.addEventListener("click", () => {
       document.body.classList.toggle("light");
@@ -2306,6 +2739,7 @@
     });
     primarySlider.addEventListener("input", () => {
       playing = false; playBtn.textContent = "Play";
+      netGlideTarget = null;
       pVal = Number(primarySlider.value) / 1000;
     });
     secondarySlider.addEventListener("input", () => { sVal = Number(secondarySlider.value) / 100; });
