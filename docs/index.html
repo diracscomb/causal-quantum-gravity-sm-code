@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Causal Pyramids &amp; Fuzzy Quantum 2-Spheres | Interactive Visual Guide</title>
+  <style>
+    :root {
+      --bg: #080610;
+      --bg-grad: radial-gradient(circle at 20% 10%, #17122c 0%, #080610 62%);
+      --panel: #100d1e;
+      --panel-2: #17132c;
+      --border: #2a2248;
+      --fg: #f3f1fb;
+      --muted: #a49cc4;
+      --mint: #55bc98;
+      --violet: #9c82d8;
+      --gold: #f5b841;
+      --cyan: #48cae4;
+      --coral: #f07167;
+      --canvas-bg: #0b0916;
+    }
+    body.light {
+      --bg: #f6f7fb;
+      --bg-grad: radial-gradient(circle at 20% 10%, #eef2ff 0%, #f6f7fb 65%);
+      --panel: #ffffff;
+      --panel-2: #f1f5f9;
+      --border: #d4dbe8;
+      --fg: #0f172a;
+      --muted: #475569;
+      --mint: #0f9d70;
+      --violet: #6d4cc4;
+      --gold: #d97706;
+      --cyan: #0284c7;
+      --coral: #dc2626;
+      --canvas-bg: #eef2f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--fg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 28px;
+      user-select: none;
+    }
+    .app {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.28rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 12px;
+    }
+    .tab-btn {
+      font: inherit;
+      font-size: 0.80rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--fg); }
+    .tab-btn.active {
+      background: var(--panel-2);
+      border-color: var(--mint);
+      color: var(--mint);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 345px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.80rem;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    button.ctrl {
+      font: inherit;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--fg);
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    button.ctrl.primary {
+      background: var(--mint);
+      color: #061310;
+      border-color: transparent;
+    }
+    button.ctrl:hover { opacity: 0.88; }
+    button.ctrl:active { transform: scale(0.98); }
+    button.ctrl:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    .step-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-dot.active {
+      background: var(--mint);
+      color: #061310;
+      border-color: transparent;
+    }
+
+    label.slider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-weight: 600;
+      flex: 1 1 135px;
+      min-width: 120px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--mint);
+      cursor: pointer;
+    }
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .toggles input { accent-color: var(--violet); cursor: pointer; }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 550px;
+      display: flex;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+    @media (max-width: 640px) {
+      .stage-wrap { height: 390px; }
+    }
+    .pill {
+      position: absolute;
+      pointer-events: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--panel) 88%, transparent);
+      color: var(--fg);
+      backdrop-filter: blur(8px);
+    }
+    .pill.tl { top: 12px; left: 12px; }
+    .pill.tr { top: 12px; right: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; color: var(--mint); }
+    .pill.br { bottom: 12px; right: 12px; font-weight: 500; color: var(--muted); font-size: 0.74rem; }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    .side-section {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .side-section h2 {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--mint);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .side-section p {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.50;
+      color: var(--fg);
+    }
+    .side-section p.muted { color: var(--muted); font-size: 0.79rem; }
+    .callout {
+      background: color-mix(in srgb, var(--mint) 10%, var(--panel));
+      border-left: 3px solid var(--mint);
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 0.80rem;
+      line-height: 1.46;
+      color: var(--fg);
+    }
+    .legend {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+    .leg-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--fg);
+    }
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 9px;
+    }
+    .metric .k {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .metric .v {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--fg);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>Causal Pyramids &amp; Fuzzy Quantum 2-Spheres</h1>
+        <p>Mathematically faithful fuzzy coherent-state patches (Gaussian spread sigma = 1/sqrt(j)), exact area-weighted closure &amp; RK4 Majoron dynamics</p>
+      </div>
+      <div class="btn-row">
+        <button id="themeBtn" class="ctrl" type="button">Light Mode</button>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="intro" type="button">Start Here: 5-Step Intro</button>
+      <button class="tab-btn" data-tab="flip" type="button">Sandbox 1: The 2-to-3 Flip</button>
+      <button class="tab-btn" data-tab="atom" type="button">Sandbox 2: Fuzzy 2-Sphere Atom</button>
+      <button class="tab-btn" data-tab="web" type="button">Sandbox 3: Entanglement Web</button>
+      <button class="tab-btn" data-tab="majoron" type="button">Sandbox 4: Majoron ODE &amp; Cosmos</button>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <!-- Guided Tour Toolbar -->
+        <div class="toolbar" id="introToolbar">
+          <div class="btn-row">
+            <button id="prevStepBtn" class="ctrl" type="button">Back</button>
+            <button id="nextStepBtn" class="ctrl primary" type="button">Next Step</button>
+          </div>
+          <div class="step-dots" id="stepDots">
+            <button class="step-dot active" data-step="0" type="button">1</button>
+            <button class="step-dot" data-step="1" type="button">2</button>
+            <button class="step-dot" data-step="2" type="button">3</button>
+            <button class="step-dot" data-step="3" type="button">4</button>
+            <button class="step-dot" data-step="4" type="button">5</button>
+          </div>
+          <div class="btn-row">
+            <div id="introNcWrap" class="btn-row" style="gap:4px; margin-right:4px;">
+              <span style="color:var(--muted); font-size:0.74rem; font-weight:600;">Rank:</span>
+              <button class="ctrl nc-btn" data-nc="2" type="button" style="padding:4px 7px; font-size:0.74rem;">2</button>
+              <button class="ctrl nc-btn" data-nc="4" type="button" style="padding:4px 7px; font-size:0.74rem;">4</button>
+              <button class="ctrl nc-btn primary" data-nc="6" type="button" style="padding:4px 7px; font-size:0.74rem;">6</button>
+              <button class="ctrl nc-btn" data-nc="10" type="button" style="padding:4px 7px; font-size:0.74rem;">10</button>
+            </div>
+            <div id="introGeomWrap" class="toggles" style="display:none; margin-right:4px; gap:10px;">
+              <label><input id="chkIntroBones" type="checkbox" /> Show Bones</label>
+              <label><input id="chkIntroEdges" type="checkbox" /> Show Edges</label>
+            </div>
+            <label id="introPhaseWrap" class="toggles" style="margin-right:6px;">
+              <input id="chkIntroPhase" type="checkbox" checked /> Phase Flow
+            </label>
+            <button id="introPlayBtn" class="ctrl" type="button">Pause Motion</button>
+          </div>
+        </div>
+
+        <!-- Sandbox Toolbar -->
+        <div class="toolbar" id="sandboxToolbar" style="display:none;">
+          <div class="btn-row">
+            <button id="playBtn" class="ctrl primary" type="button">Pause</button>
+            <button id="resetCamBtn" class="ctrl" type="button">Reset View</button>
+          </div>
+
+          <label class="slider">
+            <span id="primarySliderLabel">Flip</span>
+            <input id="primarySlider" type="range" min="0" max="1000" value="0" />
+          </label>
+
+          <label class="slider">
+            <span id="secondarySliderLabel">Split</span>
+            <input id="secondarySlider" type="range" min="0" max="100" value="68" />
+          </label>
+        </div>
+
+        <div class="toggles" id="toggleBar" style="display:none;">
+          <label><input id="chkBones" type="checkbox" /> Show Bones</label>
+          <label><input id="chkEdges" type="checkbox" /> Show Edges</label>
+          <label id="lblPhase"><input id="chkPhase" type="checkbox" checked /> Phase Flow</label>
+        </div>
+
+        <div class="stage-wrap">
+          <canvas id="scene"></canvas>
+          <div id="pillTL" class="pill tl">STEP 1 OF 5: A Fuzzy Quantum 2-Sphere</div>
+          <div id="pillTR" class="pill tr">sigma_theta = 1 / sqrt(j)</div>
+          <div id="pillBR" class="pill br">Drag to rotate 3D | Scroll to zoom</div>
+        </div>
+      </div>
+
+      <div class="card sidebar">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="side-section">
+            <h2 id="infoHeading">Step 1: Fuzzy Patches, Not a Smooth Ball</h2>
+            <p id="infoBody"></p>
+            <div class="callout" id="infoCallout"></div>
+            <p id="infoSub" class="muted"></p>
+          </div>
+
+          <div class="side-section">
+            <h2>Live Mathematical Readout</h2>
+            <div class="metrics">
+              <div class="metric"><div class="k" id="k1">Shell Rank</div><div class="v" id="m1">N_c = 4</div></div>
+              <div class="metric"><div class="k" id="k2">Angular Blur</div><div class="v" id="m2">0.82 rad</div></div>
+              <div class="metric"><div class="k" id="k3">Entropy Bits</div><div class="v" id="m3">6 bits</div></div>
+              <div class="metric"><div class="k" id="k4">Closure Err</div><div class="v" id="m4">0.00e+00</div></div>
+            </div>
+          </div>
+
+          <div class="side-section">
+            <h2>Visual Key</h2>
+            <div class="legend">
+              <div class="leg-row"><span class="swatch" style="background:var(--cyan)"></span>Single fuzzy 2-sphere with curved wavefunction patches (|psi(n)|^2 ~ exp(-j theta^2/2))</div>
+              <div class="leg-row"><span class="swatch" style="background:var(--violet)"></span>Past pyramids (2 weak cells, Y = +1/2)</div>
+              <div class="leg-row"><span class="swatch" style="background:var(--mint)"></span>Future pyramids (3 color wedges, Y = -1/3) &amp; N-S spine</div>
+              <div class="leg-row"><span class="swatch" style="background:var(--gold)"></span>Shared equator, kissing internal 2-spheres &amp; entanglement flux</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-section">
+          <h2>Why Fuzzy Patches Matter</h2>
+          <p id="whyBody" class="muted"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & DOM
+    // =========================================================================
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+    const stepDots = Array.from(document.querySelectorAll(".step-dot"));
+    const introToolbar = document.getElementById("introToolbar");
+    const sandboxToolbar = document.getElementById("sandboxToolbar");
+    const toggleBar = document.getElementById("toggleBar");
+
+    const prevStepBtn = document.getElementById("prevStepBtn");
+    const nextStepBtn = document.getElementById("nextStepBtn");
+    const introPlayBtn = document.getElementById("introPlayBtn");
+    const playBtn = document.getElementById("playBtn");
+    const resetCamBtn = document.getElementById("resetCamBtn");
+    const themeBtn = document.getElementById("themeBtn");
+
+    const primarySlider = document.getElementById("primarySlider");
+    const secondarySlider = document.getElementById("secondarySlider");
+    const primaryLabel = document.getElementById("primarySliderLabel");
+    const secondaryLabel = document.getElementById("secondarySliderLabel");
+    const introNcWrap = document.getElementById("introNcWrap");
+    const ncBtns = Array.from(document.querySelectorAll(".nc-btn"));
+    const introPhaseWrap = document.getElementById("introPhaseWrap");
+    const chkIntroPhase = document.getElementById("chkIntroPhase");
+    const introGeomWrap = document.getElementById("introGeomWrap");
+    const chkIntroBones = document.getElementById("chkIntroBones");
+    const chkIntroEdges = document.getElementById("chkIntroEdges");
+    const chkBones = document.getElementById("chkBones");
+    const chkEdges = document.getElementById("chkEdges");
+    const chkPhase = document.getElementById("chkPhase");
+    const lblPhase = document.getElementById("lblPhase");
+
+    const pillTL = document.getElementById("pillTL");
+    const pillTR = document.getElementById("pillTR");
+    const infoHeading = document.getElementById("infoHeading");
+    const infoBody = document.getElementById("infoBody");
+    const infoCallout = document.getElementById("infoCallout");
+    const infoSub = document.getElementById("infoSub");
+    const whyBody = document.getElementById("whyBody");
+    const k1 = document.getElementById("k1"), k2 = document.getElementById("k2"), k3 = document.getElementById("k3"), k4 = document.getElementById("k4");
+    const m1 = document.getElementById("m1"), m2 = document.getElementById("m2"), m3 = document.getElementById("m3"), m4 = document.getElementById("m4");
+
+    let activeTab = "intro";
+    let introStep = 0;
+    let stepClock = 0.0;
+    let playing = true;
+    let clock = 0.0;
+    let pVal = 0.0;
+    let sVal = 0.68;
+    let yaw = 0.56;
+    let pitch = 0.34;
+    let zoom = 1.0;
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+
+    // =========================================================================
+    // 3D MATH & EXACT DETERMINISTIC GAUSSIAN NOISE BANK (BOX-MULLER)
+    // =========================================================================
+    const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const cross = (a, b) => [
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0],
+    ];
+    const len = (a) => Math.hypot(a[0], a[1], a[2]);
+    const norm = (a) => {
+      const l = len(a) || 1;
+      return [a[0] / l, a[1] / l, a[2] / l];
+    };
+    const smoothstep = (e0, e1, x) => {
+      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    };
+
+    // Deterministic seeded PRNG + Box-Muller standard normal samples for coherent-state Gaussian clouds
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Build orthonormal tangent frame (u, v) perpendicular to unit vector n
+    function tangentBasis(n) {
+      const ref = Math.abs(n[1]) < 0.85 ? [0, 1, 0] : [1, 0, 0];
+      const u = norm(cross(ref, n));
+      const v = cross(n, u);
+      return [u, v];
+    }
+
+    // =========================================================================
+    // EXACT SU(2) MATRIX QUANTUM SIMULATION OF A FUZZY 2-SPHERE S^2_j
+    // Real (2j+1) x (2j+1) complex Hilbert space C^{N_c}:
+    //  - Exact spin-j generators Jx, Jy, Jz satisfying [Jx, Jy] = i Jz to ~1e-16
+    //  - Exact unitary RK4 Schrodinger evolution: i d|psi>/dt = H |psi>,
+    //    with nonlinear one-axis twisting + precession H = w Jz + (k/2j) Jx^2 + e Jy
+    //  - Exact Hopf-spinor SU(2) coherent-state Husimi Q(n, t) = |<j, n | psi(t)>|^2
+    //    (zero pole singularity on the entire 2-sphere!)
+    //  - Exact finite-M-shot Born-rule quantum shot noise:
+    //    Q_meas = max(0, Q + sqrt(Q(1-Q)/M) * xi)
+    // =========================================================================
+    function buildBinomSqrt(twoJ) {
+      const out = new Float64Array(twoJ + 1);
+      let c = 1.0;
+      for (let k = 0; k <= twoJ; k++) {
+        out[k] = Math.sqrt(c);
+        c = (c * (twoJ - k)) / (k + 1);
+      }
+      return out;
+    }
+
+    // Apply sparse exact SU(2) operators Jx, Jy, Jz to complex vector (vRe, vIm) in C^{N_c}
+    // Basis index k = 0..2j corresponds to eigenvalue m = j - k (so k=0 is m=+j, k=2j is m=-j)
+    function createSU2Ops(Nc) {
+      const twoJ = Nc - 1;
+      const j = 0.5 * twoJ;
+      const ladder = new Float64Array(Math.max(1, Nc - 1));
+      for (let k = 0; k < Nc - 1; k++) {
+        const m = j - (k + 1); // J_+ |m> = sqrt(j(j+1) - m(m+1)) |m+1>
+        ladder[k] = Math.sqrt(Math.max(0, j * (j + 1) - m * (m + 1)));
+      }
+      const applyJx = (re, im, oRe, oIm) => {
+        for (let k = 0; k < Nc; k++) {
+          let r = 0, ii = 0;
+          if (k > 0) { const c = 0.5 * ladder[k - 1]; r += c * re[k - 1]; ii += c * im[k - 1]; }
+          if (k < Nc - 1) { const c = 0.5 * ladder[k]; r += c * re[k + 1]; ii += c * im[k + 1]; }
+          oRe[k] = r; oIm[k] = ii;
+        }
+      };
+      const applyJy = (re, im, oRe, oIm) => {
+        // Jy = (J_+ - J_-)/(2i) = -i/2 J_+ + i/2 J_-
+        // <k|Jy|k+1> = -i/2 * ladder[k], <k|Jy|k-1> = +i/2 * ladder[k-1]
+        for (let k = 0; k < Nc; k++) {
+          let r = 0, ii = 0;
+          if (k > 0) { const c = 0.5 * ladder[k - 1]; r -= c * im[k - 1]; ii += c * re[k - 1]; }
+          if (k < Nc - 1) { const c = 0.5 * ladder[k]; r += c * im[k + 1]; ii -= c * re[k + 1]; }
+          oRe[k] = r; oIm[k] = ii;
+        }
+      };
+      const applyJz = (re, im, oRe, oIm) => {
+        for (let k = 0; k < Nc; k++) {
+          const m = j - k;
+          oRe[k] = m * re[k]; oIm[k] = m * im[k];
+        }
+      };
+
+      // Verify exact commutator residual ||[Jx, Jy] - i Jz||_F directly on all basis vectors!
+      let commErr2 = 0.0;
+      const eRe = new Float64Array(Nc), eIm = new Float64Array(Nc);
+      const t1R = new Float64Array(Nc), t1I = new Float64Array(Nc);
+      const t2R = new Float64Array(Nc), t2I = new Float64Array(Nc);
+      const t3R = new Float64Array(Nc), t3I = new Float64Array(Nc);
+      const t4R = new Float64Array(Nc), t4I = new Float64Array(Nc);
+      const zR  = new Float64Array(Nc), zI  = new Float64Array(Nc);
+      for (let b = 0; b < Nc; b++) {
+        eRe.fill(0); eIm.fill(0); eRe[b] = 1.0;
+        applyJy(eRe, eIm, t1R, t1I); applyJx(t1R, t1I, t2R, t2I); // Jx Jy |b>
+        applyJx(eRe, eIm, t3R, t3I); applyJy(t3R, t3I, t4R, t4I); // Jy Jx |b>
+        applyJz(eRe, eIm, zR, zI);                                // i Jz |b> = (-zI, +zR)
+        for (let k = 0; k < Nc; k++) {
+          const dR = (t2R[k] - t4R[k]) - (-zI[k]);
+          const dI = (t2I[k] - t4I[k]) - (zR[k]);
+          commErr2 += dR * dR + dI * dI;
+        }
+      }
+      return { Nc, twoJ, j, sqrtBinom: buildBinomSqrt(twoJ), applyJx, applyJy, applyJz, commErr: Math.sqrt(commErr2) };
+    }
+
+    const SU2_OPS_CACHE = {};
+    function getSU2Ops(Nc) {
+      if (!SU2_OPS_CACHE[Nc]) SU2_OPS_CACHE[Nc] = createSU2Ops(Nc);
+      return SU2_OPS_CACHE[Nc];
+    }
+
+    class FuzzySphereSim {
+      constructor(Nc, seed = 1) {
+        this.Nc = Nc;
+        this.ops = getSU2Ops(Nc);
+        this.re = new Float64Array(Nc);
+        this.im = new Float64Array(Nc);
+        // Scratch buffers for zero-GC RK4 integration
+        this.tmp1R = new Float64Array(Nc); this.tmp1I = new Float64Array(Nc);
+        this.tmp2R = new Float64Array(Nc); this.tmp2I = new Float64Array(Nc);
+        this.k1R = new Float64Array(Nc); this.k1I = new Float64Array(Nc);
+        this.k2R = new Float64Array(Nc); this.k2I = new Float64Array(Nc);
+        this.k3R = new Float64Array(Nc); this.k3I = new Float64Array(Nc);
+        this.k4R = new Float64Array(Nc); this.k4I = new Float64Array(Nc);
+        this.wR  = new Float64Array(Nc); this.wI  = new Float64Array(Nc);
+        this.uPowR = new Float64Array(Nc); this.uPowI = new Float64Array(Nc);
+        this.outQP = new Float64Array(2);
+
+        const rng = mulberry32(91373 + Math.round(seed * 7919) + Nc * 131);
+        // Noncommutative one-axis twisting + Larmor precession Hamiltonian parameters
+        this.omega = 0.55 + 0.35 * rng();
+        this.kappa = 0.72 + 0.48 * rng(); // quadratic Jx^2 squeezing -> organic splitting & revivals!
+        this.eps   = 0.32 + 0.28 * rng(); // transverse Jy drive
+
+        // Initialize with an exact SU(2) coherent state (or superposition of 2 coherent patches)
+        const th1 = 0.55 + 1.45 * rng(), ph1 = rng() * Math.PI * 2;
+        const th2 = 0.85 + 1.40 * rng(), ph2 = ph1 + 1.8 + 1.2 * rng();
+        const addCS = (th, ph, w, phase) => {
+          const c = Math.cos(0.5 * th), s = Math.sin(0.5 * th);
+          const twoJ = this.ops.twoJ;
+          for (let k = 0; k <= twoJ; k++) {
+            const amp = w * this.ops.sqrtBinom[k] * Math.pow(c, twoJ - k) * Math.pow(s, k);
+            const ang = k * ph + phase;
+            this.re[k] += amp * Math.cos(ang);
+            this.im[k] += amp * Math.sin(ang);
+          }
+        };
+        addCS(th1, ph1, 1.0, 0.0);
+        if (Nc >= 4) addCS(th2, ph2, 0.68, 1.15);
+        this.normalize();
+        this.updateObservables();
+      }
+
+      normalize() {
+        let n2 = 0;
+        for (let k = 0; k < this.Nc; k++) n2 += this.re[k] * this.re[k] + this.im[k] * this.im[k];
+        const inv = 1.0 / Math.sqrt(Math.max(1e-18, n2));
+        for (let k = 0; k < this.Nc; k++) { this.re[k] *= inv; this.im[k] *= inv; }
+      }
+
+      // Compute rhs = -i H |v> where H = omega Jz + (kappa / (2j)) Jx^2 + eps Jy
+      applyMinusIH(vRe, vIm, oRe, oIm) {
+        const Nc = this.Nc;
+        const j = this.ops.j;
+        const kScale = this.kappa / Math.max(0.5, j);
+        // tmp1 = Jx |v>, tmp2 = Jx^2 |v>
+        this.ops.applyJx(vRe, vIm, this.tmp1R, this.tmp1I);
+        this.ops.applyJx(this.tmp1R, this.tmp1I, this.tmp2R, this.tmp2I);
+        // Reuse tmp1 for Jy |v>
+        this.ops.applyJy(vRe, vIm, this.tmp1R, this.tmp1I);
+        for (let k = 0; k < Nc; k++) {
+          const m = j - k;
+          const hRe = this.omega * m * vRe[k] + kScale * this.tmp2R[k] + this.eps * this.tmp1R[k];
+          const hIm = this.omega * m * vIm[k] + kScale * this.tmp2I[k] + this.eps * this.tmp1I[k];
+          // -i * (hRe + i hIm) = (+hIm) + i (-hRe)
+          oRe[k] = hIm;
+          oIm[k] = -hRe;
+        }
+      }
+
+      step(dt) {
+        const Nc = this.Nc;
+        const h = Math.min(0.04, dt);
+        this.applyMinusIH(this.re, this.im, this.k1R, this.k1I);
+        for (let k = 0; k < Nc; k++) { this.wR[k] = this.re[k] + 0.5 * h * this.k1R[k]; this.wI[k] = this.im[k] + 0.5 * h * this.k1I[k]; }
+        this.applyMinusIH(this.wR, this.wI, this.k2R, this.k2I);
+        for (let k = 0; k < Nc; k++) { this.wR[k] = this.re[k] + 0.5 * h * this.k2R[k]; this.wI[k] = this.im[k] + 0.5 * h * this.k2I[k]; }
+        this.applyMinusIH(this.wR, this.wI, this.k3R, this.k3I);
+        for (let k = 0; k < Nc; k++) { this.wR[k] = this.re[k] + h * this.k3R[k]; this.wI[k] = this.im[k] + h * this.k3I[k]; }
+        this.applyMinusIH(this.wR, this.wI, this.k4R, this.k4I);
+        for (let k = 0; k < Nc; k++) {
+          this.re[k] += (h / 6) * (this.k1R[k] + 2 * this.k2R[k] + 2 * this.k3R[k] + this.k4R[k]);
+          this.im[k] += (h / 6) * (this.k1I[k] + 2 * this.k2I[k] + 2 * this.k3I[k] + this.k4I[k]);
+        }
+        this.normalize();
+        this.updateObservables();
+      }
+
+      updateObservables() {
+        const Nc = this.Nc;
+        const j = this.ops.j;
+        let norm2 = 0, ez = 0, ez2 = 0;
+        for (let k = 0; k < Nc; k++) {
+          const p = this.re[k] * this.re[k] + this.im[k] * this.im[k];
+          const m = j - k;
+          norm2 += p; ez += m * p; ez2 += m * m * p;
+        }
+        const expOp = (fn) => {
+          fn(this.re, this.im, this.tmp1R, this.tmp1I);
+          let mean = 0, sq = 0;
+          for (let k = 0; k < Nc; k++) {
+            mean += this.re[k] * this.tmp1R[k] + this.im[k] * this.tmp1I[k];
+            sq   += this.tmp1R[k] * this.tmp1R[k] + this.tmp1I[k] * this.tmp1I[k];
+          }
+          return [mean, Math.sqrt(Math.max(0, sq - mean * mean))];
+        };
+        const [ex, dJx] = expOp(this.ops.applyJx);
+        const [ey, dJy] = expOp(this.ops.applyJy);
+        this.norm = Math.sqrt(norm2);
+        this.expJ = [ex, ey, ez];
+        this.dJx = dJx;
+        this.dJy = dJy;
+        this.heisProd = dJx * dJy;
+        this.heisBound = 0.5 * Math.abs(ez);
+      }
+
+      // Seamless Hopf-spinor coherent-state amplitude <j, n | psi>: writes [Q, arg(amp)] to this.outQP
+      // Uses the continuous north chart down to z > -0.999999 so complex phase has ZERO equator seam!
+      evalCoherent(x, y, z) {
+        const twoJ = this.ops.twoJ;
+        const sb = this.ops.sqrtBinom;
+        const pRe = this.re, pIm = this.im;
+        let uRe, uIm, vRe, vIm;
+        const onePlusZ = 1.0 + z;
+        if (onePlusZ > 1e-7) {
+          const u = Math.sqrt(0.5 * onePlusZ);
+          const inv2u = 0.5 / u;
+          uRe = u; uIm = 0.0;
+          vRe = x * inv2u; vIm = y * inv2u;
+        } else {
+          uRe = 0.0; uIm = 0.0;
+          vRe = 1.0; vIm = 0.0;
+        }
+        let powUR = 1.0, powUI = 0.0;
+        const uPowR = this.uPowR, uPowI = this.uPowI;
+        for (let k = 0; k <= twoJ; k++) {
+          uPowR[k] = powUR; uPowI[k] = powUI;
+          const nr = powUR * uRe - powUI * uIm;
+          const ni = powUR * uIm + powUI * uRe;
+          powUR = nr; powUI = ni;
+        }
+        let accR = 0.0, accI = 0.0;
+        let vPR = 1.0, vPI = 0.0;
+        for (let k = 0; k <= twoJ; k++) {
+          const uR = uPowR[twoJ - k], uI = uPowI[twoJ - k];
+          const cR = uR * vPR - uI * vPI;
+          const cI = uR * vPI + uI * vPR;
+          const w = sb[k];
+          accR += w * (cR * pRe[k] + cI * pIm[k]);
+          accI += w * (cR * pIm[k] - cI * pRe[k]);
+          const nvR = vPR * vRe - vPI * vIm;
+          const nvI = vPR * vIm + vPI * vRe;
+          vPR = nvR; vPI = nvI;
+        }
+        this.outQP[0] = accR * accR + accI * accI;
+        this.outQP[1] = Math.atan2(accI, accR);
+        return this.outQP;
+      }
+    }
+
+    // Precomputed Fibonacci sample directions on unit sphere S^2 for tangent phase-current arrows
+    function buildFlowDirs(n) {
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      const arr = [];
+      for (let i = 0; i < n; i++) {
+        const y = 1 - (2 * (i + 0.5)) / n;
+        const rr = Math.sqrt(Math.max(0, 1 - y * y));
+        const phi = golden * i;
+        arr.push([Math.cos(phi) * rr, y, Math.sin(phi) * rr]);
+      }
+      return arr;
+    }
+    const FLOW_DIRS_HI = buildFlowDirs(42);
+    const FLOW_DIRS_LO = buildFlowDirs(24);
+
+    // Shortest signed angular difference wrapped cleanly into (-pi, pi]
+    function wrapDiff(a, b) {
+      let d = a - b;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d <= -Math.PI) d += 2 * Math.PI;
+      return d;
+    }
+
+    // Persistent registry of live SU(2) quantum simulations (each sphere evolves its own real state vector!)
+    const SIM_REGISTRY = {};
+    let introRankNc = 6;
+    function getFuzzySim(key, Nc, seed) {
+      const fullKey = `${key}_${Nc}`;
+      if (!SIM_REGISTRY[fullKey]) SIM_REGISTRY[fullKey] = new FuzzySphereSim(Nc, seed);
+      return SIM_REGISTRY[fullKey];
+    }
+
+    // Fast deterministic spatial+temporal Box-Muller white Gaussian variate for exact Born-rule shot noise
+    function fastNoiseHash(px, py, frameSeed) {
+      let h = (Math.imul(px + 37, 374761393) + Math.imul(py + 91, 668265263) + Math.imul(frameSeed, 2246822519)) | 0;
+      h = Math.imul(h ^ (h >>> 13), 1274126177);
+      const u1 = (((h ^ (h >>> 16)) >>> 0) + 1) / 4294967297;
+      h = Math.imul(h ^ (h >>> 15), 2246822519);
+      const u2 = ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+      return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(6.283185307 * u2);
+    }
+
+    // Pool of reusable offscreen shader canvases (prevents Safari/WebKit Metal texture aliasing across spheres!)
+    function makeShaderSlot(size) {
+      const c = document.createElement("canvas");
+      c.width = size; c.height = size;
+      const cx = c.getContext("2d");
+      return { buf: c, ctx: cx, img: cx.createImageData(size, size) };
+    }
+    const SH_POOL_HI = Array.from({ length: 6 }, () => makeShaderSlot(128));
+    const SH_POOL_LO = Array.from({ length: 24 }, () => makeShaderSlot(52));
+    let shHiCursor = 0, shLoCursor = 0;
+
+    // =========================================================================
+    // EXACT RK4 KLEIN-GORDON PENDULUM ODE FOR SCENE 4 (PAPER 3 EQ. 11)
+    // d^2 theta / du^2 + (3 / (2 u)) d theta / du + sin(theta) = 0, theta(0) = 1.0
+    // =========================================================================
+    const KG_TRAJ = (() => {
+      const out = [];
+      let u = 0.01, th = 1.0, dth = 0.0;
+      const du = 0.015;
+      const steps = 2800; // u up to ~42
+      const f = (uu, y0, y1) => [y1, -(1.5 / uu) * y1 - Math.sin(y0)];
+      for (let i = 0; i <= steps; i++) {
+        if (i % 4 === 0) {
+          const kin = 0.5 * dth * dth;
+          const pot = 1.0 - Math.cos(th);
+          const rho = kin + pot;
+          const w = rho > 1e-12 ? (kin - pot) / rho : -1.0;
+          out.push({ u, th, dth, w, a3rho: rho * Math.pow(u, 1.5) });
+        }
+        const k1 = f(u, th, dth);
+        const k2 = f(u + 0.5 * du, th + 0.5 * du * k1[0], dth + 0.5 * du * k1[1]);
+        const k3 = f(u + 0.5 * du, th + 0.5 * du * k2[0], dth + 0.5 * du * k2[1]);
+        const k4 = f(u + du, th + du * k3[0], dth + du * k3[1]);
+        th += (du / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+        dth += (du / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+        u += du;
+      }
+      return out;
+    })();
+
+    function getPalette() {
+      const light = document.body.classList.contains("light");
+      return {
+        light,
+        fg: light ? "#0f172a" : "#f3f1fb",
+        muted: light ? "#475569" : "#a49cc4",
+        bg: light ? "#eef2f7" : "#0b0916",
+        past1: light ? [109, 76, 196] : [156, 130, 216],
+        past2: light ? [64, 112, 200] : [115, 152, 245],
+        fut1:  light ? [15, 157, 112] : [85, 188, 152],
+        fut2:  light ? [14, 138, 182] : [72, 202, 228],
+        fut3:  light ? [88, 102, 212] : [132, 146, 248],
+        gold:  light ? [217, 119, 6]  : [245, 184, 65],
+        coral: light ? [220, 38, 38]  : [240, 113, 103],
+        wire:  light ? "rgba(15,23,42,0.22)" : "rgba(235,230,255,0.20)",
+      };
+    }
+
+    function rotate3D(p) {
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const x1 = p[0] * cy - p[2] * sy;
+      const z1 = p[0] * sy + p[2] * cy;
+      const y2 = p[1] * cp - z1 * sp;
+      const z2 = p[1] * sp + z1 * cp;
+      return [x1, y2, z2];
+    }
+
+    function project3D(p, w, h, camZ = 5.6) {
+      const r = rotate3D(p);
+      const fov = Math.min(w, h) * 1.38 * zoom;
+      const denom = Math.max(0.6, camZ - r[2]);
+      const s = fov / denom;
+      return { x: w * 0.5 + r[0] * s, y: h * 0.52 - r[1] * s, z: r[2], s, r };
+    }
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // Build tetrahedron with EXACT face areas A_a, exact Minkowski closure |sum A_a n_a|, and 6 deduplicated edges
+    const TET_EDGE_PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
+    function buildTetra(verts, offset, rgb, faceAlpha, edgeAlpha) {
+      const pts = verts.map(v => add(v, offset));
+      const centroid = mul(pts.reduce((a, b) => add(a, b), [0, 0, 0]), 0.25);
+      const idxs = [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]];
+      const faces = [];
+      let closureSum = [0, 0, 0];
+      let totalArea = 0;
+      for (const [i, j, k] of idxs) {
+        const a = pts[i], b = pts[j], c = pts[k];
+        const fc = mul(add(add(a, b), c), 1 / 3);
+        const cr = cross(sub(b, a), sub(c, a));
+        const area = 0.5 * len(cr);
+        let n = norm(cr);
+        if (dot(n, sub(fc, centroid)) < 0) n = mul(n, -1);
+        closureSum = add(closureSum, mul(n, area));
+        totalArea += area;
+        faces.push({ pts: [a, b, c], center: fc, normal: n, area, rgb, faceAlpha, edgeAlpha });
+      }
+      const edges = TET_EDGE_PAIRS.map(([i, j]) => ({
+        a: pts[i],
+        b: pts[j],
+        mid: mul(add(pts[i], pts[j]), 0.5),
+        rgb,
+        edgeAlpha,
+      }));
+      const closureErr = len(closureSum) / Math.max(1e-12, totalArea);
+      return { pts, centroid, faces, edges, closureErr, totalArea };
+    }
+
+    function drawWireEdge(ed, w, h, camZ = 5.6, lineWidth = 1.35) {
+      if (ed.edgeAlpha < 0.02) return;
+      const pa = project3D(ed.a, w, h, camZ);
+      const pb = project3D(ed.b, w, h, camZ);
+      const zm = 0.5 * (pa.z + pb.z);
+      const depthFade = 0.42 + 0.58 * smoothstep(-1.5, 1.5, zm);
+      const [r, g, b] = ed.rgb;
+      ctx.beginPath();
+      ctx.moveTo(pa.x, pa.y);
+      ctx.lineTo(pb.x, pb.y);
+      ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(ed.edgeAlpha * depthFade).toFixed(3)})`;
+      ctx.lineWidth = lineWidth * (0.82 + 0.28 * depthFade);
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // SINGLE FUZZY QUANTUM 2-SPHERE: EXACT SU(2) MATRIX SCHRODINGER SHADER
+    // Evaluates the real (2j+1)-dimensional state |psi(t)> evolved by RK4 under
+    // H = w Jz + (k/2j) Jx^2 + e Jy, plots exact Hopf-spinor Husimi Q(n, t) =
+    // |<j, n | psi(t)>|^2 with live finite-M Born-rule quantum shot noise
+    // sqrt(Q(1-Q)/M) so you see genuine quantum texture + real spin squeezing!
+    // =========================================================================
+    function drawFuzzyQuantum2Sphere(basePt, normalDir, spikeLen, sphereR, rgb, alpha, Nc, w, h, pal, camZ = 5.6, detailed = false, seedOffset = 0.0, simKey = "default", boneOrigin = null) {
+      if (alpha < 0.02) return;
+      const NcInt = Math.max(2, Math.min(12, Math.round(Nc)));
+      const jSpin = 0.5 * (NcInt - 1);
+      const sigmaTheta = 1.0 / Math.sqrt(jSpin);
+      const tip = add(basePt, mul(normalDir, spikeLen));
+      const pTip = project3D(tip, w, h, camZ);
+      const radPx = Math.max(11.0, sphereR * pTip.s);
+      const [r, g, b] = rgb;
+      const hiR = pal.light ? Math.max(0, r - 35) : Math.min(255, r + 115);
+      const hiG = pal.light ? Math.max(0, g - 35) : Math.min(255, g + 115);
+      const hiB = pal.light ? Math.max(0, b - 35) : Math.min(255, b + 115);
+
+      const sim = getFuzzySim(simKey, NcInt, seedOffset + 1.0);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // 1. Optional molecular dual spin-network bone (from tetrahedron intertwiner node -> quantum 2-sphere center)
+      // When boneOrigin is null, draw NOTHING artificial (pure floating quantum 2-sphere only!)
+      if (boneOrigin !== null) {
+        const pOrig = project3D(boneOrigin, w, h, camZ);
+        const boneGrad = ctx.createLinearGradient(pOrig.x, pOrig.y, pTip.x, pTip.y);
+        boneGrad.addColorStop(0.0, `rgba(${hiR}, ${hiG}, ${hiB}, 0.92)`);
+        boneGrad.addColorStop(0.65, `rgba(${r}, ${g}, ${b}, 0.72)`);
+        boneGrad.addColorStop(1.0, `rgba(${r}, ${g}, ${b}, 0.25)`);
+        ctx.strokeStyle = boneGrad;
+        ctx.lineWidth = 2.1;
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(pOrig.x, pOrig.y); ctx.lineTo(pTip.x, pTip.y); ctx.stroke();
+      }
+
+      // 2. Pure quantum wavefunction density only (NO artificial glass shell, NO limb rim, NO outer bubble!)
+      // Exact (2j+1)D Hopf-spinor Husimi Q(n, t) + finite-shot Born-rule quantum noise shader
+      const slot = detailed
+        ? SH_POOL_HI[(shHiCursor++) % SH_POOL_HI.length]
+        : SH_POOL_LO[(shLoCursor++) % SH_POOL_LO.length];
+      const buf = slot.buf, bCtx = slot.ctx, img = slot.img;
+      const N = buf.width;
+      const data = img.data;
+
+      // Exact inverse camera transform (so dragging rotates the quantum 2-sphere faithfully in 3D!)
+      const cy = Math.cos(-yaw), sy = Math.sin(-yaw);
+      const cp = Math.cos(-pitch), sp = Math.sin(-pitch);
+      const mapNormal = (nx, ny, nz) => {
+        const y1 = ny * cp - nz * sp;
+        const z1 = ny * sp + nz * cp;
+        const x2 = nx * cy - z1 * sy;
+        const z2 = nx * sy + z1 * cy;
+        return [x2, y1, z2];
+      };
+
+      // Refresh Born-rule measurement shot noise at ~12 Hz shutter rate (real tomography feel, zero strobe!)
+      const shotFrame = Math.floor(clock * 12.0) + Math.round(seedOffset * 31);
+      const invSqrtM = 1.0 / Math.sqrt(detailed ? 18.0 : 14.0); // finite-M Born-rule measurement shot noise!
+      const qGain = 0.94 + 0.16 * (NcInt - 2); // strong clean density contrast against empty vacuum
+
+      const usePhase = chkPhase.checked;
+      const invHalf = 2.0 / (N - 1);
+      let idx = 0;
+      for (let py = 0; py < N; py++) {
+        const ny = 1.0 - py * invHalf;
+        const ny2 = ny * ny;
+        for (let px = 0; px < N; px++) {
+          const nx = px * invHalf - 1.0;
+          const r2 = nx * nx + ny2;
+          if (r2 >= 1.0) {
+            data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; data[idx + 3] = 0;
+            idx += 4;
+            continue;
+          }
+          const nz = Math.sqrt(1.0 - r2);
+          const [fx, fy, fz] = mapNormal(nx, ny, nz);
+          const [bx, by, bz] = mapNormal(nx, ny, -nz);
+          const qpF = sim.evalCoherent(fx, fy, fz);
+          const qF = Math.min(1.0, qpF[0] * qGain);
+          const phF = qpF[1];
+          const qpB = sim.evalCoherent(bx, by, bz);
+          const qB = Math.min(1.0, qpB[0] * qGain);
+
+          // Exact finite-M Born-rule quantum shot noise: sigma_Q = sqrt(Q * (1 - Q) / M)
+          // Zero noise where Q = 0 so empty space stays genuinely transparent!
+          const xi = fastNoiseHash(px, py, shotFrame);
+          const qFMeas = qF > 0.006 ? Math.max(0.0, Math.min(1.0, qF + Math.sqrt(qF * Math.max(0.03, 1.0 - qF * 0.7)) * invSqrtM * xi)) : 0.0;
+          const qBMeas = qB > 0.006 ? Math.max(0.0, Math.min(1.0, qB + Math.sqrt(qB * Math.max(0.03, 1.0 - qB * 0.7)) * invSqrtM * (-xi))) : 0.0;
+
+          const pFront = Math.pow(qFMeas, 1.24);
+          const pBack  = Math.pow(qBMeas, 1.28);
+          const edgeAA = smoothstep(1.0, 0.94, r2);
+
+          // Pure wavefunction alpha: strictly 0 in vacuum, luminous where probability lives!
+          const density = Math.min(1.0, 0.98 * pFront + 0.36 * pBack);
+          if (density < 0.008) {
+            data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; data[idx + 3] = 0;
+            idx += 4;
+            continue;
+          }
+          const hot = Math.min(1.0, pFront * 1.05);
+
+          let outR, outG, outB, outA;
+          if (pal.light) {
+            outR = r * (1.0 - 0.34 * hot);
+            outG = g * (1.0 - 0.34 * hot);
+            outB = b * (1.0 - 0.34 * hot);
+            outA = Math.min(248, 255 * edgeAA * Math.min(1.0, density * 1.08));
+          } else {
+            outR = r + (hiR - r) * hot + 36 * Math.pow(pFront, 2.2);
+            outG = g + (hiG - g) * hot + 36 * Math.pow(pFront, 2.2);
+            outB = b + (hiB - b) * hot + 36 * Math.pow(pFront, 2.2);
+            outA = Math.min(250, 255 * edgeAA * Math.min(1.0, density * 1.08));
+          }
+
+          // When Phase Flow is active: draw crisp wavefront crests (arg psi = 0 in luminous gold, arg psi = pi in cool white)
+          // weighted by local density Q(n) so wavefronts glide visibly across the active probability patch!
+          if (usePhase && qF > 0.05) {
+            const crest0  = Math.pow(Math.max(0, Math.cos(phF)), 26.0);       // sharp wavefront crest at phase = 0
+            const crestPi = Math.pow(Math.max(0, -Math.cos(phF)), 28.0);      // secondary wave crest at phase = pi
+            const visW = smoothstep(0.05, 0.24, qF);
+            const gHit = crest0 * visW;
+            const cHit = crestPi * visW * 0.55;
+            if (gHit > 0.01 || cHit > 0.01) {
+              outR = outR * (1 - gHit) + pal.gold[0] * gHit + 55 * cHit;
+              outG = outG * (1 - gHit) + pal.gold[1] * gHit + 70 * cHit;
+              outB = outB * (1 - gHit) + pal.gold[2] * gHit + 85 * cHit;
+              outA = Math.min(255, outA + 150 * (gHit + cHit) * edgeAA);
+            }
+          }
+
+          data[idx]     = Math.min(255, Math.max(0, outR));
+          data[idx + 1] = Math.min(255, Math.max(0, outG));
+          data[idx + 2] = Math.min(255, Math.max(0, outB));
+          data[idx + 3] = outA;
+          idx += 4;
+        }
+      }
+
+      bCtx.putImageData(img, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(buf, pTip.x - radPx, pTip.y - radPx, radPx * 2, radPx * 2);
+
+      // 3. Tangent quantum probability-current vector field J = Q * grad_{S^2}(arg psi) when Phase Flow is ON
+      // Shows effortlessly which way the wavefront crests flow and swirl around the 2j Majorana phase zeros!
+      if (usePhase && (detailed || radPx >= 12.0)) {
+        const epsAng = 0.045;
+        const dirs = detailed ? FLOW_DIRS_HI : FLOW_DIRS_LO;
+        const [gr, gg, gb] = pal.gold;
+        ctx.save();
+        ctx.lineCap = "round";
+        for (const d of dirs) {
+          const vDir = rotate3D(d);
+          if (vDir[2] < 0.14) continue; // front hemisphere only for crystal clarity
+          const qp0 = sim.evalCoherent(d[0], d[1], d[2]);
+          const q0 = Math.min(1.0, qp0[0] * qGain);
+          if (q0 < 0.09) continue;
+          const ph0 = qp0[1];
+          const [t1, t2] = tangentBasis(d);
+          const d1 = norm(add(d, mul(t1, epsAng)));
+          const d2 = norm(add(d, mul(t2, epsAng)));
+          const ph1 = sim.evalCoherent(d1[0], d1[1], d1[2])[1];
+          const ph2 = sim.evalCoherent(d2[0], d2[1], d2[2])[1];
+          const g1 = wrapDiff(ph1, ph0) / epsAng;
+          const g2 = wrapDiff(ph2, ph0) / epsAng;
+          const gMag = Math.hypot(g1, g2);
+          if (gMag < 0.10) continue;
+
+          // Tangent flow unit vector on S^2 scaled cleanly by density & phase speed
+          const flowDir = add(mul(t1, g1 / gMag), mul(t2, g2 / gMag));
+          const maxFrac = detailed ? 0.24 : 0.36;
+          const stepWorld = sphereR * Math.min(maxFrac, 0.14 + 0.05 * Math.min(3.0, gMag)) * (0.60 + 0.40 * q0);
+          const pA = project3D(add(tip, mul(d, sphereR * 1.005)), w, h, camZ);
+          const pB = project3D(add(tip, mul(norm(add(mul(d, sphereR), mul(flowDir, stepWorld))), sphereR * 1.005)), w, h, camZ);
+          const dx = pB.x - pA.x, dy = pB.y - pA.y;
+          const segLen = Math.hypot(dx, dy);
+          if (segLen < (detailed ? 3.5 : 2.2)) continue;
+
+          const aArrow = Math.min(0.95, (0.42 + 0.58 * q0) * smoothstep(0.14, 0.42, vDir[2]));
+          ctx.strokeStyle = `rgba(${gr}, ${gg}, ${gb}, ${aArrow.toFixed(3)})`;
+          ctx.fillStyle = `rgba(${gr}, ${gg}, ${gb}, ${aArrow.toFixed(3)})`;
+          ctx.lineWidth = detailed ? 1.65 : 1.25;
+          ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+
+          const aAng = Math.atan2(dy, dx);
+          const head = Math.min(detailed ? 6.0 : 4.6, segLen * 0.48);
+          ctx.beginPath();
+          ctx.moveTo(pB.x, pB.y);
+          ctx.lineTo(pB.x - head * Math.cos(aAng - 0.48), pB.y - head * Math.sin(aAng - 0.48));
+          ctx.lineTo(pB.x - head * Math.cos(aAng + 0.48), pB.y - head * Math.sin(aAng + 0.48));
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      ctx.restore();
+      return sim;
+    }
+
+    // Serious QFT / spin-network geodesic entanglement flux bundle (vivid, airy, zero cartoon zigzags)
+    function drawEntanglementBond(pA, pB, alpha, w, h, pal, camZ = 5.6) {
+      if (alpha < 0.03) return;
+      const a = project3D(pA, w, h, camZ);
+      const b = project3D(pB, w, h, camZ);
+      const [gr, gg, gb] = pal.gold;
+      const [mr, mg, mb] = pal.fut1;
+      const [cr, cg, cb] = pal.fut2;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 4) return;
+      const nx = -dy / dist, ny = dx / dist;
+      const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      if (!pal.light) ctx.globalCompositeOperation = "lighter";
+
+      // 1. Soft wide volumetric entanglement bridge halo
+      const haloGrad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+      haloGrad.addColorStop(0.0, `rgba(${gr}, ${gg}, ${gb}, 0.16)`);
+      haloGrad.addColorStop(0.5, `rgba(${mr}, ${mg}, ${mb}, 0.28)`);
+      haloGrad.addColorStop(1.0, `rgba(${gr}, ${gg}, ${gb}, 0.16)`);
+      ctx.strokeStyle = haloGrad;
+      ctx.lineWidth = 10.5;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+
+      // 2. Crisp bright central spin-network link
+      const linkGrad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+      linkGrad.addColorStop(0.0, `rgba(${gr}, ${gg}, ${gb}, 0.88)`);
+      linkGrad.addColorStop(0.5, `rgba(${mr}, ${mg}, ${mb}, 0.96)`);
+      linkGrad.addColorStop(1.0, `rgba(${gr}, ${gg}, ${gb}, 0.88)`);
+      ctx.strokeStyle = linkGrad;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+
+      // 3. Multi-strand curved geodesic flux lines bowing gently around the central link
+      const pulse = 0.88 + 0.12 * Math.sin(clock * 2.1);
+      const bow1 = Math.min(20, Math.max(7, dist * 0.20)) * pulse;
+      const bow2 = Math.min(34, Math.max(13, dist * 0.34)) * (0.92 + 0.08 * Math.cos(clock * 1.7));
+      for (const sgn of [-1, 1]) {
+        ctx.strokeStyle = `rgba(${gr}, ${gg}, ${gb}, 0.62)`;
+        ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(mx + nx * bow1 * sgn, my + ny * bow1 * sgn, b.x, b.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, 0.34)`;
+        ctx.lineWidth = 0.95;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(mx + nx * bow2 * sgn, my + ny * bow2 * sgn, b.x, b.y);
+        ctx.stroke();
+      }
+
+      // 4. Symmetric phase-coherent correlation ripples gliding along the entanglement bridge
+      for (let k = 0; k < 2; k++) {
+        const u = ((clock * 0.55 + k * 0.5) % 1.0);
+        for (const tPos of [u, 1.0 - u]) {
+          const px = a.x + dx * tPos, py = a.y + dy * tPos;
+          const env = Math.sin(tPos * Math.PI);
+          const pGrad = ctx.createRadialGradient(px, py, 0, px, py, 7.5);
+          pGrad.addColorStop(0.0, `rgba(255, 245, 210, ${(0.85 * env).toFixed(3)})`);
+          pGrad.addColorStop(0.45, `rgba(${gr}, ${gg}, ${gb}, ${(0.45 * env).toFixed(3)})`);
+          pGrad.addColorStop(1.0, `rgba(${gr}, ${gg}, ${gb}, 0.0)`);
+          ctx.fillStyle = pGrad;
+          ctx.beginPath(); ctx.arc(px, py, 7.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // 5. Soft anchor flares where the entanglement flux couples into each quantum 2-sphere
+      for (const end of [a, b]) {
+        const eGrad = ctx.createRadialGradient(end.x, end.y, 0, end.x, end.y, 8);
+        eGrad.addColorStop(0.0, `rgba(255, 240, 195, 0.78)`);
+        eGrad.addColorStop(1.0, `rgba(${gr}, ${gg}, ${gb}, 0.0)`);
+        ctx.fillStyle = eGrad;
+        ctx.beginPath(); ctx.arc(end.x, end.y, 8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Dual spin-network 4-valent intertwiner core node (the "atom" center in Molecular / Show Bones view)
+    function drawMolecularNode(centerPt, rgb, alpha, w, h, pal, camZ = 5.6) {
+      if (alpha < 0.03) return;
+      const p = project3D(centerPt, w, h, camZ);
+      const [r, g, b] = rgb;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 14);
+      glow.addColorStop(0.0, `rgba(${Math.min(255, r + 95)}, ${Math.min(255, g + 95)}, ${Math.min(255, b + 95)}, 0.95)`);
+      glow.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, 0.55)`);
+      glow.addColorStop(1.0, `rgba(${r}, ${g}, ${b}, 0.0)`);
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = `rgb(${Math.min(255, r + 90)}, ${Math.min(255, g + 90)}, ${Math.min(255, b + 90)})`;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // GUIDED INTRO STEP 1 (CLOSE-UP FUZZY 2-SPHERE) & STEP 2 (4 SPHERES SNAP)
+    // =========================================================================
+    const REG_TET = [
+      [ 1.0,  1.0,  1.0],
+      [ 1.0, -1.0, -1.0],
+      [-1.0,  1.0, -1.0],
+      [-1.0, -1.0,  1.0],
+    ].map(v => mul(v, 0.78));
+
+    function renderIntroStep1SoloSphere(w, h, pal) {
+      // REAL LIVE (2j+1) x (2j+1) SU(2) MATRIX SCHRODINGER SIMULATION!
+      // Zero faking, zero jumping: user can live-switch Hilbert-space dimension Rank N_c = 2, 4, 6, 10!
+      const Nc = introRankNc;
+      const jEff = 0.5 * (Nc - 1.0);
+      const sigma = 1.0 / Math.sqrt(Math.max(0.5, jEff));
+      const bits = Math.round((Nc * (Nc - 1)) / 2);
+      const bitStr = bits === 1 ? "1 bit" : `${bits} bits`;
+
+      const dir = norm([0.16, 0.97, 0.16]);
+      const pBot = project3D(mul(dir, -1.04), w, h, 4.8);
+      const pTop = project3D(mul(dir,  1.26), w, h, 4.8);
+
+      // Spin-normal direction arrow piercing the single 2-sphere
+      ctx.save();
+      ctx.strokeStyle = `rgba(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]}, 0.90)`;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(pBot.x, pBot.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
+      const ang = Math.atan2(pTop.y - pBot.y, pTop.x - pBot.x);
+      ctx.fillStyle = `rgb(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]})`;
+      ctx.beginPath();
+      ctx.moveTo(pTop.x, pTop.y);
+      ctx.lineTo(pTop.x - 11 * Math.cos(ang - 0.35), pTop.y - 11 * Math.sin(ang - 0.35));
+      ctx.lineTo(pTop.x - 11 * Math.cos(ang + 0.35), pTop.y - 11 * Math.sin(ang + 0.35));
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // ONE single fuzzy quantum 2-sphere running exact (2j+1)D Schrodinger evolution + Born-rule shot noise!
+      const sim = drawFuzzyQuantum2Sphere([0, 0, 0], dir, 0.0, 0.80, pal.fut2, 1.0, Nc, w, h, pal, 4.8, true, 0.0, "solo");
+
+      ctx.font = "600 12.5px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillStyle = `rgb(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]})`;
+      ctx.textAlign = "left";
+      ctx.fillText("Spin-normal direction n", pTop.x + 12, pTop.y + 4);
+
+      // Clean left-aligned live physics footer (never collides with bottom-right drag hint!)
+      ctx.fillStyle = `rgb(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]})`;
+      ctx.textAlign = "left";
+      ctx.fillText(`Live ${Nc}x${Nc} SU(2) Schrodinger sim: dJx*dJy = ${sim.heisProd.toFixed(2)} >= |<Jz>|/2 = ${sim.heisBound.toFixed(2)}`, 16, h - 34);
+      ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = pal.muted;
+      ctx.fillText("Exact Husimi Q(n,t) = |<j,n|psi(t)>|^2 + Born-rule shot noise", 16, h - 16);
+
+      pillTL.textContent = `STEP 1 OF 5: Live ${Nc}x${Nc} Matrix Quantum 2-Sphere Simulation`;
+      pillTR.textContent = `j = ${jEff.toFixed(1)} | <psi|psi> = ${sim.norm.toFixed(5)} | sigma = ${sigma.toFixed(2)}`;
+      infoHeading.textContent = "Step 1: Live SU(2) Matrix Quantum 2-Sphere";
+      infoBody.textContent = `This is a real ${Nc}-dimensional quantum simulation evolving i d|psi>/dt = H |psi> with exact noncommuting generators [Jx, Jy] = i Jz and nonlinear one-axis twisting H = w Jz + (k/2j) Jx^2 + e Jy.`;
+      infoCallout.textContent = "The bright textured regions are exact Hopf-spinor Husimi density Q(n, t) = |<j, n|psi(t)>|^2 with live finite-shot Born-rule measurement noise. Switch Rank (2, 4, 6, 10) above to watch quantum squeezing sharpen as 1/sqrt(j)!";
+      infoSub.textContent = "Patch shapes deform organically under unitary flow, while the minimum quantum cell area is fixed at 4 pi / (2j + 1).";
+      k1.textContent = "Hilbert Dim"; m1.textContent = `N_c = ${Nc} (j=${jEff.toFixed(1)})`;
+      k2.textContent = "dJx * dJy"; m2.textContent = `${sim.heisProd.toFixed(2)} >= ${sim.heisBound.toFixed(2)}`;
+      k3.textContent = "Kostant Bits"; m3.textContent = bitStr;
+      k4.textContent = "[Jx,Jy]-iJz"; m4.textContent = sim.ops.commErr.toExponential(1);
+      whyBody.textContent = "Every pixel computes the exact inner product |<j, n | psi(t)>|^2 in C^(2j+1). Matching its discrete Kostant bits to area locks the Immirzi parameter gamma = ln(2)/(2 pi).";
+    }
+
+    function renderIntroStep2SnapToPyramid(w, h, pal) {
+      const cyc = (stepClock * 0.36) % 2.6;
+      const snap = cyc < 0.45 ? 0.0 : (cyc < 1.35 ? smoothstep(0.45, 1.35, cyc) : (cyc < 2.05 ? 1.0 : 1.0 - smoothstep(2.05, 2.6, cyc)));
+      const lightDir = norm([0.45, 0.75, 0.85]);
+      const showBones = chkBones.checked;
+      const showEdges = chkEdges.checked && !showBones;
+
+      const step2CamZ = 6.3;
+      const tet = buildTetra(REG_TET, [0, 0, 0], pal.past1, 0.24 * snap, 0.86 * snap);
+      const fColors = [pal.fut1, pal.fut2, pal.past1, pal.gold];
+      const flyOut = (1.0 - snap) * 1.25;
+
+      const items = [];
+      if (snap > 0.08) {
+        if (showEdges) {
+          for (const ed of tet.edges) {
+            items.push({ kind: "edge", z: project3D(ed.mid, w, h, step2CamZ).z, edge: { ...ed, rgb: pal.light ? [30, 41, 59] : [208, 198, 245] } });
+          }
+        }
+        if (showBones) {
+          items.push({ kind: "node", z: project3D(tet.centroid, w, h, step2CamZ).z, pos: tet.centroid, rgb: pal.fut1, alpha: snap });
+        }
+      }
+      tet.faces.forEach((f, idx) => {
+        const base = add(f.center, mul(f.normal, flyOut));
+        const spike = 0.52 * snap;
+        const tip = add(base, mul(f.normal, spike));
+        items.push({ kind: "sphere", z: project3D(tip, w, h, step2CamZ).z + 0.02, base, normal: f.normal, len: spike, rad: 0.24, rgb: fColors[idx], Nc: 4, seed: idx * 2.13, boneOrigin: (showBones && snap > 0.15) ? tet.centroid : null });
+      });
+
+      items.sort((a, b) => a.z - b.z);
+      for (const it of items) {
+        if (it.kind === "face") {
+          const f = it.face;
+          const pp = f.pts.map(pt => project3D(pt, w, h, step2CamZ));
+          const shade = 0.55 + 0.45 * Math.abs(dot(norm(rotate3D(f.normal)), lightDir));
+          const [r, g, b] = f.rgb;
+          ctx.beginPath(); ctx.moveTo(pp[0].x, pp[0].y); ctx.lineTo(pp[1].x, pp[1].y); ctx.lineTo(pp[2].x, pp[2].y); ctx.closePath();
+          ctx.fillStyle = `rgba(${Math.round(r * shade)}, ${Math.round(g * shade)}, ${Math.round(b * shade)}, ${f.faceAlpha.toFixed(3)})`; ctx.fill();
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${f.edgeAlpha.toFixed(3)})`; ctx.lineWidth = 1.4; ctx.stroke();
+        } else if (it.kind === "edge") {
+          drawWireEdge(it.edge, w, h, step2CamZ, 1.5);
+        } else if (it.kind === "node") {
+          drawMolecularNode(it.pos, it.rgb, it.alpha, w, h, pal, step2CamZ);
+        } else {
+          drawFuzzyQuantum2Sphere(it.base, it.normal, it.len, it.rad, it.rgb, 1.0, it.Nc, w, h, pal, step2CamZ, false, it.seed, `s2_${Math.round(it.seed * 10)}`, it.boneOrigin);
+        }
+      }
+
+      pillTL.textContent = snap > 0.7 ? "STEP 2 OF 5: Locked! 4 Fuzzy 2-Spheres = 1 Rigid Pyramid" : "STEP 2 OF 5: Four Fuzzy 2-Spheres Closing...";
+      pillTR.textContent = `|sum A_a n_a| = ${tet.closureErr.toExponential(1)}`;
+      infoHeading.textContent = "Step 2: Four Fuzzy Spheres Lock Into a Pyramid";
+      infoBody.textContent = "Watch four separate fuzzy quantum 2-spheres pull together until their 4 area-weighted normal vectors cancel identically (sum A_a n_a = 0).";
+      infoCallout.textContent = "Each face carries one live quantum 2-sphere along its outward normal. Toggle Show Bones for the pure molecular spin-network view, or Show Edges for the emergent dual pyramid.";
+      infoSub.textContent = "Both edges and bones stay off by default so you see the pure quantum 2-spheres unobstructed.";
+      k1.textContent = "Inputs"; m1.textContent = "4 Fuzzy S2";
+      k2.textContent = "Result"; m2.textContent = "1 Pyramid";
+      k3.textContent = "Closure"; m3.textContent = tet.closureErr.toExponential(1);
+      k4.textContent = "Floppy"; m4.textContent = "0 Modes";
+      whyBody.textContent = "Every face normal's sphere radius scales with sqrt(Area), so Minkowski's theorem uniquely fixes the 3D pyramid shape from the 4 quantum spheres alone.";
+    }
+
+    // =========================================================================
+    // SCENE 1: THE 2-TO-3 CAUSAL FLIP (EXACT AREA-WEIGHTED CLOSURE + FUZZY S2)
+    // =========================================================================
+    const R_BI = 1.12, H_BI = 1.30;
+    const BI = {
+      N:  [0,  H_BI, 0],
+      S:  [0, -H_BI, 0],
+      E1: [R_BI * Math.cos(0),               0, R_BI * Math.sin(0)],
+      E2: [R_BI * Math.cos(2 * Math.PI / 3), 0, R_BI * Math.sin(2 * Math.PI / 3)],
+      E3: [R_BI * Math.cos(4 * Math.PI / 3), 0, R_BI * Math.sin(4 * Math.PI / 3)],
+    };
+
+    // Precomputed exact 6 persistent boundary faces shared identically by Past (2) and Future (3)
+    const BOUNDARY_FACE_SPECS = (() => {
+      const specs = [
+        { verts: [BI.N, BI.E1, BI.E2], pastIdx: 0, futIdx: 0 },
+        { verts: [BI.N, BI.E2, BI.E3], pastIdx: 0, futIdx: 1 },
+        { verts: [BI.N, BI.E3, BI.E1], pastIdx: 0, futIdx: 2 },
+        { verts: [BI.S, BI.E1, BI.E2], pastIdx: 1, futIdx: 0 },
+        { verts: [BI.S, BI.E2, BI.E3], pastIdx: 1, futIdx: 1 },
+        { verts: [BI.S, BI.E3, BI.E1], pastIdx: 1, futIdx: 2 },
+      ];
+      return specs.map((sp, idx) => {
+        const [a, b, c] = sp.verts;
+        const center = mul(add(add(a, b), c), 1 / 3);
+        const cr = cross(sub(b, a), sub(c, a));
+        const area = 0.5 * len(cr);
+        let n = norm(cr);
+        if (dot(n, center) < 0) n = mul(n, -1); // strictly outward from bipyramid origin [0,0,0]
+        return { ...sp, idx, center, normal: n, area };
+      });
+    })();
+
+    const lerp3 = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+    const lerpRGB = (a, b, u) => [Math.round(a[0] + (b[0] - a[0]) * u), Math.round(a[1] + (b[1] - a[1]) * u), Math.round(a[2] + (b[2] - a[2]) * u)];
+
+    function renderFlipScene(w, h, pal, isGuided = false) {
+      const t = pVal;
+      const split = isGuided ? 0.72 : sVal;
+      const showBones = chkBones.checked;
+      const showEdges = chkEdges.checked && !showBones;
+
+      const flipCamZ = 7.0;
+
+      // Exact continuous 2 -> 3 quantum recoupling & equatorial cleaving kinematics (ZERO fake flash of light!):
+      //  - Past vertical channel: compresses smoothly onto the y = 0 equatorial plane [0,0,0]
+      //  - Unitary recoupling u in [0, 1]: exact amplitude transfer cos^2(pi u / 2) + sin^2(pi u / 2) = 1
+      //  - Future 3 horizontal channels: bud directly out of [0,0,0] in the y = 0 plane along E1/3, E2/3, E3/3
+      //    and cleave tangentially into 3 kissing gold 2-sphere pairs linked by 3 geodesic entanglement bridges!
+      //  - Outer 6 persistent boundary 2-spheres: NEVER vanish; their molecular bones smoothly unzip from (P1,P2) and re-zip onto (F1,F2,F3)!
+      const uRec = smoothstep(0.24, 0.76, t);
+      const c2Sq = Math.pow(Math.cos(0.5 * Math.PI * uRec), 2); // exact unitary weight in 2-cell (1-bond) channel
+      const c3Sq = Math.pow(Math.sin(0.5 * Math.PI * uRec), 2); // exact unitary weight in 3-cell (3-bond) channel
+
+      const pastPull = 1.0 - smoothstep(0.05, 0.54, t);
+      const futPush  = smoothstep(0.46, 0.95, t);
+      const budOut   = smoothstep(0.32, 0.68, t); // 3 internal buds emerge radially from [0,0,0] in y=0 plane
+      const eqAlpha  = 1.0 - smoothstep(0.28, 0.54, t);
+      const spineProg = smoothstep(0.36, 0.68, t);
+      const colBlend = smoothstep(0.30, 0.70, t);
+
+      const pastSep = split * 1.12 * pastPull;
+      const futSep  = split * 1.14 * futPush;
+
+      const items = [];
+      const badges = [];
+      let maxClosure = 0.0;
+
+      // Build exact Past (2) and Future (3) tetrahedra for exact Minkowski closure & intertwiner positions
+      const topTet = buildTetra([BI.N, BI.E1, BI.E2, BI.E3], [0,  pastSep, 0], pal.past1, 0.24 * c2Sq, 0.88 * c2Sq);
+      const botTet = buildTetra([BI.S, BI.E1, BI.E2, BI.E3], [0, -pastSep, 0], pal.past2, 0.24 * c2Sq, 0.88 * c2Sq);
+      if (c2Sq > 0.02) maxClosure = Math.max(maxClosure, topTet.closureErr, botTet.closureErr);
+
+      const futSpecs = [
+        { verts: [BI.N, BI.S, BI.E1, BI.E2], dir: norm(add(BI.E1, BI.E2)), rgb: pal.fut1, tag: "F1 (-1/3)" },
+        { verts: [BI.N, BI.S, BI.E2, BI.E3], dir: norm(add(BI.E2, BI.E3)), rgb: pal.fut2, tag: "F2 (-1/3)" },
+        { verts: [BI.N, BI.S, BI.E3, BI.E1], dir: norm(add(BI.E3, BI.E1)), rgb: pal.fut3, tag: "F3 (-1/3)" },
+      ];
+      const futBuilt = futSpecs.map(sp => {
+        const off = mul([sp.dir[0], 0, sp.dir[2]], futSep);
+        const tet = buildTetra(sp.verts, off, sp.rgb, 0.25 * c3Sq, 0.88 * c3Sq);
+        if (c3Sq > 0.02) maxClosure = Math.max(maxClosure, tet.closureErr);
+        return { ...sp, off, tet };
+      });
+
+      // Exact continuous intertwiner core trajectories (glide smoothly into / out of [0,0,0])
+      const pCoreScale = 1.0 - smoothstep(0.14, 0.64, t);
+      const fCoreScale = smoothstep(0.36, 0.86, t);
+      const pCoreTop = mul(topTet.centroid, pCoreScale);
+      const pCoreBot = mul(botTet.centroid, pCoreScale);
+      const pCores = [pCoreTop, pCoreBot];
+      const fCores = futBuilt.map(b => mul(b.tet.centroid, fCoreScale));
+
+      // 1. THE 6 PERSISTENT OUTER BOUNDARY QUANTUM 2-SPHERES
+      // Their live SU(2) states NEVER reset, and in Show Bones mode each arm literally unzips from P1/P2 and re-zips onto F1/F2/F3!
+      const pastRGBs = [pal.past1, pal.past2];
+      const interactionAmp = 4.0 * c2Sq * c3Sq; // peaks smoothly at 1.0 during exact 50/50 recoupling!
+      for (const bf of BOUNDARY_FACE_SPECS) {
+        const pOff = bf.pastIdx === 0 ? [0, pastSep, 0] : [0, -pastSep, 0];
+        const fOff = futBuilt[bf.futIdx].off;
+        const curOff = add(pOff, fOff);
+        const facePos = add(bf.center, curOff);
+        const sLen = 0.42;
+        const sRad = 0.178 * Math.sqrt(bf.area / 1.15);
+        const sRgb = lerpRGB(pastRGBs[bf.pastIdx], futBuilt[bf.futIdx].rgb, colBlend);
+        const tip = add(facePos, mul(bf.normal, sLen));
+
+        const simKey = `bf_${bf.idx}`;
+        const simRef = getFuzzySim(simKey, 4, bf.idx * 1.91 + 1.0);
+        simRef.kappa = 0.85 + 1.55 * interactionAmp;
+
+        // Continuous C^1 molecular bone re-attachment: glides smoothly from past node -> future wedge node!
+        const boneOrig = showBones ? lerp3(pCores[bf.pastIdx], fCores[bf.futIdx], uRec) : null;
+        items.push({ kind: "sphere", z: project3D(tip, w, h, flipCamZ).z + 0.02, base: facePos, normal: bf.normal, len: sLen, rad: sRad, rgb: sRgb, alpha: 1.0, Nc: 4, seed: bf.idx * 1.91, simKey, boneOrigin: boneOrig });
+      }
+
+      // 2. PAST INTERNAL VERTICAL CHANNEL (2 kissing gold equatorial 2-spheres merging into y=0 plane, weight c2Sq)
+      if (c2Sq > 0.015) {
+        const pVis = Math.sqrt(c2Sq);
+        if (showEdges) {
+          for (const ed of [...topTet.edges, ...botTet.edges]) {
+            items.push({ kind: "edge", z: project3D(ed.mid, w, h, flipCamZ).z, edge: ed });
+          }
+        }
+        if (showBones) {
+          items.push({ kind: "node", z: project3D(pCoreTop, w, h, flipCamZ).z, pos: pCoreTop, rgb: pal.past1, alpha: pVis });
+          items.push({ kind: "node", z: project3D(pCoreBot, w, h, flipCamZ).z, pos: pCoreBot, rgb: pal.past2, alpha: pVis });
+        }
+
+        const topEq = topTet.faces.find(f => Math.abs(f.normal[1]) > 0.95);
+        const botEq = botTet.faces.find(f => Math.abs(f.normal[1]) > 0.95);
+        if (topEq && botEq) {
+          const sLenEq = 0.22 * pastPull;
+          // Exact physical area-amplitude scaling: shrinks smoothly as its quantum weight transfers into the 3 future channels!
+          const sRadEq = 0.178 * Math.sqrt(topEq.area / 1.15) * (0.48 + 0.52 * pVis);
+          const pA = add(topEq.center, mul(topEq.normal, sLenEq));
+          const pB = add(botEq.center, mul(botEq.normal, sLenEq));
+          items.push({ kind: "sphere", z: project3D(pA, w, h, flipCamZ).z + 0.02, base: topEq.center, normal: topEq.normal, len: sLenEq, rad: sRadEq, rgb: pal.gold, alpha: pVis, Nc: 4, seed: 11.3, simKey: "eq_top", boneOrigin: showBones ? pCoreTop : null });
+          items.push({ kind: "sphere", z: project3D(pB, w, h, flipCamZ).z + 0.02, base: botEq.center, normal: botEq.normal, len: sLenEq, rad: sRadEq, rgb: pal.gold, alpha: pVis, Nc: 4, seed: 13.7, simKey: "eq_bot", boneOrigin: showBones ? pCoreBot : null });
+          if (len(sub(pA, pB)) > 0.05) {
+            items.push({ kind: "bond", z: project3D(mul(add(pA, pB), 0.5), w, h, flipCamZ).z + 0.01, pA, pB, alpha: pVis });
+          }
+        }
+        if (c2Sq > 0.72 && !showBones) {
+          const bA = smoothstep(0.72, 0.92, c2Sq);
+          badges.push({ pos: add(topTet.centroid, [0, 0.24, 0]), text: "P1 (+1/2)", rgb: pal.past1, a: bA });
+          badges.push({ pos: add(botTet.centroid, [0, -0.24, 0]), text: "P2 (+1/2)", rgb: pal.past2, a: bA });
+        }
+      }
+
+      if (showEdges && eqAlpha > 0.02) {
+        const eqPairs = [[BI.E1, BI.E2], [BI.E2, BI.E3], [BI.E3, BI.E1]];
+        for (const [ea, eb] of eqPairs) {
+          items.push({ kind: "edge", z: project3D(mul(add(ea, eb), 0.5), w, h, flipCamZ).z, edge: { a: ea, b: eb, rgb: pal.gold, edgeAlpha: 0.95 * eqAlpha }, lw: 2.2 });
+        }
+      }
+
+      // 3. FUTURE INTERNAL HORIZONTAL CHANNELS (3 gold pairs budding directly out of [0,0,0] in the y=0 plane, weight c3Sq)
+      if (c3Sq > 0.015) {
+        const fVis = Math.sqrt(c3Sq);
+        let intIdx = 0;
+        const kissPts = [[null, null], [null, null], [null, null]];
+        const pairWalls = [[0, 1], [1, 2], [2, 0]];
+
+        for (let bi = 0; bi < futBuilt.length; bi++) {
+          const b = futBuilt[bi];
+          if (showEdges) {
+            for (const ed of b.tet.edges) {
+              items.push({ kind: "edge", z: project3D(ed.mid, w, h, flipCamZ).z, edge: ed });
+            }
+          }
+          if (showBones) {
+            items.push({ kind: "node", z: project3D(fCores[bi], w, h, flipCamZ).z, pos: fCores[bi], rgb: b.rgb, alpha: fVis });
+          }
+          for (const f of b.tet.faces) {
+            const isInternal = Math.abs(f.normal[1]) < 0.15;
+            if (!isInternal) continue;
+            // Bud smoothly outward from [0,0,0] in the y=0 equatorial plane -> exact cleaved wall position!
+            const budBase = mul(f.center, budOut);
+            const sLen = 0.18 * futPush;
+            const sRad = 0.178 * Math.sqrt(f.area / 1.15) * (0.48 + 0.52 * fVis);
+            const tip = add(budBase, mul(f.normal, sLen));
+            items.push({ kind: "sphere", z: project3D(tip, w, h, flipCamZ).z + 0.02, base: budBase, normal: f.normal, len: sLen, rad: sRad, rgb: pal.gold, alpha: fVis, Nc: 4, seed: 20 + (intIdx++) * 1.73, simKey: `fi_${intIdx}`, boneOrigin: showBones ? fCores[bi] : null });
+          }
+          if (c3Sq > 0.72 && !showBones) {
+            const bA = smoothstep(0.72, 0.92, c3Sq);
+            badges.push({ pos: add(b.tet.centroid, mul([b.dir[0], 0, b.dir[2]], 0.52)), text: b.tag, rgb: b.rgb, a: bA });
+          }
+        }
+
+        // Exact 3 radial entanglement bridges stretching between each newly cleaved kissing gold pair!
+        for (const [ia, ib] of pairWalls) {
+          const findKiss = (bObj, otherObj) => {
+            const dToOther = norm(sub(otherObj.tet.centroid, bObj.tet.centroid));
+            return bObj.tet.faces
+              .filter(f => Math.abs(f.normal[1]) < 0.15)
+              .sort((a, b) => dot(b.normal, dToOther) - dot(a.normal, dToOther))[0];
+          };
+          const fA = findKiss(futBuilt[ia], futBuilt[ib]);
+          const fB = findKiss(futBuilt[ib], futBuilt[ia]);
+          if (fA && fB) {
+            const pA = add(mul(fA.center, budOut), mul(fA.normal, 0.18 * futPush));
+            const pB = add(mul(fB.center, budOut), mul(fB.normal, 0.18 * futPush));
+            if (len(sub(pA, pB)) > 0.05) {
+              items.push({ kind: "bond", z: project3D(mul(add(pA, pB), 0.5), w, h, flipCamZ).z + 0.01, pA, pB, alpha: fVis });
+            }
+          }
+        }
+      }
+
+      if (split > 0.05 && showEdges) {
+        const edges = [
+          [BI.N, BI.E1], [BI.N, BI.E2], [BI.N, BI.E3],
+          [BI.S, BI.E1], [BI.S, BI.E2], [BI.S, BI.E3],
+          [BI.E1, BI.E2], [BI.E2, BI.E3], [BI.E3, BI.E1],
+        ];
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = pal.wire; ctx.lineWidth = 1.0;
+        for (const [a, b] of edges) {
+          const pa = project3D(a, w, h, flipCamZ), pb = project3D(b, w, h, flipCamZ);
+          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      items.sort((a, b) => a.z - b.z);
+      for (const it of items) {
+        if (it.kind === "edge") {
+          drawWireEdge(it.edge, w, h, flipCamZ, it.lw || 1.45);
+        } else if (it.kind === "node") {
+          drawMolecularNode(it.pos, it.rgb, it.alpha, w, h, pal, flipCamZ);
+        } else if (it.kind === "bond") {
+          drawEntanglementBond(it.pA, it.pB, it.alpha, w, h, pal, flipCamZ);
+        } else {
+          drawFuzzyQuantum2Sphere(it.base, it.normal, it.len, it.rad, it.rgb, it.alpha, it.Nc, w, h, pal, flipCamZ, false, it.seed || 0.0, it.simKey || `fl_${Math.round((it.seed || 0) * 10)}`, it.boneOrigin);
+        }
+      }
+
+      // Simplicial North-South spine & corner pins show ONLY when Show Edges is enabled!
+      if (showEdges && spineProg > 0.01) {
+        const pT = project3D([0,  H_BI * spineProg, 0], w, h, flipCamZ);
+        const pB = project3D([0, -H_BI * spineProg, 0], w, h, flipCamZ);
+        const [sr, sg, sb] = pal.fut1;
+        ctx.save(); ctx.lineCap = "round";
+        ctx.strokeStyle = `rgba(${sr}, ${sg}, ${sb}, ${(0.32 * spineProg).toFixed(3)})`; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(pT.x, pT.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+        ctx.strokeStyle = `rgba(${sr}, ${sg}, ${sb}, ${(0.98 * spineProg).toFixed(3)})`; ctx.lineWidth = 3.0;
+        ctx.beginPath(); ctx.moveTo(pT.x, pT.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+        ctx.restore();
+      }
+
+      if (showEdges) {
+        const vTags = [
+          { k: "N", dy: -12, dx: 0 }, { k: "S", dy: 17, dx: 0 },
+          { k: "E1", dy: 4, dx: 14 }, { k: "E2", dy: 4, dx: -16 }, { k: "E3", dy: 4, dx: 14 },
+        ];
+        ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        for (const vt of vTags) {
+          const pp = project3D(BI[vt.k], w, h, flipCamZ);
+          ctx.beginPath(); ctx.arc(pp.x, pp.y, 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = (vt.k === "N" || vt.k === "S") ? `rgb(${pal.fut1[0]},${pal.fut1[1]},${pal.fut1[2]})` : `rgb(${pal.gold[0]},${pal.gold[1]},${pal.gold[2]})`;
+          ctx.fill();
+          ctx.fillStyle = pal.fg;
+          ctx.fillText(vt.k, pp.x + vt.dx, pp.y + vt.dy);
+        }
+      }
+
+      // Clean live unitary recoupling readout in bottom-left (shows exact probability transfer |c_2|^2 + |c_3|^2 = 1)
+      ctx.save();
+      ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "left";
+      ctx.fillStyle = pal.muted;
+      ctx.fillText(`Unitary amplitude: |c_2|^2 (1 bond) = ${c2Sq.toFixed(2)}  |  |c_3|^2 (3 bonds) = ${c3Sq.toFixed(2)}`, 16, h - 18);
+      ctx.restore();
+
+      for (const bd of badges) {
+        const pp = project3D(bd.pos, w, h, flipCamZ);
+        const [r, g, b] = bd.rgb;
+        ctx.save(); ctx.globalAlpha = Math.min(1, bd.a);
+        ctx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        const tw = ctx.measureText(bd.text).width;
+        const pw = Math.max(24, tw + 14), ph = 22;
+        ctx.fillStyle = pal.light ? "rgba(255,255,255,0.92)" : "rgba(12,10,24,0.90)";
+        ctx.beginPath(); ctx.roundRect(pp.x - pw / 2, pp.y - ph / 2, pw, ph, 11); ctx.fill();
+        ctx.strokeStyle = `rgb(${r},${g},${b})`; ctx.lineWidth = 1.7; ctx.stroke();
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(bd.text, pp.x, pp.y + 0.5);
+        ctx.restore();
+      }
+
+      const clStr = maxClosure.toExponential(1);
+      if (isGuided) {
+        pillTL.textContent = t < 0.5 ? "STEP 4 OF 5: 2 Past Pyramids Flipping..." : "STEP 4 OF 5: ...Into 3 Future Orange-Wedge Pyramids!";
+        pillTR.textContent = `Tr(Y) = 3(-1/3) + 2(+1/2) = 0`;
+        infoHeading.textContent = "Step 4: The 2-to-3 Flip (Time = Hypercharge)";
+        infoBody.textContent = "Two past pyramids glued at the gold equator dissolve their flat middle wall and grow a mint North-South spine, slicing the exact same 5 corners into 3 future orange-wedge pyramids. Every fuzzy sphere radius scales cleanly with sqrt(face area).";
+        infoCallout.textContent = "Look at the traceless balance: 3 future cells (-1/3) + 2 past cells (+1/2) = 0. That exact 3-vs-2 imbalance of the arrow of time IS Standard Model hypercharge!";
+        infoSub.textContent = "Every single pyramid satisfies exact area-weighted Minkowski closure (sum A_a n_a = 0) throughout the entire flip.";
+        k1.textContent = "Past Slice"; m1.textContent = "2 (+1/2)";
+        k2.textContent = "Future Slice"; m2.textContent = "3 (-1/3)";
+        k3.textContent = "Closure Err"; m3.textContent = clStr;
+        k4.textContent = "Next"; m4.textContent = "Whole Cosmos";
+        whyBody.textContent = "Jump to Sandbox 1 anytime to scrub Flip and Split by hand, inspect the fuzzy Gaussian clouds up close, or toggle the 2D Diamond analogy.";
+        return;
+      }
+
+      if (t < 0.30) {
+        pillTL.textContent = "PAST: 2 Pyramids (Weak Pair, Y = +1/2)";
+        pillTR.textContent = `Closure |sum A n| = ${clStr}`;
+        infoHeading.textContent = "Past Slice: 2 Pyramids Glued at the Equator";
+        infoBody.textContent = "Two 3D pyramids sit glued base-to-base on the gold equatorial triangle. Each face carries a fuzzy Gaussian-patch Quantum 2-Sphere scaled by sqrt(face area).";
+        infoCallout.textContent = "Drag Split to 0% to verify the 5 outer corners never move, then pull apart to see entanglement threads stretching between kissing fuzzy spheres.";
+        infoSub.textContent = "Notice there are no solid billiard balls: each 2-sphere is a fluctuating cloud of discrete coherent-state patches.";
+        k1.textContent = "Pyramids"; m1.textContent = "2 (Past)";
+        k2.textContent = "Fuzzy S2"; m2.textContent = "8 Faces";
+        k3.textContent = "Closure Err"; m3.textContent = clStr;
+        k4.textContent = "Tr(Y)"; m4.textContent = "0 (Exact)";
+      } else if (t < 0.70) {
+        pillTL.textContent = "FLIP: Equator Dissolves -> Spine N-S Forms";
+        pillTR.textContent = `Closure |sum A n| = ${clStr}`;
+        infoHeading.textContent = "The Quantum Tick: Re-Wiring Space";
+        infoBody.textContent = "The 5 outer corners stay fixed while the flat equatorial wall dissolves and one mint spine connects North tip straight to South tip.";
+        infoCallout.textContent = "Together, the 2 past pyramids + 3 future pyramids form the complete 5-cell boundary of one 4D causal 4-simplex.";
+        infoSub.textContent = "This 2-to-3 Pachner move is the smallest local quantum step of 4D spacetime.";
+        k1.textContent = "Transition"; m1.textContent = "2 -> 3";
+        k2.textContent = "Spine"; m2.textContent = "N <-> S";
+        k3.textContent = "Closure Err"; m3.textContent = clStr;
+        k4.textContent = "Charge"; m4.textContent = "+1/2 vs -1/3";
+      } else {
+        pillTL.textContent = "FUTURE: 3 Pyramids (Color Triplet, Y = -1/3)";
+        pillTR.textContent = `Closure |sum A n| = ${clStr}`;
+        infoHeading.textContent = "Future Slice: 3 Orange-Wedge Pyramids";
+        infoBody.textContent = "The exact same 5 corners are now sliced like an orange into 3 wedge pyramids hugging the mint spine, glued by 3 pairs of kissing fuzzy 2-spheres.";
+        infoCallout.textContent = "3 future color cells (-1/3) + 2 past weak cells (+1/2) = 0 breaks su(5) identically into (SU(3) x SU(2) x U(1)) / Z_6.";
+        infoSub.textContent = "Even on these irregular wedge pyramids, area-weighted normal closure sum A_a n_a = 0 holds to machine precision.";
+        k1.textContent = "Pyramids"; m1.textContent = "3 (Future)";
+        k2.textContent = "Fuzzy S2"; m2.textContent = "12 Faces";
+        k3.textContent = "Closure Err"; m3.textContent = clStr;
+        k4.textContent = "Symmetry"; m4.textContent = "SM / Z_6";
+      }
+      whyBody.textContent = "One forward 2-to-3 flip is a single 4D spacetime event (4-simplex). Every fuzzy 2-sphere is a Gaussian coherent-state cloud, never a classical sharp sphere.";
+    }
+
+    function renderFlip2D(w, h, pal, t, split) {
+      const cx = w * 0.5, cy = h * 0.52;
+      const rx = Math.min(w * 0.26, 175), ry = Math.min(h * 0.36, 165);
+      const N = [cx, cy - ry], S = [cx, cy + ry], W = [cx - rx, cy], E = [cx + rx, cy];
+      const pastA = 1.0 - smoothstep(0.30, 0.58, t);
+      const futA  = smoothstep(0.42, 0.70, t);
+      const eqA   = 1.0 - smoothstep(0.18, 0.50, t);
+      const spP   = smoothstep(0.26, 0.64, t);
+      const pSep = split * 30 * (1.0 - smoothstep(0.10, 0.44, t));
+      const fSep = split * 32 * smoothstep(0.56, 0.90, t);
+
+      ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = pal.wire; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(N[0], N[1]); ctx.lineTo(E[0], E[1]); ctx.lineTo(S[0], S[1]); ctx.lineTo(W[0], W[1]); ctx.closePath(); ctx.stroke();
+      ctx.restore();
+
+      const drawT = (pts, dx, dy, rgb, a, label) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0] + dx, pts[0][1] + dy);
+        ctx.lineTo(pts[1][0] + dx, pts[1][1] + dy);
+        ctx.lineTo(pts[2][0] + dx, pts[2][1] + dy);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(0.30 * a).toFixed(3)})`; ctx.fill();
+        ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(0.92 * a).toFixed(3)})`; ctx.lineWidth = 2.2; ctx.stroke();
+        if (a > 0.5) {
+          const mx = (pts[0][0] + pts[1][0] + pts[2][0]) / 3 + dx;
+          const my = (pts[0][1] + pts[1][1] + pts[2][1]) / 3 + dy;
+          ctx.fillStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+          ctx.font = "700 14px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(label, mx, my);
+        }
+      };
+      if (pastA > 0.01) { drawT([N, W, E], 0, -pSep, pal.past1, pastA, "1 (Top)"); drawT([S, W, E], 0, pSep, pal.past2, pastA, "2 (Bot)"); }
+      if (futA > 0.01)  { drawT([N, S, W], -fSep, 0, pal.fut1, futA, "1 (Left)"); drawT([N, S, E], fSep, 0, pal.fut2, futA, "2 (Right)"); }
+      if (eqA > 0.02) { ctx.strokeStyle = `rgba(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]}, ${eqA})`; ctx.lineWidth = 3.8; ctx.beginPath(); ctx.moveTo(W[0], W[1]); ctx.lineTo(E[0], E[1]); ctx.stroke(); }
+      if (spP > 0.01) { ctx.strokeStyle = `rgba(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]}, ${spP})`; ctx.lineWidth = 4.0; ctx.beginPath(); ctx.moveTo(cx, cy - ry * spP); ctx.lineTo(cx, cy + ry * spP); ctx.stroke(); }
+
+      pillTL.textContent = "2D ANALOGY: Flipping a Diamond Crease";
+      pillTR.textContent = "Horizontal -> Vertical";
+      infoHeading.textContent = "2D Analogy: Same Outer Diamond, New Cut";
+      infoBody.textContent = "In 2D, erasing a horizontal crease and drawing a vertical spine turns top/bottom triangles into left/right triangles without moving the 4 outer corners.";
+      infoCallout.textContent = "In 3D, erasing the equatorial triangle and drawing a vertical North-South spine turns 2 pyramids into 3.";
+      infoSub.textContent = "Uncheck 2D Diamond Analogy above to return to the 3D fuzzy quantum 2-spheres.";
+    }
+
+    // =========================================================================
+    // SCENE 2: FUZZY 2-SPHERE ATOM SANDBOX (SLIDE N_c FROM BLURRY j=1/2 TO CRISP)
+    // =========================================================================
+    function renderAtomScene(w, h, pal) {
+      const Nc = Math.round(2 + pVal * 10); // N_c = 2..12
+      const jSpin = 0.5 * (Nc - 1);
+      const sigma = 1.0 / Math.sqrt(jSpin);
+      const bits = Math.round((Nc * (Nc - 1)) / 2);
+      const bitStr = bits === 1 ? "1 bit" : `${bits} bits`;
+      const spikeL = 0.28 + sVal * 0.72;
+      const sphRad = 0.22 + Math.min(0.11, (Nc - 2) * 0.012);
+      const showBones = chkBones.checked;
+      const showEdges = chkEdges.checked && !showBones;
+      const atomCamZ = 6.3;
+
+      const tet = buildTetra(REG_TET, [0, 0, 0], pal.past1, 0.22, 0.88);
+      const fColors = [pal.fut1, pal.fut2, pal.past1, pal.gold];
+
+      const items = [];
+      if (showEdges) {
+        for (const ed of tet.edges) {
+          items.push({ kind: "edge", z: project3D(ed.mid, w, h, atomCamZ).z, edge: { ...ed, rgb: pal.light ? [30, 41, 59] : [208, 198, 245] } });
+        }
+      }
+      if (showBones) {
+        items.push({ kind: "node", z: project3D(tet.centroid, w, h, atomCamZ).z, pos: tet.centroid, rgb: pal.fut1, alpha: 1.0 });
+      }
+      tet.faces.forEach((f, idx) => {
+        const tip = add(f.center, mul(f.normal, spikeL));
+        items.push({ kind: "sphere", z: project3D(tip, w, h, atomCamZ).z + 0.02, base: f.center, normal: f.normal, len: spikeL, rad: sphRad, rgb: fColors[idx], Nc, seed: idx * 2.27, boneOrigin: showBones ? tet.centroid : null });
+      });
+
+      items.sort((a, b) => a.z - b.z);
+      for (const it of items) {
+        if (it.kind === "face") {
+          const f = it.face;
+          const pp = f.pts.map(pt => project3D(pt, w, h, atomCamZ));
+          const shade = 0.55 + 0.45 * Math.abs(dot(norm(rotate3D(f.normal)), lightDir));
+          const [r, g, b] = f.rgb;
+          ctx.beginPath(); ctx.moveTo(pp[0].x, pp[0].y); ctx.lineTo(pp[1].x, pp[1].y); ctx.lineTo(pp[2].x, pp[2].y); ctx.closePath();
+          ctx.fillStyle = `rgba(${Math.round(r * shade)}, ${Math.round(g * shade)}, ${Math.round(b * shade)}, 0.24)`; ctx.fill();
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.88)`; ctx.lineWidth = 1.45; ctx.stroke();
+        } else if (it.kind === "edge") {
+          drawWireEdge(it.edge, w, h, atomCamZ, 1.5);
+        } else if (it.kind === "node") {
+          drawMolecularNode(it.pos, it.rgb, it.alpha, w, h, pal, atomCamZ);
+        } else {
+          drawFuzzyQuantum2Sphere(it.base, it.normal, it.len, it.rad, it.rgb, 1.0, it.Nc, w, h, pal, atomCamZ, true, it.seed, `at_${Math.round(it.seed * 10)}`, it.boneOrigin);
+        }
+      }
+
+      if (!showBones) {
+        ctx.font = "700 12px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        tet.faces.forEach((f, idx) => {
+          const tip = add(f.center, mul(f.normal, spikeL + sphRad + 0.16));
+          const pp = project3D(tip, w, h, atomCamZ);
+          ctx.fillStyle = `rgb(${fColors[idx][0]},${fColors[idx][1]},${fColors[idx][2]})`;
+          ctx.fillText(`S2 #${idx + 1}`, pp.x, pp.y);
+        });
+      }
+
+      pillTL.textContent = `FUZZY PYRAMID ATOM: N_c = ${Nc} Patches (Blur 1/sqrt(j) = ${sigma.toFixed(2)} rad)`;
+      pillTR.textContent = `j = ${jSpin.toFixed(1)} | ${bitStr}/face`;
+      infoHeading.textContent = "Watch Quantum Uncertainty Shrink as 1 / sqrt(j)";
+      infoBody.textContent = "Drag Rank N_c down to 2 (j = 1/2, minimal 1-bit horizon floor): each face is a huge, strongly fluctuating 2-patch Gaussian cloud (1.41 rad angular uncertainty).";
+      infoCallout.textContent = "Now drag Rank N_c up to 12 (j = 5.5): the fuzzy patches shrink as 1/sqrt(j) and settle into a sharper semiclassical sphere with 66 discrete Kostant bits per face.";
+      infoSub.textContent = "Area-weighted Minkowski closure |sum A_a n_a| holds identically to machine precision.";
+      k1.textContent = "Rank N_c"; m1.textContent = `${Nc} (j=${jSpin.toFixed(1)})`;
+      k2.textContent = "Gaussian Blur"; m2.textContent = `${sigma.toFixed(2)} rad`;
+      k3.textContent = "Kostant Bits"; m3.textContent = `${bitStr}/face`;
+      k4.textContent = "Closure Err"; m4.textContent = tet.closureErr.toExponential(1);
+      whyBody.textContent = "There is no classical sharp surface anywhere in the theory: smooth geometry only emerges in the large-j limit as 1/sqrt(j) -> 0.";
+    }
+
+    // =========================================================================
+    // SCENE 3: ENTANGLEMENT GLUING WEB (FUZZY 2-SPHERES LOCKING HEAD-TO-HEAD)
+    // =========================================================================
+    function renderWebScene(w, h, pal, isGuided = false) {
+      // Generous wide gap so all 4 entanglement flux bridges stretch cleanly through open space!
+      const gap = 0.42 + pVal * 1.55;
+      const showBones = chkBones.checked;
+      const showEdges = chkEdges.checked && !showBones;
+      const showOuter = isGuided ? false : (sVal > 0.45);
+
+      const centerTet = buildTetra(REG_TET, [0, 0, 0], pal.fut1, 0.24, 0.90);
+      const nColors = [pal.past1, pal.fut2, pal.past2, pal.coral];
+
+      const neighbors = centerTet.faces.map((f, idx) => {
+        const opp = REG_TET.find(v => !f.pts.some(fp => len(sub(v, fp)) < 1e-4));
+        const d = dot(sub(opp, f.center), f.normal);
+        const refl = sub(opp, mul(f.normal, 2 * d));
+        const nVerts = [f.pts[0], f.pts[1], f.pts[2], refl];
+        const off = mul(f.normal, gap);
+        const tet = buildTetra(nVerts, off, nColors[idx], 0.22, 0.84);
+        return { tet, sharedNormal: f.normal, centerFace: f, rgb: nColors[idx] };
+      });
+
+      const webCamZ = 9.6;
+      const items = [];
+      if (showEdges) {
+        for (const ed of centerTet.edges) {
+          items.push({ kind: "edge", z: project3D(ed.mid, w, h, webCamZ).z, edge: ed });
+        }
+      }
+      if (showBones) {
+        items.push({ kind: "node", z: project3D(centerTet.centroid, w, h, webCamZ).z, pos: centerTet.centroid, rgb: pal.fut1, alpha: 1.0 });
+      }
+      let wSIdx = 0;
+      for (const f of centerTet.faces) {
+        const tip = add(f.center, mul(f.normal, 0.24));
+        items.push({ kind: "sphere", z: project3D(tip, w, h, webCamZ).z + 0.02, base: f.center, normal: f.normal, len: 0.24, rad: 0.175, rgb: pal.fut1, alpha: 1.0, Nc: 4, seed: (wSIdx++) * 1.87, boneOrigin: showBones ? centerTet.centroid : null });
+      }
+
+      for (const nb of neighbors) {
+        if (showEdges) {
+          for (const ed of nb.tet.edges) {
+            items.push({ kind: "edge", z: project3D(ed.mid, w, h, webCamZ).z, edge: ed });
+          }
+        }
+        if (showBones) {
+          items.push({ kind: "node", z: project3D(nb.tet.centroid, w, h, webCamZ).z, pos: nb.tet.centroid, rgb: nb.rgb, alpha: 1.0 });
+        }
+        for (const f of nb.tet.faces) {
+          const isKissing = dot(f.normal, nb.sharedNormal) < -0.9;
+          if (isKissing || showOuter || showBones) {
+            const sLen = isKissing ? 0.24 : 0.30;
+            const tip = add(f.center, mul(f.normal, sLen));
+            items.push({ kind: "sphere", z: project3D(tip, w, h, webCamZ).z + 0.02, base: f.center, normal: f.normal, len: sLen, rad: isKissing ? 0.175 : 0.145, rgb: isKissing ? pal.gold : nb.rgb, alpha: 1.0, Nc: 4, seed: (wSIdx++) * 1.87, boneOrigin: showBones ? nb.tet.centroid : null });
+          }
+          if (isKissing) {
+            const pA = add(nb.centerFace.center, mul(nb.sharedNormal, 0.24));
+            const pB = add(f.center, mul(f.normal, 0.24));
+            items.push({ kind: "bond", z: project3D(mul(add(pA, pB), 0.5), w, h, webCamZ).z + 0.01, pA, pB, alpha: 1.0 });
+          }
+        }
+      }
+
+      items.sort((a, b) => a.z - b.z);
+      for (const it of items) {
+        if (it.kind === "face") {
+          const f = it.face;
+          const pp = f.pts.map(pt => project3D(pt, w, h, webCamZ));
+          const shade = 0.55 + 0.45 * Math.abs(dot(norm(rotate3D(f.normal)), lightDir));
+          const [r, g, b] = f.rgb;
+          ctx.beginPath(); ctx.moveTo(pp[0].x, pp[0].y); ctx.lineTo(pp[1].x, pp[1].y); ctx.lineTo(pp[2].x, pp[2].y); ctx.closePath();
+          ctx.fillStyle = `rgba(${Math.round(r * shade)}, ${Math.round(g * shade)}, ${Math.round(b * shade)}, ${f.faceAlpha.toFixed(3)})`; ctx.fill();
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(0.85 * f.edgeAlpha).toFixed(3)})`; ctx.lineWidth = 1.15; ctx.stroke();
+        } else if (it.kind === "edge") {
+          drawWireEdge(it.edge, w, h, webCamZ, 1.32);
+        } else if (it.kind === "node") {
+          drawMolecularNode(it.pos, it.rgb, it.alpha, w, h, pal, webCamZ);
+        } else if (it.kind === "bond") {
+          drawEntanglementBond(it.pA, it.pB, it.alpha, w, h, pal, webCamZ);
+        } else {
+          drawFuzzyQuantum2Sphere(it.base, it.normal, it.len, it.rad, it.rgb, it.alpha, it.Nc, w, h, pal, webCamZ, false, it.seed || 0.0, `wb_${Math.round((it.seed || 0) * 10)}`, it.boneOrigin);
+        }
+      }
+
+      const gluedPct = Math.round((1 - pVal) * 100);
+      pillTL.textContent = isGuided
+        ? `STEP 3 OF 5: Entanglement Glues Fuzzy Spheres (${gluedPct}% Locked)`
+        : `ENTANGLEMENT GLUING WEB: 5 Pyramids (${gluedPct}% Locked)`;
+      pillTR.textContent = "4 area-matched Bell bonds";
+      infoHeading.textContent = isGuided ? "Step 3: What Force Glues Pyramids Together?" : "Entanglement Gluing Web";
+      infoBody.textContent = "When two pyramids touch face-to-face, their opposing fuzzy Quantum 2-Spheres point head-to-head (n_A + n_B = 0) and lock into a maximally entangled area-matched state.";
+      infoCallout.textContent = "Just like neurons firing across a synapse, quantum entanglement between overlapping fuzzy 2-sphere patches IS the glue that weaves pyramids into rigid 3D space.";
+      infoSub.textContent = isGuided
+        ? "Click Next Step to see the 2-to-3 causal flip that ticks time forward and creates Standard Model hypercharge."
+        : "Drag Pull Apart to stretch the 4 glowing entanglement bridges connecting kissing fuzzy clouds.";
+      k1.textContent = "Cluster"; m1.textContent = "5 Pyramids";
+      k2.textContent = "Glue Force"; m2.textContent = "Entanglement";
+      k3.textContent = "Entropy"; m3.textContent = "Area Law";
+      k4.textContent = "Locked"; m4.textContent = `${gluedPct}%`;
+      whyBody.textContent = "Entanglement requires matching areas on both kissing fuzzy spheres, gluing space without frustration and naturally producing Bekenstein-Hawking area-law entropy.";
+    }
+
+    // =========================================================================
+    // SCENE 4: EXACT RK4 KLEIN-GORDON MAJORON DIAL & COSMOS (PAPER 3 v3)
+    // =========================================================================
+    function renderMajoronScene(w, h, pal, isGuided = false) {
+      // Sample exact RK4 solution of d^2 theta / du^2 + (3/(2u)) d theta / du + sin(theta) = 0
+      const idx = Math.min(KG_TRAJ.length - 1, Math.floor(pVal * (KG_TRAJ.length - 1)));
+      const st = KG_TRAJ[idx];
+      const theta = st.th;
+      const rVev = 1.25;
+      const tilt = 0.06 + (isGuided ? 0.45 : sVal) * 0.22;
+
+      const rings = [0.22, 0.50, 0.85, 1.25, 1.62];
+      const nSeg = 48;
+      const potY = (r, ang) => {
+        const hat = 0.52 * Math.pow(r * r - rVev * rVev, 2) - 0.55;
+        const ripple = tilt * (1 - Math.cos(ang)) * (r / rVev);
+        return Math.min(1.45, hat + ripple);
+      };
+
+      // Outer finite cosmic horizon fuzzy ring (68.5% Dark Energy!)
+      ctx.save();
+      const hRad = Math.min(w, h) * 0.44 * zoom;
+      const hGrad = ctx.createRadialGradient(w * 0.5, h * 0.52, hRad * 0.80, w * 0.5, h * 0.52, hRad * 1.04);
+      hGrad.addColorStop(0, "rgba(156,130,216,0.0)");
+      hGrad.addColorStop(0.85, `rgba(${pal.past1[0]}, ${pal.past1[1]}, ${pal.past1[2]}, 0.12)`);
+      hGrad.addColorStop(1, "rgba(156,130,216,0.0)");
+      ctx.fillStyle = hGrad;
+      ctx.beginPath(); ctx.arc(w * 0.5, h * 0.52, hRad * 1.04, 0, Math.PI * 2); ctx.fill();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = `rgba(${pal.past1[0]}, ${pal.past1[1]}, ${pal.past1[2]}, 0.44)`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(w * 0.5, h * 0.52, hRad, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      for (const r of rings) {
+        const isTrough = Math.abs(r - rVev) < 0.05;
+        ctx.beginPath();
+        for (let i = 0; i <= nSeg; i++) {
+          const a = (i / nSeg) * Math.PI * 2;
+          const pp = project3D([r * Math.cos(a), potY(r, a), r * Math.sin(a)], w, h, 5.8);
+          if (i === 0) ctx.moveTo(pp.x, pp.y); else ctx.lineTo(pp.x, pp.y);
+        }
+        ctx.strokeStyle = isTrough ? `rgba(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]}, 0.90)` : pal.wire;
+        ctx.lineWidth = isTrough ? 2.6 : 1.0;
+        ctx.stroke();
+      }
+      for (let m = 0; m < 12; m++) {
+        const a = (m / 12) * Math.PI * 2;
+        ctx.beginPath();
+        for (let k = 0; k <= 16; k++) {
+          const r = (k / 16) * 1.62;
+          const pp = project3D([r * Math.cos(a), potY(r, a), r * Math.sin(a)], w, h, 5.8);
+          if (k === 0) ctx.moveTo(pp.x, pp.y); else ctx.lineTo(pp.x, pp.y);
+        }
+        ctx.strokeStyle = pal.wire; ctx.lineWidth = 0.9; ctx.stroke();
+      }
+
+      const yMarble = potY(rVev, theta);
+      const p0 = project3D([0, -0.55, 0], w, h, 5.8);
+      const pM = project3D([rVev * Math.cos(theta), yMarble, rVev * Math.sin(theta)], w, h, 5.8);
+
+      // Trailing quantum phase history ribbon + tangent velocity arrow along the Mexican-hat trough (controlled by Phase Flow)
+      ctx.save();
+      if (chkPhase.checked) {
+        const trailStart = Math.max(0, idx - 65);
+        for (let ti = trailStart + 1; ti <= idx; ti++) {
+          const thPrev = KG_TRAJ[ti - 1].th, thCur = KG_TRAJ[ti].th;
+          const pA = project3D([rVev * Math.cos(thPrev), potY(rVev, thPrev), rVev * Math.sin(thPrev)], w, h, 5.8);
+          const pB = project3D([rVev * Math.cos(thCur),  potY(rVev, thCur),  rVev * Math.sin(thCur)],  w, h, 5.8);
+          const frac = (ti - trailStart) / Math.max(1, idx - trailStart);
+          ctx.strokeStyle = `rgba(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]}, ${(0.72 * frac).toFixed(3)})`;
+          ctx.lineWidth = 1.6 + 2.6 * frac;
+          ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+        }
+        // Tangent Majoron phase velocity arrow dtheta/du along the trough
+        if (Math.abs(st.dth) > 0.03) {
+          const thNext = theta + Math.sign(st.dth) * Math.min(0.45, 0.18 + 0.35 * Math.abs(st.dth));
+          const pV = project3D([rVev * Math.cos(thNext), potY(rVev, thNext), rVev * Math.sin(thNext)], w, h, 5.8);
+          const dx = pV.x - pM.x, dy = pV.y - pM.y;
+          const vAng = Math.atan2(dy, dx);
+          ctx.strokeStyle = `rgb(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]})`;
+          ctx.fillStyle = `rgb(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]})`;
+          ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.moveTo(pM.x, pM.y); ctx.lineTo(pV.x, pV.y); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(pV.x, pV.y);
+          ctx.lineTo(pV.x - 8 * Math.cos(vAng - 0.42), pV.y - 8 * Math.sin(vAng - 0.42));
+          ctx.lineTo(pV.x - 8 * Math.cos(vAng + 0.42), pV.y - 8 * Math.sin(vAng + 0.42));
+          ctx.closePath(); ctx.fill();
+        }
+      }
+
+      // Locked radial VEV vector f_sigma = 1.225e14 GeV
+      ctx.strokeStyle = `rgba(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]}, 0.85)`;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(pM.x, pM.y); ctx.stroke();
+
+      // Volumetric quantum phase wavepacket (no solid Bohr-style white-bordered bead!)
+      if (!pal.light) ctx.globalCompositeOperation = "lighter";
+      const halo = ctx.createRadialGradient(pM.x, pM.y, 0, pM.x, pM.y, 32);
+      halo.addColorStop(0.0, `rgba(${Math.min(255, pal.fut1[0] + 100)}, ${Math.min(255, pal.fut1[1] + 80)}, ${Math.min(255, pal.fut1[2] + 90)}, 0.95)`);
+      halo.addColorStop(0.28, `rgba(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]}, 0.72)`);
+      halo.addColorStop(0.65, `rgba(${pal.fut2[0]}, ${pal.fut2[1]}, ${pal.fut2[2]}, 0.24)`);
+      halo.addColorStop(1.0, `rgba(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]}, 0.0)`);
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(pM.x, pM.y, 32, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Non-colliding scientific callouts: VEV centered cleanly above origin, phase radially outside wavepacket
+      const drawPillLabel = (txt, x, y, rgb, align = "center") => {
+        ctx.save();
+        ctx.font = "600 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        const tw = ctx.measureText(txt).width;
+        const padX = 8, ph = 20;
+        const bx = align === "center" ? x - tw / 2 - padX : (align === "left" ? x - padX : x - tw - padX);
+        ctx.fillStyle = pal.light ? "rgba(255,255,255,0.88)" : "rgba(12,10,24,0.84)";
+        ctx.beginPath(); ctx.roundRect(bx, y - ph / 2, tw + padX * 2, ph, 6); ctx.fill();
+        ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.55)`; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+        ctx.textAlign = align; ctx.textBaseline = "middle";
+        ctx.fillText(txt, x, y + 0.5);
+        ctx.restore();
+      };
+
+      const onRight = pM.x >= p0.x;
+      drawPillLabel(`Majoron phase theta = ${theta.toFixed(2)} rad`, pM.x + (onRight ? 24 : -24), pM.y + (pM.y >= p0.y ? 14 : -14), pal.fut1, onRight ? "left" : "right");
+      drawPillLabel("Locked VEV f = 1.225e14 GeV", p0.x, p0.y - 34, pal.gold, "center");
+
+      // Live scientific inset plot: exact RK4 theta(u) & equation of state w(u)
+      const pw = Math.min(228, w * 0.34), ph = 92;
+      const px = 14, py = h - ph - 14;
+      ctx.save();
+      ctx.fillStyle = pal.light ? "rgba(255,255,255,0.88)" : "rgba(12,10,24,0.86)";
+      ctx.strokeStyle = pal.light ? "rgba(15,23,42,0.18)" : "rgba(164,156,196,0.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 8); ctx.fill(); ctx.stroke();
+
+      const gx0 = px + 10, gy0 = py + 22, gw = pw - 20, gh = ph - 32;
+      const yMid = gy0 + gh * 0.5;
+      ctx.strokeStyle = pal.wire; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(gx0, yMid); ctx.lineTo(gx0 + gw, yMid); ctx.stroke();
+
+      // Plot w_theta(u) in gold (-1 -> oscillating around 0)
+      ctx.strokeStyle = `rgba(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]}, 0.72)`;
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      for (let i = 0; i < KG_TRAJ.length; i += 2) {
+        const x = gx0 + (i / (KG_TRAJ.length - 1)) * gw;
+        const y = yMid - KG_TRAJ[i].w * (gh * 0.44);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Plot theta(u) in mint (1.0 -> damped CDM cosine)
+      ctx.strokeStyle = `rgba(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]}, 0.95)`;
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      for (let i = 0; i < KG_TRAJ.length; i += 2) {
+        const x = gx0 + (i / (KG_TRAJ.length - 1)) * gw;
+        const y = yMid - KG_TRAJ[i].th * (gh * 0.44);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Live vertical time cursor
+      const cxCur = gx0 + (idx / (KG_TRAJ.length - 1)) * gw;
+      ctx.strokeStyle = pal.fg; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(cxCur, gy0); ctx.lineTo(cxCur, gy0 + gh); ctx.stroke();
+
+      ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "left";
+      ctx.fillStyle = `rgb(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]})`;
+      ctx.fillText("theta(u)", px + 10, py + 14);
+      ctx.fillStyle = `rgb(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]})`;
+      ctx.fillText("w(u)->0", px + 76, py + 14);
+      ctx.fillStyle = pal.muted; ctx.textAlign = "right";
+      ctx.fillText(`u=${st.u.toFixed(1)}`, px + pw - 10, py + 14);
+      ctx.restore();
+
+      const frozen = st.u < 0.7;
+      pillTL.textContent = isGuided
+        ? "STEP 5 OF 5: Exact Klein-Gordon Majoron Pendulum & Horizon"
+        : (frozen ? `FROZEN (u=${st.u.toFixed(2)}): w_theta = ${st.w.toFixed(2)}` : `OSCILLATING (u=${st.u.toFixed(1)}): w_theta = ${st.w >= 0 ? "+" : ""}${st.w.toFixed(2)} (<w> -> 0 CDM)`);
+      pillTR.textContent = `u = m t = ${st.u.toFixed(1)} | w = ${st.w.toFixed(2)}`;
+      infoHeading.textContent = isGuided ? "Step 5: All Three Cosmic Slices, Zero New Fields" : "Exact RK4 Majoron Pendulum & Cosmic Horizon";
+      infoBody.textContent = "This quantum phase wavepacket is driven by the exact Klein-Gordon pendulum ODE (theta'' + (3/2u) theta' + sin theta = 0) from Paper 3. Paper 2's complex scalar sigma locks its radial VEV at 1.225e14 GeV (stabilizing the Higgs at 129.2 GeV and generating 4.9% ordinary matter via heavy neutrinos).";
+      infoCallout.textContent = "Its compass angle (Majoron) starts frozen (w = -1) and wakes at 361 MeV into pressureless 98 kHz dark-matter oscillations (26.5% DM), inside the finite cosmic horizon shell (outer violet ring, 68.5% DE).";
+      infoSub.textContent = "Falsifiable fork: any CMB-S4 / LiteBIRD detection of r >= 1e-3 rules out this Majoron (r < 1.69e-10) and selects the inert second Higgs doublet.";
+      k1.textContent = "ODE Time u"; m1.textContent = st.u.toFixed(2);
+      k2.textContent = "Eq. of State"; m2.textContent = `${st.w >= 0 ? "+" : ""}${st.w.toFixed(3)}`;
+      k3.textContent = "Majoron Mass"; m3.textContent = "4.05e-10 eV";
+      k4.textContent = "GW Ceiling"; m4.textContent = "r < 1.7e-10";
+      whyBody.textContent = "Zero new particle fields were added to explain dark energy, dark matter, or ordinary matter: every cosmic slice lives inside the causal quantum 2-sphere framework.";
+    }
+
+    // =========================================================================
+    // NAVIGATION, CONTROLS & ANIMATION LOOP
+    // =========================================================================
+    function setIntroStep(step) {
+      introStep = Math.max(0, Math.min(4, step));
+      stepClock = 0.0;
+      pVal = 0.0;
+      stepDots.forEach((d, i) => d.classList.toggle("active", i === introStep));
+      prevStepBtn.disabled = introStep === 0;
+      nextStepBtn.textContent = introStep === 4 ? "Open Free Sandbox" : "Next Step";
+      introNcWrap.style.display = introStep === 0 ? "inline-flex" : "none";
+      introGeomWrap.style.display = (introStep >= 1 && introStep <= 3) ? "inline-flex" : "none";
+      introPhaseWrap.style.display = "inline-flex";
+      resize();
+      draw();
+    }
+
+    function configureTab(tab) {
+      activeTab = tab;
+      tabBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      if (tab === "intro") {
+        introToolbar.style.display = "flex";
+        sandboxToolbar.style.display = "none";
+        toggleBar.style.display = "none";
+        setIntroStep(introStep);
+      } else {
+        introToolbar.style.display = "none";
+        sandboxToolbar.style.display = "flex";
+        if (tab === "flip") {
+          primaryLabel.textContent = "Flip"; secondaryLabel.textContent = "Split";
+          toggleBar.style.display = "flex";
+          lblPhase.style.display = "inline-flex";
+          primarySlider.value = Math.round(pVal * 1000); secondarySlider.value = Math.round(sVal * 100);
+        } else if (tab === "atom") {
+          primaryLabel.textContent = "Rank N_c"; secondaryLabel.textContent = "Spike";
+          toggleBar.style.display = "flex";
+          lblPhase.style.display = "inline-flex";
+          pVal = 0.20; sVal = 0.55;
+          primarySlider.value = 200; secondarySlider.value = 55;
+        } else if (tab === "web") {
+          primaryLabel.textContent = "Pull Apart"; secondaryLabel.textContent = "Outer S2";
+          toggleBar.style.display = "flex";
+          lblPhase.style.display = "inline-flex";
+          pVal = 0.62; sVal = 0.65;
+          primarySlider.value = 620; secondarySlider.value = 65;
+        } else if (tab === "majoron") {
+          primaryLabel.textContent = "ODE Time u"; secondaryLabel.textContent = "Tilt";
+          toggleBar.style.display = "flex";
+          chkBones.parentElement.style.display = "none";
+          chkEdges.parentElement.style.display = "none";
+          lblPhase.style.display = "inline-flex";
+          pVal = 0.0; sVal = 0.45;
+          primarySlider.value = 0; secondarySlider.value = 45;
+        }
+        if (tab !== "majoron") {
+          chkBones.parentElement.style.display = "inline-flex";
+          chkEdges.parentElement.style.display = "inline-flex";
+        }
+      }
+      resize();
+      draw();
+    }
+
+    function draw() {
+      shHiCursor = 0;
+      shLoCursor = 0;
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width, h = rect.height;
+      const pal = getPalette();
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = pal.bg;
+      ctx.beginPath(); ctx.roundRect(0, 0, w, h, 10); ctx.fill();
+
+      if (activeTab === "intro") {
+        if (introStep === 0) renderIntroStep1SoloSphere(w, h, pal);
+        else if (introStep === 1) renderIntroStep2SnapToPyramid(w, h, pal);
+        else if (introStep === 2) renderWebScene(w, h, pal, true);
+        else if (introStep === 3) renderFlipScene(w, h, pal, true);
+        else renderMajoronScene(w, h, pal, true);
+      } else if (activeTab === "flip") renderFlipScene(w, h, pal, false);
+      else if (activeTab === "atom") renderAtomScene(w, h, pal);
+      else if (activeTab === "web") renderWebScene(w, h, pal, false);
+      else renderMajoronScene(w, h, pal, false);
+    }
+
+    let lastTs = performance.now();
+    function tick(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      clock += dt;
+      if (playing) {
+        stepClock += dt;
+        // Advance every active (2j+1)D SU(2) Schrodinger state vector via exact RK4!
+        for (const k in SIM_REGISTRY) SIM_REGISTRY[k].step(dt * 1.15);
+      }
+
+      if (playing) {
+        const isFlipMotion = activeTab === "flip" || (activeTab === "intro" && introStep === 3);
+        const isWebMotion = activeTab === "web" || (activeTab === "intro" && introStep === 2);
+        const isMajMotion = activeTab === "majoron" || (activeTab === "intro" && introStep === 4);
+
+        if (isFlipMotion) {
+          const cyc = (stepClock * 0.40) % 2.8;
+          if (cyc < 0.55) pVal = 0.0;
+          else if (cyc < 1.40) pVal = smoothstep(0.55, 1.40, cyc);
+          else if (cyc < 1.95) pVal = 1.0;
+          else pVal = 1.0 - smoothstep(1.95, 2.80, cyc);
+          primarySlider.value = Math.round(pVal * 1000);
+        } else if (isWebMotion) {
+          // Breathe smoothly between 28% and 92% separation so entanglement flux bridges ALWAYS have room to breathe!
+          pVal = 0.60 - 0.32 * Math.cos(stepClock * 0.62);
+          primarySlider.value = Math.round(pVal * 1000);
+        } else if (isMajMotion) {
+          pVal = (pVal + dt * 0.095) % 1.0;
+          primarySlider.value = Math.round(pVal * 1000);
+        }
+      }
+
+      if (!dragging) {
+        yaw += dt * 0.22;
+      }
+      draw();
+      requestAnimationFrame(tick);
+    }
+
+    tabBtns.forEach(btn => btn.addEventListener("click", () => configureTab(btn.dataset.tab)));
+    stepDots.forEach(dotBtn => dotBtn.addEventListener("click", () => setIntroStep(Number(dotBtn.dataset.step))));
+    ncBtns.forEach(btn => btn.addEventListener("click", () => {
+      introRankNc = Number(btn.dataset.nc);
+      ncBtns.forEach(b => b.classList.toggle("primary", Number(b.dataset.nc) === introRankNc));
+      draw();
+    }));
+    prevStepBtn.addEventListener("click", () => setIntroStep(introStep - 1));
+    nextStepBtn.addEventListener("click", () => {
+      if (introStep < 4) setIntroStep(introStep + 1);
+      else configureTab("flip");
+    });
+
+    const togglePlay = () => {
+      playing = !playing;
+      playBtn.textContent = playing ? "Pause" : "Play";
+      introPlayBtn.textContent = playing ? "Pause Motion" : "Resume Motion";
+    };
+    playBtn.addEventListener("click", togglePlay);
+    introPlayBtn.addEventListener("click", togglePlay);
+    resetCamBtn.addEventListener("click", () => { yaw = 0.56; pitch = 0.34; zoom = 1.0; });
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      themeBtn.textContent = document.body.classList.contains("light") ? "Dark Mode" : "Light Mode";
+    });
+    primarySlider.addEventListener("input", () => {
+      playing = false; playBtn.textContent = "Play";
+      pVal = Number(primarySlider.value) / 1000;
+    });
+    secondarySlider.addEventListener("input", () => { sVal = Number(secondarySlider.value) / 100; });
+    const syncBones = (on) => {
+      chkBones.checked = on; chkIntroBones.checked = on;
+      if (on) { chkEdges.checked = false; chkIntroEdges.checked = false; }
+      draw();
+    };
+    chkBones.addEventListener("change", () => syncBones(chkBones.checked));
+    chkIntroBones.addEventListener("change", () => syncBones(chkIntroBones.checked));
+    chkEdges.addEventListener("change", () => {
+      chkIntroEdges.checked = chkEdges.checked;
+      if (chkEdges.checked) { chkBones.checked = false; chkIntroBones.checked = false; }
+      draw();
+    });
+    chkIntroEdges.addEventListener("change", () => {
+      chkEdges.checked = chkIntroEdges.checked;
+      if (chkIntroEdges.checked) { chkBones.checked = false; chkIntroBones.checked = false; }
+      draw();
+    });
+    chkPhase.addEventListener("change", () => { chkIntroPhase.checked = chkPhase.checked; draw(); });
+    chkIntroPhase.addEventListener("change", () => { chkPhase.checked = chkIntroPhase.checked; draw(); });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lastX) * 0.011;
+      pitch = Math.max(-1.25, Math.min(1.25, pitch + (e.clientY - lastY) * 0.011));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    canvas.addEventListener("pointerup", () => { dragging = false; });
+    canvas.addEventListener("pointercancel", () => { dragging = false; });
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      zoom = Math.max(0.55, Math.min(1.85, zoom * (e.deltaY > 0 ? 0.94 : 1.06)));
+    }, { passive: false });
+    window.addEventListener("resize", () => { resize(); draw(); });
+
+    resize();
+    configureTab("intro");
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

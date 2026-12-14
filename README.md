@@ -8,6 +8,16 @@ Standalone Python verification scripts and figure generators for three companion
 
 Built on the operational clock foundation of *Fundamental Limits and Calibration-Free Spacetime Geometry of Gravitating Quantum Clocks* ([arXiv:2612.16548](https://arxiv.org/abs/2612.16548)).
 
+## Interactive 3D Browser Simulation
+
+Launch the live standalone HTML/JS simulator (zero install, runs directly in your browser):
+
+**[Launch Causal Pyramids & Fuzzy Quantum 2-Spheres Viewer](https://diracscomb.github.io/causal-quantum-gravity-sm-code/)** (source: [`docs/index.html`](docs/index.html))
+
+- **Live `(2j+1) x (2j+1)` SU(2) Matrix Quantum 2-Sphere:** Exact noncommuting generators (`||[Jx, Jy] - i Jz|| ~ 1e-15`), unitary RK4 Schrödinger evolution under one-axis twisting, exact Hopf-spinor Husimi density `Q(n, t) = |<j, n | psi(t)>|^2` with finite-shot Born-rule noise, and live **Phase Flow** (wavefront crests `arg psi = 0` and tangent probability-current arrows).
+- **Continuous 2-to-3 Causal Flip & Molecular View:** Watch the 6 persistent boundary quantum 2-spheres, equatorial cleaving from 1 vertical entanglement bridge into 3 radial bridges (`|c_2|^2 + |c_3|^2 = 1`), and exact area-weighted Minkowski closure (`|sum A_a n_a| ~ 1e-17`), with one-click `Show Bones` (dual spin-network molecular view) and `Show Edges` toggles.
+- **Exact RK4 Majoron Pendulum & Cosmic Horizon:** Interactive 3D symmetry-breaking potential with live `theta(u)` and equation-of-state `w(u) -> 0` plots from Paper 3.
+
 ## Quick Start
 
 Requires Python 3.9+ with `numpy`, `scipy`, and `matplotlib`:
