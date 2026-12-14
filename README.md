@@ -16,6 +16,7 @@ Launch the live standalone HTML/JS simulator (zero install, runs directly in you
 
 - **Live `(2j+1) x (2j+1)` SU(2) Matrix Quantum 2-Sphere:** Exact noncommuting generators (`||[Jx, Jy] - i Jz|| ~ 1e-15`), unitary RK4 Schrödinger evolution under one-axis twisting, exact Hopf-spinor Husimi density `Q(n, t) = |<j, n | psi(t)>|^2` with finite-shot Born-rule noise, and live **Phase Flow** (wavefront crests `arg psi = 0` and tangent probability-current arrows).
 - **Continuous 2-to-3 Causal Flip & Molecular View:** Watch the 6 persistent boundary quantum 2-spheres, equatorial cleaving from 1 vertical entanglement bridge into 3 radial bridges (`|c_2|^2 + |c_3|^2 = 1`), and exact area-weighted Minkowski closure (`|sum A_a n_a| ~ 1e-17`), with one-click `Show Bones` (dual spin-network molecular view) and `Show Edges` toggles.
+- **Network View (10-Tube Web, Curvature Lab & 2D Spin-Network Double Slit):** Explore flat 10-tube routing, a 71-pyramid / 100-flux-tube 3D curvature & 2-arc gravitational phase interferometer solving the exact `71 x 71` discrete Einstein/Regge Poisson equation live as you drag Mass M, and a slow-motion top-down 2D 4-valent spin-network Double Slit (483 quantum 2-spheres, 864 flux tubes, exact RK4 `i d|psi>/dt = (H_net - i Gamma_screen)|psi>` with U(1) twist, Kraus dephasing observer, and COW gravitational fringe shift).
 - **Exact RK4 Majoron Pendulum & Cosmic Horizon:** Interactive 3D symmetry-breaking potential with live `theta(u)` and equation-of-state `w(u) -> 0` plots from Paper 3.
 
 ## Quick Start
@@ -72,6 +73,12 @@ Every script executes cleanly under `python3 -W error` and reproduces the exact 
 | `clock_dark_matter_and_remnants.py` | 32D complex-$\sigma$ KO-dim 6 & $\mathrm{U}(1)_{B-L}$ anomaly check, 2-loop complex-$\sigma$ RGEs ($m_H = 129.2\,\mathrm{GeV}$, locked $f_\sigma = 1.225 \times 10^{14}\,\mathrm{GeV}$), exact pendulum wakeup ($\langle w_\theta \rangle = +0.0018$), smooth-$g_*$ Majoron DM ($m_\theta = 4.05 \times 10^{-10}\,\mathrm{eV}$, $r < 1.69 \times 10^{-10}$, $T_{\mathrm{rest}} = 5.9\,T_{\mathrm{RH}}^{\max}$, $\Delta N_{\mathrm{eff}} = 0.0268$), dynamical Immirzi $\gamma(x)$ elimination, and full-SM Page $N_c = 2$ Kostant remnant bounds |
 | `fuzzy_s2_boltzmann_leptogenesis.py` | Exact $K_z$-block Wigner $D^{(1)}$ covariance ($j_L = 8, 220$ to $< 3 \times 10^{-15}$), coupled 2-flavor Radau Boltzmann thermal leptogenesis with Nardi spectator matrix $A^{(2\mathrm{f})}$ and regulated $\Delta L = 2$ washout across $\eta_u = 18, 35, 400$ at locked $y_{\nu 3} = 0.445$ and $\eta_e = 55$ |
 | `make_figures.py` | Generates vector PDF figures (`fig1`, `fig2`) in `paper3_cosmic_history/figures/` |
+
+## Contact & Critique
+
+- **Author:** Dillon Berger (Independent Researcher; Ph.D., University of California, Irvine)
+- **Email:** [dillonberger9@gmail.com](mailto:dillonberger9@gmail.com)
+- **Feedback:** Questions, adversarial pushback, and bug reports are welcome by email or via [GitHub Issues](https://github.com/diracscomb/causal-quantum-gravity-sm-code/issues).
 
 ## License
 
