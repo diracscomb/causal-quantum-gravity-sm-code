@@ -403,6 +403,7 @@
           <label><input id="chkBones" type="checkbox" /> Show Bones</label>
           <label><input id="chkEdges" type="checkbox" /> Show Edges</label>
           <label id="lblPhase"><input id="chkPhase" type="checkbox" checked /> Phase Flow</label>
+          <label id="lblNetInterf" style="display:none;"><input id="chkNetInterf" type="checkbox" checked /> 2-Arc Phase</label>
           <label id="lblNetCut" style="display:none;"><input id="chkNetCut" type="checkbox" /> Boundary Cut (Area Law)</label>
         </div>
 
@@ -492,6 +493,8 @@
     const chkEdges = document.getElementById("chkEdges");
     const chkPhase = document.getElementById("chkPhase");
     const lblPhase = document.getElementById("lblPhase");
+    const chkNetInterf = document.getElementById("chkNetInterf");
+    const lblNetInterf = document.getElementById("lblNetInterf");
     const chkNetCut = document.getElementById("chkNetCut");
     const lblNetCut = document.getElementById("lblNetCut");
 
@@ -2235,7 +2238,8 @@
         const space = Math.sqrt(Math.max(1.0, 1.0 - 2.0 * pe));
         return space / lapse;
       };
-      const solveGeodesic = (phi) => {
+      const solveGeodesic = (phi, avoidInterior = null) => {
+        const avoidSet = avoidInterior ? new Set(avoidInterior) : null;
         const dist = new Float64Array(V).fill(1e9);
         const prev = new Int32Array(V).fill(-1);
         const used = new Uint8Array(V);
@@ -2246,7 +2250,8 @@
           if (u === -1 || u === nodeB) break;
           used[u] = 1;
           for (const v of nodes[u].adj) {
-            const w = edgeOpticalTime(phi[u], phi[v]);
+            let w = edgeOpticalTime(phi[u], phi[v]);
+            if (avoidSet && (avoidSet.has(u) || avoidSet.has(v))) w += 6.0;
             if (dist[u] + w < dist[v] - 1e-12) {
               dist[v] = dist[u] + w;
               prev[v] = u;
@@ -2260,7 +2265,7 @@
         for (let k = 0; k < path.length - 1; k++) {
           cumTimes.push(cumTimes[k] + edgeOpticalTime(phi[path[k]], phi[path[k + 1]]));
         }
-        return { path, totalTime: dist[nodeB], cumTimes };
+        return { path, totalTime: cumTimes[cumTimes.length - 1], cumTimes };
       };
 
       const flatGeo = solveGeodesic(new Float64Array(V));
@@ -2284,6 +2289,7 @@
       netMode = mode;
       netFlatBtn.classList.toggle("primary", mode === "flat10");
       netCurvBtn.classList.toggle("primary", mode === "curv64");
+      lblNetInterf.style.display = (activeTab === "network" && mode === "curv64") ? "inline-flex" : "none";
       if (mode === "flat10") {
         primaryLabel.textContent = "Spacing";
         secondarySliderWrap.style.display = "none";
@@ -2358,7 +2364,7 @@
     let phiSmoothInit = false;
     let lastFrameDt = 0.016;
 
-    // Live 3D Orientation Compass Gizmo (X/Y/Z triad + XZ equatorial horizon ring + click-to-reset!)
+    // Live 3D Orientation Compass Gizmo (Right-handed Z-up: X x Y = Z, XY horizontal plane + click-to-reset!)
     function drawOrientationGizmo(w, h, pal) {
       // Avoid bottom-left collision on Step 1 (footer text) & Majoron (RK4 plot)
       const useTopRight = (activeTab === "majoron") || (activeTab === "intro" && (introStep === 0 || introStep === 4));
@@ -2374,24 +2380,24 @@
       ctx.lineWidth = 1.1;
       ctx.beginPath(); ctx.arc(cx, cy, R + 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      // Rotating 3D equatorial XZ horizon ring (instantly shows level horizontal plane & tilt!)
+      // Rotating 3D equatorial XY horizon ring perpendicular to +Z (up)
       ctx.strokeStyle = pal.light ? "rgba(71,85,105,0.26)" : "rgba(180,174,218,0.26)";
       ctx.lineWidth = 1.0;
       ctx.beginPath();
       for (let i = 0; i <= 32; i++) {
         const a = (i / 32) * Math.PI * 2;
-        const rp = rotate3D([Math.cos(a), 0, Math.sin(a)]);
+        const rp = rotate3D([Math.cos(a), 0, -Math.sin(a)]);
         const px = cx + rp[0] * (R * 0.86);
         const py = cy - rp[1] * (R * 0.86);
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.closePath(); ctx.stroke();
 
-      // Depth-sorted 3D axes (+X coral, +Y mint=Up, +Z cyan) with subtle negative stubs
+      // Depth-sorted right-handed physics axes: +X right, +Y into-screen, +Z UP (X x Y = Z identically!)
       const axes = [
-        { label: "X", v: [1, 0, 0], rgb: pal.coral },
-        { label: "Y", v: [0, 1, 0], rgb: pal.fut1 },
-        { label: "Z", v: [0, 0, 1], rgb: pal.fut2 },
+        { label: "X", v: [1, 0, 0],  rgb: pal.coral },
+        { label: "Y", v: [0, 0, -1], rgb: pal.fut2  },
+        { label: "Z", v: [0, 1, 0],  rgb: pal.fut1  },
       ].map(ax => {
         const r = rotate3D(ax.v);
         return { ...ax, rx: r[0], ry: r[1], rz: r[2] };
@@ -2425,13 +2431,81 @@
         ctx.fillText(ax.label, tx, ty + 0.5);
       }
 
-      // Live compact yaw / pitch readout neatly under the compass
+      // Live compact azimuth / elevation readout neatly under the Z-up compass
       const yawDeg = Math.round((((yaw * 180) / Math.PI) % 360 + 540) % 360 - 180);
       const pitchDeg = Math.round((pitch * 180) / Math.PI);
       ctx.font = "600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.fillStyle = pal.muted;
       ctx.textAlign = "center"; ctx.textBaseline = "top";
       ctx.fillText(`${yawDeg >= 0 ? "+" : ""}${yawDeg}\u00B0  ${pitchDeg >= 0 ? "+" : ""}${pitchDeg}\u00B0`, cx, cy + R + 10);
+      ctx.restore();
+    }
+
+    // Live 2-Arc Gravitational Phase Interferometer Phasor Inset (bottom-right above drag hint)
+    function drawPhasorInset(w, h, pal, dPhi, intensity, T1, T2) {
+      const bw = 188, bh = 86;
+      const bx = w - bw - 14, by = h - bh - 46;
+      ctx.save();
+      ctx.fillStyle = pal.light ? "rgba(255,255,255,0.88)" : "rgba(12,10,24,0.86)";
+      ctx.strokeStyle = pal.light ? "rgba(15,23,42,0.18)" : "rgba(164,156,196,0.28)";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.fill(); ctx.stroke();
+
+      // Left side: live rotating 2-phasor wheel (psi_1 cyan + psi_2 violet -> sum gold)
+      const cx = bx + 38, cy = by + 46, R = 22;
+      ctx.strokeStyle = pal.wire; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+      const baseAng = -clock * 2.2;
+      const a1 = baseAng;
+      const a2 = baseAng - dPhi;
+      const drawVec = (x0, y0, dx, dy, rgb, lw) => {
+        ctx.strokeStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+        ctx.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+        ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + dx, y0 + dy); ctx.stroke();
+        const l = Math.hypot(dx, dy);
+        if (l > 4) {
+          const ang = Math.atan2(dy, dx);
+          ctx.beginPath();
+          ctx.moveTo(x0 + dx, y0 + dy);
+          ctx.lineTo(x0 + dx - 5.5 * Math.cos(ang - 0.45), y0 + dy - 5.5 * Math.sin(ang - 0.45));
+          ctx.lineTo(x0 + dx - 5.5 * Math.cos(ang + 0.45), y0 + dy - 5.5 * Math.sin(ang + 0.45));
+          ctx.closePath(); ctx.fill();
+        }
+      };
+      const v1x = Math.cos(a1) * R * 0.50, v1y = Math.sin(a1) * R * 0.50;
+      const v2x = Math.cos(a2) * R * 0.50, v2y = Math.sin(a2) * R * 0.50;
+      drawVec(cx, cy, v1x, v1y, pal.fut2, 1.8);
+      drawVec(cx + v1x, cy + v1y, v2x, v2y, pal.past1, 1.8);
+      drawVec(cx, cy, v1x + v2x, v1y + v2y, pal.gold, 2.2);
+
+      // Right side: exact phase offset & constructive/destructive fringe meter
+      const tx = bx + 74;
+      ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillStyle = pal.fg;
+      ctx.fillText("2-ARC PHASE AT B", tx, by + 10);
+
+      ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = `rgb(${pal.fut2[0]},${pal.fut2[1]},${pal.fut2[2]})`;
+      ctx.fillText(`dPhi = ${dPhi.toFixed(2)} rad`, tx, by + 26);
+
+      const stateTxt = intensity > 0.72 ? "CONSTRUCTIVE" : (intensity < 0.28 ? "DESTRUCTIVE" : "PARTIAL");
+      const stCol = intensity > 0.72 ? pal.fut1 : (intensity < 0.28 ? pal.coral : pal.gold);
+      ctx.fillStyle = `rgb(${stCol[0]},${stCol[1]},${stCol[2]})`;
+      ctx.fillText(`${Math.round(intensity * 100)}% ${stateTxt}`, tx, by + 42);
+
+      // Fringe intensity bar
+      const barW = bw - 84, barH = 7, barY = by + 60;
+      ctx.fillStyle = pal.light ? "rgba(15,23,42,0.10)" : "rgba(255,255,255,0.10)";
+      ctx.beginPath(); ctx.roundRect(tx, barY, barW, barH, 3.5); ctx.fill();
+      ctx.fillStyle = `rgb(${stCol[0]},${stCol[1]},${stCol[2]})`;
+      ctx.beginPath(); ctx.roundRect(tx, barY, Math.max(4, barW * intensity), barH, 3.5); ctx.fill();
+
+      ctx.font = "500 9px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = pal.muted;
+      ctx.fillText(`dT=${Math.abs(T2 - T1).toFixed(2)} ticks`, tx, by + 71);
       ctx.restore();
     }
 
@@ -2656,11 +2730,16 @@
       for (let i = 0; i < phi.length; i++) if (phi[i] < minPhi) minPhi = phi[i];
       const coreLapse = Math.sqrt(Math.max(0.20, 1.0 + 2.0 * minPhi));
 
-      // 2. Solve EXACT curved Fermat/Dijkstra null geodesic A -> B under n(e) = sqrt((1 - 2 Phi)/(1 + 2 Phi))
+      // 2. Solve EXACT curved Fermat/Dijkstra null geodesics A -> B (Arc 1 + node-disjoint opposite Arc 2!)
+      const showInterf = chkNetInterf.checked && !showCut;
       const curvedGeo = CURV64_NET.solveGeodesic(phiRaw);
+      const arc2Geo = showInterf ? CURV64_NET.solveGeodesic(phiRaw, curvedGeo.path.slice(1, -1)) : null;
       const flatGeo = CURV64_NET.flatGeo;
       const shapiroPct = ((curvedGeo.totalTime / flatGeo.totalTime) - 1.0) * 100.0;
       const deflected = curvedGeo.path.length !== flatGeo.path.length || curvedGeo.path.some((v, idx) => v !== flatGeo.path[idx]);
+      const omegaPhase = 3.6; // rad per optical clock tick
+      const dPhiInterf = arc2Geo ? omegaPhase * Math.abs(arc2Geo.totalTime - curvedGeo.totalTime) : 0.0;
+      const interfIntensity = Math.pow(Math.cos(0.5 * dPhiInterf), 2);
 
       // 3. Deform 3D pyramid embeddings via real gravitational metric contraction toward movable Mass M
       const latticeScale = 1.08;
@@ -2800,32 +2879,56 @@
         }
       }
 
-      // 7. Smooth Catmull-Rom curved geodesic ribbon + dashed flat-space control reference line
+      // 7. Smooth Catmull-Rom curved geodesic ribbon(s) + gliding quantum phase wavefront crests!
       const curvPts = curvedGeo.path.map(id => pos3D[id]);
+      const arc2Pts = arc2Geo ? arc2Geo.path.map(id => pos3D[id]) : null;
       const flatPts = flatGeo.path.map(id => basePos3D[id]);
-      const flatCum = flatGeo.path.map((_, k) => k);
 
-      if (!showCut && curvPts.length >= 2) {
+      const drawSmoothArc = (pts, cumT, rgb, glowW, coreW, showCrests) => {
+        if (!pts || pts.length < 2) return;
         ctx.save();
         if (!pal.light) ctx.globalCompositeOperation = "lighter";
         ctx.beginPath();
         const subSteps = 8;
-        for (let k = 0; k < curvPts.length - 1; k++) {
+        for (let k = 0; k < pts.length - 1; k++) {
           for (let s = 0; s <= subSteps; s++) {
             if (k > 0 && s === 0) continue;
-            const pt = evalCatmullRom(curvPts, k, s / subSteps);
+            const pt = evalCatmullRom(pts, k, s / subSteps);
             const pp = project3D(pt, w, h, camZ);
             if (k === 0 && s === 0) ctx.moveTo(pp.x, pp.y); else ctx.lineTo(pp.x, pp.y);
           }
         }
-        ctx.strokeStyle = `rgba(${pal.fut2[0]}, ${pal.fut2[1]}, ${pal.fut2[2]}, 0.34)`;
-        ctx.lineWidth = 8.5;
+        ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.30)`;
+        ctx.lineWidth = glowW;
         ctx.lineCap = "round";
         ctx.stroke();
-        ctx.strokeStyle = `rgba(${pal.fut2[0]}, ${pal.fut2[1]}, ${pal.fut2[2]}, 0.96)`;
-        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.94)`;
+        ctx.lineWidth = coreW;
         ctx.stroke();
+
+        // Gliding phase wavefront crests spaced uniformly in proper optical phase (2 pi / omega)
+        // Automatically bunch up & redshift inside deep gravitational potential wells!
+        if (showCrests && chkPhase.checked) {
+          const period = (2.0 * Math.PI) / omegaPhase;
+          const tEnd = cumT[cumT.length - 1];
+          const phaseOff = (clock * 1.35) % period;
+          for (let tW = phaseOff; tW < tEnd; tW += period) {
+            const smp = samplePathPulse(pts, cumT, tW, true);
+            const pp = project3D(smp.pos, w, h, camZ);
+            const cg = ctx.createRadialGradient(pp.x, pp.y, 0, pp.x, pp.y, 6.8);
+            cg.addColorStop(0.0, "rgba(255, 248, 225, 0.92)");
+            cg.addColorStop(0.5, `rgba(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]}, 0.55)`);
+            cg.addColorStop(1.0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.0)`);
+            ctx.fillStyle = cg;
+            ctx.beginPath(); ctx.arc(pp.x, pp.y, 6.8, 0, Math.PI * 2); ctx.fill();
+          }
+        }
         ctx.restore();
+      };
+
+      if (!showCut) {
+        if (showInterf && arc2Pts) drawSmoothArc(arc2Pts, arc2Geo.cumTimes, pal.past1, 7.2, 2.0, true);
+        drawSmoothArc(curvPts, curvedGeo.cumTimes, pal.fut2, 8.5, 2.4, showInterf);
       }
 
       if (massM > 0.05 && deflected && !showCut) {
@@ -2842,9 +2945,10 @@
         ctx.restore();
       }
 
-      // 8. Live A -> B Signal Race: Smooth spline curved signal (cyan) vs straight flat-space control pulse ("flat c")!
+      // 8. Live A -> B Signal Race: Arc 1 (cyan) + Arc 2 (violet) + straight "flat c" control pulse!
       if (netSignalActive) {
-        const raceEnd = Math.max(flatGeo.totalTime, curvedGeo.totalTime) + 1.8;
+        const maxCurvT = arc2Geo ? Math.max(curvedGeo.totalTime, arc2Geo.totalTime) : curvedGeo.totalTime;
+        const raceEnd = Math.max(flatGeo.totalTime, maxCurvT) + 1.8;
         const tNow = netSignalClock % raceEnd;
 
         if (massM > 0.05) {
@@ -2861,15 +2965,35 @@
             ctx.restore();
           }
         }
+        if (showInterf && arc2Pts) {
+          const c2Smp = samplePathPulse(arc2Pts, arc2Geo.cumTimes, tNow, true);
+          drawSignalPacket(c2Smp.pos, pal.past1, 20, c2Smp.done ? 0.40 : 0.95, w, h, pal, camZ, false);
+        }
         const cSmp = samplePathPulse(curvPts, curvedGeo.cumTimes, tNow, true);
         drawSignalPacket(cSmp.pos, pal.fut2, 23, cSmp.done ? 0.48 : 1.0, w, h, pal, camZ, false);
       }
 
-      // 9. Crisp A, B, and Draggable Mass M callout badges
+      // Live Interference Fringe Halo right on Receiver B (radiates bright mint/gold at 100% Constructive, dims at 0% Destructive!)
       const pA = project3D(pos3D[CURV64_NET.nodeA], w, h, camZ);
       const pB = project3D(pos3D[CURV64_NET.nodeB], w, h, camZ);
+      if (showInterf) {
+        ctx.save();
+        if (!pal.light) ctx.globalCompositeOperation = "lighter";
+        const fCol = interfIntensity > 0.72 ? pal.fut1 : (interfIntensity < 0.28 ? pal.coral : pal.gold);
+        const fRad = 14 + 26 * interfIntensity;
+        const fg = ctx.createRadialGradient(pB.x, pB.y, 0, pB.x, pB.y, fRad);
+        fg.addColorStop(0.0, `rgba(255, 252, 235, ${(0.15 + 0.80 * interfIntensity).toFixed(3)})`);
+        fg.addColorStop(0.45, `rgba(${fCol[0]}, ${fCol[1]}, ${fCol[2]}, ${(0.18 + 0.65 * interfIntensity).toFixed(3)})`);
+        fg.addColorStop(1.0, `rgba(${fCol[0]}, ${fCol[1]}, ${fCol[2]}, 0.0)`);
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(pB.x, pB.y, fRad, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        drawPhasorInset(w, h, pal, dPhiInterf, interfIntensity, curvedGeo.totalTime, arc2Geo.totalTime);
+      }
+
+      // 9. Crisp A, B, and Draggable Mass M callout badges
       drawStageBadge("A (Source)", pA.x, pA.y - 24, pal.fut2, pal);
-      drawStageBadge("B (Receiver)", pB.x, pB.y - 24, pal.gold, pal);
+      drawStageBadge(showInterf ? `B (${Math.round(interfIntensity * 100)}% Fringe)` : "B (Receiver)", pB.x, pB.y - 24, pal.gold, pal);
       if (massM > 0.02) {
         drawStageBadge(`Mass M=${massM.toFixed(2)} (drag)`, mProj.x, mProj.y + 28, pal.coral, pal);
       }
@@ -2877,17 +3001,24 @@
       if (showCut) {
         pillTL.textContent = `CURVATURE LAB (AREA-LAW CUT): 5 Inside vs 66 Outside (${cutLinks} Severed Flux Tubes)`;
         pillTR.textContent = `S_EE = ${cutLinks} * S_face = A_cut / 4G`;
+      } else if (showInterf) {
+        pillTL.textContent = `CURVATURE LAB: 71 Pyramids, 100 Flux Tubes, 44 Closed 6-Rings`;
+        pillTR.textContent = `dPhi ${dPhiInterf.toFixed(2)} rad | I(B) ${Math.round(interfIntensity * 100)}% | Clock ${coreLapse.toFixed(2)}x`;
       } else {
         pillTL.textContent = `CURVATURE LAB: 71 Pyramids, 100 Flux Tubes, 44 Closed 6-Rings`;
         pillTR.textContent = `Shapiro +${shapiroPct.toFixed(1)}% | Clock ${coreLapse.toFixed(2)}x | ${deflected ? "LENSED" : "DIRECT"}`;
       }
-      infoHeading.textContent = "Real Discrete Curvature: 100 Flux Tubes & Smooth Lensing";
-      infoBody.textContent = "One more full diamond-dual shell gives 71 pyramids, 100 entanglement flux tubes, and 44 closed six-pyramid curvature rings (29 fully interior cells). The browser solves the exact 71x71 discrete Einstein/Regge Poisson equation (L Phi = 4 pi G M) live every frame as you drag Mass M.";
-      infoCallout.textContent = `Flux tubes dimple smoothly toward the mass, Phase Flow clocks slow to ${coreLapse.toFixed(2)}x, and the spline-smoothed cyan A -> B signal ${deflected ? "lenses cleanly around the well and " : ""}lags the straight "flat c" control circle by +${shapiroPct.toFixed(1)}% (Shapiro delay).`;
-      infoSub.textContent = "Use the bottom-left 3D X/Y/Z compass to track your exact orientation in space (click the compass to snap back to front view).";
-      k1.textContent = "Shapiro Delay"; m1.textContent = `+${shapiroPct.toFixed(1)}%`;
+      infoHeading.textContent = showInterf ? "2-Arc Gravitational Phase Interferometer (Z-Up)" : "Real Discrete Curvature: 100 Flux Tubes & Smooth Lensing";
+      infoBody.textContent = "With 71 pyramids, 100 flux tubes, and 44 closed six-pyramid rings, the browser solves the exact 71x71 discrete Einstein/Regge Poisson equation (L Phi = 4 pi G M) live every frame as you drag Mass M.";
+      infoCallout.textContent = showInterf
+        ? `The split quantum pulse rides both opposite curved arcs (cyan vs. violet). Dragging Mass M asymmetrically shifts their proper clock difference dT = ${Math.abs(arc2Geo.totalTime - curvedGeo.totalTime).toFixed(2)}, sweeping dPhi = ${dPhiInterf.toFixed(2)} rad and shifting Receiver B's interference fringe to ${Math.round(interfIntensity * 100)}% (${interfIntensity > 0.72 ? "Constructive" : (interfIntensity < 0.28 ? "Destructive" : "Partial")}).`
+        : `Flux tubes dimple smoothly toward the mass, Phase Flow clocks slow to ${coreLapse.toFixed(2)}x, and the spline-smoothed cyan A -> B signal ${deflected ? "lenses cleanly around the well and " : ""}lags the straight "flat c" control circle by +${shapiroPct.toFixed(1)}% (Shapiro delay).`;
+      infoSub.textContent = "Right-handed Z-up compass (bottom-left, X x Y = Z) tracks your exact 3D orientation; click it anytime to snap back to front view.";
+      k1.textContent = showInterf ? "Phase Shift" : "Shapiro Delay";
+      m1.textContent = showInterf ? `${dPhiInterf.toFixed(2)} rad` : `+${shapiroPct.toFixed(1)}%`;
       k2.textContent = "Core Clock"; m2.textContent = `${coreLapse.toFixed(2)}x rate`;
-      k3.textContent = "A -> B Path"; m3.textContent = deflected ? "Lensed Arc" : "Direct (Flat)";
+      k3.textContent = showInterf ? "Fringe at B" : "A -> B Path";
+      m3.textContent = showInterf ? `${Math.round(interfIntensity * 100)}% I(B)` : (deflected ? "Lensed Arc" : "Direct (Flat)");
       k4.textContent = "6-Rings / Tubes"; m4.textContent = "44 / 100";
       whyBody.textContent = "Gravity is not an extra force painted on top: mass disturbs boundary entanglement density across the closed 6-rings, curving both the flux-tube metric and null A -> B trajectories.";
     }
@@ -3127,6 +3258,7 @@
         netCurvBtn.style.display = isNet ? "inline-flex" : "none";
         netSignalBtn.style.display = isNet ? "inline-flex" : "none";
         lblNetCut.style.display = isNet ? "inline-flex" : "none";
+        lblNetInterf.style.display = (isNet && netMode === "curv64") ? "inline-flex" : "none";
         secondarySliderWrap.style.display = "flex";
         pillBR.textContent = "Drag to rotate 3D | Scroll to zoom";
         if (tab === "flip") {
@@ -3294,6 +3426,7 @@
       draw();
     });
     chkNetCut.addEventListener("change", () => draw());
+    chkNetInterf.addEventListener("change", () => draw());
     resetCamBtn.addEventListener("click", () => {
       if (activeTab === "network" && netMode === "curv64") {
         yaw = 0.24; pitch = 0.22; zoom = 1.0;
