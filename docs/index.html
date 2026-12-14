@@ -383,7 +383,7 @@
           <div class="btn-row">
             <button id="playBtn" class="ctrl primary" type="button">Pause</button>
             <button id="netFlatBtn" class="ctrl primary" type="button" style="display:none;">Flat Web (10 Tubes)</button>
-            <button id="netCurvBtn" class="ctrl" type="button" style="display:none;">Curvature Lab (64 Tubes)</button>
+            <button id="netCurvBtn" class="ctrl" type="button" style="display:none;">Curvature Lab (100 Tubes)</button>
             <button id="netSignalBtn" class="ctrl" type="button" style="display:none;">Send Signal A -> B</button>
             <button id="resetCamBtn" class="ctrl" type="button">Reset View</button>
           </div>
@@ -514,9 +514,12 @@
     let sVal = 0.68;
     let yaw = 0.56;
     let pitch = 0.34;
+    let yawVel = 0.0;
+    let pitchVel = 0.0;
     let zoom = 1.0;
     let dragging = false;
     let lastX = 0, lastY = 0;
+    let gizmoCenter = { x: 56, y: 490, r: 34 };
 
     // =========================================================================
     // 3D MATH & EXACT DETERMINISTIC GAUSSIAN NOISE BANK (BOX-MULLER)
@@ -853,7 +856,7 @@
     }
     const SH_POOL_HI = Array.from({ length: 6 }, () => makeShaderSlot(128));
     const SH_POOL_LO = Array.from({ length: 32 }, () => makeShaderSlot(52));
-    const SH_POOL_NET = Array.from({ length: 108 }, () => makeShaderSlot(28));
+    const SH_POOL_NET = Array.from({ length: 108 }, () => makeShaderSlot(24));
     let shHiCursor = 0, shLoCursor = 0, shNetCursor = 0;
 
     // =========================================================================
@@ -2100,12 +2103,12 @@
       return { nodes, edges, nodeA, nodeB, pathAB };
     })();
 
-    // 2. 64-TUBE CURVATURE & LENSING LAB (47 pyramids, 64 flux tubes, 28 closed 6-rings)
+    // 2. 100-TUBE CURVATURE & LENSING LAB (71 pyramids, 100 flux tubes, 44 closed 6-rings!)
     const CURV64_NET = (() => {
       const seen = new Map();
       const kOf = (g) => `${g[0]},${g[1]},${g[2]}`;
       seen.set("0,0,0", { g: [0, 0, 0], parity: +1 });
-      for (let step = 0; step < 5; step++) {
+      for (let step = 0; step < 6; step++) {
         const cur = Array.from(seen.values());
         for (const it of cur) {
           for (let d = 0; d < 4; d++) {
@@ -2116,7 +2119,7 @@
         }
       }
       const raw = Array.from(seen.values())
-        .filter(it => it.g[0] * it.g[0] + it.g[1] * it.g[1] + it.g[2] * it.g[2] <= 19)
+        .filter(it => it.g[0] * it.g[0] + it.g[1] * it.g[1] + it.g[2] * it.g[2] <= 24)
         .sort((a, b) => {
           const ra = a.g[0] * a.g[0] + a.g[1] * a.g[1] + a.g[2] * a.g[2];
           const rb = b.g[0] * b.g[0] + b.g[1] * b.g[1] + b.g[2] * b.g[2];
@@ -2126,7 +2129,7 @@
       const s3 = Math.sqrt(3);
       const nodes = raw.map((it, id) => {
         const r2 = it.g[0] * it.g[0] + it.g[1] * it.g[1] + it.g[2] * it.g[2];
-        const shell = r2 === 0 ? 0 : (r2 <= 3 ? 1 : (r2 <= 8 ? 2 : (r2 <= 12 ? 3 : 4)));
+        const shell = r2 === 0 ? 0 : (r2 <= 3 ? 1 : (r2 <= 8 ? 2 : (r2 <= 12 ? 3 : (r2 <= 19 ? 4 : 5))));
         return { id, g: it.g, basePos: [it.g[0] / s3, it.g[1] / s3, it.g[2] / s3], parity: it.parity, shell, adj: [], bonds: [] };
       });
       const idxMap = new Map(nodes.map(n => [kOf(n.g), n.id]));
@@ -2205,10 +2208,10 @@
         for (let i = 0; i < V; i++) {
           const p = nodes[i].basePos;
           const d2 = (p[0] - massPos[0]) ** 2 + (p[1] - massPos[1]) ** 2 + (p[2] - massPos[2]) ** 2;
-          const v = Math.exp(-d2 / (2.0 * 0.65 * 0.65));
+          const v = Math.exp(-d2 / (2.0 * 0.72 * 0.72));
           rho[i] = v; rhoSum += v;
         }
-        const scale = (2.25 * massM) / Math.max(1e-12, rhoSum);
+        const scale = (2.40 * massM) / Math.max(1e-12, rhoSum);
         const y = new Float64Array(V);
         for (let i = 0; i < V; i++) {
           let s = rho[i] * scale;
@@ -2318,8 +2321,23 @@
       ctx.restore();
     }
 
-    // Sample a signal wavepacket's 3D position along a path given cumulative optical arrival times
-    function samplePathPulse(pts, cumTimes, tNow) {
+    // Smooth Catmull-Rom 3D spline evaluation passing cleanly through every discrete lattice node
+    function evalCatmullRom(pts, segIdx, u) {
+      const n = pts.length;
+      const p0 = pts[Math.max(0, segIdx - 1)];
+      const p1 = pts[segIdx];
+      const p2 = pts[Math.min(n - 1, segIdx + 1)];
+      const p3 = pts[Math.min(n - 1, segIdx + 2)];
+      const u2 = u * u, u3 = u2 * u;
+      return [
+        0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * u + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3),
+        0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3),
+        0.5 * ((2 * p1[2]) + (-p0[2] + p2[2]) * u + (2 * p0[2] - 5 * p1[2] + 4 * p2[2] - p3[2]) * u2 + (-p0[2] + 3 * p1[2] - 3 * p2[2] + p3[2]) * u3),
+      ];
+    }
+
+    // Sample a signal wavepacket's 3D position along a path (optionally Catmull-Rom smoothed!)
+    function samplePathPulse(pts, cumTimes, tNow, smoothSpline = false) {
       const nSeg = pts.length - 1;
       if (nSeg <= 0) return { pos: pts[0], done: true, segIdx: 0 };
       const tEnd = cumTimes[nSeg];
@@ -2328,10 +2346,93 @@
         if (tNow <= cumTimes[k + 1] || k === nSeg - 1) {
           const dtSeg = Math.max(1e-6, cumTimes[k + 1] - cumTimes[k]);
           const u = Math.max(0, Math.min(1, (tNow - cumTimes[k]) / dtSeg));
-          return { pos: lerp3(pts[k], pts[k + 1], u), done: false, segIdx: k, u };
+          const pos = smoothSpline ? evalCatmullRom(pts, k, u) : lerp3(pts[k], pts[k + 1], u);
+          return { pos, done: false, segIdx: k, u };
         }
       }
       return { pos: pts[nSeg], done: true, segIdx: nSeg - 1 };
+    }
+
+    // Smoothly damped potential buffer so moving Mass M ripples the 100-flux-tube crystal like fluid geometry
+    const phiSmooth = new Float64Array(CURV64_NET.nodes.length);
+    let phiSmoothInit = false;
+    let lastFrameDt = 0.016;
+
+    // Live 3D Orientation Compass Gizmo (X/Y/Z triad + XZ equatorial horizon ring + click-to-reset!)
+    function drawOrientationGizmo(w, h, pal) {
+      // Avoid bottom-left collision on Step 1 (footer text) & Majoron (RK4 plot)
+      const useTopRight = (activeTab === "majoron") || (activeTab === "intro" && (introStep === 0 || introStep === 4));
+      const cx = useTopRight ? w - 58 : 56;
+      const cy = useTopRight ? 92 : h - 58;
+      const R = 29;
+      gizmoCenter = { x: cx, y: cy, r: R + 8 };
+
+      ctx.save();
+      // Subtle translucent compass disc
+      ctx.fillStyle = pal.light ? "rgba(255,255,255,0.82)" : "rgba(13,11,26,0.78)";
+      ctx.strokeStyle = pal.light ? "rgba(15,23,42,0.16)" : "rgba(164,156,196,0.26)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(cx, cy, R + 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Rotating 3D equatorial XZ horizon ring (instantly shows level horizontal plane & tilt!)
+      ctx.strokeStyle = pal.light ? "rgba(71,85,105,0.26)" : "rgba(180,174,218,0.26)";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      for (let i = 0; i <= 32; i++) {
+        const a = (i / 32) * Math.PI * 2;
+        const rp = rotate3D([Math.cos(a), 0, Math.sin(a)]);
+        const px = cx + rp[0] * (R * 0.86);
+        const py = cy - rp[1] * (R * 0.86);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.stroke();
+
+      // Depth-sorted 3D axes (+X coral, +Y mint=Up, +Z cyan) with subtle negative stubs
+      const axes = [
+        { label: "X", v: [1, 0, 0], rgb: pal.coral },
+        { label: "Y", v: [0, 1, 0], rgb: pal.fut1 },
+        { label: "Z", v: [0, 0, 1], rgb: pal.fut2 },
+      ].map(ax => {
+        const r = rotate3D(ax.v);
+        return { ...ax, rx: r[0], ry: r[1], rz: r[2] };
+      });
+      axes.sort((a, b) => a.rz - b.rz);
+
+      for (const ax of axes) {
+        const [r, g, b] = ax.rgb;
+        // Faint negative stub (-x, -y, -z)
+        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.22)`;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx - ax.rx * (R * 0.42), cy + ax.ry * (R * 0.42));
+        ctx.stroke();
+
+        // Crisp positive axis vector
+        const tx = cx + ax.rx * R, ty = cy - ax.ry * R;
+        const depthA = 0.50 + 0.50 * smoothstep(-1.0, 0.8, ax.rz);
+        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${depthA.toFixed(2)})`;
+        ctx.lineWidth = 2.0;
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tx, ty); ctx.stroke();
+
+        // Circular tip badge
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${Math.min(1, depthA + 0.12).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(tx, ty, 6.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.light ? "#ffffff" : "#080610";
+        ctx.font = "800 8.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(ax.label, tx, ty + 0.5);
+      }
+
+      // Live compact yaw / pitch readout neatly under the compass
+      const yawDeg = Math.round((((yaw * 180) / Math.PI) % 360 + 540) % 360 - 180);
+      const pitchDeg = Math.round((pitch * 180) / Math.PI);
+      ctx.font = "600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = pal.muted;
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(`${yawDeg >= 0 ? "+" : ""}${yawDeg}\u00B0  ${pitchDeg >= 0 ? "+" : ""}${pitchDeg}\u00B0`, cx, cy + R + 10);
+      ctx.restore();
     }
 
     function drawSignalPacket(pos3D, rgb, radius, alpha, w, h, pal, camZ, ringOnly = false) {
@@ -2527,7 +2628,7 @@
       }
       infoHeading.textContent = "Static 10-Tube Entanglement Web + Signal A -> B";
       infoBody.textContent = "This clean static cluster starts immediately with 11 pyramids and 10 entanglement flux tubes (44 live SU(2) quantum 2-spheres). Because it has 0 closed loops, space is strictly flat and every A -> B signal travels along one unique shortest path at constant speed c.";
-      infoCallout.textContent = "Switch to Curvature Lab (64 Tubes) above to close 28 six-pyramid curvature rings, drop in a movable mass M, and watch real discrete gravity warp the flux tubes, slow Phase Flow clocks, and lens the A -> B signal!";
+      infoCallout.textContent = "Switch to Curvature Lab (100 Tubes) above to close 44 six-pyramid curvature rings across 71 pyramids, drop in a movable mass M, and watch real discrete gravity warp the flux tubes, slow Phase Flow clocks, and lens the A -> B signal!";
       infoSub.textContent = "Click Send Signal A -> B to relaunch the pulse, or check Boundary Cut (Area Law) to highlight the 6 severed flux links.";
       k1.textContent = "Flux Tubes"; m1.textContent = "10 (Flat Tree)";
       k2.textContent = "Closed 6-Rings"; m2.textContent = "0 loops";
@@ -2542,32 +2643,41 @@
       const showEdges = chkEdges.checked && !showBones;
       const showCut = chkNetCut.checked;
 
-      // 1. Solve EXACT 47x47 discrete Einstein/Regge graph-Laplacian Poisson equation L (-Phi) = G rho_M
-      const phi = CURV64_NET.solvePoisson(curvMassPos, massM);
+      // 1. Solve EXACT 71x71 discrete Einstein/Regge graph-Laplacian Poisson equation L (-Phi) = G rho_M
+      const phiRaw = CURV64_NET.solvePoisson(curvMassPos, massM);
+      const blend = phiSmoothInit ? Math.min(1.0, 1.0 - Math.exp(-14.0 * lastFrameDt)) : 1.0;
+      for (let i = 0; i < phiRaw.length; i++) {
+        phiSmooth[i] += (phiRaw[i] - phiSmooth[i]) * blend;
+      }
+      phiSmoothInit = true;
+      const phi = phiSmooth;
+
       let minPhi = 0.0;
       for (let i = 0; i < phi.length; i++) if (phi[i] < minPhi) minPhi = phi[i];
       const coreLapse = Math.sqrt(Math.max(0.20, 1.0 + 2.0 * minPhi));
 
       // 2. Solve EXACT curved Fermat/Dijkstra null geodesic A -> B under n(e) = sqrt((1 - 2 Phi)/(1 + 2 Phi))
-      const curvedGeo = CURV64_NET.solveGeodesic(phi);
+      const curvedGeo = CURV64_NET.solveGeodesic(phiRaw);
       const flatGeo = CURV64_NET.flatGeo;
       const shapiroPct = ((curvedGeo.totalTime / flatGeo.totalTime) - 1.0) * 100.0;
       const deflected = curvedGeo.path.length !== flatGeo.path.length || curvedGeo.path.some((v, idx) => v !== flatGeo.path[idx]);
 
       // 3. Deform 3D pyramid embeddings via real gravitational metric contraction toward movable Mass M
-      const latticeScale = 1.18;
-      const camZ = 10.6;
+      const latticeScale = 1.08;
+      const camZ = 12.0;
       const worldMass = mul(curvMassPos, latticeScale);
       const mProj = project3D(worldMass, w, h, camZ);
       curvMassScreen = { x: mProj.x, y: mProj.y, s: mProj.s };
 
       const pos3D = new Array(CURV64_NET.nodes.length);
+      const basePos3D = new Array(CURV64_NET.nodes.length);
       const nodeLapse = new Float64Array(CURV64_NET.nodes.length);
       for (let i = 0; i < CURV64_NET.nodes.length; i++) {
         const base = mul(CURV64_NET.nodes[i].basePos, latticeScale);
+        basePos3D[i] = base;
         const toM = sub(worldMass, base);
         const distM = len(toM);
-        const pull = 0.92 * Math.abs(phi[i]) * (distM / (distM + 0.55));
+        const pull = 0.96 * Math.abs(phi[i]) * (distM / (distM + 0.55));
         pos3D[i] = add(base, mul(norm(toM), pull));
         nodeLapse[i] = Math.sqrt(Math.max(0.20, 1.0 + 2.0 * phi[i]));
       }
@@ -2613,8 +2723,8 @@
         const onPath = curvedEdgeSet.has(`${e.a}_${e.b}`);
         const crossesCut = showCut && (isInsideCut(CURV64_NET.nodes[e.a]) !== isInsideCut(CURV64_NET.nodes[e.b]));
         if (crossesCut) cutLinks++;
-        const bAlpha = showCut ? (crossesCut ? 1.0 : 0.28) : (onPath ? 1.0 : 0.72 + 0.28 * stress);
-        items.push({ kind: "curvTube", z: project3D(mid, w, h, camZ).z, pA, pB, stress, isPath: onPath, isCut: crossesCut, alpha: bAlpha });
+        const bAlpha = showCut ? (crossesCut ? 1.0 : 0.24) : (onPath ? 0.50 : 0.62 + 0.34 * stress);
+        items.push({ kind: "curvTube", z: project3D(mid, w, h, camZ).z, pA, pB, stress, isPath: false, isCut: crossesCut, alpha: bAlpha });
       }
 
       // 6. All 47 pyramid nodes: live SU(2) quantum 2-spheres with gravitational time dilation (5 lapse bins!)
@@ -2690,35 +2800,69 @@
         }
       }
 
-      // 7. Dashed ghost flat-space reference path P_flat (when Mass M deflects the signal!)
-      if (massM > 0.05 && deflected && !showCut) {
+      // 7. Smooth Catmull-Rom curved geodesic ribbon + dashed flat-space control reference line
+      const curvPts = curvedGeo.path.map(id => pos3D[id]);
+      const flatPts = flatGeo.path.map(id => basePos3D[id]);
+      const flatCum = flatGeo.path.map((_, k) => k);
+
+      if (!showCut && curvPts.length >= 2) {
         ctx.save();
-        ctx.setLineDash([5, 5]);
-        ctx.strokeStyle = pal.light ? "rgba(71,85,105,0.45)" : "rgba(220,215,250,0.40)";
-        ctx.lineWidth = 1.6;
+        if (!pal.light) ctx.globalCompositeOperation = "lighter";
         ctx.beginPath();
-        flatGeo.path.forEach((id, k) => {
-          const pp = project3D(pos3D[id], w, h, camZ);
-          if (k === 0) ctx.moveTo(pp.x, pp.y); else ctx.lineTo(pp.x, pp.y);
-        });
+        const subSteps = 8;
+        for (let k = 0; k < curvPts.length - 1; k++) {
+          for (let s = 0; s <= subSteps; s++) {
+            if (k > 0 && s === 0) continue;
+            const pt = evalCatmullRom(curvPts, k, s / subSteps);
+            const pp = project3D(pt, w, h, camZ);
+            if (k === 0 && s === 0) ctx.moveTo(pp.x, pp.y); else ctx.lineTo(pp.x, pp.y);
+          }
+        }
+        ctx.strokeStyle = `rgba(${pal.fut2[0]}, ${pal.fut2[1]}, ${pal.fut2[2]}, 0.34)`;
+        ctx.lineWidth = 8.5;
+        ctx.lineCap = "round";
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(${pal.fut2[0]}, ${pal.fut2[1]}, ${pal.fut2[2]}, 0.96)`;
+        ctx.lineWidth = 2.4;
         ctx.stroke();
         ctx.restore();
       }
 
-      // 8. Live A -> B Signal Race: Curved-space signal (cyan) vs Ghost flat-space pulse at speed c (dashed silver)!
+      if (massM > 0.05 && deflected && !showCut) {
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = pal.light ? "rgba(71,85,105,0.45)" : "rgba(220,215,250,0.38)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        const pStart = project3D(flatPts[0], w, h, camZ);
+        const pEnd = project3D(flatPts[flatPts.length - 1], w, h, camZ);
+        ctx.moveTo(pStart.x, pStart.y);
+        ctx.lineTo(pEnd.x, pEnd.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 8. Live A -> B Signal Race: Smooth spline curved signal (cyan) vs straight flat-space control pulse ("flat c")!
       if (netSignalActive) {
         const raceEnd = Math.max(flatGeo.totalTime, curvedGeo.totalTime) + 1.8;
         const tNow = netSignalClock % raceEnd;
-        const curvPts = curvedGeo.path.map(id => pos3D[id]);
-        const flatPts = flatGeo.path.map(id => pos3D[id]);
-        const flatCum = flatGeo.path.map((_, k) => k);
 
         if (massM > 0.05) {
-          const gSmp = samplePathPulse(flatPts, flatCum, tNow);
-          drawSignalPacket(gSmp.pos, [235, 232, 255], 16, gSmp.done ? 0.30 : 0.85, w, h, pal, camZ, true);
+          const flatFrac = Math.min(1.0, tNow / Math.max(1e-6, flatGeo.totalTime));
+          const gPos = lerp3(flatPts[0], flatPts[flatPts.length - 1], flatFrac);
+          drawSignalPacket(gPos, [235, 232, 255], 15, flatFrac >= 1.0 ? 0.30 : 0.85, w, h, pal, camZ, true);
+          if (flatFrac > 0.06 && flatFrac < 0.94) {
+            const gp = project3D(gPos, w, h, camZ);
+            ctx.save();
+            ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+            ctx.fillStyle = pal.light ? "rgba(71,85,105,0.85)" : "rgba(235,232,255,0.78)";
+            ctx.textAlign = "center";
+            ctx.fillText("flat c", gp.x, gp.y - 16);
+            ctx.restore();
+          }
         }
-        const cSmp = samplePathPulse(curvPts, curvedGeo.cumTimes, tNow);
-        drawSignalPacket(cSmp.pos, pal.fut2, 24, cSmp.done ? 0.48 : 1.0, w, h, pal, camZ, false);
+        const cSmp = samplePathPulse(curvPts, curvedGeo.cumTimes, tNow, true);
+        drawSignalPacket(cSmp.pos, pal.fut2, 23, cSmp.done ? 0.48 : 1.0, w, h, pal, camZ, false);
       }
 
       // 9. Crisp A, B, and Draggable Mass M callout badges
@@ -2731,20 +2875,20 @@
       }
 
       if (showCut) {
-        pillTL.textContent = `CURVATURE LAB (AREA-LAW CUT): 5 Inside vs 42 Outside (${cutLinks} Severed Flux Tubes)`;
+        pillTL.textContent = `CURVATURE LAB (AREA-LAW CUT): 5 Inside vs 66 Outside (${cutLinks} Severed Flux Tubes)`;
         pillTR.textContent = `S_EE = ${cutLinks} * S_face = A_cut / 4G`;
       } else {
-        pillTL.textContent = `CURVATURE LAB: 47 Pyramids, 64 Flux Tubes, 28 Closed 6-Rings`;
+        pillTL.textContent = `CURVATURE LAB: 71 Pyramids, 100 Flux Tubes, 44 Closed 6-Rings`;
         pillTR.textContent = `Shapiro +${shapiroPct.toFixed(1)}% | Clock ${coreLapse.toFixed(2)}x | ${deflected ? "LENSED" : "DIRECT"}`;
       }
-      infoHeading.textContent = "Real Discrete Curvature: Movable Mass & A -> B Lensing";
-      infoBody.textContent = "With 47 pyramids and 64 flux tubes closing 28 six-pyramid rings, the network solves the exact discrete Einstein/Regge Poisson equation (L Phi = 4 pi G M) live every frame as you drag the orange Mass M around.";
-      infoCallout.textContent = `Near the mass, flux tubes pull inward under heightened entanglement tension, Phase Flow clocks slow to ${coreLapse.toFixed(2)}x (gravitational time dilation), and the cyan A -> B signal ${deflected ? "deflects around the well and " : ""}lags behind the dashed flat-space pulse by +${shapiroPct.toFixed(1)}% (Shapiro delay).`;
-      infoSub.textContent = "Drag the orange Mass M directly on the canvas (or use Mass M / Move Mass sliders) to watch the curved path switch arcs in real time!";
+      infoHeading.textContent = "Real Discrete Curvature: 100 Flux Tubes & Smooth Lensing";
+      infoBody.textContent = "One more full diamond-dual shell gives 71 pyramids, 100 entanglement flux tubes, and 44 closed six-pyramid curvature rings (29 fully interior cells). The browser solves the exact 71x71 discrete Einstein/Regge Poisson equation (L Phi = 4 pi G M) live every frame as you drag Mass M.";
+      infoCallout.textContent = `Flux tubes dimple smoothly toward the mass, Phase Flow clocks slow to ${coreLapse.toFixed(2)}x, and the spline-smoothed cyan A -> B signal ${deflected ? "lenses cleanly around the well and " : ""}lags the straight "flat c" control circle by +${shapiroPct.toFixed(1)}% (Shapiro delay).`;
+      infoSub.textContent = "Use the bottom-left 3D X/Y/Z compass to track your exact orientation in space (click the compass to snap back to front view).";
       k1.textContent = "Shapiro Delay"; m1.textContent = `+${shapiroPct.toFixed(1)}%`;
       k2.textContent = "Core Clock"; m2.textContent = `${coreLapse.toFixed(2)}x rate`;
       k3.textContent = "A -> B Path"; m3.textContent = deflected ? "Lensed Arc" : "Direct (Flat)";
-      k4.textContent = "6-Rings / Tubes"; m4.textContent = "28 / 64";
+      k4.textContent = "6-Rings / Tubes"; m4.textContent = "44 / 100";
       whyBody.textContent = "Gravity is not an extra force painted on top: mass disturbs boundary entanglement density across the closed 6-rings, curving both the flux-tube metric and null A -> B trajectories.";
     }
 
@@ -3047,11 +3191,15 @@
       else if (activeTab === "web") renderWebScene(w, h, pal, false);
       else if (activeTab === "network") renderNetworkScene(w, h, pal);
       else renderMajoronScene(w, h, pal, false);
+
+      // Live 3D Orientation Compass (X/Y/Z triad + XZ horizon ring + click to reset view)
+      drawOrientationGizmo(w, h, pal);
     }
 
     let lastTs = performance.now();
     function tick(ts) {
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastFrameDt = dt;
       lastTs = ts;
       clock += dt;
       if (playing || activeTab === "network") {
@@ -3095,6 +3243,14 @@
       }
 
       if (!dragging && !draggingMass) {
+        // Apply silky smooth rotational inertia damping on release
+        if (Math.abs(yawVel) > 1e-4 || Math.abs(pitchVel) > 1e-4) {
+          yaw += yawVel * dt * 60;
+          pitch = Math.max(-1.25, Math.min(1.25, pitch + pitchVel * dt * 60));
+          const decay = Math.exp(-8.5 * dt);
+          yawVel *= decay;
+          pitchVel *= decay;
+        }
         // Keep Curvature Lab rock-steady for easy direct mass dragging; gentle spin elsewhere!
         if (activeTab === "network" && netMode === "curv64") {
           // steady frame so grabbing the orange Mass M is effortless
@@ -3187,6 +3343,14 @@
       const rect = canvas.getBoundingClientRect();
       const lx = e.clientX - rect.left, ly = e.clientY - rect.top;
       lastX = e.clientX; lastY = e.clientY;
+      yawVel = 0; pitchVel = 0;
+      // Clicking the 3D Orientation Compass resets orientation cleanly!
+      if (Math.hypot(lx - gizmoCenter.x, ly - gizmoCenter.y) <= gizmoCenter.r) {
+        if (activeTab === "network" && netMode === "curv64") { yaw = 0.24; pitch = 0.22; zoom = 1.0; }
+        else { yaw = 0.56; pitch = 0.34; zoom = 1.0; }
+        draw();
+        return;
+      }
       // Direct 3D Mass dragging when clicking near the orange Mass M core in Curvature Lab!
       if (activeTab === "network" && netMode === "curv64" && pVal > 0.02) {
         const distM = Math.hypot(lx - curvMassScreen.x, ly - curvMassScreen.y);
@@ -3203,16 +3367,20 @@
       if (draggingMass) {
         const dx = e.clientX - lastX, dy = e.clientY - lastY;
         lastX = e.clientX; lastY = e.clientY;
-        const sc = Math.max(40, curvMassScreen.s * 1.18);
+        const sc = Math.max(40, curvMassScreen.s * 1.08);
         const worldDelta = invRotate3D([dx / sc, -dy / sc, 0]);
         const nextPos = add(curvMassPos, worldDelta);
         const rLen = len(nextPos);
-        curvMassPos = rLen > 2.25 ? mul(nextPos, 2.25 / rLen) : nextPos;
+        curvMassPos = rLen > 2.45 ? mul(nextPos, 2.45 / rLen) : nextPos;
         return;
       }
       if (!dragging) return;
-      yaw += (e.clientX - lastX) * 0.011;
-      pitch = Math.max(-1.25, Math.min(1.25, pitch + (e.clientY - lastY) * 0.011));
+      const dYaw = (e.clientX - lastX) * 0.011;
+      const dPitch = (e.clientY - lastY) * 0.011;
+      yaw += dYaw;
+      pitch = Math.max(-1.25, Math.min(1.25, pitch + dPitch));
+      yawVel = yawVel * 0.45 + dYaw * 0.55;
+      pitchVel = pitchVel * 0.45 + dPitch * 0.55;
       lastX = e.clientX; lastY = e.clientY;
     });
     canvas.addEventListener("pointerup", () => { dragging = false; draggingMass = false; });
