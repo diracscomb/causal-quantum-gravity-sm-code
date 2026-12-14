@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""End-to-end verification and figure runner for both companion papers.
+"""End-to-end verification and figure runner for the three companion papers.
 
 Usage:
     python3 run_all.py --flagship1   # Run pure-gravity suite + figures
     python3 run_all.py --flagship2   # Run Standard Model suite + figures
-    python3 run_all.py --all         # Run both suites + all figures
+    python3 run_all.py --cosmic      # Run Cosmic History suite + figures
+    python3 run_all.py --all         # Run all three suites + all figures
 """
 
 import argparse
@@ -36,6 +37,13 @@ FLAGSHIP2_SCRIPTS = [
     "make_figures.py",
 ]
 
+COSMIC_SCRIPTS = [
+    "covariant_bounce_and_dark_energy.py",
+    "clock_dark_matter_and_remnants.py",
+    "fuzzy_s2_boltzmann_leptogenesis.py",
+    "make_figures.py",
+]
+
 
 def run_suite(name, subdir, scripts):
     anc_dir = os.path.join(ROOT, subdir, "anc")
@@ -60,16 +68,19 @@ def main():
     )
     parser.add_argument("--flagship1", action="store_true", help="Run Causal Quantum Gravity suite")
     parser.add_argument("--flagship2", action="store_true", help="Run Standard Model suite")
-    parser.add_argument("--all", action="store_true", help="Run both suites")
+    parser.add_argument("--cosmic", action="store_true", help="Run Cosmic History suite")
+    parser.add_argument("--all", action="store_true", help="Run all three suites")
     args = parser.parse_args()
 
-    if not (args.flagship1 or args.flagship2 or args.all):
+    if not (args.flagship1 or args.flagship2 or args.cosmic or args.all):
         args.all = True
 
     if args.all or args.flagship1:
-        run_suite("Flagship 1: Causal Quantum Gravity", "flagship1_quantum_gravity", FLAGSHIP1_SCRIPTS)
+        run_suite("Paper 1 (Gravity): Causal Quantum Gravity", "flagship1_quantum_gravity", FLAGSHIP1_SCRIPTS)
     if args.all or args.flagship2:
-        run_suite("Flagship 2: Standard Model from Causal Spacetime Geometry", "flagship2_standard_model", FLAGSHIP2_SCRIPTS)
+        run_suite("Paper 2 (SM): Standard Model from Causal Spacetime Geometry", "flagship2_standard_model", FLAGSHIP2_SCRIPTS)
+    if args.all or args.cosmic:
+        run_suite("Paper 3 (Cosmology): Cosmic History from Causal Quantum Gravity", "paper3_cosmic_history", COSMIC_SCRIPTS)
 
 
 if __name__ == "__main__":

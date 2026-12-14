@@ -8,3 +8,6 @@ flagship1_quantum_gravity/figures/*.pdf
 flagship1_quantum_gravity/figures/*.png
 flagship2_standard_model/figures/*.pdf
 flagship2_standard_model/figures/*.png
+paper3_cosmic_history/anc/*.json
+paper3_cosmic_history/figures/*.pdf
+paper3_cosmic_history/figures/*.png
