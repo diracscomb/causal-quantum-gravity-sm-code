@@ -4,24 +4,27 @@ covariant_bounce_and_dark_energy.py
 ================================================================================
 First-principles resolution of the Q-independent cosmological constant problem
 in the GFT tetrahedron-condensate bounce of "Causal Quantum Gravity from
-Quantum 2-Spheres" (Berger 2026, Table 3).
+Quantum 2-Spheres" (Berger 2026, Table 3), plus a zero-external-clock
+pure Standard Model radiation LQC bounce.
 
 Companion verification script for:
   "Cosmic History from Causal Quantum Gravity" (Dillon Berger)
 
 Audits (all run cleanly under `python3 -W error`):
   PART 1: Bare Constant |phi|^6 (Q^2 Scaling) vs. Non-Tautological Relational-Time
-          GFT Integration with Covariant mu_6(Q) AND Proper-Time LQC Integration
+          GFT Integration with Covariant mu_6(Q), Proper-Time Stiff-Clock LQC
+          Integration, AND Zero-New-Field Pure-Radiation LQC Bounce
           - Verifies algebraically and numerically that bare constant mu_6 |phi|^6
             yields Lambda_eff proportional to Q^2 (1.00x, 4.00x, 16.00x).
           - Integrates the relational-time 2nd-order GFT condensate EOM
             r'' = m_j^2 r + Q^2 / r^3 - mu_6(Q) r^5 directly across Q = 50..500
             (where Q actively enters the ODE and mu_6(Q) varies by 100x),
             verifying Q-independent late-time H_GFT -> sqrt(Lambda / 3) to <1e-11.
-          - Integrates the proper-time LQC Raychaudhuri system
-            H_dot = -4 pi G (rho_tot + P_tot)(1 - 2 rho_tot / rho_c),
-            quantifying the exact rho_Lambda / (2 rho_c) difference between GFT
-            Eq. (4) and LQC (0.146% at Lambda = 0.03, 1.38e-123 today).
+          - Integrates the proper-time LQC Raychaudhuri system for BOTH a stiff
+            relational scalar (w = +1) AND pure Standard Model radiation
+            (w = +1/3, T_bounce = 4.01e18 GeV, requiring zero external scalar field),
+            quantifying the exact rho_Lambda / (2 rho_c) shift between GFT Eq. (4)
+            and LQC (0.146% at Lambda = 0.03, 1.38e-123 today).
   PART 2: Law I Finite Horizon Rank N_hor & Observed Cosmic Energy Budget
           - Connects the Planck 2018 cosmic energy budget (Omega_Lambda = 0.6847,
             Omega_DM = 0.2645, Omega_b = 0.0493, Omega_nu = 0.0014,
@@ -50,11 +53,12 @@ Omega_nu_0 = 1.0 - (Omega_Lam_0 + Omega_DM_0 + Omega_b_0 + Omega_r_0)  # 0.00140
 rho_crit_0_GeV4 = 3.0 * (H0_GeV ** 2) * (M_P_GeV ** 2) / (8.0 * PI)
 rho_Lam_0_GeV4 = Omega_Lam_0 * rho_crit_0_GeV4
 Lam_obs_Pl = 8.0 * PI * rho_Lam_0_GeV4 / (M_P_GeV ** 4)
+g_star_SM = 106.75
 
 
 def run_part1_bare_vs_covariant():
-    """Verify bare |phi|^6 Q^2 scaling, relational GFT mu_6(Q) ODE, and proper-time LQC ODE."""
-    print("=== PART 1: Bare |phi|^6 vs. Relational GFT mu_6(Q) & Proper-Time LQC ===")
+    """Verify bare |phi|^6 Q^2 scaling, relational GFT mu_6(Q) ODE, stiff LQC ODE, and pure-radiation LQC bounce."""
+    print("=== PART 1: Bare |phi|^6 vs. Relational GFT mu_6(Q), Stiff LQC & Pure-Radiation LQC ===")
     # Dimensionless Planck units G = 1, V_j = 3.6411 (j = 4 tetrahedron), m_j = sqrt(3 pi G)
     V_j = 3.6411
     m_j_sq = 3.0 * PI
@@ -76,16 +80,10 @@ def run_part1_bare_vs_covariant():
     assert abs(bare_rows[2]["ratio_to_Lam_bench"] - 16.0) < 1e-13
 
     # 1B. Non-tautological relational-time GFT ODE integration with mu_6(Q) = -9 Lambda V_j^2 / (4 Q^2):
-    # From E_cond = r'^2 + Q^2/r^2 - m_j^2 r^2 + (mu_6/3) r^6 = 0:
-    # Differentiating gives r'' = m_j^2 r + Q^2 / r^3 - mu_6(Q) r^5 (Q and mu_6(Q) actively drive the ODE!).
-    # Note: since mu_6(Q) < 0, r(tau) reaches infinity in finite relational time tau_max (as proper time t -> inf).
     gft_rows = []
     for Q in [50.0, 100.0, 200.0, 500.0]:
         mu6_Q = -9.0 * Lam_bench * (V_j ** 2) / (4.0 * Q * Q)
-        # Exact bounce root: (mu6_Q/3) x^4 - m_j^2 x^2 + Q^2 = 0 where x = r^2 = |phi|^2
-        # Let u = r^4: (mu6_Q/3) u^2 - m_j^2 u + Q^2 = 0 -> smaller positive root u_min
         disc = m_j_sq * m_j_sq - 4.0 * (mu6_Q / 3.0) * (Q * Q)
-        # Since mu6_Q < 0, u_min = (m_j^2 - sqrt(disc)) / (2 mu6_Q/3) = 2 Q^2 / (m_j^2 + sqrt(disc))
         u_min = 2.0 * (Q * Q) / (m_j_sq + math.sqrt(disc))
         r_min = u_min ** 0.25
         V_b_gft = V_j * (r_min ** 2)
@@ -102,9 +100,8 @@ def run_part1_bare_vs_covariant():
 
         sol_gft = solve_ivp(rhs_gft, (0.0, 5.0), [r_min, 0.0], events=stop_large_r,
                             method="DOP853", rtol=1e-13, atol=1e-15)
-        assert sol_gft.status == 1  # cleanly hit r = 10^4 r_min (V = 10^8 V_bounce)
+        assert sol_gft.status == 1
         r_end, rp_end = float(sol_gft.y[0, -1]), float(sol_gft.y[1, -1])
-        # H_GFT = (Q / (3 V)) (V' / V) = (2 Q / (3 V_j)) * (r' / r^3)
         H_gft_late = (2.0 * Q / (3.0 * V_j)) * (rp_end / (r_end ** 3))
         E_res = abs(rp_end**2 + (Q**2)/(r_end**2) - m_j_sq*(r_end**2) + (mu6_Q/3.0)*(r_end**6)) / (abs(mu6_Q/3.0) * (r_end**6))
         rel_err_gft = abs(H_gft_late - H_dS_gft) / H_dS_gft
@@ -119,7 +116,7 @@ def run_part1_bare_vs_covariant():
     print(f"  GFT Eq.(4) across 10x Q (100x mu_6(Q)) scan: H_late spread = {spread_gft:.2e}")
     assert spread_gft < 1e-11
 
-    # 1C. Proper-time LQC Raychaudhuri + Klein-Gordon integration (including rho_tot = rho_tau + rho_Lam inside 1 - rho_tot/rho_c)
+    # 1C. Proper-time LQC Raychaudhuri + stiff-scalar integration (reference check across Q = 50..500)
     cov_rows = []
     traj_sample = None
     for Q in [50.0, 100.0, 200.0, 500.0]:
@@ -156,7 +153,7 @@ def run_part1_bare_vs_covariant():
             "H_rel_err": rel_err, "max_constraint_abs": max_con_abs,
             "max_constraint_rel": max_con_rel, "max_Q_conservation_err": max_Q_err,
         })
-        print(f"  [LQC Proper-Time]   Q = {Q:5.1f}: V_b = {V_b:6.2f}, H_late = {H_late:.12f} "
+        print(f"  [LQC Stiff-Clock]   Q = {Q:5.1f}: V_b = {V_b:6.2f}, H_late = {H_late:.12f} "
               f"(err = {rel_err:.2e}, constr_rel = {max_con_rel:.2e}, Q_err = {max_Q_err:.2e})")
         assert rel_err < 1e-11 and max_con_rel < 1e-10 and max_Q_err < 1e-10
 
@@ -172,13 +169,61 @@ def run_part1_bare_vs_covariant():
                 "H_peak": float(np.max(np.abs(H_full))),
             }
 
+    # 1D. Zero-external-clock Pure Standard Model Radiation LQC bounce (w = +1/3):
+    # Requires NO external massless scalar clock tau at all!
+    rho_rad_b = rho_c - rho_Lam
+    T_bounce_GeV = ((30.0 * rho_c / (PI * PI * g_star_SM)) ** 0.25) * M_P_GeV
+
+    def rhs_rad(t, y):
+        ln_a, H, rho_r = y
+        rho_tot = rho_r + rho_Lam
+        P_tot = (1.0 / 3.0) * rho_r - rho_Lam
+        Hdot = -4.0 * PI * (rho_tot + P_tot) * (1.0 - 2.0 * rho_tot / rho_c)
+        return [H, Hdot, -4.0 * H * rho_r]
+
+    t_fwd_rad = np.concatenate([np.linspace(0.0, 2.5, 500), np.linspace(2.6, 85.0, 350)])
+    t_bwd_rad = np.concatenate([np.linspace(0.0, -2.5, 500), np.linspace(-2.6, -25.0, 150)])
+    sol_rf = solve_ivp(rhs_rad, (0.0, 85.0), [0.0, 0.0, rho_rad_b],
+                       t_eval=t_fwd_rad, method="DOP853", rtol=1e-13, atol=[1e-15, 1e-15, 1e-28])
+    sol_rb = solve_ivp(rhs_rad, (0.0, -25.0), [0.0, 0.0, rho_rad_b],
+                       t_eval=t_bwd_rad, method="DOP853", rtol=1e-13, atol=[1e-15, 1e-15, 1e-28])
+    H_rad_late = float(sol_rf.y[1, -1])
+    rad_rel_err = abs(H_rad_late - H_dS_lqc) / H_dS_lqc
+    rho_r_all = sol_rf.y[2] + rho_Lam
+    H_r_con = np.sqrt(np.maximum(0.0, (8.0 * PI / 3.0) * rho_r_all * np.maximum(0.0, 1.0 - rho_r_all / rho_c)))
+    rad_con_rel = float(np.max(np.abs(sol_rf.y[1] - H_r_con))) / H_dS_lqc
+    S_rad = np.exp(4.0 * sol_rf.y[0]) * sol_rf.y[2]
+    rad_S_err = float(np.max(np.abs(S_rad - rho_rad_b))) / rho_rad_b
+    H_rad_peak = float(np.max(np.abs(sol_rf.y[1])))
+
+    t_r_full = np.concatenate([sol_rb.t[::-1][:-1], sol_rf.t])
+    H_r_full = np.concatenate([sol_rb.y[1][::-1][:-1], sol_rf.y[1]])
+    rad_bounce = {
+        "T_bounce_GeV": T_bounce_GeV,
+        "T_bounce_MP": T_bounce_GeV / M_P_GeV,
+        "H_peak": H_rad_peak,
+        "H_peak_exact": math.sqrt(2.0 * PI * rho_c / 3.0),
+        "H_late": H_rad_late,
+        "H_dS_exact": H_dS_lqc,
+        "H_rel_err": rad_rel_err,
+        "max_constraint_rel": rad_con_rel,
+        "max_entropy_err": rad_S_err,
+        "t": [float(x) for x in t_r_full[::2]],
+        "H": [float(x) for x in H_r_full[::2]],
+    }
+    print(f"  [LQC Pure SM Rad]   T_b = {T_bounce_GeV:.3e} GeV ({T_bounce_GeV/M_P_GeV:.3f} M_P), "
+          f"H_peak = {H_rad_peak:.6f} M_P, H_late = {H_rad_late:.12f} "
+          f"(err = {rad_rel_err:.2e}, constr = {rad_con_rel:.2e}, S_err = {rad_S_err:.2e})")
+    assert rad_rel_err < 1e-11 and rad_con_rel < 1e-10 and rad_S_err < 1e-10
+
     spread_lqc = max(r["H_late"] for r in cov_rows) - min(r["H_late"] for r in cov_rows)
     gft_lqc_diff = abs(H_dS_gft - H_dS_lqc) / H_dS_gft
     print(f"  LQC vs GFT Eq.(4) asymptotic shift at Lambda=0.03: {100.0*gft_lqc_diff:.3f}% (rho_Lam/(2 rho_c))")
     assert spread_lqc < 1e-12
     return {
         "bare_rows": bare_rows, "gft_rows": gft_rows, "cov_rows": cov_rows,
-        "traj_Q50": traj_sample, "spread_gft": spread_gft, "spread_lqc": spread_lqc,
+        "traj_Q50": traj_sample, "rad_bounce": rad_bounce,
+        "spread_gft": spread_gft, "spread_lqc": spread_lqc,
         "gft_lqc_rel_diff": gft_lqc_diff,
     }
 
@@ -189,7 +234,6 @@ def run_part2_observed_horizon_budget():
     S_dS_obs = 3.0 * PI / Lam_obs_Pl
     N_hor_obs = math.sqrt(6.0 * PI / (Lam_obs_Pl * LN2))
     k_SU2_obs = S_dS_obs / LN2
-    # Fractional correction to H_dS^2 is rho_Lam/rho_c; to H_dS is rho_Lam/(2 rho_c):
     q_corr_H2 = (Lam_obs_Pl / (8.0 * PI)) / 0.41
     q_corr_H = 0.5 * q_corr_H2
 

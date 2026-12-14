@@ -2,14 +2,30 @@
 """
 clock_dark_matter_and_remnants.py
 ================================================================================
-Quantitative first-principles audit of the two zero-new-field Dark Matter
-mechanisms inside Causal Quantum Gravity:
-  (A) The Periodic Relational Clock tau (waking from bounce braking into
-      coherent fuzzy/cold dark matter oscillations, with exact Bessel/entropy
-      misalignment and exact anharmonic Planck CMB isocurvature ceiling);
-  (B) Discrete Kostant-Shell Horizon Evaporation & N_c = 2 Planck Remnants
-      using full Standard Model Page (1976) / Carr et al. (2021) Hawking
-      emission and dynamic g_*(T_ev).
+Quantitative first-principles audit of zero-new-field Dark Matter inside
+Causal Quantum Gravity:
+  PART 1: Exact Klein-Gordon Pendulum Misalignment (w: -1 -> 0, Bessel invariant
+          c_harm, anharmonic boost f_anh, exact isocurvature slope d ln Omega / d theta_i).
+  PART 2: Zero-New-Field Complex-Sigma Majoron Audit (promoting Paper 2's
+          Majorana seesaw scalar sigma from real to complex, with zero external
+          clock scalar tau needed):
+          - Self-contained 32D Lambda*(C^5) KO-dim 6, Connes first-order,
+            exact U(1)_{B-L} covariance, Tr(D^2)/Tr(D^4) spectral invariants,
+            and all 7 U(1)_{B-L} gauge/gravitational anomaly cancellations;
+          - Exact 2-loop SM + 1-loop complex-sigma BSM RGEs fixing the Majoron
+            decay constant f_sigma = v_sigma = M_3 / y_M(M_R) = 1.225e14 GeV
+            alongside locked Higgs vacuum stability (m_H = 129.2 GeV, y_nu = 0.443);
+          - Smooth lattice-QCD g_*(T)/g_*s(T) misalignment mass m_theta(f_sigma),
+            potential instanton action S_inst, anharmonic CMB isocurvature ceiling
+            H_inf^max & r_max, reheating headroom T_RH^max >> M_1, thermal
+            U(1)_{B-L} restoration T_rest >> T_RH^max (zero cosmic strings),
+            Higgs-portal decoupling T_dec(HH* -> JJ) & Delta N_eff = 0.0268,
+            decays (J -> nu nu, 2-loop J -> gamma gamma), stellar cooling g_Jee,
+            black-hole superradiance clearance, gravitational quality bound, and
+            exact quantitative elimination of dynamical Barbero-Immirzi gamma(x).
+  PART 3: Discrete Kostant-Shell Horizon Evaporation & N_c = 2 Planck Remnants
+          using full Standard Model Page (1976) / Carr et al. (2021) Hawking
+          emission and smooth SM g_*(T_ev).
 
 Companion verification script for:
   "Cosmic History from Causal Quantum Gravity" (Dillon Berger)
@@ -40,30 +56,74 @@ rho_crit0_GeV4 = 3.0 * (H0_GeV ** 2) * (M_P_GeV ** 2) / (8.0 * PI)
 rho_DM0_GeV4 = 0.2645 * rho_crit0_GeV4
 s0_GeV3 = 2891.2 * ((1.0 / 5.06773e13) ** 3)       # s_0 = 2891.2 cm^-3 in GeV^3
 g_star_SM = 106.75
+v_ew = 246.22
+m_e_GeV = 0.51099895e-3
+alpha_em = 1.0 / 137.035999
 rho_c_pl = 0.41
 
 
+# Smooth Standard Model g_*(T) and g_*s(T) table across e+e-, QCD crossover,
+# charm/tau, bottom, and electroweak thresholds (Borsanyi et al. 2016 / Husdal 2016).
+_T_GRID_GEV = np.array([
+    1.0e-6, 3.0e-5, 1.0e-4, 2.0e-4, 5.0e-4, 1.0e-3, 1.0e-2, 5.0e-2,
+    1.0e-1, 1.5e-1, 2.0e-1, 3.0e-1, 5.0e-1, 1.0e0, 2.0e0, 5.0e0,
+    1.0e1, 3.0e1, 1.0e2, 2.0e2, 1.0e3, 1.0e19,
+])
+_GE_GRID = np.array([
+    3.363, 3.363, 3.45, 4.50, 7.60, 10.75, 10.76, 13.0,
+    17.5, 25.0, 42.0, 56.0, 62.5, 71.0, 77.5, 84.5,
+    87.5, 93.0, 102.0, 106.2, 106.75, 106.75,
+])
+_GS_GRID = np.array([
+    3.909, 3.909, 3.98, 4.95, 7.90, 10.75, 10.76, 13.0,
+    17.5, 26.0, 44.0, 58.0, 63.5, 71.5, 77.5, 84.5,
+    87.5, 93.0, 102.0, 106.2, 106.75, 106.75,
+])
+_LOGT_GRID = np.log10(_T_GRID_GEV)
+
+
 def gstar_at_T(T_GeV):
-    """Standard SM effective relativistic energy and entropy degrees of freedom."""
-    if T_GeV < 2.0e-4:      # below e+e- annihilation (T < 0.2 MeV)
-        return 3.363, 3.909
-    if T_GeV < 0.15:        # between e+e- and QCD crossover
-        return 10.75, 10.75
-    if T_GeV < 10.0:        # above QCD, below EW
-        return 75.75, 75.75
-    return 106.75, 106.75
+    """Smooth Standard Model effective relativistic energy and entropy degrees of freedom."""
+    lt = math.log10(max(T_GeV, 1.0e-6))
+    ge = float(np.interp(lt, _LOGT_GRID, _GE_GRID))
+    gs = float(np.interp(lt, _LOGT_GRID, _GS_GRID))
+    return ge, gs
+
+
+def _comm(A, B):
+    return A @ B - B @ A
+
+
+def _fermionic_ops_5():
+    sz = np.array([[1.0, 0.0], [0.0, -1.0]], dtype=complex)
+    c_s = np.array([[0.0, 1.0], [0.0, 0.0]], dtype=complex)
+    cd_s = np.array([[0.0, 0.0], [1.0, 0.0]], dtype=complex)
+    I2 = np.eye(2, dtype=complex)
+    cs, cds = [], []
+    for k in range(5):
+        oc, ocd = np.array([[1.0]], dtype=complex), np.array([[1.0]], dtype=complex)
+        for j in range(5):
+            if j < k:
+                oc, ocd = np.kron(oc, sz), np.kron(ocd, sz)
+            elif j == k:
+                oc, ocd = np.kron(oc, c_s), np.kron(ocd, cd_s)
+            else:
+                oc, ocd = np.kron(oc, I2), np.kron(ocd, I2)
+        cs.append(oc)
+        cds.append(ocd)
+    return cs, cds
 
 
 def run_part1_pendulum_wakeup_and_w_avg():
     """
     Integrate the exact dimensionless Klein-Gordon pendulum equation in a
-    radiation-dominated background (H = 1/(2t), u = m_tau * t):
+    radiation-dominated background (H = 1/(2t), u = m * t):
         d^2 theta / du^2 + (3 / (2 u)) d theta / du + sin(theta) = 0
-    Evaluates exact w_tau(0.02) via dense_output, late-time <w_tau>, comoving
+    Evaluates exact w(0.02) via dense_output, late-time <w>, comoving
     rho * a^3 constancy, exact Bessel invariant c_harm, anharmonic boost f_anh,
     and exact anharmonic isocurvature derivative d ln(Omega_DM) / d theta_i.
     """
-    print("=== PART 1: Exact Klein-Gordon Clock Pendulum Wakeup (w_tau: -1 -> 0) ===")
+    print("=== PART 1: Exact Klein-Gordon Pendulum Wakeup (w_theta: -1 -> 0) ===")
 
     def integrate_theta(theta_i, u_end=160.0):
         def rhs(u, y):
@@ -85,7 +145,6 @@ def run_part1_pendulum_wakeup_and_w_avg():
         inv_late = inv[late]
         inv_mean = float(np.mean(inv_late))
         inv_rel_std = float(np.std(inv_late) / inv_mean)
-        # Exact evaluation at u = 0.02 via dense_output
         th02, dth02 = sol.sol(0.02)
         k02, p02 = 0.5 * (dth02 ** 2), 1.0 - math.cos(th02)
         w_at_002 = float((k02 - p02) / (k02 + p02))
@@ -96,15 +155,14 @@ def run_part1_pendulum_wakeup_and_w_avg():
     c_harm = inv_tiny / (0.5 * 0.01 * 0.01)
     c_harm_exact = (2.0 ** 1.5) * (math.gamma(1.25) ** 2) / PI
 
-    # Exact numerical anharmonic isocurvature derivative d ln(Omega_DM) / d theta_i at theta_i = 1.0
     eps_th = 1.0e-3
     _, _, _, _, _, _, inv_p, _ = integrate_theta(1.0 + eps_th, u_end=160.0)
     _, _, _, _, _, _, inv_m, _ = integrate_theta(1.0 - eps_th, u_end=160.0)
     dlnOm_dth_1 = (math.log(inv_p) - math.log(inv_m)) / (2.0 * eps_th)
 
     print(f"  theta_i = 1.0 rad: w(u=0.02) = {w02_1:+.5f} (frozen -1), "
-          f"late cycle-avg <w_tau> = {w_avg_1:+.5f} (exact CDM = 0), "
-          f"a^3 * rho_tau constancy std = {std_1:.2e}")
+          f"late cycle-avg <w_theta> = {w_avg_1:+.5f} (exact CDM = 0), "
+          f"a^3 * rho_theta constancy std = {std_1:.2e}")
     print(f"  c_harm = {c_harm:.6f} (exact Bessel = {c_harm_exact:.6f}), "
           f"d ln(Omega)/d theta_i (theta_i=1) = {dlnOm_dth_1:.4f} (harmonic = 2.0000)")
     assert abs(w_avg_1) < 0.015 and std_1 < 0.02 and abs(c_harm - c_harm_exact) / c_harm_exact < 1e-3
@@ -114,7 +172,7 @@ def run_part1_pendulum_wakeup_and_w_avg():
         _, _, _, _, _, wa, inv_m_i, _ = integrate_theta(th_i, u_end=160.0)
         f_anh = inv_m_i / (0.5 * th_i * th_i * c_harm)
         anh_rows.append({"theta_i": th_i, "w_avg": wa, "f_anharmonic": f_anh})
-        print(f"    theta_i = {th_i:.1f} rad: <w_tau> = {wa:+.4f}, anharmonic boost f_anh = {f_anh:.3f}")
+        print(f"    theta_i = {th_i:.1f} rad: <w_theta> = {wa:+.4f}, anharmonic boost f_anh = {f_anh:.3f}")
 
     step = 10
     return {
@@ -128,92 +186,378 @@ def run_part1_pendulum_wakeup_and_w_avg():
     }
 
 
-def run_part2_bounce_braking_and_bounds(c_harm_bessel, f_anh_1, dlnOm_dth_1):
-    """
-    Exact first-principles misalignment f(m_tau) from the Bessel ODE solution +
-    entropy conservation, non-inflationary bounce-to-radiation braking integral,
-    exact anharmonic Planck 2018 CMB isocurvature ceiling on H_inf and r, and T_RH^max.
-    """
-    print("\n=== PART 2: Exact Misalignment, Bounce Braking, BBN, Lyman-Alpha & CMB Isocurvature ===")
+def _audit_ko6_and_anomalies_complex_sigma():
+    """Self-contained 32D KO-dim 6, spectral trace, U(1)_{B-L} covariance, and anomaly check."""
+    c5, cd5 = _fermionic_ops_5()
+    I32 = np.eye(32, dtype=complex)
+    gamma_F = np.diag([1.0 if bin(b).count("1") % 2 == 0 else -1.0 for b in range(32)]).astype(complex)
+    x_ops = [c5[k] + cd5[k] for k in range(5)]
+    C = x_ops[0] @ x_ops[1] @ x_ops[2] @ x_ops[3] @ x_ops[4]
+    O_minus = c5[0] @ c5[1] @ c5[2] @ c5[3] @ c5[4]
+    O_plus = cd5[4] @ cd5[3] @ cd5[2] @ cd5[1] @ cd5[0]
 
-    def gstar_at_m(m_eV):
+    def lift_u5(M):
+        out = np.zeros((32, 32), dtype=complex)
+        for i in range(5):
+            for j in range(5):
+                if abs(M[i, j]) > 1e-15:
+                    out += M[i, j] * (cd5[i] @ c5[j])
+        return out
+
+    Y_sm = lift_u5(np.diag([-1/3, -1/3, -1/3, 0.5, 0.5]).astype(complex))
+    N_F = sum(cd5[k] @ c5[k] for k in range(5))
+    B_minus_L = (4.0 / 5.0) * Y_sm - (1.0 / 5.0) * (2.0 * N_F - 5.0 * I32)
+
+    c_2_bits = [0b011, 0b101, 0b110]
+    s_c = [1.0, -1.0, 1.0]
+    w_1_bits = [0b10, 0b01]
+
+    def rep_AF(lam, q_mat, m_mat):
+        M = np.zeros((32, 32), dtype=complex)
+        for cb in [0b100, 0b010, 0b001, 0b111]:
+            M[(cb << 2) | 0b11, (cb << 2) | 0b11] = lam
+            M[(cb << 2) | 0b00, (cb << 2) | 0b00] = np.conj(lam)
+            i0, i1 = (cb << 2) | w_1_bits[0], (cb << 2) | w_1_bits[1]
+            M[i0, i0], M[i0, i1] = q_mat[0, 0], q_mat[0, 1]
+            M[i1, i0], M[i1, i1] = q_mat[1, 0], q_mat[1, 1]
+        for wb in [0b00, 0b01, 0b10, 0b11]:
+            M[(0b000 << 2) | wb, (0b000 << 2) | wb] = lam
+            idxs = [(cb << 2) | wb for cb in c_2_bits]
+            for r in range(3):
+                for c in range(3):
+                    M[idxs[r], idxs[c]] = s_c[r] * s_c[c] * m_mat[r, c]
+        return M
+
+    rng = np.random.default_rng(2026)
+
+    def rand_AF():
+        lam = complex(rng.standard_normal(), rng.standard_normal())
+        q0, q1, q2, q3 = rng.standard_normal(4)
+        q_mat = np.array([[q0 + 1j * q3, q2 + 1j * q1], [-q2 + 1j * q1, q0 - 1j * q3]], dtype=complex)
+        m_mat = rng.standard_normal((3, 3)) + 1j * rng.standard_normal((3, 3))
+        return rep_AF(lam, q_mat, m_mat)
+
+    max_herm = max_JD = max_gam = max_ord1 = max_bl_cov = max_tr2 = max_tr4 = 0.0
+    for _ in range(12):
+        H = rng.standard_normal(2) + 1j * rng.standard_normal(2)
+        sig = complex(rng.standard_normal(), rng.standard_normal())
+        D_H = H[0] * cd5[3] + np.conj(H[0]) * c5[3] + H[1] * cd5[4] + np.conj(H[1]) * c5[4]
+        D_M = sig * O_minus + np.conj(sig) * O_plus
+        D_tot = D_H + D_M
+        pi_a, pi_b = rand_AF(), rand_AF()
+        b_opp = C @ pi_b.T @ C
+
+        max_herm = max(max_herm, float(np.max(np.abs(D_tot - D_tot.conj().T))))
+        max_JD = max(max_JD, float(np.max(np.abs(C @ D_tot.conj() @ C - D_tot))))
+        max_gam = max(max_gam, float(np.max(np.abs(D_tot @ gamma_F + gamma_F @ D_tot))))
+        max_ord1 = max(max_ord1, float(np.max(np.abs(_comm(_comm(D_tot, pi_a), b_opp)))))
+
+        alpha = float(rng.uniform(0, 2 * PI))
+        U_bl = np.diag(np.exp(1j * alpha * np.diag(B_minus_L)))
+        D_rot = U_bl @ D_tot @ U_bl.conj().T
+        D_exp = D_H + (sig * np.exp(2j * alpha)) * O_minus + (np.conj(sig) * np.exp(-2j * alpha)) * O_plus
+        max_bl_cov = max(max_bl_cov, float(np.max(np.abs(D_rot - D_exp))))
+
+        H2, s2 = float(np.vdot(H, H).real), float(abs(sig) ** 2)
+        D2 = D_tot @ D_tot
+        tr2 = float(np.real(np.trace(D2)))
+        tr4 = float(np.real(np.trace(D2 @ D2)))
+        max_tr2 = max(max_tr2, abs(tr2 - (32.0 * H2 + 2.0 * s2)) / (32.0 * H2 + 2.0 * s2))
+        max_tr4 = max(max_tr4, abs(tr4 - (32.0 * H2 * H2 + 8.0 * H2 * s2 + 2.0 * s2 * s2)) / (32.0 * H2 * H2 + 8.0 * H2 * s2 + 2.0 * s2 * s2))
+
+    # All 7 U(1)_{B-L} anomaly coefficients on one SM + nu_R generation
+    weyl_reps = [
+        (6, 1.0, 1.5,  1.0/6.0,  1.0/3.0),
+        (3, 0.5, 0.0, -2.0/3.0, -1.0/3.0),
+        (3, 0.5, 0.0,  1.0/3.0, -1.0/3.0),
+        (2, 0.0, 0.5, -1.0/2.0, -1.0),
+        (1, 0.0, 0.0,  1.0,      1.0),
+        (1, 0.0, 0.0,  0.0,      1.0),
+    ]
+    anom = {
+        "SU3_sq_BL": sum(t3 * bl for _, t3, _, _, bl in weyl_reps),
+        "SU2_sq_BL": sum(t2 * bl for _, _, t2, _, bl in weyl_reps),
+        "Y_sq_BL": sum(d * (y ** 2) * bl for d, _, _, y, bl in weyl_reps),
+        "Y_BL_sq": sum(d * y * (bl ** 2) for d, _, _, y, bl in weyl_reps),
+        "BL_cube": sum(d * (bl ** 3) for d, _, _, _, bl in weyl_reps),
+        "grav_BL": sum(d * bl for d, _, _, _, bl in weyl_reps),
+    }
+    anom["EM_sq_BL"] = anom["SU2_sq_BL"] + anom["Y_sq_BL"]
+    max_anom = max(abs(v) for v in anom.values())
+    assert max(max_herm, max_JD, max_gam, max_ord1, max_bl_cov, max_tr2, max_tr4, max_anom) < 1e-13
+    return {
+        "herm_err": max_herm, "JD_err": max_JD, "anticomm_gamma_err": max_gam,
+        "order1_err": max_ord1, "U1_BL_cov_err": max_bl_cov,
+        "Tr_D2_rel_err": max_tr2, "Tr_D4_rel_err": max_tr4, "max_anomaly_err": max_anom,
+    }
+
+
+def _audit_complex_sigma_rges():
+    """Exact 2-loop SM + 1-loop complex-sigma BSM RGEs from M_P to M_R = 1e14 GeV and M_t."""
+    M_t, M_P, M_R = 172.69, 1.2209e19, 1.0e14
+    t_P, t_R = math.log(M_P / M_t), math.log(M_R / M_t)
+    gp_Mt, g2_Mt, g3_Mt, yt_Mt, lam_Mt = 0.35830, 0.64779, 1.1666, 0.9355, 0.12604
+    g1_Mt = math.sqrt(5.0 / 3.0) * gp_Mt
+    l1 = 1.0 / (16.0 * PI * PI)
+    l2 = l1 * l1
+    b_sm = np.array([41.0 / 10.0, -19.0 / 6.0, -7.0])
+    B_sm = np.array([[199 / 50, 27 / 10, 44 / 5], [9 / 10, 35 / 6, 12.0], [11 / 10, 9 / 2, -26.0]])
+    c_yt = np.array([17 / 10, 3 / 2, 2.0])
+
+    def rhs_sm(t, y):
+        g1, g2, g3, yt, lam = y
+        gp2, g22, g32, yt2 = 0.6 * g1 * g1, g2 * g2, g3 * g3, yt * yt
+        g = np.array([g1, g2, g3])
+        dg = l1 * b_sm * g ** 3 + l2 * g ** 3 * (B_sm @ (g * g) - c_yt * yt2)
+        dyt_1 = yt * (4.5 * yt2 - 8.0 * g32 - 2.25 * g22 - (17.0 / 12.0) * gp2)
+        dyt_2 = yt * (
+            -12.0 * yt2 ** 2 + 6.0 * lam ** 2 - 12.0 * lam * yt2
+            + yt2 * ((131.0 / 16.0) * gp2 + (225.0 / 16.0) * g22 + 36.0 * g32)
+            + (1187.0 / 216.0) * gp2 ** 2 - 0.75 * gp2 * g22 + (19.0 / 9.0) * gp2 * g32
+            - (23.0 / 4.0) * g22 ** 2 + 9.0 * g22 * g32 - 108.0 * g32 ** 2
+        )
+        dlam_1 = 24 * lam ** 2 + 12 * lam * yt2 - 6 * yt2 ** 2 - 3 * lam * (3 * g22 + gp2) + (3 / 8) * (2 * g22 ** 2 + (g22 + gp2) ** 2)
+        dlam_2 = (
+            -312 * lam ** 3 - 144 * lam ** 2 * yt2 - 3 * lam * yt2 ** 2 + 30 * yt2 ** 3 + 36 * lam ** 2 * (3 * g22 + gp2)
+            + lam * ((629 / 24) * gp2 ** 2 + (39 / 4) * gp2 * g22 - (73 / 8) * g22 ** 2)
+            + lam * yt2 * ((85 / 6) * gp2 + (45 / 2) * g22 + 80 * g32) - yt2 ** 2 * ((8 / 3) * gp2 + 32 * g32)
+            + yt2 * (-(19 / 4) * gp2 ** 2 + (21 / 2) * gp2 * g22 - (9 / 4) * g22 ** 2)
+            - (379 / 48) * gp2 ** 3 - (559 / 48) * gp2 ** 2 * g22 - (289 / 48) * gp2 * g22 ** 2 + (305 / 16) * g22 ** 3
+        )
+        return [dg[0], dg[1], dg[2], l1 * dyt_1 + l2 * dyt_2, l1 * dlam_1 + l2 * dlam_2]
+
+    def rhs_complex_sigma(t, y):
+        # Complex singlet Phi = (v_sigma + rho_sigma) / sqrt(2) * exp(i theta)
+        # V = lam_H |H|^4 + lam_p |H|^2 |Phi|^2 + lam_sig |Phi|^4
+        # L_Maj = -(1/2) (sqrt(2) y_M) Phi nu_R^c nu_R^c + h.c.  (so M_R = y_M v_sigma)
+        g1, g2, g3, yt, lam, lp, ls, ynu, yM = y
+        base = rhs_sm(t, [g1, g2, g3, yt, lam])
+        gp2, g22, yt2, ynu2, yM2 = 0.6 * g1 * g1, g2 * g2, yt * yt, ynu * ynu, yM * yM
+        return [
+            base[0], base[1], base[2], base[3] + l1 * yt * ynu2,
+            base[4] + l1 * (4.0 * lam * ynu2 - 2.0 * ynu2 ** 2 + 1.0 * lp * lp),
+            l1 * (lp * (12 * lam + 8 * ls + 4 * lp + 6 * yt2 + 2 * ynu2 + 2 * yM2 - 4.5 * g22 - 1.5 * gp2) - 8.0 * ynu2 * yM2),
+            l1 * (20 * ls * ls + 2 * lp * lp + 4 * ls * yM2 - 4 * yM2 ** 2),
+            l1 * ynu * (2.5 * ynu2 + 3.0 * yt2 + 1.0 * yM2 - 2.25 * g22 - 0.75 * gp2),
+            l1 * yM * (3.0 * yM2 + 2.0 * ynu2),
+        ]
+
+    sol_up = solve_ivp(rhs_sm, (0.0, t_P), [g1_Mt, g2_Mt, g3_Mt, yt_Mt, lam_Mt], method="DOP853", rtol=1e-11)
+    g1P, g2P, g3P, _, _ = sol_up.y[:, -1]
+    g2P_sq = g2P * g2P
+    pole_fac = 125.20 / (math.sqrt(2.0 * 0.12604) * v_ew)
+
+    rge_rows = []
+    for rho in [1.0, 1.1, 1.2, 1.24, 1.245, 1.3]:
+        a_r, b_r = 3.0 + rho * rho, 3.0 + rho ** 4
+        lamH_P = 4.0 * (b_r / (a_r * a_r)) * g2P_sq
+        lamp_P = 16.0 * (rho * rho / a_r) * g2P_sq
+        lams_P = 8.0 * g2P_sq
+        yM_P = 2.0 * g2P
+        lo, hi = 0.25, 0.70
+        for _ in range(32):
+            mid = 0.5 * (lo + hi)
+            s1 = solve_ivp(rhs_complex_sigma, (t_P, t_R),
+                           [g1P, g2P, g3P, mid, lamH_P, lamp_P, lams_P, rho * mid, yM_P],
+                           method="DOP853", rtol=1e-9)
+            yd = s1.y[:, -1]
+            lam_eff = yd[4] - (yd[5] ** 2) / (4.0 * yd[6])
+            s2 = solve_ivp(rhs_sm, (t_R, 0.0), [yd[0], yd[1], yd[2], yd[3], lam_eff],
+                           method="DOP853", rtol=1e-9)
+            if s2.y[3, -1] < yt_Mt:
+                lo = mid
+            else:
+                hi = mid
+        ytP_sc = 0.5 * (lo + hi)
+        s1 = solve_ivp(rhs_complex_sigma, (t_P, t_R),
+                       [g1P, g2P, g3P, ytP_sc, lamH_P, lamp_P, lams_P, rho * ytP_sc, yM_P],
+                       method="DOP853", rtol=1e-10)
+        yd = s1.y[:, -1]
+        lam_eff = yd[4] - (yd[5] ** 2) / (4.0 * yd[6])
+        s2 = solve_ivp(rhs_sm, (t_R, 0.0), [yd[0], yd[1], yd[2], yd[3], lam_eff],
+                       method="DOP853", rtol=1e-10)
+        mH = math.sqrt(max(2.0 * float(s2.y[4, -1]), 0.0)) * v_ew * pole_fac
+        stable = bool(np.min(s1.y[4]) > 0.0 and np.min(s1.y[6]) > 0.0 and np.min(s2.y[4]) > 0.0 and lam_eff > 0.0)
+        lam_p_R, lam_s_R, ynu_R, yM_R = float(yd[5]), float(yd[6]), float(yd[7]), float(yd[8])
+        v_sig = M_R / yM_R
+        m_rho = math.sqrt(max(2.0 * lam_s_R, 0.0)) * v_sig
+        rge_rows.append({
+            "rho": rho, "mH_GeV": mH, "lam_eff_MR": float(lam_eff), "stable": stable,
+            "lam_p_MR": lam_p_R, "lam_s_MR": lam_s_R, "y_nu_MR": ynu_R, "y_M_MR": yM_R,
+            "v_sigma_GeV": v_sig, "m_rho_GeV": m_rho,
+        })
+    return rge_rows
+
+
+def run_part2_complex_sigma_majoron_and_bounds(c_harm_bessel, f_anh_1, dlnOm_dth_1):
+    """
+    Full first-principles audit of Complex-Sigma Majoron DM (zero new fields
+    beyond Paper 2), smooth-g_* misalignment curve f(m_theta), anharmonic
+    Planck CMB isocurvature ceiling, thermalization / symmetry restoration,
+    decays / cooling, BH superradiance, and elimination of dynamical gamma(x).
+    """
+    print("\n=== PART 2: Complex-Sigma Majoron DM (Zero New Fields), Bounds & Immirzi Elimination ===")
+    ko6 = _audit_ko6_and_anomalies_complex_sigma()
+    print(f"  32D Complex-sigma KO-dim 6: herm={ko6['herm_err']:.1e}, JD={ko6['JD_err']:.1e}, "
+          f"{{D,gam}}={ko6['anticomm_gamma_err']:.1e}, ord1={ko6['order1_err']:.1e}, "
+          f"U(1)_BL cov={ko6['U1_BL_cov_err']:.1e}, Tr(D^4)={ko6['Tr_D4_rel_err']:.1e}, max anom={ko6['max_anomaly_err']:.1e}")
+
+    rge_rows = _audit_complex_sigma_rges()
+    for r in rge_rows:
+        print(f"  [Complex-sigma RGE] rho={r['rho']:5.3f}: m_H={r['mH_GeV']:6.2f} GeV, "
+              f"lam_eff={r['lam_eff_MR']:+.5f}, stable={str(r['stable']):5s}, "
+              f"y_nu={r['y_nu_MR']:.4f}, y_M={r['y_M_MR']:.4f}, v_sigma={r['v_sigma_GeV']:.3e} GeV")
+    bench_rge = [r for r in rge_rows if abs(r["rho"] - 1.24) < 1e-9][0]
+    assert bench_rge["stable"]
+    f_sigma_GeV = bench_rge["v_sigma_GeV"]
+    lam_p_R = bench_rge["lam_p_MR"]
+    lam_s_R = bench_rge["lam_s_MR"]
+    m_rho_GeV = bench_rge["m_rho_GeV"]
+    ynu_R = bench_rge["y_nu_MR"]
+    yM_R = bench_rge["y_M_MR"]
+
+    def solve_T_osc(m_eV):
         m_GeV = m_eV * 1.0e-9
-        T_est = math.sqrt((m_GeV / 3.0) * M_P_GeV / (1.66 * math.sqrt(10.0)))
-        return gstar_at_T(T_est)
+        T_osc = 1.0
+        for _ in range(8):
+            g_e, g_s = gstar_at_T(T_osc)
+            H_over_T2 = math.sqrt((8.0 * PI / 3.0) * (PI * PI / 30.0) * g_e) / M_P_GeV
+            T_osc = math.sqrt(m_GeV / (3.0 * H_over_T2))
+        g_e, g_s = gstar_at_T(T_osc)
+        return T_osc, g_e, g_s
 
     def exact_f_dial_GeV(m_eV, theta_i=1.0, f_anh=None):
         if f_anh is None:
             f_anh = f_anh_1
         m_GeV = m_eV * 1.0e-9
-        g_e, g_s = gstar_at_m(m_eV)
+        _, g_e, g_s = solve_T_osc(m_eV)
         H_over_T2 = math.sqrt((8.0 * PI / 3.0) * (PI * PI / 30.0) * g_e) / M_P_GeV
         s_over_T3 = (2.0 * PI * PI / 45.0) * g_s
         pref = 0.5 * c_harm_bessel * f_anh * (theta_i ** 2) * (m_GeV ** 0.5) * ((2.0 * H_over_T2) ** 1.5) / s_over_T3
         return math.sqrt(rho_DM0_GeV4 / (pref * s0_GeV3))
 
-    m_tau_eV = 2.0e-20
-    m_tau_GeV = m_tau_eV * 1.0e-9
-    f_dial_GeV = exact_f_dial_GeV(m_tau_eV, theta_i=1.0, f_anh=f_anh_1)
-    f_dial_Pl = f_dial_GeV / M_P_GeV
-    # Standard potential-level instanton action V ~ M^4 exp(-S_inst):
-    V_max_GeV4 = 2.0 * (m_tau_GeV ** 2) * (f_dial_GeV ** 2)
-    V_max_over_MP4 = V_max_GeV4 / (M_P_GeV ** 4)
-    S_inst_V_MP = math.log((M_P_GeV ** 4) / ((m_tau_GeV ** 2) * (f_dial_GeV ** 2)))
-    S_inst_V_MPl = math.log((M_Pl_red ** 4) / ((m_tau_GeV ** 2) * (f_dial_GeV ** 2)))
-    ln_MP_over_m = math.log(M_P_GeV / m_tau_GeV)
+    def solve_m_for_f(f_GeV, theta_i=1.0):
+        lo, hi = 1.0e-30, 1.0e2
+        for _ in range(90):
+            mid = math.sqrt(lo * hi)
+            if exact_f_dial_GeV(mid, theta_i=theta_i) > f_GeV:
+                lo = mid
+            else:
+                hi = mid
+        return math.sqrt(lo * hi)
 
-    # Non-inflationary bounce-to-radiation braking audit:
-    braking_rows = []
-    for f_rad in [1.0e-2, 1.0e-6, 1.0e-12, 1.0e-20]:
-        us = np.linspace(1e-7, math.sqrt(45.0), 40000)
-        xs = us * us
-        r_kin = (1.0 - f_rad) * np.exp(-6.0 * xs)
-        r_rad = f_rad * np.exp(-4.0 * xs)
-        r_tot = r_kin + r_rad
-        H_u = np.sqrt(np.maximum(1e-300, (8.0 * PI / 3.0) * r_tot * np.maximum(0.0, 1.0 - r_tot)))
-        td_u = np.sqrt(2.0 * (1.0 - f_rad)) * np.exp(-3.0 * xs)
-        d_tau_pl = float(np.trapezoid((td_u / H_u) * (2.0 * us), us))
-        n_revs = d_tau_pl / (2.0 * PI * f_dial_Pl)
-        rho_eq_pl = f_rad * ((f_rad / (1.0 - f_rad)) ** 2) * rho_c_pl
-        T_kin_end = ((30.0 * rho_eq_pl / (PI * PI * g_star_SM)) ** 0.25) * M_P_GeV
-        dNeff = (10.75 / 1.75) * (10.75 / g_star_SM) * ((1.0e-3 / T_kin_end) ** 2)
-        braking_rows.append({
-            "f_rad": f_rad, "Delta_tau_MP": d_tau_pl, "n_revs": n_revs,
-            "T_kin_end_GeV": T_kin_end, "Delta_Neff_BBN": dNeff,
-        })
-        print(f"  f_rad = {f_rad:7.1e}: Delta_tau = {d_tau_pl:6.3f} M_P ({n_revs:6.1f} turns), "
-              f"T_kin_end = {T_kin_end:.2e} GeV, Delta_N_eff(BBN) = {dNeff:.2e}")
-        assert dNeff < 0.01
-
-    # Exact Planck 2018 CMB isocurvature bound including anharmonic derivative:
-    # P_S = (d ln Omega_DM / d theta_i)^2 * (H_inf / (2 pi f))^2
     P_R = 2.10e-9
     beta_iso_max = 0.038
-    H_inf_max_harm = PI * f_dial_GeV * math.sqrt((beta_iso_max / (1.0 - beta_iso_max)) * P_R)
-    r_max_harm = (2.0 * (H_inf_max_harm ** 2) / (PI * PI * (M_Pl_red ** 2))) / P_R
-    H_inf_max = (2.0 * PI * f_dial_GeV / dlnOm_dth_1) * math.sqrt((beta_iso_max / (1.0 - beta_iso_max)) * P_R)
-    r_max = (2.0 * (H_inf_max ** 2) / (PI * PI * (M_Pl_red ** 2))) / P_R
-    T_RH_max = ((90.0 / (PI * PI * g_star_SM)) ** 0.25) * math.sqrt(H_inf_max * M_Pl_red)
 
-    print(f"\n  Lyman-alpha safe benchmark: m_tau = {m_tau_eV:.1e} eV, f = {f_dial_GeV:.3e} GeV ({f_dial_Pl:.3e} M_P)")
-    print(f"  Standard potential instanton action S_inst = ln(M_P^4/(m^2 f^2)) = {S_inst_V_MP:.1f} "
-          f"(M_Pl: {S_inst_V_MPl:.1f}; ln(M_P/m) = {ln_MP_over_m:.2f})")
-    print(f"  Bounce invariance: V_max / M_P^4 = 2 m^2 f^2 / M_P^4 = {V_max_over_MP4:.2e} (bounce untouched!)")
-    print(f"  Exact anharmonic Planck isocurvature ceiling: H_inf < {H_inf_max:.3e} GeV => r < {r_max:.2e} "
-          f"(harmonic: {r_max_harm:.2e})")
-    print(f"  Max reheating T_RH_max = {T_RH_max:.2e} GeV (cleanly above M_1 ~ 2.2e10 GeV leptogenesis!)")
+    def isocurvature_bounds(f_GeV):
+        H_inf_harm = PI * f_GeV * math.sqrt((beta_iso_max / (1.0 - beta_iso_max)) * P_R)
+        r_harm = (2.0 * (H_inf_harm ** 2) / (PI * PI * (M_Pl_red ** 2))) / P_R
+        H_inf = (2.0 * PI * f_GeV / dlnOm_dth_1) * math.sqrt((beta_iso_max / (1.0 - beta_iso_max)) * P_R)
+        r_max = (2.0 * (H_inf ** 2) / (PI * PI * (M_Pl_red ** 2))) / P_R
+        T_RH = ((90.0 / (PI * PI * g_star_SM)) ** 0.25) * math.sqrt(H_inf * M_Pl_red)
+        return H_inf, r_max, r_harm, T_RH
 
-    m_scan = np.logspace(-22, -5, 60)
+    # Primary Zero-New-Field Benchmark: Complex-Sigma Majoron (f_sigma = v_sigma = 1.225e14 GeV)
+    m_maj_eV = solve_m_for_f(f_sigma_GeV, theta_i=1.0)
+    m_maj_GeV = m_maj_eV * 1.0e-9
+    T_osc_maj, ge_maj, gs_maj = solve_T_osc(m_maj_eV)
+    S_inst_maj_MP = math.log((M_P_GeV ** 4) / ((m_maj_GeV ** 2) * (f_sigma_GeV ** 2)))
+    S_inst_maj_MPl = math.log((M_Pl_red ** 4) / ((m_maj_GeV ** 2) * (f_sigma_GeV ** 2)))
+    V_max_maj_MP4 = 2.0 * (m_maj_GeV ** 2) * (f_sigma_GeV ** 2) / (M_P_GeV ** 4)
+    H_inf_maj, r_max_maj, r_harm_maj, T_RH_maj = isocurvature_bounds(f_sigma_GeV)
+
+    # Symmetry restoration, Higgs-portal decoupling, Delta N_eff, decays & stellar cooling:
+    T_rest_H = math.sqrt(6.0 * lam_s_R / lam_p_R) * f_sigma_GeV
+    T_rest_full = math.sqrt(lam_s_R / (lam_p_R / 6.0 + lam_s_R / 3.0 + (yM_R ** 2) / 6.0)) * f_sigma_GeV
+
+    def gamma_HH_JJ(T):
+        c_eff = lam_p_R / (2.0 * lam_s_R)
+        return (2.0 / (32.0 * PI)) * (c_eff ** 2) * (12.0 * (T ** 2) / (f_sigma_GeV ** 4)) * (1.202 / (PI * PI)) * (T ** 3)
+
+    def H_rad(T):
+        return 1.66 * math.sqrt(g_star_SM) * (T ** 2) / M_P_GeV
+
+    lo, hi = 1.0e10, 1.0e16
+    for _ in range(70):
+        mid = math.sqrt(lo * hi)
+        if gamma_HH_JJ(mid) < H_rad(mid):
+            lo = mid
+        else:
+            hi = mid
+    T_dec_HH = math.sqrt(lo * hi)
+    gamma_over_H_M1 = gamma_HH_JJ(1.87e10) / H_rad(1.87e10)
+    dNeff_therm = (4.0 / 7.0) * ((43.0 / (4.0 * g_star_SM)) ** (4.0 / 3.0))
+
+    m_nu_heavy = 0.0538e-9
+    tau_nu_hyp_over_t0 = (1.0 / (((m_maj_GeV * (m_nu_heavy ** 2)) / (16.0 * PI * (f_sigma_GeV ** 2))) * GeV_to_inv_s)) / age_univ_s
+    g_Jgg = (alpha_em / (4.0 * PI)) * (1.0 / (16.0 * PI * PI)) * ((ynu_R ** 2) / f_sigma_GeV) * ((m_maj_GeV / m_e_GeV) ** 2)
+    tau_gg_over_t0 = (1.0 / (((g_Jgg ** 2) * (m_maj_GeV ** 3) / (64.0 * PI)) * GeV_to_inv_s)) / age_univ_s
+    g_Jee_max = (m_e_GeV / (16.0 * PI * PI * f_sigma_GeV)) * (ynu_R ** 2)
+
+    print(f"\n  [COMPLEX-SIGMA MAJORON BENCHMARK] f_sigma = v_sigma = {f_sigma_GeV:.3e} GeV (m_rho = {m_rho_GeV:.3e} GeV):")
+    print(f"    m_theta = {m_maj_eV:.3e} eV (T_osc = {T_osc_maj*1e3:.1f} MeV, g_* = {ge_maj:.1f}, g_*s = {gs_maj:.1f})")
+    print(f"    Lyman-alpha margin = {m_maj_eV/2e-20:.2e}x | Above stellar BH SR (2e-11 eV) by {m_maj_eV/2e-11:.1f}x")
+    print(f"    S_inst(M_P) = {S_inst_maj_MP:.1f} (M_Pl: {S_inst_maj_MPl:.1f}), V_max/M_P^4 = {V_max_maj_MP4:.2e}")
+    print(f"    Anharmonic isocurvature: H_inf < {H_inf_maj:.3e} GeV => r < {r_max_maj:.2e} (harm: {r_harm_maj:.2e})")
+    print(f"    T_RH^max = {T_RH_maj:.3e} GeV ({T_RH_maj/1.87e10:.0f}x above M_1 = 1.87e10 GeV)")
+    print(f"    Symmetry restoration T_rest = {T_rest_H:.3e} GeV ({T_rest_H/T_RH_maj:.2f}x T_RH^max; full bath {T_rest_full:.3e} GeV)")
+    print(f"    Higgs-portal decoupling T_dec(HH->JJ) = {T_dec_HH:.3e} GeV (at M_1: Gamma/H = {gamma_over_H_M1:.2e}); thermal Delta N_eff = {dNeff_therm:.4f}")
+    print(f"    Decays/Cooling: J->nu nu forbidden (hyp tau/t0 = {tau_nu_hyp_over_t0:.2e}); J->gg tau/t0 = {tau_gg_over_t0:.2e}; g_Jee <= {g_Jee_max:.2e}")
+
+    # Reference Lyman-alpha floor benchmark (generic high-f periodic dial, for comparison):
+    m_ly_eV = 2.0e-20
+    f_ly_GeV = exact_f_dial_GeV(m_ly_eV, theta_i=1.0)
+    H_inf_ly, r_max_ly, r_harm_ly, T_RH_ly = isocurvature_bounds(f_ly_GeV)
+    S_inst_ly_MP = math.log((M_P_GeV ** 4) / (((m_ly_eV * 1e-9) ** 2) * (f_ly_GeV ** 2)))
+    print(f"\n  [Lyman-alpha floor ref] m = {m_ly_eV:.1e} eV => f = {f_ly_GeV:.3e} GeV, "
+          f"S_inst = {S_inst_ly_MP:.1f}, H_inf < {H_inf_ly:.3e} GeV, r < {r_max_ly:.2e}, T_RH^max = {T_RH_ly:.2e} GeV")
+
+    # Quantitative elimination of dynamical Barbero-Immirzi gamma(x):
+    f_imm_holst = math.sqrt(1.5) * M_Pl_red
+    f_imm_ny = math.sqrt(3.0) * M_Pl_red
+    m_imm_holst = solve_m_for_f(f_imm_holst, theta_i=1.0)
+    m_imm_ny = solve_m_for_f(f_imm_ny, theta_i=1.0)
+    _, g_e_ly, g_s_ly = solve_T_osc(m_ly_eV)
+    H_over_T2_ly = math.sqrt((8.0 * PI / 3.0) * (PI * PI / 30.0) * g_e_ly) / M_P_GeV
+    s_over_T3_ly = (2.0 * PI * PI / 45.0) * g_s_ly
+    pref_ly = 0.5 * c_harm_bessel * ((m_ly_eV * 1e-9) ** 0.5) * ((2.0 * H_over_T2_ly) ** 1.5) / s_over_T3_ly
+    theta_imm_holst = math.sqrt(rho_DM0_GeV4 / (pref_ly * (f_imm_holst ** 2) * s0_GeV3))
+    theta_imm_ny = math.sqrt(rho_DM0_GeV4 / (pref_ly * (f_imm_ny ** 2) * s0_GeV3))
+    print(f"\n  [Eliminated Dynamical Immirzi gamma(x)]")
+    print(f"    Holst f = sqrt(3/2) M_Pl = {f_imm_holst:.3e} GeV => m = {m_imm_holst:.2e} eV (or theta_i = {theta_imm_holst:.4f}, {1/theta_imm_holst:.0f}x tuning)")
+    print(f"    Nieh-Yan f = sqrt(3) M_Pl = {f_imm_ny:.3e} GeV => m = {m_imm_ny:.2e} eV (or theta_i = {theta_imm_ny:.4f}, {1/theta_imm_ny:.0f}x tuning)")
+
+    m_scan = np.logspace(-22, -5, 90)
     f_scan = [float(exact_f_dial_GeV(m)) for m in m_scan]
-    H_scan = [float((2.0 * PI * fv / dlnOm_dth_1) * math.sqrt((beta_iso_max / (1.0 - beta_iso_max)) * P_R)) for fv in f_scan]
-    r_scan = [float((2.0 * (hv ** 2) / (PI * PI * (M_Pl_red ** 2))) / P_R) for hv in H_scan]
+    r_scan = [float(isocurvature_bounds(fv)[1]) for fv in f_scan]
 
     return {
-        "m_tau_eV": m_tau_eV, "f_dial_GeV": f_dial_GeV, "f_dial_Pl": f_dial_Pl,
-        "S_inst_V_MP": S_inst_V_MP, "S_inst_V_MPl": S_inst_V_MPl, "ln_MP_over_m": ln_MP_over_m,
-        "V_max_over_MP4": V_max_over_MP4, "H_inf_max_GeV": H_inf_max,
-        "r_max": r_max, "r_max_harm": r_max_harm, "T_RH_max_GeV": T_RH_max,
-        "braking_rows": braking_rows,
+        "ko6_complex_sigma": ko6,
+        "rge_rows": rge_rows,
+        "majoron": {
+            "rho_bench": bench_rge["rho"], "mH_GeV": bench_rge["mH_GeV"],
+            "lam_eff_MR": bench_rge["lam_eff_MR"], "y_nu_MR": ynu_R, "y_M_MR": yM_R,
+            "lam_p_MR": lam_p_R, "lam_s_MR": lam_s_R, "m_rho_GeV": m_rho_GeV,
+            "f_sigma_GeV": f_sigma_GeV, "f_sigma_Pl": f_sigma_GeV / M_P_GeV,
+            "m_theta_eV": m_maj_eV, "T_osc_MeV": T_osc_maj * 1.0e3,
+            "g_star_osc": ge_maj, "g_stars_osc": gs_maj,
+            "S_inst_MP": S_inst_maj_MP, "S_inst_MPl": S_inst_maj_MPl,
+            "V_max_over_MP4": V_max_maj_MP4,
+            "H_inf_max_GeV": H_inf_maj, "r_max": r_max_maj, "r_max_harm": r_harm_maj,
+            "T_RH_max_GeV": T_RH_maj, "T_rest_H_GeV": T_rest_H, "T_rest_full_GeV": T_rest_full,
+            "T_dec_HH_GeV": T_dec_HH, "gamma_HH_over_H_at_M1": gamma_over_H_M1,
+            "dNeff_thermal_majoron": dNeff_therm,
+            "tau_nu_hyp_over_t0": tau_nu_hyp_over_t0, "tau_gg_over_t0": tau_gg_over_t0,
+            "g_Jee_max": g_Jee_max,
+        },
+        "lyman_alpha_ref": {
+            "m_eV": m_ly_eV, "f_GeV": f_ly_GeV, "S_inst_MP": S_inst_ly_MP,
+            "H_inf_max_GeV": H_inf_ly, "r_max": r_max_ly, "T_RH_max_GeV": T_RH_ly,
+        },
+        "immirzi_eliminated": {
+            "f_holst_GeV": f_imm_holst, "m_holst_eV": m_imm_holst, "theta_holst_ly": theta_imm_holst,
+            "f_ny_GeV": f_imm_ny, "m_ny_eV": m_imm_ny, "theta_ny_ly": theta_imm_ny,
+        },
         "m_scan_eV": [float(x) for x in m_scan], "f_scan_GeV": f_scan, "r_scan": r_scan,
     }
 
@@ -222,7 +566,7 @@ def run_part3_discrete_kostant_evaporation_and_remnants():
     """
     Exact discrete Schwarzschild horizon spectrum on a single Kostant fuzzy 2-sphere
     (N_c -> N_c - 1) down to N_c = 2, plus full Standard Model Page (1976) /
-    Carr et al. (2021) Hawking evaporation with dynamic g_*(T_ev).
+    Carr et al. (2021) Hawking evaporation with smooth SM g_*(T_ev).
     """
     print("\n=== PART 3: Discrete Kostant Horizon Evaporation & Full-SM Planck Remnant Window ===")
     c_M = math.sqrt(LN2 / (8.0 * PI))
@@ -247,24 +591,20 @@ def run_part3_discrete_kostant_evaporation_and_remnants():
               f"T_disc/T_Hawk = {ratio:.3f}" if Nc > 2 else
               f"  N_c =   2 (HARD FLOOR): M_min = {M_now:.4f} M_P ({M_now*M_P_g:.2e} g), S = 1.0 bit")
 
-    # Minimal 4-face j_0 = 1/2 pyramid: 4 x 1 bit = 4 bits => S = 4 ln 2 = 4 pi G M^2 => M_rem = sqrt(4) M(2) = 2 M(2) = 0.4697 M_P
     M_rem_tet_MP = 2.0 * c_M * math.sqrt(2.0)
     M_rem_tet_g = M_rem_tet_MP * M_P_g
     spacing_km = ((M_rem_tet_g / rho_DM_local_g_cm3) ** (1.0 / 3.0)) / 1.0e5
     print(f"  Minimal 4-face j_0=1/2 pyramid: M_rem = 2 M(2) = {M_rem_tet_MP:.4f} M_P ({M_rem_tet_g:.2e} g), "
           f"local DM = 1 relic per ({spacing_km:.1f} km)^3")
 
-    # Full Standard Model Page (1976) greybody Hawking emission (for T_H >> m_t, valid for all M_i < 1e11 g):
-    # alpha_SM = 4*7.42e-5 (Higgs) + 45*8.18e-5 (SM Weyl fermions) + 12*3.37e-5 (SM gauge) + 3.8e-6 (graviton) = 4.386e-3
     alpha_SM = 4.0 * 7.42e-5 + 45.0 * 8.18e-5 + 12.0 * 3.37e-5 + 3.8e-6
-    c_ev_SM = 1.0 / (3.0 * alpha_SM)   # 76.00 (vs 5120 pi = 16085 photon-only)
+    c_ev_SM = 1.0 / (3.0 * alpha_SM)   # 76.00
     T_DM_eff = (4.0 / 3.0) * (rho_DM0_GeV4 / s0_GeV3)  # 0.583 eV
 
     def eval_pbh_point(M_i_g):
         t_ev_s = c_ev_SM * ((M_i_g / M_P_g) ** 3) * t_P_s
-        # Iterate self-consistently for g_*(T_ev), g_*s(T_ev):
         g_e, g_s = 106.75, 106.75
-        for _ in range(4):
+        for _ in range(6):
             T_ev_GeV = math.sqrt(0.3011 * M_P_GeV / (math.sqrt(g_e) * t_ev_s * GeV_to_inv_s))
             g_e, g_s = gstar_at_T(T_ev_GeV)
         T_ev_GeV = math.sqrt(0.3011 * M_P_GeV / (math.sqrt(g_e) * t_ev_s * GeV_to_inv_s))
@@ -272,7 +612,6 @@ def run_part3_discrete_kostant_evaporation_and_remnants():
         tau_wh_s = ((M_i_g / M_P_g) ** 4) * t_P_s
         return t_ev_s, T_ev_GeV, ratio_dump, tau_wh_s
 
-    # Exact mass where t_ev = 1.0 s (BBN boundary) and where rho_PBH/rho_rad = 1.0:
     M_i_BBN_g = M_P_g * ((1.0 / (c_ev_SM * t_P_s)) ** (1.0 / 3.0))
     pbh_rows = []
     Mi_grid = np.logspace(-4, 11, 80)
@@ -282,7 +621,6 @@ def run_part3_discrete_kostant_evaporation_and_remnants():
         tev_grid.append(float(tev))
         dump_grid.append(float(dmp))
 
-    # Find exact M_i where ratio_dump == 1.0 by bisection:
     lo, hi = 1.0e5, 2.0e6
     for _ in range(50):
         mid = math.sqrt(lo * hi)
@@ -316,7 +654,7 @@ def run_part3_discrete_kostant_evaporation_and_remnants():
 def main():
     p1 = run_part1_pendulum_wakeup_and_w_avg()
     f_anh_1 = [r["f_anharmonic"] for r in p1["anh_rows"] if abs(r["theta_i"] - 1.0) < 1e-9][0]
-    p2 = run_part2_bounce_braking_and_bounds(p1["c_harm_bessel"], f_anh_1, p1["dlnOm_dth_theta1"])
+    p2 = run_part2_complex_sigma_majoron_and_bounds(p1["c_harm_bessel"], f_anh_1, p1["dlnOm_dth_theta1"])
     p3 = run_part3_discrete_kostant_evaporation_and_remnants()
     out_path = os.path.join(OUT_DIR, "clock_dm_and_remnants_results.json")
     with open(out_path, "w") as f:

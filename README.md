@@ -4,7 +4,7 @@ Standalone Python verification scripts and figure generators for three companion
 
 1. **Causal Quantum Gravity from Quantum 2-Spheres** ([DOI: 10.5281/zenodo.25164896](https://doi.org/10.5281/zenodo.25164896); arXiv `hep-th, gr-qc` scheduled January 2027)
 2. **The Standard Model from Causal Spacetime Geometry** ([DOI: 10.5281/zenodo.25165889](https://doi.org/10.5281/zenodo.25165889); arXiv `hep-th, hep-ph, gr-qc` scheduled January 2027)
-3. **Cosmic History from Causal Quantum Gravity** ([DOI: 10.5281/zenodo.25189552](https://doi.org/10.5281/zenodo.25189552); arXiv `astro-ph.CO, gr-qc, hep-ph` scheduled February 2027)
+3. **Cosmic History from Causal Quantum Gravity** ([DOI: 10.5281/zenodo.25189551](https://doi.org/10.5281/zenodo.25189551); arXiv `astro-ph.CO, gr-qc, hep-ph` scheduled February 2027)
 
 Built on the operational clock foundation of *Fundamental Limits and Calibration-Free Spacetime Geometry of Gravitating Quantum Clocks* ([arXiv:2612.16548](https://arxiv.org/abs/2612.16548)).
 
@@ -58,8 +58,8 @@ Every script executes cleanly under `python3 -W error` and reproduces the exact 
 ### `paper3_cosmic_history/anc/`
 | Script | Physical Benchmarks Verified |
 | :--- | :--- |
-| `covariant_bounce_and_dark_energy.py` | Bare $|\phi|^6$ $Q^2$ scaling vs. direct relational-time GFT $\mu_6(Q)$ integration ($7.4 \times 10^{-15}$ spread across $Q = 50$ to $500$), proper-time LQC Raychaudhuri bounce, and finite de Sitter horizon rank $N_{\mathrm{hor}} = 3.09 \times 10^{61}$ ($\Omega_\Lambda = 0.6847$) |
-| `clock_dark_matter_and_remnants.py` | Exact Klein-Gordon pendulum wakeup ($\langle w_\tau \rangle = +0.0018$, $\rho_\tau a^3$ std $0.47\%$), entropy-conserving misalignment, bounce braking ($\Delta N_{\mathrm{eff}} < 10^{-13}$), anharmonic Planck CMB isocurvature ceiling ($r < 1.33 \times 10^{-5}$, $T_{\mathrm{RH}}^{\max} = 8.03 \times 10^{14}\,\mathrm{GeV}$), and full-SM Page discrete $N_c = 2$ Kostant remnant bounds |
+| `covariant_bounce_and_dark_energy.py` | Bare $|\phi|^6$ $Q^2$ scaling vs. direct relational-time GFT $\mu_6(Q)$ integration ($7.4 \times 10^{-15}$ spread across $Q = 50$ to $500$), zero-clock pure SM radiation LQC bounce ($T_{\mathrm{bounce}} = 4.01 \times 10^{18}\,\mathrm{GeV}$), and finite de Sitter horizon rank $N_{\mathrm{hor}} = 3.09 \times 10^{61}$ ($\Omega_\Lambda = 0.6847$) |
+| `clock_dark_matter_and_remnants.py` | 32D complex-$\sigma$ KO-dim 6 & $\mathrm{U}(1)_{B-L}$ anomaly check, 2-loop complex-$\sigma$ RGEs ($m_H = 129.2\,\mathrm{GeV}$, locked $f_\sigma = 1.225 \times 10^{14}\,\mathrm{GeV}$), exact pendulum wakeup ($\langle w_\theta \rangle = +0.0018$), smooth-$g_*$ Majoron DM ($m_\theta = 4.05 \times 10^{-10}\,\mathrm{eV}$, $r < 1.69 \times 10^{-10}$, $T_{\mathrm{rest}} = 5.9\,T_{\mathrm{RH}}^{\max}$, $\Delta N_{\mathrm{eff}} = 0.0268$), dynamical Immirzi $\gamma(x)$ elimination, and full-SM Page $N_c = 2$ Kostant remnant bounds |
 | `fuzzy_s2_boltzmann_leptogenesis.py` | Exact $K_z$-block Wigner $D^{(1)}$ covariance ($j_L = 8, 220$ to $< 3 \times 10^{-15}$), coupled 2-flavor Radau Boltzmann thermal leptogenesis with Nardi spectator matrix $A^{(2\mathrm{f})}$ and regulated $\Delta L = 2$ washout across $\eta_u = 18, 35, 400$ at locked $y_{\nu 3} = 0.445$ and $\eta_e = 55$ |
 | `make_figures.py` | Generates vector PDF figures (`fig1`, `fig2`) in `paper3_cosmic_history/figures/` |
 
