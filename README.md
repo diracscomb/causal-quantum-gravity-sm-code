@@ -2,9 +2,10 @@
 
 Standalone Python verification scripts and figure generators for three companion papers by Dillon Berger (December 2026):
 
-1. **Causal Quantum Gravity from Quantum 2-Spheres** ([DOI: 10.5281/zenodo.25164896](https://doi.org/10.5281/zenodo.25164896); arXiv `hep-th, gr-qc` scheduled January 2027)
-2. **The Standard Model from Causal Spacetime Geometry** ([DOI: 10.5281/zenodo.25165889](https://doi.org/10.5281/zenodo.25165889); arXiv `hep-th, hep-ph, gr-qc` scheduled January 2027)
-3. **Cosmic History from Causal Quantum Gravity** ([DOI: 10.5281/zenodo.25189551](https://doi.org/10.5281/zenodo.25189551); arXiv `astro-ph.CO, gr-qc, hep-ph` scheduled February 2027)
+1. **Causal Quantum Gravity from Quantum 2-Spheres** ([Direct PDF](https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/01_Causal_Quantum_Gravity.pdf) | [Zenodo DOI: 10.5281/zenodo.25164896](https://zenodo.org/records/25164896); submitted to *Phys. Rev. D*, arXiv `hep-th, gr-qc` scheduled January 2027)
+2. **The Standard Model from Causal Spacetime Geometry** ([Direct PDF](https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/02_Standard_Model_Geometry.pdf) | [Zenodo DOI: 10.5281/zenodo.25165889](https://zenodo.org/records/25165889); submitted to *Phys. Rev. D*, arXiv `hep-th, hep-ph, gr-qc` scheduled January 2027)
+3. **Cosmic History from Causal Quantum Gravity** ([Direct PDF](https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/03_Cosmic_History.pdf) | [Zenodo DOI: 10.5281/zenodo.25194264](https://zenodo.org/records/25194264); arXiv `astro-ph.CO, gr-qc, hep-ph` scheduled February 2027)
+- **One-Page Overview:** [Trilogy Cheat Sheet (PDF)](https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/00_Trilogy_Cheat_Sheet.pdf)
 
 Built on the operational clock foundation of *Fundamental Limits and Calibration-Free Spacetime Geometry of Gravitating Quantum Clocks* ([arXiv:2612.16548](https://arxiv.org/abs/2612.16548)).
 
@@ -16,7 +17,8 @@ Launch the live standalone HTML/JS simulator (zero install, runs directly in you
 
 - **Live `(2j+1) x (2j+1)` SU(2) Matrix Quantum 2-Sphere:** Exact noncommuting generators (`||[Jx, Jy] - i Jz|| ~ 1e-15`), unitary RK4 Schrödinger evolution under one-axis twisting, exact Hopf-spinor Husimi density `Q(n, t) = |<j, n | psi(t)>|^2` with finite-shot Born-rule noise, and live **Phase Flow** (wavefront crests `arg psi = 0` and tangent probability-current arrows).
 - **Continuous 2-to-3 Causal Flip & Molecular View:** Watch the 6 persistent boundary quantum 2-spheres, equatorial cleaving from 1 vertical entanglement bridge into 3 radial bridges (`|c_2|^2 + |c_3|^2 = 1`), and exact area-weighted Minkowski closure (`|sum A_a n_a| ~ 1e-17`), with one-click `Show Bones` (dual spin-network molecular view) and `Show Edges` toggles.
-- **Network View (10-Tube Web, Curvature Lab & 2D Spin-Network Double Slit):** Explore flat 10-tube routing, a 71-pyramid / 100-flux-tube 3D curvature & 2-arc gravitational phase interferometer solving the exact `71 x 71` discrete Einstein/Regge Poisson equation live as you drag Mass M, and a slow-motion top-down 2D 4-valent spin-network Double Slit (483 quantum 2-spheres, 864 flux tubes, exact RK4 `i d|psi>/dt = (H_net - i Gamma_screen)|psi>` with U(1) twist, Kraus dephasing observer, and COW gravitational fringe shift).
+- **Network View (10-Tube Web, Curvature Lab & 2D Spin-Network Double Slit):** Explore flat 10-tube routing, an isotropic 4-valent spin-foam Curvature Lab scaling from `59` to `4,225` flux tubes (solving the discrete Einstein/Regge Poisson equation live as you drag Mass M with pure discrete tube-by-tube lensing paths), and a slow-motion top-down 2D 4-valent spin-network Double Slit (`45 x 41 = 1,845` quantum 2-spheres, `3,486` active flux tubes, exact RK4 `i d|psi>/dt = (H_net - i Gamma_screen)|psi>` with U(1) twist, Kraus dephasing observer, and COW gravitational fringe shift).
+- **Interactive Hairy Ball Flow Field:** Drag the 2 past weak (`Y = +1/2`) and 3 future color (`Y = -1/3`) flux vortices live, or slide `Anomaly dY` away from `Tr(Y) = 0` to watch closed harmonic flow break open.
 - **Exact RK4 Majoron Pendulum & Cosmic Horizon:** Interactive 3D symmetry-breaking potential with live `theta(u)` and equation-of-state `w(u) -> 0` plots from Paper 3.
 
 ## Quick Start
