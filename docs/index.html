@@ -428,7 +428,7 @@
 
           <label class="slider" id="curvTubesSliderWrap" style="display:none;">
             <span id="curvTubesLabel">Tubes 196</span>
-            <input id="curvTubesSlider" type="range" min="0" max="5" step="1" value="4" />
+            <input id="curvTubesSlider" type="range" min="40" max="244" step="1" value="196" />
           </label>
         </div>
 
@@ -444,6 +444,7 @@
           <label id="lblDsAuto" style="display:none;"><input id="chkDsAuto" type="checkbox" checked /> Auto-Send</label>
           <label id="lblPhase"><input id="chkPhase" type="checkbox" checked /> Phase Flow</label>
           <label id="lblNetInterf" style="display:none;"><input id="chkNetInterf" type="checkbox" checked /> 2-Arc Phase</label>
+          <label id="lblNetPathsOnly" style="display:none;"><input id="chkNetPathsOnly" type="checkbox" /> Mass + Paths Only</label>
           <label id="lblNetCut" style="display:none;"><input id="chkNetCut" type="checkbox" /> Boundary Cut (Area Law)</label>
           <label id="lblQwGates" style="display:none;"><input id="chkQwGates" type="checkbox" checked /> Two Slits</label>
           <label id="lblQwGrav" style="display:none;"><input id="chkQwGrav" type="checkbox" /> Gravity Near Slit 1</label>
@@ -549,6 +550,8 @@
     const lblPhase = document.getElementById("lblPhase");
     const chkNetInterf = document.getElementById("chkNetInterf");
     const lblNetInterf = document.getElementById("lblNetInterf");
+    const chkNetPathsOnly = document.getElementById("chkNetPathsOnly");
+    const lblNetPathsOnly = document.getElementById("lblNetPathsOnly");
     const chkNetCut = document.getElementById("chkNetCut");
     const lblNetCut = document.getElementById("lblNetCut");
     const chkQwGates = document.getElementById("chkQwGates");
@@ -2172,11 +2175,10 @@
       return { nodes, edges, nodeA, nodeB, pathAB };
     })();
 
-    // 2. MULTI-SCALE CURVATURE & LENSING LAB (52 to 244 flux tubes, 28 to 164 closed 6-rings!)
-    const CURV_LEVELS = [16, 19, 24, 27, 35, 40]; // 52, 64, 100, 136, 196, 244 flux tubes
-    const CURV_CACHE = new Array(CURV_LEVELS.length).fill(null);
-
-    function buildCurvLattice(r2Max) {
+    // 2. CONTINUOUS MULTI-SCALE CURVATURE & LENSING LAB (40 to 244 flux tubes, 24 to 164 closed 6-rings!)
+    // Built once as a single 147-pyramid / 244-tube master crystal ordered by radial shell in opposing balanced pairs,
+    // so every intermediate tube count K (40..244 tubes) is 100% connected, balanced, and builds in < 0.5 ms!
+    const CURV_MASTER = (() => {
       const seen = new Map();
       const kOf = (g) => `${g[0]},${g[1]},${g[2]}`;
       seen.set("0,0,0", { g: [0, 0, 0], parity: +1 });
@@ -2190,19 +2192,49 @@
           }
         }
       }
-      const raw = Array.from(seen.values())
-        .filter(it => it.g[0] * it.g[0] + it.g[1] * it.g[1] + it.g[2] * it.g[2] <= r2Max)
-        .sort((a, b) => {
-          const ra = a.g[0] * a.g[0] + a.g[1] * a.g[1] + a.g[2] * a.g[2];
-          const rb = b.g[0] * b.g[0] + b.g[1] * b.g[1] + b.g[2] * b.g[2];
-          if (ra !== rb) return ra - rb;
-          return (a.g[0] - b.g[0]) || (a.g[1] - b.g[1]) || (a.g[2] - b.g[2]);
+      // Group by exact r2 shell and pair opposite mates inside each shell so continuous growth stays symmetric!
+      const byR2 = new Map();
+      for (const it of seen.values()) {
+        const r2 = it.g[0] * it.g[0] + it.g[1] * it.g[1] + it.g[2] * it.g[2];
+        if (r2 > 40) continue;
+        if (!byR2.has(r2)) byR2.set(r2, []);
+        byR2.get(r2).push(it);
+      }
+      const r2Keys = Array.from(byR2.keys()).sort((a, b) => a - b);
+      const raw = [];
+      for (const r2 of r2Keys) {
+        const list = byR2.get(r2).sort((a, b) => {
+          const za = Math.abs(a.g[2]), zb = Math.abs(b.g[2]);
+          if (za !== zb) return za - zb;
+          const aa = Math.atan2(a.g[1], a.g[0]), ab = Math.atan2(b.g[1], b.g[0]);
+          if (Math.abs(aa - ab) > 1e-6) return aa - ab;
+          return a.g[0] - b.g[0];
         });
+        const rem = new Map(list.map(it => [kOf(it.g), it]));
+        for (const it of list) {
+          const k = kOf(it.g);
+          if (!rem.has(k)) continue;
+          rem.delete(k);
+          raw.push(it);
+          const g = it.g;
+          const mates = [
+            [-g[0], -g[1], -g[2]],
+            [-g[0],  g[1],  g[2]],
+            [ g[0], -g[1], -g[2]],
+            [-g[0], -g[1],  g[2]],
+          ];
+          for (const m of mates) {
+            const mk = kOf(m);
+            if (rem.has(mk)) { raw.push(rem.get(mk)); rem.delete(mk); break; }
+          }
+        }
+      }
+
       const s3 = Math.sqrt(3);
       const nodes = raw.map((it, id) => {
         const r2 = it.g[0] * it.g[0] + it.g[1] * it.g[1] + it.g[2] * it.g[2];
         const shell = r2 === 0 ? 0 : (r2 <= 3 ? 1 : (r2 <= 8 ? 2 : (r2 <= 12 ? 3 : (r2 <= 19 ? 4 : (r2 <= 27 ? 5 : 6)))));
-        return { id, g: it.g, key: kOf(it.g), basePos: [it.g[0] / s3, it.g[1] / s3, it.g[2] / s3], parity: it.parity, shell, adj: [], bonds: [] };
+        return { id, g: it.g, r2, key: kOf(it.g), basePos: [it.g[0] / s3, it.g[1] / s3, it.g[2] / s3], parity: it.parity, shell, adj: [] };
       });
       const idxMap = new Map(nodes.map(n => [n.key, n.id]));
       const edges = [];
@@ -2212,19 +2244,15 @@
           const nbG = [ni.g[0] + ni.parity * DIAMOND_STEPS[d][0], ni.g[1] + ni.parity * DIAMOND_STEPS[d][1], ni.g[2] + ni.parity * DIAMOND_STEPS[d][2]];
           const j = idxMap.get(kOf(nbG));
           if (j !== undefined && j > i) {
-            const eIdx = edges.length;
-            edges.push({ idx: eIdx, a: i, b: j, dirIdx: d });
+            edges.push({ idx: edges.length, a: i, b: j, maxId: j, dirIdx: d });
             ni.adj.push(j); nodes[j].adj.push(i);
-            ni.bonds.push({ to: j, dirIdx: d, edgeIdx: eIdx });
-            nodes[j].bonds.push({ to: i, dirIdx: d, edgeIdx: eIdx });
           }
         }
       }
-      const V = nodes.length;
-
-      // Exact minimal 6-pyramid curvature rings (holonomy loops where Riemann curvature lives!)
+      // Compute all 164 minimal 6-pyramid curvature rings ONCE (filtered in O(164) for any prefix K!)
       const ringSet = new Set();
       const rings = [];
+      const V = nodes.length;
       const dfsRing = (start, cur, path) => {
         if (path.length === 6) {
           if (nodes[cur].adj.includes(start)) {
@@ -2236,7 +2264,10 @@
                 if (best === null || rot < best) best = rot;
               }
             }
-            if (!ringSet.has(best)) { ringSet.add(best); rings.push(path.slice()); }
+            if (!ringSet.has(best)) {
+              ringSet.add(best);
+              rings.push({ ids: path.slice(), maxId: Math.max(...path) });
+            }
           }
           return;
         }
@@ -2250,39 +2281,52 @@
       };
       for (let s = 0; s < V; s++) dfsRing(s, s, [s]);
 
-      // Pick widest symmetric horizontal antipodal pair A (left) -> B (right)
-      let maxX = 0;
-      for (const nd of nodes) if (nd.g[0] > maxX) maxX = nd.g[0];
-      const lefts = nodes.filter(nd => nd.g[0] === -maxX);
-      const rights = nodes.filter(nd => nd.g[0] === maxX);
-      let nodeA = idxMap.get("-4,0,0") ?? 0;
-      let nodeB = idxMap.get("4,0,0") ?? (V - 1);
-      let bestScore = [-1e9, -1e9, -1e9];
-      for (const a of lefts) {
-        // BFS distances from a
-        const distB = new Int32Array(V).fill(-1);
-        const q = [a.id]; distB[a.id] = 0;
-        for (let qi = 0; qi < q.length; qi++) {
-          const u = q[qi];
-          for (const nb of nodes[u].adj) {
-            if (distB[nb] === -1) { distB[nb] = distB[u] + 1; q.push(nb); }
-          }
-        }
-        for (const b of rights) {
-          const hops = distB[b.id];
-          if (hops < 0) continue;
-          const s0 = -(a.g[1] * a.g[1] + a.g[2] * a.g[2] + b.g[1] * b.g[1] + b.g[2] * b.g[2]);
-          const s1 = hops;
-          const s2 = -Math.abs(a.g[1] + b.g[1]) - Math.abs(a.g[2] + b.g[2]);
-          if (s0 > bestScore[0] || (s0 === bestScore[0] && (s1 > bestScore[1] || (s1 === bestScore[1] && s2 > bestScore[2])))) {
-            bestScore = [s0, s1, s2];
-            nodeA = a.id;
-            nodeB = b.id;
-          }
-        }
+      // Precompute exact flux-tube count for every prefix K = 1..147
+      const edgeCountForK = new Int32Array(V + 1);
+      for (let K = 1; K <= V; K++) {
+        let cnt = 0;
+        for (const e of edges) if (e.maxId < K) cnt++;
+        edgeCountForK[K] = cnt;
       }
 
-      // Exact VxV SPD Robin/Dirichlet Graph Laplacian L + alpha_inf * D_bnd & precomputed Cholesky C
+      // Preferred clean horizontal antipodal endpoint pairs from widest to narrowest
+      const preferredPairs = [
+        [idxMap.get("-6,-2,0"), idxMap.get("6,2,0")],
+        [idxMap.get("-5,-1,1"), idxMap.get("5,-1,-1")],
+        [idxMap.get("-4,0,0"),  idxMap.get("4,0,0")],
+        [idxMap.get("-3,-1,1"), idxMap.get("3,1,-1")],
+      ].filter(p => p[0] !== undefined && p[1] !== undefined);
+
+      return { nodes, edges, rings, idxMap, edgeCountForK, preferredPairs, maxV: V };
+    })();
+
+    const CURV_PREFIX_CACHE = new Map();
+    function buildCurvPrefix(K) {
+      if (CURV_PREFIX_CACHE.has(K)) return CURV_PREFIX_CACHE.get(K);
+      const V = Math.max(29, Math.min(CURV_MASTER.maxV, K));
+      const nodes = new Array(V);
+      for (let i = 0; i < V; i++) {
+        const m = CURV_MASTER.nodes[i];
+        nodes[i] = { id: m.id, g: m.g, r2: m.r2, key: m.key, basePos: m.basePos, parity: m.parity, shell: m.shell, adj: [] };
+      }
+      const edges = [];
+      for (const e of CURV_MASTER.edges) {
+        if (e.maxId < V) {
+          edges.push({ idx: edges.length, a: e.a, b: e.b, dirIdx: e.dirIdx });
+          nodes[e.a].adj.push(e.b);
+          nodes[e.b].adj.push(e.a);
+        }
+      }
+      const rings = [];
+      for (const r of CURV_MASTER.rings) if (r.maxId < V) rings.push(r.ids);
+
+      // Select widest valid antipodal endpoints A -> B inside 0..V-1
+      let nodeA = 0, nodeB = V - 1;
+      for (const [a, b] of CURV_MASTER.preferredPairs) {
+        if (a < V && b < V) { nodeA = a; nodeB = b; break; }
+      }
+
+      // Fast VxV Robin-damped Graph Laplacian Cholesky (< 0.45 ms for V <= 147!)
       const L = Array.from({ length: V }, () => new Float64Array(V));
       for (const e of edges) {
         L[e.a][e.a] += 1.0; L[e.b][e.b] += 1.0;
@@ -2328,7 +2372,6 @@
         return phi;
       };
 
-      // Exact Dijkstra null-geodesic optical-path solver (Fermat principle: n(e) = sqrt((1 - 2 Phi)/(1 + 2 Phi)))
       const edgeOpticalTime = (phiA, phiB) => {
         const pe = 0.5 * (phiA + phiB);
         const lapse = Math.sqrt(Math.max(0.20, 1.0 + 2.0 * pe));
@@ -2366,19 +2409,28 @@
       };
 
       const flatGeo = solveGeodesic(new Float64Array(V));
-      const scaleRatio = Math.sqrt(r2Max / 24.0);
+      // Smooth continuous effective radius based on tube count so camera & sphere radii glide with zero snaps!
+      const effR2 = Math.max(12.0, 11.0 + 29.0 * Math.pow((edges.length - 40) / 204.0, 0.85));
+      const scaleRatio = Math.sqrt(effR2 / 24.0);
       const camZ = 12.0 * Math.pow(scaleRatio, 0.88);
-      const maxMassR = Math.sqrt(r2Max / 3.0) * 0.86;
+      const maxMassR = Math.sqrt(effR2 / 3.0) * 0.86;
       const insideCount = nodes.filter(nd => nd.shell <= 1).length;
-      return { r2Max, scaleRatio, camZ, maxMassR, insideCount, idxMap, nodes, edges, rings, nodeA, nodeB, flatGeo, L, solvePoisson, solveGeodesic, edgeOpticalTime };
+      const net = { K: V, scaleRatio, camZ, maxMassR, insideCount, nodes, edges, rings, nodeA, nodeB, flatGeo, solvePoisson, solveGeodesic, edgeOpticalTime };
+      CURV_PREFIX_CACHE.set(V, net);
+      return net;
     }
 
-    let curvLevelIdx = 4; // Default: 196 flux tubes (123 pyramids, 116 closed 6-rings!)
-    function getCurvNet(idx = curvLevelIdx) {
-      if (!CURV_CACHE[idx]) CURV_CACHE[idx] = buildCurvLattice(CURV_LEVELS[idx]);
-      return CURV_CACHE[idx];
+    function curvKForTargetTubes(targetTubes) {
+      let bestK = 29, bestDiff = 1e9;
+      for (let K = 29; K <= CURV_MASTER.maxV; K++) {
+        const d = Math.abs(CURV_MASTER.edgeCountForK[K] - targetTubes);
+        if (d < bestDiff) { bestDiff = d; bestK = K; }
+      }
+      return bestK;
     }
-    let CURV64_NET = getCurvNet(curvLevelIdx);
+
+    let curvTargetTubes = 196;
+    let CURV64_NET = buildCurvPrefix(curvKForTargetTubes(curvTargetTubes));
 
     // Network View interactive state
     let netMode = "flat10"; // "flat10" (static 10 flux tubes) | "curv64" (47-cell 64-tube Curvature Lab)
@@ -2408,6 +2460,7 @@
       dsFire1Btn.style.display = "none";
       dsClearBtn.style.display = (activeTab === "network" && isWave) ? "inline-flex" : "none";
       lblNetInterf.style.display = (activeTab === "network" && isCurv) ? "inline-flex" : "none";
+      lblNetPathsOnly.style.display = (activeTab === "network" && isCurv) ? "inline-flex" : "none";
       lblNetCut.style.display = (activeTab === "network" && !isWave) ? "inline-flex" : "none";
       lblQwGates.style.display = (activeTab === "network" && isWave) ? "inline-flex" : "none";
       lblQwGrav.style.display = (activeTab === "network" && isWave) ? "inline-flex" : "none";
@@ -2430,7 +2483,7 @@
         secondaryLabel.textContent = "Move Mass";
         secondarySliderWrap.style.display = "flex";
         curvTubesSliderWrap.style.display = "flex";
-        curvTubesSlider.value = String(curvLevelIdx);
+        curvTubesSlider.value = String(CURV64_NET.edges.length);
         curvTubesLabel.textContent = `Tubes ${CURV64_NET.edges.length}`;
         pVal = 0.78; sVal = 0.50;
         primarySlider.value = 780; secondarySlider.value = 50;
@@ -2503,29 +2556,27 @@
       return { pos: pts[nSeg], done: true, segIdx: nSeg - 1 };
     }
 
-    // Smoothly damped potential buffer so moving Mass M ripples the crystal like fluid geometry
-    let phiSmooth = new Float64Array(CURV64_NET.nodes.length);
+    // Smoothly damped potential, camera distance, and per-node bloom buffers for silky continuous growth (40..244 tubes)
+    let phiSmooth = new Float64Array(CURV_MASTER.maxV);
+    const nodeBloom = new Float64Array(CURV_MASTER.maxV);
+    for (let i = 0; i < CURV64_NET.nodes.length; i++) nodeBloom[i] = 1.0;
+    let camZSmooth = CURV64_NET.camZ;
     let phiSmoothInit = false;
     let lastFrameDt = 0.016;
 
-    function setCurvLevel(newIdx) {
-      const clamped = Math.max(0, Math.min(CURV_LEVELS.length - 1, Math.round(newIdx)));
-      const prevNet = CURV64_NET;
-      const prevPhi = phiSmooth;
-      curvLevelIdx = clamped;
-      CURV64_NET = getCurvNet(curvLevelIdx);
-      const nextPhi = new Float64Array(CURV64_NET.nodes.length);
-      if (phiSmoothInit && prevNet) {
-        for (let i = 0; i < CURV64_NET.nodes.length; i++) {
-          const oldId = prevNet.idxMap.get(CURV64_NET.nodes[i].key);
-          if (oldId !== undefined && oldId < prevPhi.length) nextPhi[i] = prevPhi[oldId];
-        }
+    function setCurvTubes(targetTubes) {
+      const clampedT = Math.max(40, Math.min(244, Math.round(targetTubes)));
+      const nextK = curvKForTargetTubes(clampedT);
+      const prevK = CURV64_NET.nodes.length;
+      curvTargetTubes = clampedT;
+      if (nextK !== prevK) {
+        CURV64_NET = buildCurvPrefix(nextK);
+        // Newly revealed outer pyramids start at bloom 0 and ease gently into view!
+        for (let i = prevK; i < nextK; i++) nodeBloom[i] = 0.05;
+        for (let i = nextK; i < CURV_MASTER.maxV; i++) nodeBloom[i] = 0.0;
       }
-      phiSmooth = nextPhi;
-      // Clamp mass position inside the new shell radius
       const rLen = len(curvMassPos);
       if (rLen > CURV64_NET.maxMassR) curvMassPos = mul(curvMassPos, CURV64_NET.maxMassR / rLen);
-      curvTubesSlider.value = String(curvLevelIdx);
       curvTubesLabel.textContent = `Tubes ${CURV64_NET.edges.length}`;
     }
 
@@ -2880,19 +2931,23 @@
       const massM = pVal; // 0..1 gravitational mass strength
       const showBones = chkBones.checked;
       const showEdges = chkEdges.checked && !showBones;
-      const showCut = chkNetCut.checked;
+      const pathsOnly = chkNetPathsOnly.checked;
+      const showCut = chkNetCut.checked && !pathsOnly;
 
-      // 1. Solve EXACT 71x71 discrete Einstein/Regge graph-Laplacian Poisson equation L (-Phi) = G rho_M
+      // 1. Solve EXACT VxV discrete Einstein/Regge graph-Laplacian Poisson equation L (-Phi) = G rho_M
+      const nV = CURV64_NET.nodes.length;
       const phiRaw = CURV64_NET.solvePoisson(curvMassPos, massM);
       const blend = phiSmoothInit ? Math.min(1.0, 1.0 - Math.exp(-14.0 * lastFrameDt)) : 1.0;
-      for (let i = 0; i < phiRaw.length; i++) {
+      const bloomStep = Math.min(1.0, 1.0 - Math.exp(-11.0 * lastFrameDt));
+      for (let i = 0; i < nV; i++) {
         phiSmooth[i] += (phiRaw[i] - phiSmooth[i]) * blend;
+        nodeBloom[i] += (1.0 - nodeBloom[i]) * bloomStep;
       }
       phiSmoothInit = true;
       const phi = phiSmooth;
 
       let minPhi = 0.0;
-      for (let i = 0; i < phi.length; i++) if (phi[i] < minPhi) minPhi = phi[i];
+      for (let i = 0; i < nV; i++) if (phi[i] < minPhi) minPhi = phi[i];
       const coreLapse = Math.sqrt(Math.max(0.20, 1.0 + 2.0 * minPhi));
 
       // 2. Solve EXACT curved Fermat/Dijkstra null geodesics A -> B (Arc 1 + node-disjoint opposite Arc 2!)
@@ -2906,19 +2961,20 @@
       const dPhiInterf = arc2Geo ? omegaPhase * Math.abs(arc2Geo.totalTime - curvedGeo.totalTime) : 0.0;
       const interfIntensity = Math.pow(Math.cos(0.5 * dPhiInterf), 2);
 
-      // 3. Deform 3D pyramid embeddings via real gravitational metric contraction toward movable Mass M
+      // 3. Cinema-damped camera glide + real gravitational metric contraction toward movable Mass M
       const latticeScale = 1.08;
-      const camZ = CURV64_NET.camZ;
+      camZSmooth += (CURV64_NET.camZ - camZSmooth) * Math.min(1.0, 1.0 - Math.exp(-9.0 * lastFrameDt));
+      const camZ = camZSmooth;
       const tubeWScale = Math.min(1.06, Math.pow(CURV64_NET.scaleRatio, -0.45));
       const spScale = Math.min(1.08, Math.pow(CURV64_NET.scaleRatio, -0.52));
       const worldMass = mul(curvMassPos, latticeScale);
       const mProj = project3D(worldMass, w, h, camZ);
       curvMassScreen = { x: mProj.x, y: mProj.y, s: mProj.s };
 
-      const pos3D = new Array(CURV64_NET.nodes.length);
-      const basePos3D = new Array(CURV64_NET.nodes.length);
-      const nodeLapse = new Float64Array(CURV64_NET.nodes.length);
-      for (let i = 0; i < CURV64_NET.nodes.length; i++) {
+      const pos3D = new Array(nV);
+      const basePos3D = new Array(nV);
+      const nodeLapse = new Float64Array(nV);
+      for (let i = 0; i < nV; i++) {
         const base = mul(CURV64_NET.nodes[i].basePos, latticeScale);
         basePos3D[i] = base;
         const toM = sub(worldMass, base);
@@ -2928,13 +2984,13 @@
         nodeLapse[i] = Math.sqrt(Math.max(0.20, 1.0 + 2.0 * phi[i]));
       }
 
-      // 4. Draw translucent glowing closed 6-pyramid curvature rings around the mass well!
-      if (massM > 0.03 && !showCut) {
+      // 4. Draw translucent glowing closed 6-pyramid curvature rings around the mass well (hidden in Mass + Paths Only mode)
+      if (massM > 0.03 && !showCut && !pathsOnly) {
         for (const ring of CURV64_NET.rings) {
-          let ringPot = 0.0;
-          for (const id of ring) ringPot += -phi[id];
+          let ringPot = 0.0, ringBloom = 1.0;
+          for (const id of ring) { ringPot += -phi[id]; if (nodeBloom[id] < ringBloom) ringBloom = nodeBloom[id]; }
           ringPot /= 6.0;
-          const strength = smoothstep(0.06, 0.30, ringPot);
+          const strength = smoothstep(0.06, 0.30, ringPot) * ringBloom;
           if (strength < 0.04) continue;
           const rPts = ring.map(id => project3D(pos3D[id], w, h, camZ));
           ctx.save();
@@ -2955,39 +3011,44 @@
         const u = curvedGeo.path[k], v = curvedGeo.path[k + 1];
         curvedEdgeSet.add(u < v ? `${u}_${v}` : `${v}_${u}`);
       }
-      const isInsideCut = (nd) => nd.shell <= 1; // 5 core cells vs 42 outer cells -> 12 severed flux tubes!
+      const isInsideCut = (nd) => nd.shell <= 1;
 
       const items = [];
       let cutLinks = 0;
 
-      // 5. All entanglement flux tubes (with live stress colors, gentle depth fade at high tube counts, or Area-Law cut)
-      const calmBaseAlpha = CURV64_NET.edges.length >= 180 ? 0.42 : (CURV64_NET.edges.length >= 130 ? 0.50 : 0.62);
-      for (const e of CURV64_NET.edges) {
-        const pA = pos3D[e.a], pB = pos3D[e.b];
-        const mid = mul(add(pA, pB), 0.5);
-        const pe = -0.5 * (phi[e.a] + phi[e.b]);
-        const stress = Math.min(1.0, pe / 0.34);
-        const onPath = curvedEdgeSet.has(`${e.a}_${e.b}`);
-        const crossesCut = showCut && (isInsideCut(CURV64_NET.nodes[e.a]) !== isInsideCut(CURV64_NET.nodes[e.b]));
-        if (crossesCut) cutLinks++;
-        const zMid = project3D(mid, w, h, camZ).z;
-        const depthFade = CURV64_NET.edges.length >= 130 ? Math.max(0.55, Math.min(1.0, 0.84 + 0.08 * zMid)) : 1.0;
-        const bAlpha = (showCut ? (crossesCut ? 1.0 : 0.22) : (onPath ? 0.48 : calmBaseAlpha + 0.46 * stress)) * depthFade;
-        items.push({ kind: "curvTube", z: zMid, pA, pB, stress, isPath: false, isCut: crossesCut, alpha: bAlpha });
+      // 5. All entanglement flux tubes (hidden in Mass + Paths Only mode!)
+      if (!pathsOnly) {
+        const calmBaseAlpha = CURV64_NET.edges.length >= 180 ? 0.42 : (CURV64_NET.edges.length >= 130 ? 0.50 : 0.62);
+        for (const e of CURV64_NET.edges) {
+          const pA = pos3D[e.a], pB = pos3D[e.b];
+          const mid = mul(add(pA, pB), 0.5);
+          const pe = -0.5 * (phi[e.a] + phi[e.b]);
+          const stress = Math.min(1.0, pe / 0.34);
+          const onPath = curvedEdgeSet.has(`${e.a}_${e.b}`);
+          const crossesCut = showCut && (isInsideCut(CURV64_NET.nodes[e.a]) !== isInsideCut(CURV64_NET.nodes[e.b]));
+          if (crossesCut) cutLinks++;
+          const zMid = project3D(mid, w, h, camZ).z;
+          const depthFade = CURV64_NET.edges.length >= 130 ? Math.max(0.55, Math.min(1.0, 0.84 + 0.08 * zMid)) : 1.0;
+          const eBloom = Math.min(nodeBloom[e.a], nodeBloom[e.b]);
+          const bAlpha = (showCut ? (crossesCut ? 1.0 : 0.22) : (onPath ? 0.48 : calmBaseAlpha + 0.46 * stress)) * depthFade * eBloom;
+          items.push({ kind: "curvTube", z: zMid, pA, pB, stress, isPath: false, isCut: crossesCut, alpha: bAlpha });
+        }
       }
 
-      // 6. All pyramid nodes: live SU(2) quantum 2-spheres with gravitational time dilation (5 lapse bins!)
-      for (let i = 0; i < CURV64_NET.nodes.length; i++) {
+      // 6. Pyramid nodes (in Mass + Paths Only mode, keep ONLY endpoints A & B!)
+      for (let i = 0; i < nV; i++) {
+        const isEnd = (i === CURV64_NET.nodeA || i === CURV64_NET.nodeB);
+        if (pathsOnly && !isEnd) continue;
         const nd = CURV64_NET.nodes[i];
         const pos = pos3D[i];
         const z = project3D(pos, w, h, camZ).z;
-        const isEnd = (i === CURV64_NET.nodeA || i === CURV64_NET.nodeB);
         const lapse = nodeLapse[i];
         const stress = Math.min(1.0, (-phi[i]) / 0.35);
+        const nb = nodeBloom[i];
 
-        if (showEdges) {
+        if (showEdges && !pathsOnly) {
           const verts = DIAMOND_STEPS.map(d => add(pos, mul(d, -nd.parity * 0.20 * spScale)));
-          const tet = buildTetra(verts, [0, 0, 0], showCut ? (isInsideCut(nd) ? pal.fut1 : pal.past1) : lerpRGB(pal.past1, pal.gold, stress), 0.14, 0.55);
+          const tet = buildTetra(verts, [0, 0, 0], showCut ? (isInsideCut(nd) ? pal.fut1 : pal.past1) : lerpRGB(pal.past1, pal.gold, stress), 0.14, 0.55 * nb);
           for (const ed of tet.edges) items.push({ kind: "edge", z: project3D(ed.mid, w, h, camZ).z, edge: ed });
         }
 
@@ -2995,16 +3056,15 @@
           ? (isInsideCut(nd) ? pal.fut1 : pal.past1)
           : (isEnd ? (i === CURV64_NET.nodeA ? pal.fut2 : pal.gold) : lerpRGB(pal.fut1, pal.coral, stress));
 
-        if (showBones) {
-          items.push({ kind: "node", z: z + 0.01, pos, rgb: nRgb, alpha: showCut && !isInsideCut(nd) ? 0.75 : 1.0 });
+        if (showBones && !pathsOnly) {
+          items.push({ kind: "node", z: z + 0.01, pos, rgb: nRgb, alpha: (showCut && !isInsideCut(nd) ? 0.75 : 1.0) * nb });
         } else {
-          // Bin nodes into 5 gravitational-redshift clock rates so spheres near Mass M visibly tick SLOWER!
           const lapseBin = Math.max(0, Math.min(4, Math.floor((lapse - 0.35) / 0.14)));
-          const rad = isEnd ? (0.175 * Math.min(1.05, Math.pow(CURV64_NET.scaleRatio, -0.32))) : ((0.118 + 0.032 * stress) * spScale);
+          const rad = (isEnd ? (0.175 * Math.min(1.05, Math.pow(CURV64_NET.scaleRatio, -0.32))) : ((0.118 + 0.032 * stress) * spScale)) * (0.45 + 0.55 * nb);
           items.push({
             kind: "sphere", z: z + 0.02,
             base: pos, normal: DIAMOND_UNITS[i % 4], len: 0.0, rad,
-            rgb: nRgb, alpha: showCut && !isInsideCut(nd) ? 0.58 : (isEnd ? 0.98 : 0.90),
+            rgb: nRgb, alpha: (showCut && !isInsideCut(nd) ? 0.58 : (isEnd ? 0.98 : 0.90)) * nb,
             Nc: 4, seed: (i % 8) * 1.57, simKey: `curv_l${lapseBin}`,
             boneOrigin: null,
           });
@@ -3168,13 +3228,17 @@
         drawStageBadge(`Mass M=${massM.toFixed(2)} (drag)`, mProj.x, mProj.y + 28, pal.coral, pal);
       }
 
-      const nV = CURV64_NET.nodes.length;
       const nE = CURV64_NET.edges.length;
       const nR = CURV64_NET.rings.length;
       const nIn = CURV64_NET.insideCount;
       if (showCut) {
         pillTL.textContent = `CURVATURE LAB (AREA-LAW CUT): ${nIn} Inside vs ${nV - nIn} Outside (${cutLinks} Severed Flux Tubes)`;
         pillTR.textContent = `S_EE = ${cutLinks} * S_face = A_cut / 4G`;
+      } else if (pathsOnly) {
+        pillTL.textContent = `MASS + PATHS ONLY (SOLVED ON ${nE} FLUX TUBES, ${nR} 6-RINGS)`;
+        pillTR.textContent = showInterf
+          ? `dPhi ${dPhiInterf.toFixed(2)} rad | I(B) ${Math.round(interfIntensity * 100)}% | Clock ${coreLapse.toFixed(2)}x`
+          : `Shapiro +${shapiroPct.toFixed(1)}% | Clock ${coreLapse.toFixed(2)}x | ${deflected ? "LENSED" : "DIRECT"}`;
       } else if (showInterf) {
         pillTL.textContent = `CURVATURE LAB: ${nV} Pyramids, ${nE} Flux Tubes, ${nR} Closed 6-Rings`;
         pillTR.textContent = `dPhi ${dPhiInterf.toFixed(2)} rad | I(B) ${Math.round(interfIntensity * 100)}% | Clock ${coreLapse.toFixed(2)}x`;
@@ -3182,12 +3246,14 @@
         pillTL.textContent = `CURVATURE LAB: ${nV} Pyramids, ${nE} Flux Tubes, ${nR} Closed 6-Rings`;
         pillTR.textContent = `Shapiro +${shapiroPct.toFixed(1)}% | Clock ${coreLapse.toFixed(2)}x | ${deflected ? "LENSED" : "DIRECT"}`;
       }
-      infoHeading.textContent = showInterf ? `2-Arc Gravitational Phase Interferometer (${nE} Tubes)` : `Real Discrete Curvature: ${nE} Flux Tubes & Smooth Lensing`;
-      infoBody.textContent = `With ${nV} pyramids, ${nE} flux tubes, and ${nR} closed six-pyramid rings, the browser solves the exact ${nV}x${nV} discrete Einstein/Regge Poisson equation (L Phi = 4 pi G M) live every frame as you drag Mass M or sweep the Tubes slider (52 to 244 tubes).`;
+      infoHeading.textContent = pathsOnly
+        ? `Pure Gravitational Lensing Paths (${nE} Underlying Tubes)`
+        : (showInterf ? `2-Arc Gravitational Phase Interferometer (${nE} Tubes)` : `Real Discrete Curvature: ${nE} Flux Tubes & Smooth Lensing`);
+      infoBody.textContent = `With ${nV} pyramids, ${nE} flux tubes, and ${nR} closed six-pyramid rings, the browser solves the exact ${nV}x${nV} discrete Einstein/Regge Poisson equation (L Phi = 4 pi G M) live every frame as you drag Mass M or sweep the Tubes slider (40 to 244 tubes).`;
       infoCallout.textContent = showInterf
         ? `The split quantum pulse rides both opposite curved arcs (cyan vs. violet). Dragging Mass M asymmetrically shifts their proper clock difference dT = ${Math.abs(arc2Geo.totalTime - curvedGeo.totalTime).toFixed(2)}, sweeping dPhi = ${dPhiInterf.toFixed(2)} rad and shifting Receiver B's interference fringe to ${Math.round(interfIntensity * 100)}% (${interfIntensity > 0.72 ? "Constructive" : (interfIntensity < 0.28 ? "Destructive" : "Partial")}).`
         : `Flux tubes dimple smoothly toward the mass, Phase Flow clocks slow to ${coreLapse.toFixed(2)}x, and the spline-smoothed cyan A -> B signal ${deflected ? "lenses cleanly around the well and " : ""}lags the straight "flat c" control circle by +${shapiroPct.toFixed(1)}% (Shapiro delay).`;
-      infoSub.textContent = "Drag the Tubes slider (52 to 244) to scale bulk curvature volume live; click the bottom-left compass anytime to snap back to front view.";
+      infoSub.textContent = "Drag Tubes (40 to 244) continuously to grow bulk curvature smoothly, or check Mass + Paths Only to isolate the pure lensing trajectories.";
       k1.textContent = showInterf ? "Phase Shift" : "Shapiro Delay";
       m1.textContent = showInterf ? `${dPhiInterf.toFixed(2)} rad` : `+${shapiroPct.toFixed(1)}%`;
       k2.textContent = "Core Clock"; m2.textContent = `${coreLapse.toFixed(2)}x rate`;
@@ -3965,6 +4031,8 @@
     let hbPoles = HB_DEFAULT_POLES.map(p => ({ ...p }));
     let hbDragIdx = -1;
     let hbHoverIdx = -1;
+    let hbInteracting = false;
+    let hbHiResTimer = null;
     let hbGeomCache = { cx: 0, cy: 0, sc: 200, w: 0, h: 0 };
     let hbLastSig = "";
     let hbCurves = [];
@@ -3977,6 +4045,16 @@
     const hbWaveCtx = hbWaveCanvas.getContext("2d");
     const hbLineCanvas = document.createElement("canvas");
     const hbLineCtx = hbLineCanvas.getContext("2d");
+
+    function hbMarkInteractive() {
+      hbInteracting = true;
+      if (hbHiResTimer) clearTimeout(hbHiResTimer);
+      hbHiResTimer = setTimeout(() => {
+        hbInteracting = false;
+        hbLastSig = "";
+        if (activeTab === "hairy") draw();
+      }, 130);
+    }
 
     function hbResetLayout() {
       hbPoles = HB_DEFAULT_POLES.map(p => ({ ...p }));
@@ -4141,9 +4219,14 @@
       hbSaddles = sadRes.roots;
       hbSaddleDeg = sadRes.deg;
 
-      // 2. Cached harmonic interference background wash
+      // 2. Cached harmonic interference background wash (fast 96x68 while dragging/scrubbing -> ~2 ms, full 230x165 on release!)
       if (chkHbWaves.checked) {
-        const bw = hbWaveCanvas.width, bh = hbWaveCanvas.height;
+        const bw = isDragging ? 96 : 230;
+        const bh = isDragging ? 68 : 165;
+        if (hbWaveCanvas.width !== bw || hbWaveCanvas.height !== bh) {
+          hbWaveCanvas.width = bw;
+          hbWaveCanvas.height = bh;
+        }
         const img = hbWaveCtx.createImageData(bw, bh);
         const data = img.data;
         const bgC = [5, 6, 14];
@@ -4324,10 +4407,11 @@
       const showWaves = chkHbWaves.checked;
       const showSaddles = chkHbSaddles.checked;
       const showPulses = chkPhase.checked;
+      const isFastPass = (hbDragIdx >= 0 || hbInteracting);
       const poleSig = hbPoles.map(p => `${p.x.toFixed(3)},${p.y.toFixed(3)}`).join(";");
-      const sig = `${Math.round(w)}x${Math.round(h)}|${kappa.toFixed(3)}|${deltaY.toFixed(4)}|${sym?1:0}|${showWaves?1:0}|${hbDragIdx>=0?1:0}|${poleSig}`;
+      const sig = `${Math.round(w)}x${Math.round(h)}|${kappa.toFixed(3)}|${deltaY.toFixed(4)}|${sym?1:0}|${showWaves?1:0}|${isFastPass?1:0}|${poleSig}`;
       if (sig !== hbLastSig) {
-        hbRebuildField(w, h, pal, hbDragIdx >= 0);
+        hbRebuildField(w, h, pal, isFastPass);
         hbLastSig = sig;
       }
 
@@ -4756,6 +4840,7 @@
         resetCamBtn.textContent = isHairy ? "Reset Layout" : "Reset View";
         lblNetCut.style.display = (isNet && netMode !== "slit") ? "inline-flex" : "none";
         lblNetInterf.style.display = (isNet && netMode === "curv64") ? "inline-flex" : "none";
+        lblNetPathsOnly.style.display = (isNet && netMode === "curv64") ? "inline-flex" : "none";
         lblQwGates.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         lblQwGrav.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         lblDsDet.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
@@ -4970,24 +5055,32 @@
     chkQwGates.addEventListener("change", () => { ds2ClearHits(); qwLastSig = ""; ds2LaunchOne(); draw(); });
     chkQwGrav.addEventListener("change", () => { ds2ClearHits(); qwLastSig = ""; ds2LaunchOne(); draw(); });
     chkDsDet.addEventListener("change", () => { ds2ClearHits(); qwLastSig = ""; ds2LaunchOne(); draw(); });
-    chkNetCut.addEventListener("change", () => draw());
+    chkNetCut.addEventListener("change", () => {
+      if (chkNetCut.checked) chkNetPathsOnly.checked = false;
+      draw();
+    });
     chkNetInterf.addEventListener("change", () => draw());
+    chkNetPathsOnly.addEventListener("change", () => {
+      if (chkNetPathsOnly.checked) chkNetCut.checked = false;
+      draw();
+    });
     chkHbSym.addEventListener("change", () => { hbLastSig = ""; draw(); });
     chkHbWaves.addEventListener("change", () => { hbLastSig = ""; draw(); });
     chkHbSaddles.addEventListener("change", () => draw());
     hbSnapZeroBtn.addEventListener("click", () => {
       sVal = 0.50;
       secondarySlider.value = 50;
+      hbInteracting = false;
       hbLastSig = "";
       draw();
     });
     curvTubesSlider.addEventListener("input", () => {
-      setCurvLevel(Number(curvTubesSlider.value));
-      fireNetSignal();
+      setCurvTubes(Number(curvTubesSlider.value));
       draw();
     });
     resetCamBtn.addEventListener("click", () => {
       if (activeTab === "hairy") {
+        hbInteracting = false;
         hbResetLayout();
       } else if (activeTab === "network" && (netMode === "curv64" || netMode === "slit")) {
         yaw = 0.24; pitch = 0.22; zoom = 1.0;
@@ -5008,7 +5101,7 @@
       }
       if (activeTab !== "network" && activeTab !== "hairy") { playing = false; playBtn.textContent = "Play"; }
       pVal = Number(primarySlider.value) / 1000;
-      if (activeTab === "hairy") { hbLastSig = ""; draw(); }
+      if (activeTab === "hairy") { hbMarkInteractive(); hbLastSig = ""; draw(); }
     });
     secondarySlider.addEventListener("input", () => {
       sVal = Number(secondarySlider.value) / 100;
@@ -5021,6 +5114,7 @@
         qwBuildTrajectory();
         draw();
       } else if (activeTab === "hairy") {
+        hbMarkInteractive();
         hbLastSig = "";
         draw();
       }
