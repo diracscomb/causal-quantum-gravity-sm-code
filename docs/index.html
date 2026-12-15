@@ -227,7 +227,7 @@
     .stage-wrap {
       position: relative;
       width: 100%;
-      height: clamp(540px, calc(100vh - 235px), 820px);
+      height: clamp(520px, calc(100vh - 285px), 760px);
       display: flex;
     }
     canvas {
@@ -2360,6 +2360,7 @@
         secondarySliderWrap.style.display = "none";
         pVal = 0.56;
         primarySlider.value = 560;
+        pillBR.style.display = "";
         pillBR.textContent = "Drag to rotate 3D | Scroll to zoom";
       } else if (mode === "curv64") {
         primaryLabel.textContent = "Mass M";
@@ -2368,6 +2369,7 @@
         pVal = 0.78; sVal = 0.50;
         primarySlider.value = 780; secondarySlider.value = 50;
         curvMassPos = [0.0, 0.0, 0.0];
+        pillBR.style.display = "";
         pillBR.textContent = "Drag orange Mass to move | Drag space to rotate 3D";
       } else {
         primaryLabel.textContent = "Time t";
@@ -2377,7 +2379,7 @@
         primarySlider.value = 0; secondarySlider.value = 0;
         qwPlayBtn.textContent = "Send 1 Particle";
         qwPlayBtn.classList.add("primary");
-        pillBR.textContent = "Click Send 1 Particle to watch 1 quantum wave collapse into 1 screen dot | Scrub Time t anytime";
+        pillBR.style.display = "none";
         qwReset();
       }
       fireNetSignal();
@@ -3299,8 +3301,15 @@
       }
     }
 
+    const ds2ReAlt = Array.from({ length: QW_NFRAMES + 1 }, () => new Float64Array(DS2_V));
+    const ds2ImAlt = Array.from({ length: QW_NFRAMES + 1 }, () => new Float64Array(DS2_V));
     const ds2ProbAlt = Array.from({ length: QW_NFRAMES + 1 }, () => new Float64Array(DS2_V));
     const ds2DetAlt = Array.from({ length: QW_NFRAMES + 1 }, () => new Float64Array(DS2_NY));
+    // Exact Slit 1 & Slit 2 complex phasors at detector screen (from exact algebraic split 0.5*(psi(xi) -/+ psi(xi+pi)) to 1e-6!)
+    const ds2PeakS1Re = new Float64Array(DS2_NY), ds2PeakS1Im = new Float64Array(DS2_NY);
+    const ds2PeakS2Re = new Float64Array(DS2_NY), ds2PeakS2Im = new Float64Array(DS2_NY);
+    let ds2InspectY = 10; // hovered/selected row on Absorbing Screen for live phase dial A
+    let ds2GeomCache = { scrX: 0, y0: 0, cellS: 30, visYMin: 1, visYMax: 19 };
     let ds2ActiveEdges = [], ds2ActiveJ = new Float64Array(0);
 
     function qwBuildTrajectory() {
@@ -3329,25 +3338,44 @@
       // Run exact C^483 open-detector RK4 trajectory!
       ds2IntegrateRun(ds2ActiveEdges, ds2ActiveJ, ds2Vpot, P, xiBase, ds2TrajRe, ds2TrajIm, ds2TrajProb, ds2TrajDet, ds2TrajNorm);
 
-      // When Slit 1 Observer is ON: compute exact Kraus density matrix rho = 0.5*(|psi(xi)|^2 + |psi(xi+pi)|^2) = |psi_1|^2 + |psi_2|^2!
-      if (obsOn && useSlits) {
-        ds2IntegrateRun(ds2ActiveEdges, ds2ActiveJ, ds2Vpot, P, xiBase + Math.PI, null, null, ds2ProbAlt, ds2DetAlt, null);
-        for (let f = 0; f <= QW_NFRAMES; f++) {
-          const pA = ds2TrajProb[f], pB = ds2ProbAlt[f];
-          for (let i = 0; i < DS2_V; i++) pA[i] = 0.5 * (pA[i] + pB[i]);
-          const dA = ds2TrajDet[f], dB = ds2DetAlt[f];
-          for (let y = 0; y < DS2_NY; y++) dA[y] = 0.5 * (dA[y] + dB[y]);
+      // Run companion pi-shifted trajectory when Two Slits is ON:
+      //  1) Gives exact Slit 1 & Slit 2 phasors psi_1 = 0.5*(psi(xi) - psi(xi+pi)), psi_2 = 0.5*(psi(xi) + psi(xi+pi)) to 1e-6!
+      //  2) Gives exact Kraus density matrix rho = 0.5*(|psi(xi)|^2 + |psi(xi+pi)|^2) when Slit 1 Observer is ON!
+      if (useSlits) {
+        ds2IntegrateRun(ds2ActiveEdges, ds2ActiveJ, ds2Vpot, P, xiBase + Math.PI, ds2ReAlt, ds2ImAlt, ds2ProbAlt, ds2DetAlt, null);
+        if (obsOn) {
+          for (let f = 0; f <= QW_NFRAMES; f++) {
+            const pA = ds2TrajProb[f], pB = ds2ProbAlt[f];
+            for (let i = 0; i < DS2_V; i++) pA[i] = 0.5 * (pA[i] + pB[i]);
+            const dA = ds2TrajDet[f], dB = ds2DetAlt[f];
+            for (let y = 0; y < DS2_NY; y++) dA[y] = 0.5 * (dA[y] + dB[y]);
+          }
         }
       }
 
       // Locate frame of peak absorption rate at detector screen (for single-particle collapse timing!)
-      let bestRate = 0.0, bestF = Math.round(QW_NFRAMES * 0.74);
+      let bestRate = 0.0, bestF = Math.round(QW_NFRAMES * 0.72);
       for (let f = Math.round(QW_NFRAMES * 0.35); f < QW_NFRAMES; f++) {
         let rate = 0.0;
         for (let y = 1; y < DS2_NY - 1; y++) rate += ds2TrajDet[f + 1][y] - ds2TrajDet[f][y];
         if (rate > bestRate) { bestRate = rate; bestF = f; }
       }
       ds2PeakFrame = bestF;
+
+      // Extract exact Slit 1 & Slit 2 complex phasors at peak arrival on detector screen column x = DS2_DETX
+      const fPh = Math.max(40, bestF - 8);
+      for (let y = 0; y < DS2_NY; y++) {
+        const u = ds2Id(DS2_DETX, y);
+        if (useSlits) {
+          ds2PeakS1Re[y] = 0.5 * (ds2TrajRe[fPh][u] - ds2ReAlt[fPh][u]);
+          ds2PeakS1Im[y] = 0.5 * (ds2TrajIm[fPh][u] - ds2ImAlt[fPh][u]);
+          ds2PeakS2Re[y] = 0.5 * (ds2TrajRe[fPh][u] + ds2ReAlt[fPh][u]);
+          ds2PeakS2Im[y] = 0.5 * (ds2TrajIm[fPh][u] + ds2ImAlt[fPh][u]);
+        } else {
+          ds2PeakS1Re[y] = ds2TrajRe[fPh][u]; ds2PeakS1Im[y] = ds2TrajIm[fPh][u];
+          ds2PeakS2Re[y] = 0; ds2PeakS2Im[y] = 0;
+        }
+      }
     }
 
     function ds2SampleAtTime(tVal) {
@@ -3438,26 +3466,48 @@
       const rk4Norm = ds2SampleAtTime(qwTime);
       // During active single-particle collapse, fade the spread-out wave smoothly into the 1 localized click dot!
       const isCollapsing = (ds2ShotState === "collapsed");
-      const waveVis = isCollapsing ? Math.max(0.0, 1.0 - ds2CollapseTimer / 0.40) : 1.0;
+      const waveVis = isCollapsing ? Math.max(0.0, 1.0 - ds2CollapseTimer / 0.45) : 1.0;
 
-      // Display clean interior + detector screen columns x = 0..21 (DS2_DETX), rows y = 1..19 (hiding silent 1-cell outer sponge!)
+      // Display clean interior + detector screen columns x = 0..21 (DS2_DETX), rows y = 1..19, with generous bottom dashboard band!
       const visXMax = DS2_DETX;
       const visYMin = 1, visYMax = DS2_NY - 2;
-      const padL = 42, padR = Math.max(225, w * 0.22), padT = 76, padB = 56;
+      const padL = 42, padR = Math.max(225, w * 0.22), padT = 76, padB = 104;
       const gridW = Math.max(240, w - padL - padR);
-      const gridH = Math.max(240, h - padT - padB);
+      const gridH = Math.max(220, h - padT - padB);
       const cellS = Math.min(gridW / visXMax, gridH / (visYMax - visYMin));
       const x0 = padL + (gridW - cellS * visXMax) * 0.5;
       const y0 = padT + (gridH - cellS * (visYMax - visYMin)) * 0.5;
       const sx = (x) => x0 + x * cellS;
       const sy = (y) => y0 + (y - visYMin) * cellS;
+      ds2GeomCache = { scrX: sx(DS2_DETX), y0, cellS, visYMin, visYMax };
 
-      // Subtle glowing detector screen strip at x = DS2_DETX (x = 21)
+      // Bipolar phase colors: Mint-Cyan = +Crest (Re psi > 0), Coral-Amber = -Trough (Re psi < 0)!
+      const CREST_RGB = [68, 226, 206];
+      const TROUGH_RGB = [248, 122, 108];
+
+      // Precompute exact absorbed click probability P_det(y) (normalized to sum to 100%)
+      const finalDet = ds2TrajDet[QW_NFRAMES];
+      let colMax = 1e-9, detSumAll = 1e-9;
+      for (let y = visYMin; y <= visYMax; y++) {
+        if (finalDet[y] > colMax) colMax = finalDet[y];
+        detSumAll += finalDet[y];
+      }
+
+      // Subtle glowing detector screen strip at x = DS2_DETX showing LIVE click probability heat (bright = high odds, dark = null!)
       ctx.save();
-      ctx.fillStyle = `rgba(${pRgb[0]}, ${pRgb[1]}, ${pRgb[2]}, 0.08)`;
-      ctx.fillRect(sx(DS2_DETX) - cellS * 0.36, sy(visYMin) - cellS * 0.35, cellS * 0.72, (visYMax - visYMin + 0.70) * cellS);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
+      ctx.fillRect(sx(DS2_DETX) - cellS * 0.38, sy(visYMin) - cellS * 0.35, cellS * 0.76, (visYMax - visYMin + 0.70) * cellS);
+      for (let y = visYMin; y <= visYMax; y++) {
+        const heat = finalDet[y] / colMax;
+        if (heat > 0.04) {
+          ctx.fillStyle = obsOn
+            ? `rgba(240, 113, 103, ${(0.04 + 0.20 * heat).toFixed(3)})`
+            : `rgba(${pRgb[0]}, ${pRgb[1]}, ${pRgb[2]}, ${(0.04 + 0.24 * heat).toFixed(3)})`;
+          ctx.fillRect(sx(DS2_DETX) - cellS * 0.38, sy(y) - cellS * 0.48, cellS * 0.76, cellS * 0.96);
+        }
+      }
       ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = `rgba(${pRgb[0]}, ${pRgb[1]}, ${pRgb[2]}, 0.38)`;
+      ctx.strokeStyle = `rgba(${pRgb[0]}, ${pRgb[1]}, ${pRgb[2]}, 0.42)`;
       ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.moveTo(sx(DS2_DETX), sy(visYMin) - cellS * 0.35);
@@ -3479,7 +3529,8 @@
         ctx.restore();
       }
 
-      // 2. Draw all visible 4-valent entanglement flux tubes with REAL directional quantum probability current J_{a->b}!
+      // 2. Draw all visible 4-valent entanglement flux tubes with BOLD bipolar phase color (Mint +Crest vs Coral -Trough)!
+      const showPhaseCol = chkPhase.checked && !obsOn;
       for (let k = 0; k < ds2ActiveEdges.length; k++) {
         const e = ds2ActiveEdges[k];
         const ax = e.a % DS2_NX, ay = Math.floor(e.a / DS2_NX);
@@ -3488,46 +3539,30 @@
         const xA = sx(ax), yA = sy(ay), xB = sx(bx), yB = sy(by);
 
         const rightSide = (ax > DS2_BARX || bx > DS2_BARX);
-        const gain = rightSide ? 32.0 : 4.2;
+        const gain = rightSide ? 115.0 : 5.5;
         const pAvg = 0.5 * (ds2CurProb[e.a] + ds2CurProb[e.b]);
         const glow = Math.min(1.0, Math.sqrt(pAvg * gain)) * waveVis;
 
-        // Exact directional quantum probability current J_{a->b}
-        const J = ds2ActiveJ[k];
-        let curFlow;
+        let col;
         if (e.isS1Exit) {
-          const X = cXi * ds2CurRe[e.b] + sXi * ds2CurIm[e.b];
-          const Y = cXi * ds2CurIm[e.b] - sXi * ds2CurRe[e.b];
-          curFlow = 2.0 * J * (ds2CurRe[e.a] * Y - ds2CurIm[e.a] * X);
+          col = pal.gold;
+        } else if (showPhaseCol && glow > 0.08) {
+          const reAvg = 0.5 * (ds2CurRe[e.a] + ds2CurRe[e.b]);
+          const signT = 0.5 + 0.5 * Math.max(-1, Math.min(1, reAvg / Math.max(1e-7, Math.sqrt(pAvg))));
+          col = lerpRGB(TROUGH_RGB, CREST_RGB, signT);
         } else {
-          curFlow = 2.0 * J * (ds2CurRe[e.a] * ds2CurIm[e.b] - ds2CurIm[e.a] * ds2CurRe[e.b]);
+          col = lerpRGB(pal.past1, obsOn && rightSide ? pal.coral : pRgb, glow);
         }
-        const flowMag = Math.min(1.0, Math.abs(curFlow) * (rightSide ? 75.0 : 12.0)) * waveVis;
 
         ctx.save();
         if (glow > 0.14) ctx.globalCompositeOperation = "lighter";
-        const col = e.isS1Exit ? pal.gold : lerpRGB(pal.past1, obsOn && rightSide ? pal.coral : pRgb, glow);
-        ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(0.13 + 0.78 * glow).toFixed(3)})`;
-        ctx.lineWidth = 0.85 + 2.3 * glow;
+        ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(0.12 + 0.80 * glow).toFixed(3)})`;
+        ctx.lineWidth = 0.85 + 2.6 * glow;
         ctx.beginPath(); ctx.moveTo(xA, yA); ctx.lineTo(xB, yB); ctx.stroke();
-
-        // Crisp directional current chevron on active flux tubes (reverses on reflection/bounce!)
-        if (chkPhase.checked && !obsOn && flowMag > 0.22) {
-          const dir = curFlow >= 0 ? 1 : -1;
-          const mx = 0.5 * (xA + xB), my = 0.5 * (yA + yB);
-          const ang = Math.atan2((yB - yA) * dir, (xB - xA) * dir);
-          const sz = 2.8 + 2.2 * flowMag;
-          ctx.fillStyle = `rgba(255, 244, 198, ${(0.42 + 0.52 * flowMag).toFixed(2)})`;
-          ctx.beginPath();
-          ctx.moveTo(mx + sz * Math.cos(ang), my + sz * Math.sin(ang));
-          ctx.lineTo(mx - sz * 0.75 * Math.cos(ang - 0.60), my - sz * 0.75 * Math.sin(ang - 0.60));
-          ctx.lineTo(mx - sz * 0.75 * Math.cos(ang + 0.60), my - sz * 0.75 * Math.sin(ang + 0.60));
-          ctx.closePath(); ctx.fill();
-        }
         ctx.restore();
       }
 
-      // 3. Draw all visible top-down quantum 2-spheres (fuzzy volumetric glow + gold complex-phase clock-hand arg psi_i!)
+      // 3. Draw all visible top-down quantum 2-spheres with VIVID bipolar crest/trough phase ripples!
       for (let y = visYMin; y <= visYMax; y++) {
         for (let x = 0; x <= visXMax; x++) {
           const id = ds2Id(x, y);
@@ -3535,8 +3570,8 @@
           const isWall = useSlits && DS2_WALL_SET.has(id);
           if (isWall) {
             ctx.save();
-            ctx.strokeStyle = "rgba(240, 113, 103, 0.45)";
-            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = "rgba(240, 113, 103, 0.48)";
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.moveTo(px - 4.0, py - 4.0); ctx.lineTo(px + 4.0, py + 4.0);
             ctx.moveTo(px + 4.0, py - 4.0); ctx.lineTo(px - 4.0, py + 4.0);
@@ -3547,52 +3582,60 @@
 
           const pr = ds2CurProb[id];
           const rightSide = (x > DS2_BARX);
-          const amp = Math.min(1.0, Math.sqrt(pr * (rightSide ? 42.0 : 4.8))) * waveVis;
+          // Boost right-chamber gain cleanly so diffracted circular ripple waves & nodal nulls pop vividly!
+          const amp = Math.min(1.0, Math.sqrt(pr * (rightSide ? 165.0 : 6.0))) * waveVis;
           const isSlit = useSlits && (id === DS2_S1_ID || id === DS2_S2_ID);
           const isDetCol = (x === DS2_DETX);
 
           ctx.save();
           if (amp > 0.06) {
             ctx.globalCompositeOperation = "lighter";
-            const rGlow = cellS * (0.17 + 0.45 * amp);
-            const col = isSlit
-              ? (id === DS2_S1_ID ? (obsOn ? pal.coral : pal.gold) : pal.fut1)
-              : (obsOn && rightSide
-                ? lerpRGB(pal.coral, pal.gold, Math.max(0, (amp - 0.65) * 2.4))
-                : (amp > 0.58 ? lerpRGB(pRgb, pal.gold, (amp - 0.58) * 2.2) : pRgb));
+            const rGlow = cellS * (0.20 + 0.48 * amp);
+            let col;
+            if (isSlit) {
+              col = (id === DS2_S1_ID) ? (obsOn ? pal.coral : pal.gold) : pal.fut1;
+            } else if (showPhaseCol) {
+              const cosPh = ds2CurRe[id] / Math.max(1e-8, Math.sqrt(pr));
+              col = lerpRGB(TROUGH_RGB, CREST_RGB, 0.5 + 0.5 * cosPh);
+            } else {
+              col = (obsOn && rightSide)
+                ? lerpRGB(pal.coral, pal.gold, Math.max(0, (amp - 0.65) * 2.2))
+                : pRgb;
+            }
             const g = ctx.createRadialGradient(px, py, 0, px, py, rGlow);
-            g.addColorStop(0.0, `rgba(255, 252, 240, ${(0.20 + 0.76 * amp).toFixed(2)})`);
-            g.addColorStop(0.42, `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(0.22 + 0.66 * amp).toFixed(2)})`);
+            g.addColorStop(0.0, `rgba(255, 252, 245, ${(0.22 + 0.76 * amp).toFixed(2)})`);
+            g.addColorStop(0.45, `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(0.26 + 0.68 * amp).toFixed(2)})`);
             g.addColorStop(1.0, `rgba(${col[0]}, ${col[1]}, ${col[2]}, 0.0)`);
             ctx.fillStyle = g;
             ctx.beginPath(); ctx.arc(px, py, rGlow, 0, Math.PI * 2); ctx.fill();
-
-            // Crisp gold complex-phase clock-hand arg(psi_i) right on every energized quantum 2-sphere!
-            if (chkPhase.checked && !obsOn && amp > 0.22) {
-              const ph = Math.atan2(ds2CurIm[id], ds2CurRe[id]);
-              const handL = Math.max(5.5, cellS * 0.25 * Math.min(1.0, amp + 0.2));
-              const tx = px + Math.cos(ph) * handL, ty = py - Math.sin(ph) * handL;
-              ctx.strokeStyle = `rgba(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]}, 0.92)`;
-              ctx.fillStyle = `rgba(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]}, 0.92)`;
-              ctx.lineWidth = 1.4;
-              ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(tx, ty); ctx.stroke();
-              ctx.beginPath(); ctx.arc(tx, ty, 1.8, 0, Math.PI * 2); ctx.fill();
-            }
           } else {
             // Quiet unexcited quantum 2-sphere node (shows dark destructive nodal lanes unmistakably!)
-            ctx.fillStyle = isDetCol ? `rgba(${pRgb[0]}, ${pRgb[1]}, ${pRgb[2]}, 0.28)` : "rgba(156, 130, 216, 0.22)";
-            ctx.beginPath(); ctx.arc(px, py, isDetCol ? 2.5 : 2.0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = isDetCol ? `rgba(${pRgb[0]}, ${pRgb[1]}, ${pRgb[2]}, 0.30)` : "rgba(156, 130, 216, 0.22)";
+            ctx.beginPath(); ctx.arc(px, py, isDetCol ? 2.5 : 1.9, 0, Math.PI * 2); ctx.fill();
           }
 
           // Highlight Slit 1 Observer sensor ring when Slit 1 Observer is ON!
           if (isSlit && id === DS2_S1_ID && obsOn) {
             ctx.strokeStyle = `rgb(${pal.coral[0]}, ${pal.coral[1]}, ${pal.coral[2]})`;
             ctx.lineWidth = 2.0;
-            ctx.beginPath(); ctx.arc(px, py, cellS * 0.38, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(px, py, cellS * 0.40, 0, Math.PI * 2); ctx.stroke();
           }
           ctx.restore();
         }
       }
+
+      // Helper to read exact relative phase angle dPhi(y) between Slit 1 & Slit 2 waves at any detector row y
+      const getRowPhasor = (ry) => {
+        const s1R = ds2PeakS1Re[ry], s1I = ds2PeakS1Im[ry];
+        const s2R = ds2PeakS2Re[ry], s2I = ds2PeakS2Im[ry];
+        const a1 = Math.atan2(s1I, s1R), a2 = Math.atan2(s2I, s2R);
+        let dDeg = ((a1 - a2) * 180) / Math.PI;
+        while (dDeg > 180) dDeg -= 360;
+        while (dDeg < -180) dDeg += 360;
+        const m1 = Math.hypot(s1R, s1I), m2 = Math.hypot(s2R, s2I);
+        const oddsPct = (100.0 * finalDet[ry]) / detSumAll;
+        return { s1R, s1I, s2R, s2I, a1, a2, m1, m2, dDeg, oddsPct };
+      };
 
       // 3B. Draw all accumulated individual single-particle phosphor clicks right inside the Absorbing Screen strip!
       ctx.save();
@@ -3606,30 +3649,63 @@
         ctx.fillStyle = `rgba(${pRgb[0]}, ${pRgb[1]}, ${pRgb[2]}, 0.85)`;
         ctx.beginPath(); ctx.arc(dx, dy, 2.2, 0, Math.PI * 2); ctx.fill();
       }
-      // Dramatic single-particle collapse shockwave + starburst when ONE particle clicks on the screen!
+      // Dramatic single-particle collapse: trace BOTH Slit 1 & Slit 2 phase rays into the 1 clicked atom + starburst!
       if (ds2LastDot.y >= visYMin && ds2LastDot.y <= visYMax && (isCollapsing || ds2LastDot.alpha > 0.03)) {
         const hitX = scrX, hitY = sy(ds2LastDot.y);
-        const pulse = isCollapsing ? Math.min(1.0, ds2CollapseTimer / 0.85) : (1.0 - ds2LastDot.alpha);
-        const aRing = isCollapsing ? Math.max(0.0, 1.0 - ds2CollapseTimer / 1.05) : ds2LastDot.alpha;
-        const rHalo = cellS * (0.28 + 0.95 * pulse);
-        const gHit = ctx.createRadialGradient(hitX, hitY, 0, hitX, hitY, cellS * 0.65);
+        const pulse = isCollapsing ? Math.min(1.0, ds2CollapseTimer / 1.15) : (1.0 - ds2LastDot.alpha);
+        const aRing = isCollapsing ? Math.max(0.0, 1.0 - ds2CollapseTimer / 1.50) : ds2LastDot.alpha;
+
+        if (isCollapsing && useSlits && aRing > 0.05) {
+          ctx.save();
+          ctx.setLineDash([6, 5]);
+          ctx.lineWidth = 2.0;
+          if (!obsOn) {
+            ctx.strokeStyle = `rgba(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]}, ${(0.82 * aRing).toFixed(2)})`;
+            ctx.beginPath(); ctx.moveTo(sx(DS2_BARX), sy(DS2_S1Y)); ctx.lineTo(hitX, hitY); ctx.stroke();
+            ctx.strokeStyle = `rgba(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]}, ${(0.82 * aRing).toFixed(2)})`;
+            ctx.beginPath(); ctx.moveTo(sx(DS2_BARX), sy(DS2_S2Y)); ctx.lineTo(hitX, hitY); ctx.stroke();
+          } else {
+            ctx.strokeStyle = `rgba(${pal.coral[0]}, ${pal.coral[1]}, ${pal.coral[2]}, ${(0.65 * aRing).toFixed(2)})`;
+            const srcY = (ds2LastDot.y <= 10) ? DS2_S1Y : DS2_S2Y;
+            ctx.beginPath(); ctx.moveTo(sx(DS2_BARX), sy(srcY)); ctx.lineTo(hitX, hitY); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        const rHalo = cellS * (0.30 + 1.05 * pulse);
+        const gHit = ctx.createRadialGradient(hitX, hitY, 0, hitX, hitY, cellS * 0.72);
         gHit.addColorStop(0.0, `rgba(255, 254, 240, ${(0.98 * Math.max(0.35, aRing)).toFixed(2)})`);
-        gHit.addColorStop(0.38, `rgba(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]}, ${(0.72 * Math.max(0.25, aRing)).toFixed(2)})`);
+        gHit.addColorStop(0.38, `rgba(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]}, ${(0.76 * Math.max(0.25, aRing)).toFixed(2)})`);
         gHit.addColorStop(1.0, `rgba(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]}, 0.0)`);
         ctx.fillStyle = gHit;
-        ctx.beginPath(); ctx.arc(hitX, hitY, cellS * 0.65, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(hitX, hitY, cellS * 0.72, 0, Math.PI * 2); ctx.fill();
 
         if (aRing > 0.04) {
-          ctx.strokeStyle = `rgba(255, 248, 210, ${(0.90 * aRing).toFixed(2)})`;
-          ctx.lineWidth = 2.0;
+          ctx.strokeStyle = `rgba(255, 248, 210, ${(0.92 * aRing).toFixed(2)})`;
+          ctx.lineWidth = 2.1;
           ctx.beginPath(); ctx.arc(hitX, hitY, rHalo, 0, Math.PI * 2); ctx.stroke();
         }
         ctx.fillStyle = "#fffef5";
-        ctx.beginPath(); ctx.arc(hitX, hitY, 4.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(hitX, hitY, 5.0, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
 
-      // 4. Clean Barrier, Click, & Detector Labels
+      // Highlight inspected detector row marker gently on the Absorbing Screen
+      if (useSlits) {
+        const yMark = (isCollapsing && ds2LastDot.y >= visYMin) ? ds2LastDot.y : ds2InspectY;
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+        ctx.lineWidth = 1.3;
+        ctx.strokeRect(scrX - cellS * 0.42, sy(yMark) - cellS * 0.42, cellS * 0.84, cellS * 0.84);
+        ctx.restore();
+      }
+
+      // 4. Clean Wave Color Legend, Barrier, Click, & Detector Labels
+      if (showPhaseCol) {
+        drawStageBadge("Mint = +Crest | Coral = -Trough | Dark = Cancelled", sx(DS2_BARX + 3.2), sy(visYMin) - 24, CREST_RGB, pal);
+      } else if (obsOn) {
+        drawStageBadge("Phase Lock Broken (Incoherent Probability Density)", sx(DS2_BARX + 3.2), sy(visYMin) - 24, pal.coral, pal);
+      }
       if (useSlits) {
         drawStageBadge(obsOn ? "Slit 1 (Observed)" : `Slit 1 (xi=${(xiSlider / Math.PI).toFixed(2)} pi)`, sx(DS2_BARX), sy(DS2_S1Y) - cellS * 0.92, obsOn ? pal.coral : pal.gold, pal);
         drawStageBadge("Slit 2 (0)", sx(DS2_BARX), sy(DS2_S2Y) + cellS * 0.92, pal.fut1, pal);
@@ -3639,17 +3715,16 @@
       }
       drawStageBadge("Absorbing Screen", sx(DS2_DETX), sy(visYMin) - 24, pRgb, pal);
       if (isCollapsing && ds2LastDot.y >= visYMin && ds2LastDot.y <= visYMax) {
-        drawStageBadge(`CLICK! y=${ds2LastDot.y}`, sx(DS2_DETX) - cellS * 1.9, sy(ds2LastDot.y), pal.gold, pal);
+        const phInfo = getRowPhasor(ds2LastDot.y);
+        const clickTag = obsOn
+          ? `CLICK! y=${ds2LastDot.y} (No lock)`
+          : (useSlits ? `CLICK! y=${ds2LastDot.y} (dPhi=${Math.round(Math.abs(phInfo.dDeg))} deg)` : `CLICK! y=${ds2LastDot.y}`);
+        drawStageBadge(clickTag, sx(DS2_DETX) - cellS * 3.1, sy(ds2LastDot.y), pal.gold, pal);
       }
 
       // 5. Right-Side Exact Absorbed Detector Profile P_det(y) + Born-Rule Single-Particle Hits!
       const detX0 = sx(visXMax) + cellS * 1.15;
       const detW = Math.max(125, w - detX0 - 20);
-      const finalDet = ds2TrajDet[QW_NFRAMES];
-      let colMax = 1e-9;
-      for (let y = visYMin; y <= visYMax; y++) {
-        if (finalDet[y] > colMax) colMax = finalDet[y];
-      }
       // Compute true double-slit fringe contrast across interior detector rows y = 3..17
       const cMid = finalDet[10], cNull = 0.5 * (finalDet[5] + finalDet[15]);
       let detMaxIn = 0.0, detMinIn = 1e9;
@@ -3661,11 +3736,9 @@
       const centerDark = !gravOn && cMid < 0.25 * cNull;
 
       ctx.save();
-      // Vertical detector axis
       ctx.strokeStyle = "rgba(235,230,255,0.22)"; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(detX0, sy(visYMin) - 6); ctx.lineTo(detX0, sy(visYMax) + 6); ctx.stroke();
 
-      // Live absorbed cumulative flux bars (particle tint / coral) + Born-rule discrete hits (mint)
       let maxH = 1;
       for (let y = visYMin; y <= visYMax; y++) if (ds2Hits[y] > maxH) maxH = ds2Hits[y];
       for (let y = visYMin; y <= visYMax; y++) {
@@ -3696,43 +3769,147 @@
       drawStageBadge(obsOn ? "Absorbed rho(y) (Smooth)" : "Exact Absorbed P_det(y)", detX0 + detW * 0.48, sy(visYMin) - 24, pal.gold, pal);
       ctx.restore();
 
+      // 6. BOTTOM CAUSAL EXPLAINER DASHBOARD: Live Tip-to-Tail Slit 1 + Slit 2 Phase Addition Dials + "Why Only 1 Click?"
+      const dashY = h - 78, dashH = 66, dashPad = 14, dashGap = 10;
+      const cardW = (w - dashPad * 2 - dashGap * 2) / 3;
+      const drawArrow2D = (x1, y1, x2, y2, rgbStr, lw = 2.0) => {
+        const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+        if (L < 1.5) return;
+        const ang = Math.atan2(dy, dx), hs = Math.min(6, L * 0.42);
+        ctx.strokeStyle = rgbStr; ctx.fillStyle = rgbStr; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - hs * Math.cos(ang - 0.50), y2 - hs * Math.sin(ang - 0.50));
+        ctx.lineTo(x2 - hs * Math.cos(ang + 0.50), y2 - hs * Math.sin(ang + 0.50));
+        ctx.closePath(); ctx.fill();
+      };
+      const drawPhaseCard = (cx0, rowY, tagLabel) => {
+        const ph = getRowPhasor(rowY);
+        const absD = Math.round(Math.abs(ph.dDeg));
+        const isAdd = !obsOn && absD < 65;
+        const isCancel = !obsOn && absD > 125;
+        ctx.save();
+        ctx.fillStyle = "rgba(16, 13, 30, 0.92)";
+        ctx.strokeStyle = isCancel ? "rgba(240, 113, 103, 0.40)" : (isAdd ? "rgba(85, 188, 152, 0.48)" : "rgba(164, 156, 196, 0.28)");
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.roundRect(cx0, dashY, cardW, dashH, 8); ctx.fill(); ctx.stroke();
+
+        // Tip-to-tail phasor dial (exact Slit 1 Gold + Slit 2 Mint -> luminous resultant!)
+        const dCx = cx0 + 32, dCy = dashY + dashH * 0.5, dR = 23;
+        ctx.strokeStyle = "rgba(164, 156, 196, 0.24)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(dCx, dCy, dR, 0, Math.PI * 2); ctx.stroke();
+
+        const spin = clock * 1.4; // smooth visual optical rotation (relative angle dPhi is EXACT!)
+        const mRef = Math.max(1e-6, Math.max(ph.m1, ph.m2));
+        const l1 = Math.min(dR * 0.48, (ph.m1 / mRef) * dR * 0.48);
+        const l2 = Math.min(dR * 0.48, (ph.m2 / mRef) * dR * 0.48);
+        const a1 = ph.a1 + spin;
+        const a2 = obsOn ? (ph.a2 + spin * 2.7 + 1.3) : (ph.a2 + spin);
+        const x1 = dCx + Math.cos(a1) * l1, y1 = dCy - Math.sin(a1) * l1;
+        const x2 = x1 + Math.cos(a2) * l2, y2 = y1 - Math.sin(a2) * l2;
+
+        if (useSlits) {
+          // Soft white resultant glow BEHIND so Gold (Slit 1) + Mint (Slit 2) arrows stay vividly readable on top!
+          if (!obsOn) {
+            drawArrow2D(dCx, dCy, x2, y2, "rgba(255, 255, 255, 0.34)", 4.6);
+          }
+          drawArrow2D(dCx, dCy, x1, y1, `rgb(${pal.gold[0]},${pal.gold[1]},${pal.gold[2]})`, 2.2);
+          drawArrow2D(x1, y1, x2, y2, `rgb(${pal.fut1[0]},${pal.fut1[1]},${pal.fut1[2]})`, 2.2);
+          // Crisp origin dot + resultant tip dot
+          ctx.fillStyle = "rgba(255,255,255,0.65)";
+          ctx.beginPath(); ctx.arc(dCx, dCy, 2.0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          drawArrow2D(dCx, dCy, dCx + Math.cos(a1) * dR * 0.78, dCy - Math.sin(a1) * dR * 0.78, "#ffffff", 2.0);
+        }
+
+        const tx = cx0 + 64;
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillStyle = isCancel ? `rgb(${pal.coral[0]},${pal.coral[1]},${pal.coral[2]})` : (isAdd ? `rgb(${pal.fut1[0]},${pal.fut1[1]},${pal.fut1[2]})` : pal.fg);
+        const statusStr = !useSlits
+          ? "OPEN WEB (1 WAVE)"
+          : (obsOn ? "NO PHASE LOCK (INCOHERENT)" : (isCancel ? `dPhi=${absD} deg -> CANCEL!` : (isAdd ? `dPhi=${absD} deg -> ADD!` : `dPhi=${absD} deg (PARTIAL)`)));
+        ctx.fillText(`${tagLabel} (y=${rowY}): ${statusStr}`, tx, dashY + 18);
+
+        ctx.font = "500 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillStyle = pal.fg;
+        ctx.fillText(`Click odds: ${ph.oddsPct.toFixed(1)}%  |  Gold = Slit 1, Mint = Slit 2`, tx, dashY + 35);
+        ctx.fillStyle = pal.muted;
+        ctx.fillText(
+          obsOn ? "Random relative angle -> no dark cancellation"
+            : (isCancel ? "Arrows point opposite -> wave cancels, ~0 clicks" : "Arrows align -> wave adds up, clicks land here"),
+          tx, dashY + 51
+        );
+        ctx.restore();
+      };
+
+      const inspectRow = (isCollapsing && ds2LastDot.y >= visYMin) ? ds2LastDot.y : ds2InspectY;
+      const nullRow = (inspectRow === 5) ? 10 : 5;
+      drawPhaseCard(dashPad, inspectRow, isCollapsing ? "CLICKED" : "SCREEN");
+      drawPhaseCard(dashPad + cardW + dashGap, nullRow, nullRow === 5 ? "NULL ROW" : "CENTER");
+
+      // Card 3: Plain-English "Why Only 1 Click Happens" causal card
+      const c3x = dashPad + (cardW + dashGap) * 2;
+      ctx.save();
+      ctx.fillStyle = isCollapsing ? "rgba(42, 30, 22, 0.94)" : "rgba(16, 13, 30, 0.92)";
+      ctx.strokeStyle = isCollapsing ? `rgba(${pal.gold[0]},${pal.gold[1]},${pal.gold[2]}, 0.72)` : "rgba(164, 156, 196, 0.28)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(c3x, dashY, cardW, dashH, 8); ctx.fill(); ctx.stroke();
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = isCollapsing ? `rgb(${pal.gold[0]},${pal.gold[1]},${pal.gold[2]})` : `rgb(${pRgb[0]},${pRgb[1]},${pRgb[2]})`;
+      ctx.fillText(isCollapsing ? `WHY IT CLICKED AT y=${ds2LastDot.y} (AND NOWHERE ELSE)` : "WHY DOES ONLY ONE ATOM CLICK?", c3x + 12, dashY + 18);
+      ctx.font = "500 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillStyle = pal.fg;
+      ctx.fillText(
+        isCollapsing ? `1 indivisible ${P.name.toLowerCase()} (N = 1) was absorbed at y=${ds2LastDot.y}.` : `You sent ONE indivisible ${P.name.toLowerCase()} (1 quantum of energy).`,
+        c3x + 12, dashY + 35
+      );
+      ctx.fillStyle = pal.muted;
+      ctx.fillText(
+        isCollapsing ? "Zero energy left -> rest of screen wave collapses to 0!" : "Wave sets odds; 1 atom absorbs it -> 0 left elsewhere. Hover screen!",
+        c3x + 12, dashY + 51
+      );
+      ctx.restore();
+
       // Plain-English live stage banner!
       const pUp = P.name.toUpperCase();
       let stageTxt;
       if (isCollapsing) {
-        stageTxt = `DETECTED! 1 ${P.name} Click at y=${ds2LastDot.y} (Wave Collapsed -> 1 Born-Rule Dot)`;
+        stageTxt = `DETECTED! 1 ${P.name} Absorbed at y=${ds2LastDot.y} (1 Quantum = 1 Click)`;
       } else if (qwTime < 1.2) {
-        stageTxt = `SINGLE ${pUp} (N = 1): Moving Right Across Left 2-Spheres`;
+        stageTxt = `SINGLE ${pUp} (N = 1): Phase Ripples (+Mint / -Coral) Moving Right`;
       } else if (qwTime < 4.8) {
-        stageTxt = useSlits ? `SINGLE ${pUp} (N = 1): Hitting Wall (Bouncing + Splitting Through Both Slits!)` : `SINGLE ${pUp} (N = 1): Spreading Freely Across 2D 2-Sphere Web`;
+        stageTxt = useSlits ? `SINGLE ${pUp} (N = 1): Hitting Wall (Reflecting + Splitting Through Both Slits!)` : `SINGLE ${pUp} (N = 1): Spreading Freely Across 2D 2-Sphere Web`;
       } else if (qwTime < 9.5) {
-        stageTxt = obsOn ? `SINGLE ${pUp} (N = 1): Slit 1 Observed (Cross-Term Killed -> Smooth Sum!)` : `SINGLE ${pUp} (N = 1): One Wave Interfering With Itself Across 483 Spheres!`;
+        stageTxt = obsOn ? `SINGLE ${pUp} (N = 1): Slit 1 Observed (Phase Lock Broken -> Smooth Sum!)` : `SINGLE ${pUp} (N = 1): Ripples Overlapping (In-Phase = Bright, Opposite = Dark!)`;
       } else {
-        stageTxt = obsOn ? `SINGLE ${pUp}: Reaching Screen (Smooth Density Matrix rho = |psi1|^2 + |psi2|^2)` : `SINGLE ${pUp}: Reaching Absorbing Screen (Exact Lattice Interference!)`;
+        stageTxt = obsOn ? `SINGLE ${pUp}: Reaching Screen (Smooth Density Matrix rho = |psi1|^2 + |psi2|^2)` : `SINGLE ${pUp}: Reaching Absorbing Screen (Exciting In-Phase Detector Atoms!)`;
       }
 
       const xiPi = (xiSlider / Math.PI).toFixed(2);
       pillTL.textContent = stageTxt;
       pillTR.textContent = `${P.name} | t=${qwTime.toFixed(2)} | Prob=${rk4Norm.toFixed(5)} | ${ds2TotalHits} hits`;
       infoHeading.textContent = `Single-${P.name} 2D Spin-Network Double Slit`;
-      infoBody.textContent = `${P.desc} Solved live across 483 quantum 2-spheres (${ds2ActiveEdges.length} flux tubes) via i d|psi>/dt = (H_net + m*Phi - i Gamma)|psi>, with ZERO hardcoded cosine formulas.`;
+      infoBody.textContent = `${P.desc} Mint spheres are positive wave crests (+Re psi), coral spheres are negative troughs (-Re psi), and pitch-dark lanes are where Slit 1 and Slit 2 cancel to zero.`;
       infoCallout.textContent = !useSlits
         ? `Two Slits is OFF: all ${ds2ActiveEdges.length} entanglement flux tubes are open, so each single ${P.name.toLowerCase()} wave reaches the screen with no barrier reflection and no fringes.`
         : (obsOn
-          ? `Slit 1 Observer is ON: the exact Kraus density matrix rho = 0.5*(|psi(0)|^2 + |psi(pi)|^2) cancels the interference cross-term identically, so individual clicks pile into a smooth fringe-free sum.`
+          ? `Slit 1 Observer is ON: the exact Kraus density matrix rho = 0.5*(|psi(0)|^2 + |psi(pi)|^2) breaks phase lock between Slit 1 and Slit 2, erasing the dark cancellation lanes.`
           : (gravOn
             ? (ds2ParticleKey === "heavy"
-              ? `Heavy Mass + Gravity Near Slit 1: the Newtonian potential V = m*Phi strongly pulls this massive wavepacket toward Mass M (COW phase shift, ${contrastRatio.toFixed(1)}x contrast), shifting where single clicks land!`
-              : `Gravity Near Slit 1 is ON: local flux-tube lapse J_e = sqrt(1 + Phi_a + Phi_b) slows clocks beside Slit 1, bending the real lattice interference pattern (${contrastRatio.toFixed(1)}x contrast) and shifting single clicks!`)
+              ? `Heavy Mass + Gravity Near Slit 1: the Newtonian potential V = m*Phi pulls this massive wavepacket sharply toward Mass M (COW shift, ${contrastRatio.toFixed(1)}x contrast), rotating the screen phase arrows!`
+              : `Gravity Near Slit 1 is ON: local flux-tube lapse J_e = sqrt(1 + Phi_a + Phi_b) slows clocks beside Slit 1, shifting where Slit 1 and Slit 2 arrive in phase (${contrastRatio.toFixed(1)}x contrast)!`)
             : (centerDark
-              ? `U(1) Twist xi = pi inverted center lane y = 10 to an exact 0.00000 dark null: zero single clicks can ever land at center, splitting all hits into twin side lobes!`
-              : `Each shot sends ONE ${P.name.toLowerCase()} wave (N = 1) through BOTH slits at once, then collapses it into ONE screen click sampled from P_det(y) (${contrastRatio > 50 ? contrastRatio.toFixed(0) + "x" : contrastRatio.toFixed(1) + "x"} contrast).`)));
-      infoSub.textContent = "Click Send 1 Particle to fire one shot at a time (or +50 Hits to build the stripes fast). Compare Photon vs. Electron vs. Heavy Mass with Gravity Near Slit 1 toggled ON!";
+              ? `U(1) Twist xi = pi rotated Slit 1's gold arrow by 180 deg: at center (y = 10), gold and mint now point opposite and cancel to 0.0% click odds!`
+              : `Look at the two dials below: at y = 10, Slit 1 (gold) and Slit 2 (mint) point the SAME way (ADD -> high click odds). At y = 5, they point OPPOSITE (180 deg -> CANCEL -> ~0 clicks)!`)));
+      infoSub.textContent = "Hover any row on the Absorbing Screen to inspect its live Slit 1 + Slit 2 phase arrows below, or slide U(1) Twist xi to 1.00 pi to watch the gold arrow flip 180 deg live!";
       k1.textContent = "Particle"; m1.textContent = P.name;
       k2.textContent = "Total Prob"; m2.textContent = rk4Norm.toFixed(5);
       k3.textContent = "U(1) Twist"; m3.textContent = `${xiPi} pi`;
       k4.textContent = "Born Hits"; m4.textContent = `${ds2TotalHits} ${P.shortUnit}`;
-      whyBody.textContent = "Between launch and detection, one particle IS the entire complex wave across your 483 quantum 2-spheres. Detection localizes it into one discrete click without ever using an analytic cosine formula.";
+      whyBody.textContent = "Why only 1 click? One particle carries one indivisible quantum of energy. The phase wave sets the odds across all screen atoms, and the instant one atom absorbs that quantum (writing 1 bit), zero energy remains anywhere else.";
     }
 
     function renderNetworkScene(w, h, pal) {
@@ -3960,12 +4137,14 @@
         introToolbar.style.display = "flex";
         sandboxToolbar.style.display = "none";
         toggleBar.style.display = "none";
+        pillBR.style.display = "";
         pillBR.textContent = "Drag to rotate 3D | Scroll to zoom";
         setIntroStep(introStep);
       } else {
         introToolbar.style.display = "none";
         sandboxToolbar.style.display = "flex";
         const isNet = (tab === "network");
+        pillBR.style.display = (isNet && netMode === "slit") ? "none" : "";
         playBtn.style.display = isNet ? "none" : "inline-flex";
         netFlatBtn.style.display = isNet ? "inline-flex" : "none";
         netCurvBtn.style.display = isNet ? "inline-flex" : "none";
@@ -4089,7 +4268,7 @@
           primarySlider.value = Math.round(pVal * 1000);
         } else if (qwPlaying && ds2ShotState === "collapsed") {
           ds2CollapseTimer += dt;
-          if (ds2CollapseTimer >= 1.15) {
+          if (ds2CollapseTimer >= 1.65) {
             if (chkDsAuto.checked) {
               ds2LaunchOne();
             } else {
@@ -4279,6 +4458,17 @@
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener("pointermove", (e) => {
+      if (activeTab === "network" && netMode === "slit") {
+        const rect = canvas.getBoundingClientRect();
+        const lx = e.clientX - rect.left, ly = e.clientY - rect.top;
+        if (Math.abs(lx - ds2GeomCache.scrX) < Math.max(42, ds2GeomCache.cellS * 2.2)) {
+          const rY = Math.round(ds2GeomCache.visYMin + (ly - ds2GeomCache.y0) / Math.max(10, ds2GeomCache.cellS));
+          if (rY >= ds2GeomCache.visYMin && rY <= ds2GeomCache.visYMax && rY !== ds2InspectY) {
+            ds2InspectY = rY;
+          }
+        }
+        return;
+      }
       if (draggingMass) {
         const dx = e.clientX - lastX, dy = e.clientY - lastY;
         lastX = e.clientX; lastY = e.clientY;
