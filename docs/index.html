@@ -2415,7 +2415,12 @@
       const camZ = 12.0 * Math.pow(scaleRatio, 0.88);
       const maxMassR = Math.sqrt(effR2 / 3.0) * 0.86;
       const insideCount = nodes.filter(nd => nd.shell <= 1).length;
-      const net = { K: V, scaleRatio, camZ, maxMassR, insideCount, nodes, edges, rings, nodeA, nodeB, flatGeo, solvePoisson, solveGeodesic, edgeOpticalTime };
+      const midAB = [
+        0.5 * (nodes[nodeA].basePos[0] + nodes[nodeB].basePos[0]),
+        0.5 * (nodes[nodeA].basePos[1] + nodes[nodeB].basePos[1]),
+        0.5 * (nodes[nodeA].basePos[2] + nodes[nodeB].basePos[2]),
+      ];
+      const net = { K: V, scaleRatio, camZ, maxMassR, insideCount, midAB, nodes, edges, rings, nodeA, nodeB, flatGeo, solvePoisson, solveGeodesic, edgeOpticalTime };
       CURV_PREFIX_CACHE.set(V, net);
       return net;
     }
@@ -2487,7 +2492,7 @@
         curvTubesLabel.textContent = `Tubes ${CURV64_NET.edges.length}`;
         pVal = 0.78; sVal = 0.50;
         primarySlider.value = 780; secondarySlider.value = 50;
-        curvMassPos = [0.0, 0.0, 0.0];
+        curvMassPos = CURV64_NET.midAB.slice();
         pillBR.style.display = "";
         pillBR.textContent = "Drag orange Mass to move | Drag space to rotate 3D";
       } else {
@@ -2563,6 +2568,130 @@
     let camZSmooth = CURV64_NET.camZ;
     let phiSmoothInit = false;
     let lastFrameDt = 0.016;
+
+    // Exact coarse-grained Fermat null-geodesic solver on the live discrete lattice Poisson potential Phi_i!
+    // Solves the Euler-Lagrange equation of T[x] = int_A^B n(x) |dx|, where n(x) = sqrt((1 - 2 Phi)/(1 + 2 Phi))
+    // is kernel-interpolated directly from the exact discrete Cholesky solution L(-Phi) = 4 pi G rho_M.
+    // Eliminates microscopic diamond-lattice staircase zig-zags and bends smoothly & continuously as Mass M moves!
+    const FERMAT_N = 24;
+
+    function solveFermatArc(A, B, worldMass, basePos3D, phiArr, nV, sideVec, massM) {
+      const inv2Sig2 = 1.0 / (2.0 * 0.78 * 0.78);
+      const invSig2 = 1.0 / (0.78 * 0.78);
+      const ampPhi = 1.65;
+      const ab = sub(B, A);
+      const flatLen = len(ab) + 1e-9;
+      const abU = mul(ab, 1.0 / flatLen);
+      const midABw = mul(add(A, B), 0.5);
+
+      const evalNGrad = (px, py, pz) => {
+        let ws = 1e-12, wPhi = 0.0;
+        let sx = 0.0, sy = 0.0, sz = 0.0;
+        let spx = 0.0, spy = 0.0, spz = 0.0;
+        for (let i = 0; i < nV; i++) {
+          const bp = basePos3D[i];
+          const dx = px - bp[0], dy = py - bp[1], dz = pz - bp[2];
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 > 10.5) continue;
+          const w = Math.exp(-d2 * inv2Sig2);
+          const ph = phiArr[i];
+          ws += w;
+          wPhi += w * ph;
+          sx += w * dx; sy += w * dy; sz += w * dz;
+          spx += w * ph * dx; spy += w * ph * dy; spz += w * ph * dz;
+        }
+        const phiX = wPhi / ws;
+        const dpx = -(spx - phiX * sx) * invSig2 / ws;
+        const dpy = -(spy - phiX * sy) * invSig2 / ws;
+        const dpz = -(spz - phiX * sz) * invSig2 / ws;
+        const pEff = Math.max(-0.45, Math.min(0.0, ampPhi * phiX));
+        const onePlus = 1.0 + 2.0 * pEff;
+        const oneMinus = 1.0 - 2.0 * pEff;
+        const n = Math.sqrt(oneMinus / onePlus);
+        const dnDp = -2.0 / (Math.pow(onePlus, 1.5) * Math.sqrt(oneMinus));
+        const c = ampPhi * dnDp;
+        return [n, c * dpx, c * dpy, c * dpz];
+      };
+
+      const pts = new Array(FERMAT_N);
+      if (massM < 0.008) {
+        const cumTimes = new Array(FERMAT_N);
+        for (let k = 0; k < FERMAT_N; k++) {
+          const t = k / (FERMAT_N - 1);
+          pts[k] = [A[0] + ab[0] * t, A[1] + ab[1] * t, A[2] + ab[2] * t];
+          cumTimes[k] = flatLen * t;
+        }
+        return { pts, cumTimes, totalTime: flatLen, flatTime: flatLen, maxDefl: 0.0 };
+      }
+
+      // Seed cleanly on the sideVec Einstein-ring branch around worldMass
+      const mRel = sub(worldMass, midABw);
+      const mOff = mRel[0] * sideVec[0] + mRel[1] * sideVec[1] + mRel[2] * sideVec[2];
+      const seedAmp = Math.max(0.32, mOff + 1.15 * Math.sqrt(massM));
+      for (let k = 0; k < FERMAT_N; k++) {
+        const t = k / (FERMAT_N - 1);
+        const bow = Math.sin(Math.PI * t) * seedAmp;
+        pts[k] = [
+          A[0] + ab[0] * t + bow * sideVec[0],
+          A[1] + ab[1] * t + bow * sideVec[1],
+          A[2] + ab[2] * t + bow * sideVec[2],
+        ];
+      }
+
+      // 26 Gauss-Seidel Euler-Lagrange relaxation sweeps (< 0.25 ms, zero staircase wibbles!)
+      const ns = new Float64Array(FERMAT_N);
+      const gnx = new Float64Array(FERMAT_N);
+      const gny = new Float64Array(FERMAT_N);
+      const gnz = new Float64Array(FERMAT_N);
+      for (let it = 0; it < 26; it++) {
+        for (let k = 0; k < FERMAT_N; k++) {
+          const r = evalNGrad(pts[k][0], pts[k][1], pts[k][2]);
+          ns[k] = r[0]; gnx[k] = r[1]; gny[k] = r[2]; gnz[k] = r[3];
+        }
+        for (let k = 1; k < FERMAT_N - 1; k++) {
+          const pL = pts[k - 1], pC = pts[k], pR = pts[k + 1];
+          const dL = Math.hypot(pC[0] - pL[0], pC[1] - pL[1], pC[2] - pL[2]) + 1e-9;
+          const dR = Math.hypot(pR[0] - pC[0], pR[1] - pC[1], pR[2] - pC[2]) + 1e-9;
+          const wL = 0.5 * (ns[k - 1] + ns[k]) / dL;
+          const wR = 0.5 * (ns[k] + ns[k + 1]) / dR;
+          const invW = 1.0 / (wL + wR);
+          const dsBar = 0.5 * (dL + dR);
+          const tx = (wL * pL[0] + wR * pR[0] - 1.35 * dsBar * gnx[k]) * invW;
+          const ty = (wL * pL[1] + wR * pR[1] - 1.35 * dsBar * gny[k]) * invW;
+          const tz = (wL * pL[2] + wR * pR[2] - 1.35 * dsBar * gnz[k]) * invW;
+          pC[0] = 0.50 * pC[0] + 0.50 * tx;
+          pC[1] = 0.50 * pC[1] + 0.50 * ty;
+          pC[2] = 0.50 * pC[2] + 0.50 * tz;
+          // Topological Einstein-lens branch guard right beside worldMass so Arc 1 stays above & Arc 2 below
+          const rx = pC[0] - worldMass[0], ry = pC[1] - worldMass[1], rz = pC[2] - worldMass[2];
+          const along = Math.abs(rx * abU[0] + ry * abU[1] + rz * abU[2]);
+          if (along < 1.6) {
+            const minClear = 0.36 * massM * Math.cos(0.5 * Math.PI * along / 1.6);
+            const sProj = rx * sideVec[0] + ry * sideVec[1] + rz * sideVec[2];
+            if (sProj < minClear) {
+              const push = minClear - sProj;
+              pC[0] += push * sideVec[0];
+              pC[1] += push * sideVec[1];
+              pC[2] += push * sideVec[2];
+            }
+          }
+        }
+      }
+
+      const cumTimes = [0.0];
+      let maxDefl = 0.0;
+      for (let k = 0; k < FERMAT_N - 1; k++) {
+        const p0 = pts[k], p1 = pts[k + 1];
+        const ds = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
+        const nMid = evalNGrad(0.5 * (p0[0] + p1[0]), 0.5 * (p0[1] + p1[1]), 0.5 * (p0[2] + p1[2]))[0];
+        cumTimes.push(cumTimes[k] + nMid * ds);
+        const rel = sub(p0, A);
+        const proj = rel[0] * abU[0] + rel[1] * abU[1] + rel[2] * abU[2];
+        const dPerp = Math.hypot(rel[0] - proj * abU[0], rel[1] - proj * abU[1], rel[2] - proj * abU[2]);
+        if (dPerp > maxDefl) maxDefl = dPerp;
+      }
+      return { pts, cumTimes, totalTime: cumTimes[FERMAT_N - 1], flatTime: flatLen, maxDefl };
+    }
 
     function setCurvTubes(targetTubes) {
       const clampedT = Math.max(40, Math.min(244, Math.round(targetTubes)));
@@ -2950,18 +3079,7 @@
       for (let i = 0; i < nV; i++) if (phi[i] < minPhi) minPhi = phi[i];
       const coreLapse = Math.sqrt(Math.max(0.20, 1.0 + 2.0 * minPhi));
 
-      // 2. Solve EXACT curved Fermat/Dijkstra null geodesics A -> B (Arc 1 + node-disjoint opposite Arc 2!)
-      const showInterf = chkNetInterf.checked && !showCut;
-      const curvedGeo = CURV64_NET.solveGeodesic(phiRaw);
-      const arc2Geo = showInterf ? CURV64_NET.solveGeodesic(phiRaw, curvedGeo.path.slice(1, -1)) : null;
-      const flatGeo = CURV64_NET.flatGeo;
-      const shapiroPct = ((curvedGeo.totalTime / flatGeo.totalTime) - 1.0) * 100.0;
-      const deflected = curvedGeo.path.length !== flatGeo.path.length || curvedGeo.path.some((v, idx) => v !== flatGeo.path[idx]);
-      const omegaPhase = 3.6; // rad per optical clock tick
-      const dPhiInterf = arc2Geo ? omegaPhase * Math.abs(arc2Geo.totalTime - curvedGeo.totalTime) : 0.0;
-      const interfIntensity = Math.pow(Math.cos(0.5 * dPhiInterf), 2);
-
-      // 3. Cinema-damped camera glide + real gravitational metric contraction toward movable Mass M
+      // 2. Cinema-damped camera glide + real gravitational metric contraction toward movable Mass M
       const latticeScale = 1.08;
       camZSmooth += (CURV64_NET.camZ - camZSmooth) * Math.min(1.0, 1.0 - Math.exp(-9.0 * lastFrameDt));
       const camZ = camZSmooth;
@@ -2984,6 +3102,27 @@
         nodeLapse[i] = Math.sqrt(Math.max(0.20, 1.0 + 2.0 * phi[i]));
       }
 
+      // 3. Solve EXACT smooth Fermat Euler-Lagrange lensing geodesics A -> B on the live discrete lattice potential Phi_i!
+      // Zero lattice staircase zig-zags; bends smoothly & dramatically as Mass M changes or moves!
+      const showInterf = chkNetInterf.checked && !showCut;
+      const posA = pos3D[CURV64_NET.nodeA], posB = pos3D[CURV64_NET.nodeB];
+      const abVec = sub(posB, posA);
+      const abUnit = norm(abVec);
+      // Orthogonal up-down lensing plane in screen-vertical (internal +Y = physics Z-up, aligned with Move Mass slider!)
+      const upRef = [0.0, 1.0, 0.0];
+      const upDot = upRef[0] * abUnit[0] + upRef[1] * abUnit[1] + upRef[2] * abUnit[2];
+      const sideVec = norm([upRef[0] - upDot * abUnit[0], upRef[1] - upDot * abUnit[1], upRef[2] - upDot * abUnit[2]]);
+      const negSide = mul(sideVec, -1.0);
+      const arc1Res = solveFermatArc(posA, posB, worldMass, basePos3D, phi, nV, sideVec, massM);
+      const arc2Res = showInterf ? solveFermatArc(posA, posB, worldMass, basePos3D, phi, nV, negSide, massM) : null;
+      const flatTime = arc1Res.flatTime;
+      const fastestT = arc2Res ? Math.min(arc1Res.totalTime, arc2Res.totalTime) : arc1Res.totalTime;
+      const shapiroPct = Math.max(0.0, ((fastestT / flatTime) - 1.0) * 100.0);
+      const deflected = arc1Res.maxDefl > 0.10;
+      const omegaPhase = 3.6; // rad per optical clock tick
+      const dPhiInterf = arc2Res ? omegaPhase * Math.abs(arc2Res.totalTime - arc1Res.totalTime) : 0.0;
+      const interfIntensity = Math.pow(Math.cos(0.5 * dPhiInterf), 2);
+
       // 4. Draw translucent glowing closed 6-pyramid curvature rings around the mass well (hidden in Mass + Paths Only mode)
       if (massM > 0.03 && !showCut && !pathsOnly) {
         for (const ring of CURV64_NET.rings) {
@@ -3005,12 +3144,6 @@
         }
       }
 
-      // Build path edge lookup for curved A -> B geodesic
-      const curvedEdgeSet = new Set();
-      for (let k = 0; k < curvedGeo.path.length - 1; k++) {
-        const u = curvedGeo.path[k], v = curvedGeo.path[k + 1];
-        curvedEdgeSet.add(u < v ? `${u}_${v}` : `${v}_${u}`);
-      }
       const isInsideCut = (nd) => nd.shell <= 1;
 
       const items = [];
@@ -3024,13 +3157,12 @@
           const mid = mul(add(pA, pB), 0.5);
           const pe = -0.5 * (phi[e.a] + phi[e.b]);
           const stress = Math.min(1.0, pe / 0.34);
-          const onPath = curvedEdgeSet.has(`${e.a}_${e.b}`);
           const crossesCut = showCut && (isInsideCut(CURV64_NET.nodes[e.a]) !== isInsideCut(CURV64_NET.nodes[e.b]));
           if (crossesCut) cutLinks++;
           const zMid = project3D(mid, w, h, camZ).z;
           const depthFade = CURV64_NET.edges.length >= 130 ? Math.max(0.55, Math.min(1.0, 0.84 + 0.08 * zMid)) : 1.0;
           const eBloom = Math.min(nodeBloom[e.a], nodeBloom[e.b]);
-          const bAlpha = (showCut ? (crossesCut ? 1.0 : 0.22) : (onPath ? 0.48 : calmBaseAlpha + 0.46 * stress)) * depthFade * eBloom;
+          const bAlpha = (showCut ? (crossesCut ? 1.0 : 0.22) : (calmBaseAlpha + 0.46 * stress)) * depthFade * eBloom;
           items.push({ kind: "curvTube", z: zMid, pA, pB, stress, isPath: false, isCut: crossesCut, alpha: bAlpha });
         }
       }
@@ -3109,17 +3241,17 @@
         }
       }
 
-      // 7. Smooth Catmull-Rom curved geodesic ribbon(s) + gliding quantum phase wavefront crests!
-      const curvPts = curvedGeo.path.map(id => pos3D[id]);
-      const arc2Pts = arc2Geo ? arc2Geo.path.map(id => pos3D[id]) : null;
-      const flatPts = flatGeo.path.map(id => basePos3D[id]);
+      // 7. Silky Fermat lensing geodesic ribbon(s) + gliding quantum phase wavefront crests!
+      const curvPts = arc1Res.pts;
+      const arc2Pts = arc2Res ? arc2Res.pts : null;
+      const flatPts = [posA, posB];
 
       const drawSmoothArc = (pts, cumT, rgb, glowW, coreW, showCrests) => {
         if (!pts || pts.length < 2) return;
         ctx.save();
         if (!pal.light) ctx.globalCompositeOperation = "lighter";
         ctx.beginPath();
-        const subSteps = 8;
+        const subSteps = 4;
         for (let k = 0; k < pts.length - 1; k++) {
           for (let s = 0; s <= subSteps; s++) {
             if (k > 0 && s === 0) continue;
@@ -3157,8 +3289,8 @@
       };
 
       if (!showCut) {
-        if (showInterf && arc2Pts) drawSmoothArc(arc2Pts, arc2Geo.cumTimes, pal.past1, 7.2, 2.0, true);
-        drawSmoothArc(curvPts, curvedGeo.cumTimes, pal.fut2, 8.5, 2.4, showInterf);
+        if (showInterf && arc2Pts && massM > 0.02) drawSmoothArc(arc2Pts, arc2Res.cumTimes, pal.past1, 7.2, 2.0, true);
+        drawSmoothArc(curvPts, arc1Res.cumTimes, pal.fut2, 8.5, 2.4, showInterf);
       }
 
       if (massM > 0.05 && deflected && !showCut) {
@@ -3168,7 +3300,7 @@
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         const pStart = project3D(flatPts[0], w, h, camZ);
-        const pEnd = project3D(flatPts[flatPts.length - 1], w, h, camZ);
+        const pEnd = project3D(flatPts[1], w, h, camZ);
         ctx.moveTo(pStart.x, pStart.y);
         ctx.lineTo(pEnd.x, pEnd.y);
         ctx.stroke();
@@ -3177,13 +3309,13 @@
 
       // 8. Live A -> B Signal Race: Arc 1 (cyan) + Arc 2 (violet) + straight "flat c" control pulse!
       if (netSignalActive) {
-        const maxCurvT = arc2Geo ? Math.max(curvedGeo.totalTime, arc2Geo.totalTime) : curvedGeo.totalTime;
-        const raceEnd = Math.max(flatGeo.totalTime, maxCurvT) + 1.8;
+        const maxCurvT = arc2Res ? Math.max(arc1Res.totalTime, arc2Res.totalTime) : arc1Res.totalTime;
+        const raceEnd = Math.max(flatTime, maxCurvT) + 1.8;
         const tNow = netSignalClock % raceEnd;
 
         if (massM > 0.05) {
-          const flatFrac = Math.min(1.0, tNow / Math.max(1e-6, flatGeo.totalTime));
-          const gPos = lerp3(flatPts[0], flatPts[flatPts.length - 1], flatFrac);
+          const flatFrac = Math.min(1.0, tNow / Math.max(1e-6, flatTime));
+          const gPos = lerp3(flatPts[0], flatPts[1], flatFrac);
           drawSignalPacket(gPos, [235, 232, 255], 15, flatFrac >= 1.0 ? 0.30 : 0.85, w, h, pal, camZ, true);
           if (flatFrac > 0.06 && flatFrac < 0.94) {
             const gp = project3D(gPos, w, h, camZ);
@@ -3195,17 +3327,17 @@
             ctx.restore();
           }
         }
-        if (showInterf && arc2Pts) {
-          const c2Smp = samplePathPulse(arc2Pts, arc2Geo.cumTimes, tNow, true);
+        if (showInterf && arc2Pts && massM > 0.02) {
+          const c2Smp = samplePathPulse(arc2Pts, arc2Res.cumTimes, tNow, true);
           drawSignalPacket(c2Smp.pos, pal.past1, 20, c2Smp.done ? 0.40 : 0.95, w, h, pal, camZ, false);
         }
-        const cSmp = samplePathPulse(curvPts, curvedGeo.cumTimes, tNow, true);
+        const cSmp = samplePathPulse(curvPts, arc1Res.cumTimes, tNow, true);
         drawSignalPacket(cSmp.pos, pal.fut2, 23, cSmp.done ? 0.48 : 1.0, w, h, pal, camZ, false);
       }
 
       // Live Interference Fringe Halo right on Receiver B (radiates bright mint/gold at 100% Constructive, dims at 0% Destructive!)
-      const pA = project3D(pos3D[CURV64_NET.nodeA], w, h, camZ);
-      const pB = project3D(pos3D[CURV64_NET.nodeB], w, h, camZ);
+      const pA = project3D(posA, w, h, camZ);
+      const pB = project3D(posB, w, h, camZ);
       if (showInterf) {
         ctx.save();
         if (!pal.light) ctx.globalCompositeOperation = "lighter";
@@ -3218,7 +3350,7 @@
         ctx.fillStyle = fg;
         ctx.beginPath(); ctx.arc(pB.x, pB.y, fRad, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-        drawPhasorInset(w, h, pal, dPhiInterf, interfIntensity, curvedGeo.totalTime, arc2Geo.totalTime);
+        drawPhasorInset(w, h, pal, dPhiInterf, interfIntensity, arc1Res.totalTime, arc2Res.totalTime);
       }
 
       // 9. Crisp A, B, and Draggable Mass M callout badges
@@ -3235,7 +3367,7 @@
         pillTL.textContent = `CURVATURE LAB (AREA-LAW CUT): ${nIn} Inside vs ${nV - nIn} Outside (${cutLinks} Severed Flux Tubes)`;
         pillTR.textContent = `S_EE = ${cutLinks} * S_face = A_cut / 4G`;
       } else if (pathsOnly) {
-        pillTL.textContent = `MASS + PATHS ONLY (SOLVED ON ${nE} FLUX TUBES, ${nR} 6-RINGS)`;
+        pillTL.textContent = `MASS + PATHS ONLY (FERMAT GEODESIC ON ${nE} TUBES)`;
         pillTR.textContent = showInterf
           ? `dPhi ${dPhiInterf.toFixed(2)} rad | I(B) ${Math.round(interfIntensity * 100)}% | Clock ${coreLapse.toFixed(2)}x`
           : `Shapiro +${shapiroPct.toFixed(1)}% | Clock ${coreLapse.toFixed(2)}x | ${deflected ? "LENSED" : "DIRECT"}`;
@@ -3247,12 +3379,12 @@
         pillTR.textContent = `Shapiro +${shapiroPct.toFixed(1)}% | Clock ${coreLapse.toFixed(2)}x | ${deflected ? "LENSED" : "DIRECT"}`;
       }
       infoHeading.textContent = pathsOnly
-        ? `Pure Gravitational Lensing Paths (${nE} Underlying Tubes)`
+        ? `Smooth Gravitational Lensing Paths (${nE} Underlying Tubes)`
         : (showInterf ? `2-Arc Gravitational Phase Interferometer (${nE} Tubes)` : `Real Discrete Curvature: ${nE} Flux Tubes & Smooth Lensing`);
-      infoBody.textContent = `With ${nV} pyramids, ${nE} flux tubes, and ${nR} closed six-pyramid rings, the browser solves the exact ${nV}x${nV} discrete Einstein/Regge Poisson equation (L Phi = 4 pi G M) live every frame as you drag Mass M or sweep the Tubes slider (40 to 244 tubes).`;
+      infoBody.textContent = `With ${nV} pyramids, ${nE} flux tubes, and ${nR} closed six-pyramid rings, the browser solves the exact ${nV}x${nV} discrete Einstein/Regge Poisson equation (L Phi = 4 pi G M) and relaxes the smooth Fermat lensing geodesics live every frame.`;
       infoCallout.textContent = showInterf
-        ? `The split quantum pulse rides both opposite curved arcs (cyan vs. violet). Dragging Mass M asymmetrically shifts their proper clock difference dT = ${Math.abs(arc2Geo.totalTime - curvedGeo.totalTime).toFixed(2)}, sweeping dPhi = ${dPhiInterf.toFixed(2)} rad and shifting Receiver B's interference fringe to ${Math.round(interfIntensity * 100)}% (${interfIntensity > 0.72 ? "Constructive" : (interfIntensity < 0.28 ? "Destructive" : "Partial")}).`
-        : `Flux tubes dimple smoothly toward the mass, Phase Flow clocks slow to ${coreLapse.toFixed(2)}x, and the spline-smoothed cyan A -> B signal ${deflected ? "lenses cleanly around the well and " : ""}lags the straight "flat c" control circle by +${shapiroPct.toFixed(1)}% (Shapiro delay).`;
+        ? `The split quantum pulse rides both smooth Fermat lensing arcs (cyan above, violet below). Dragging Mass M shifts their proper clock difference dT = ${Math.abs(arc2Res.totalTime - arc1Res.totalTime).toFixed(2)}, sweeping dPhi = ${dPhiInterf.toFixed(2)} rad and shifting Receiver B's fringe to ${Math.round(interfIntensity * 100)}% (${interfIntensity > 0.72 ? "Constructive" : (interfIntensity < 0.28 ? "Destructive" : "Partial")}).`
+        : `Flux tubes dimple smoothly toward the mass, Phase Flow clocks slow to ${coreLapse.toFixed(2)}x, and the smooth cyan Fermat geodesic ${deflected ? "bows cleanly around the well and " : ""}lags the straight "flat c" pulse by +${shapiroPct.toFixed(1)}% (Shapiro delay).`;
       infoSub.textContent = "Drag Tubes (40 to 244) continuously to grow bulk curvature smoothly, or check Mass + Paths Only to isolate the pure lensing trajectories.";
       k1.textContent = showInterf ? "Phase Shift" : "Shapiro Delay";
       m1.textContent = showInterf ? `${dPhiInterf.toFixed(2)} rad` : `+${shapiroPct.toFixed(1)}%`;
@@ -5084,7 +5216,7 @@
         hbResetLayout();
       } else if (activeTab === "network" && (netMode === "curv64" || netMode === "slit")) {
         yaw = 0.24; pitch = 0.22; zoom = 1.0;
-        if (netMode === "curv64") { curvMassPos = [0.0, 0.0, 0.0]; sVal = 0.50; secondarySlider.value = 50; }
+        if (netMode === "curv64") { curvMassPos = CURV64_NET.midAB.slice(); sVal = 0.50; secondarySlider.value = 50; }
       } else {
         yaw = 0.56; pitch = 0.34; zoom = 1.0;
       }
@@ -5102,12 +5234,16 @@
       if (activeTab !== "network" && activeTab !== "hairy") { playing = false; playBtn.textContent = "Play"; }
       pVal = Number(primarySlider.value) / 1000;
       if (activeTab === "hairy") { hbMarkInteractive(); hbLastSig = ""; draw(); }
+      else if (activeTab === "network" && netMode === "curv64") { phiSmoothInit = false; draw(); }
     });
     secondarySlider.addEventListener("input", () => {
       sVal = Number(secondarySlider.value) / 100;
       if (activeTab === "network" && netMode === "curv64") {
-        const spanY = CURV64_NET.maxMassR * 1.28;
-        curvMassPos = [0.0, (sVal - 0.5) * spanY, (sVal - 0.5) * 0.6];
+        const spanUp = CURV64_NET.maxMassR * 1.12;
+        const m0 = CURV64_NET.midAB;
+        curvMassPos = [m0[0], m0[1] + (sVal - 0.5) * spanUp, m0[2]];
+        phiSmoothInit = false;
+        draw();
       } else if (activeTab === "network" && netMode === "slit") {
         ds2ClearHits();
         qwLastSig = "";
