@@ -391,6 +391,409 @@ def make_fig2(res_rg, res_hodge, res_connes, res_spec):
     print("Wrote", pdf_path)
 
 
+# =============================================================================
+# EXACT 3-STAGE CONTINUOUS 2 -> 3 CAUSAL FLIP GEOMETRIC FIGURE 1
+# =============================================================================
+def _su2_ops_p2(nc):
+    two_j = nc - 1
+    j = 0.5 * two_j
+    m_vals = np.array([j - k for k in range(nc)], dtype=float)
+    jz = np.diag(m_vals).astype(np.complex128)
+    jp = np.zeros((nc, nc), dtype=np.complex128)
+    for k in range(nc - 1):
+        m = j - (k + 1)
+        jp[k, k + 1] = math.sqrt(max(0.0, j * (j + 1.0) - m * (m + 1.0)))
+    jx = 0.5 * (jp + jp.T)
+    jy = -0.5j * (jp - jp.T)
+    sb = np.array([math.sqrt(math.comb(two_j, k)) for k in range(nc)], dtype=float)
+    return jx, jy, jz, sb, j
+
+
+def _evolve_sphere_p2(nc, seed, steps=110, dt=0.025, kappa_boost=1.0):
+    jx, jy, jz, sb, j = _su2_ops_p2(nc)
+    two_j = nc - 1
+    rng = np.random.default_rng(91373 + int(round(seed * 7919)) + nc * 131)
+    omega = 0.55 + 0.35 * rng.random()
+    kappa = (0.85 + 0.48 * rng.random()) * kappa_boost
+    eps = 0.32 + 0.28 * rng.random()
+    H = omega * jz + (kappa / max(0.5, j)) * (jx @ jx) + eps * jy
+
+    def _cs(th, ph):
+        c, s = math.cos(0.5 * th), math.sin(0.5 * th)
+        ks = np.arange(nc)
+        return sb * (c ** (two_j - ks)) * (s ** ks) * np.exp(1j * ks * ph)
+
+    th1, ph1 = 0.55 + 1.45 * rng.random(), 2.0 * math.pi * rng.random()
+    th2, ph2 = 0.85 + 1.40 * rng.random(), ph1 + 1.8 + 1.2 * rng.random()
+    psi = _cs(th1, ph1) + 0.68 * np.exp(1.15j) * _cs(th2, ph2)
+    psi = psi / np.linalg.norm(psi)
+    evals, evecs = np.linalg.eigh(H)
+    psi = evecs @ (np.exp(-1j * evals * (steps * dt)) * (evecs.conj().T @ psi))
+    return psi / np.linalg.norm(psi), sb
+
+
+def _eval_coh_p2(vx, vy, vz, psi, sb):
+    two_j = len(psi) - 1
+    one_pz = 1.0 + vz
+    safe = one_pz > 1e-7
+    u = np.where(safe, np.sqrt(np.maximum(0.0, 0.5 * one_pz)), 0.0)
+    inv2u = np.where(safe, 0.5 / np.maximum(1e-7, u), 0.0)
+    v = np.where(safe, (vx + 1j * vy) * inv2u, 1.0 + 0.0j)
+    acc = np.zeros_like(vx, dtype=np.complex128)
+    for k in range(two_j + 1):
+        c_k = sb[k] * (u ** (two_j - k)) * (v ** k)
+        acc += np.conj(c_k) * psi[k]
+    return np.abs(acc) ** 2, np.angle(acc)
+
+
+def _draw_q2sphere_p2(ax, c2d, rad, rgb_tuple, nc, seed, R, alpha=1.0, res=88, kappa_boost=1.0, zord=5):
+    if alpha < 0.03:
+        return
+    psi, sb = _evolve_sphere_p2(nc, seed, kappa_boost=kappa_boost)
+    r_c, g_c, b_c = rgb_tuple
+    lt_r, lt_g, lt_b = min(1.0, 0.52 + 0.48 * r_c), min(1.0, 0.52 + 0.48 * g_c), min(1.0, 0.52 + 0.48 * b_c)
+    dk_r, dk_g, dk_b = r_c * 0.56, g_c * 0.56, b_c * 0.56
+    g_gold = matplotlib.colors.to_rgb("#D97706")
+
+    lin = np.linspace(-1.0, 1.0, res)
+    nx, ny = np.meshgrid(lin, lin[::-1])
+    r2 = nx * nx + ny * ny
+    inside = r2 < 1.0
+    nz = np.sqrt(np.maximum(0.0, 1.0 - r2))
+    RT = R.T
+    fx = RT[0, 0] * nx + RT[0, 1] * ny + RT[0, 2] * nz
+    fy = RT[1, 0] * nx + RT[1, 1] * ny + RT[1, 2] * nz
+    fz = RT[2, 0] * nx + RT[2, 1] * ny + RT[2, 2] * nz
+    bx = RT[0, 0] * nx + RT[0, 1] * ny - RT[0, 2] * nz
+    by = RT[1, 0] * nx + RT[1, 1] * ny - RT[1, 2] * nz
+    bz = RT[2, 0] * nx + RT[2, 1] * ny - RT[2, 2] * nz
+
+    q_gain = 1.02 + 0.16 * (nc - 2)
+    qF_raw, phF = _eval_coh_p2(fx, fy, fz, psi, sb)
+    qB_raw, _ = _eval_coh_p2(bx, by, bz, psi, sb)
+    qF = np.clip(qF_raw * q_gain, 0.0, 1.0)
+    qB = np.clip(qB_raw * q_gain, 0.0, 1.0)
+
+    rng = np.random.default_rng(20011 + int(round(seed * 997)))
+    xi = rng.standard_normal(nx.shape)
+    inv_sm = 1.0 / math.sqrt(26.0)
+    qFm = np.where(qF > 0.008, np.clip(qF + np.sqrt(qF * np.maximum(0.03, 1.0 - 0.7 * qF)) * inv_sm * xi, 0.0, 1.0), 0.0)
+    qBm = np.where(qB > 0.008, np.clip(qB + np.sqrt(qB * np.maximum(0.03, 1.0 - 0.7 * qB)) * inv_sm * (-xi), 0.0, 1.0), 0.0)
+
+    pF = qFm ** 1.10
+    pB = qBm ** 1.20
+    edge_aa = np.clip((1.0 - r2) / 0.05, 0.0, 1.0)
+    dens = np.clip(1.02 * pF + 0.34 * pB, 0.0, 1.0)
+    lam = np.clip(0.68 + 0.32 * (-0.42 * nx + 0.48 * ny + 0.77 * nz), 0.45, 1.05)
+    t_deep = np.clip(pF * 1.12, 0.0, 1.0)
+    baseR = lt_r + (r_c - lt_r) * np.clip(dens * 1.35, 0.0, 1.0)
+    baseG = lt_g + (g_c - lt_g) * np.clip(dens * 1.35, 0.0, 1.0)
+    baseB = lt_b + (b_c - lt_b) * np.clip(dens * 1.35, 0.0, 1.0)
+    outR = np.clip((baseR * (1.0 - 0.55 * t_deep) + dk_r * (0.55 * t_deep)) * lam, 0.0, 1.0)
+    outG = np.clip((baseG * (1.0 - 0.55 * t_deep) + dk_g * (0.55 * t_deep)) * lam, 0.0, 1.0)
+    outB = np.clip((baseB * (1.0 - 0.55 * t_deep) + dk_b * (0.55 * t_deep)) * lam, 0.0, 1.0)
+    outA = np.where(inside & (dens > 0.012), np.clip(edge_aa * (dens ** 0.85) * 1.02 * alpha, 0.0, 0.96), 0.0)
+
+    crest0 = np.maximum(0.0, np.cos(phF)) ** 22.0
+    vis_w = np.clip((qF - 0.05) / 0.19, 0.0, 1.0)
+    g_hit = crest0 * vis_w
+    outR = np.clip(outR * (1.0 - g_hit) + g_gold[0] * g_hit, 0.0, 1.0)
+    outG = np.clip(outG * (1.0 - g_hit) + g_gold[1] * g_hit, 0.0, 1.0)
+    outB = np.clip(outB * (1.0 - g_hit) + g_gold[2] * g_hit, 0.0, 1.0)
+    outA = np.where(inside, np.clip(outA + 0.60 * g_hit * edge_aa * alpha, 0.0, 1.0), 0.0)
+
+    rgba = np.stack([outR, outG, outB, outA], axis=-1)
+    cx, cy = c2d
+    ax.imshow(rgba, extent=[cx - rad, cx + rad, cy - rad, cy + rad], interpolation="bicubic", zorder=zord)
+
+
+def _draw_flux_p2(ax, pA, pB, alpha=1.0, zord=4):
+    d = pB - pA
+    dist = float(np.linalg.norm(d))
+    if dist < 1e-4 or alpha < 0.04:
+        return
+    n = np.array([-d[1], d[0]]) / dist
+    mid = 0.5 * (pA + pB)
+    ts = np.linspace(0.0, 1.0, 56)
+    ax.plot([pA[0], pB[0]], [pA[1], pB[1]], color="#0D9488", lw=4.0, alpha=0.16 * alpha, solid_capstyle="round", zorder=zord)
+    ax.plot([pA[0], pB[0]], [pA[1], pB[1]], color="#D97706", lw=1.40, alpha=0.92 * alpha, solid_capstyle="round", zorder=zord + 0.1)
+    for bow, col, lw, al in [(0.20 * dist, "#D97706", 0.95, 0.74), (0.33 * dist, "#0284C7", 0.72, 0.48)]:
+        for sgn in (-1.0, 1.0):
+            ctrl = mid + sgn * bow * n
+            pts = ((1.0 - ts)[:, None] ** 2) * pA + (2.0 * (1.0 - ts) * ts)[:, None] * ctrl + (ts[:, None] ** 2) * pB
+            ax.plot(pts[:, 0], pts[:, 1], color=col, lw=lw, alpha=al * alpha, zorder=zord + 0.05)
+
+
+def make_fig0_2to3_geometry():
+    # True 1:1 print width matching LaTeX \textwidth (6.38 in) so 8-9.3 pt text prints at exact size!
+    fig = plt.figure(figsize=(6.40, 5.60), dpi=600)
+    fig.patch.set_facecolor("white")
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.08],
+                          left=0.015, right=0.985, top=0.950, bottom=0.015,
+                          wspace=0.06, hspace=0.15)
+    axes = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, :])]
+    panel_bg = "#FAFBFD"
+
+    R_bi, H_bi = 1.12, 1.30
+    BI = {
+        "N": np.array([0.0, H_bi, 0.0]),
+        "S": np.array([0.0, -H_bi, 0.0]),
+        "E1": np.array([R_bi * math.cos(0.0), 0.0, R_bi * math.sin(0.0)]),
+        "E2": np.array([R_bi * math.cos(2.0 * math.pi / 3.0), 0.0, R_bi * math.sin(2.0 * math.pi / 3.0)]),
+        "E3": np.array([R_bi * math.cos(4.0 * math.pi / 3.0), 0.0, R_bi * math.sin(4.0 * math.pi / 3.0)]),
+    }
+    cy, sy = math.cos(0.56), math.sin(0.56)
+    cp, sp = math.cos(0.34), math.sin(0.34)
+    R = np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]]) @ np.array([[cy, 0, -sy], [0, 1, 0], [sy, 0, cy]])
+    cam_z = 7.4
+
+    def proj(p):
+        r = R @ p
+        s = cam_z / max(0.6, cam_z - r[2])
+        return np.array([r[0] * s, r[1] * s]), float(r[2]), float(s)
+
+    def build_tet(verts, off):
+        pts = [v + off for v in verts]
+        cent = sum(pts) / 4.0
+        fidxs = [(0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)]
+        faces = []
+        for i, j, k in fidxs:
+            a, b, c = pts[i], pts[j], pts[k]
+            fc = (a + b + c) / 3.0
+            cr = np.cross(b - a, c - a)
+            area = 0.5 * float(np.linalg.norm(cr))
+            n = cr / max(1e-12, float(np.linalg.norm(cr)))
+            if float(np.dot(n, fc - cent)) < 0:
+                n = -n
+            faces.append((fc, n, area))
+        edges = [(pts[i], pts[j]) for i, j in [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]]
+        return cent, faces, edges
+
+    bf_specs = [
+        ([BI["N"], BI["E1"], BI["E2"]], 0, 0),
+        ([BI["N"], BI["E2"], BI["E3"]], 0, 1),
+        ([BI["N"], BI["E3"], BI["E1"]], 0, 2),
+        ([BI["S"], BI["E1"], BI["E2"]], 1, 0),
+        ([BI["S"], BI["E2"], BI["E3"]], 1, 1),
+        ([BI["S"], BI["E3"], BI["E1"]], 1, 2),
+    ]
+    bf_data = []
+    for idx, (vs, pi, fi) in enumerate(bf_specs):
+        fc = sum(vs) / 3.0
+        cr = np.cross(vs[1] - vs[0], vs[2] - vs[0])
+        area = 0.5 * float(np.linalg.norm(cr))
+        n = cr / float(np.linalg.norm(cr))
+        if float(np.dot(n, fc)) < 0:
+            n = -n
+        bf_data.append((idx, fc, n, area, pi, fi))
+
+    past_cols = [matplotlib.colors.to_rgb("#7C3AED"), matplotlib.colors.to_rgb("#2563EB")]
+    fut_cols = [matplotlib.colors.to_rgb("#0D9488"), matplotlib.colors.to_rgb("#0284C7"), matplotlib.colors.to_rgb("#4F46E5")]
+    gold_rgb = matplotlib.colors.to_rgb("#D97706")
+
+    def sstep(e0, e1, x):
+        u = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
+        return u * u * (3.0 - 2.0 * u)
+
+    # Top row boxes: ratio ~ 1.27; Bottom row wide panoramic box: ratio ~ 2.40
+    panel_specs = [
+        (0.00, r"(a) Past Slice: 2 Pyramids ($Y = +\frac{1}{2}$)",
+         (-3.36, 3.36), (-2.86, 2.42), 0.0, 0.04,
+         r"Weak doublet $\mathrm{SU}(2)_L$: 1 vertical bond",
+         r"$|c_2|^2 = 1.00,\;|c_3|^2 = 0.00$"),
+        (0.50, r"(b) Mid-Transition $2 \rightarrow 3$ Recoupling",
+         (-2.36, 2.36), (-2.04, 1.66), 0.0, 0.12,
+         r"6 boundary $S^2_j$ persist; center cleaves 3-ways",
+         r"Unitary handoff: $|c_2|^2 = |c_3|^2 = 0.50$"),
+        (1.00, r"(c) Future Slice: 3 Color-Triplet Wedges ($Y = -\frac{1}{3}$) & Symmetry Breaking",
+         (-3.15, 8.20), (-2.42, 2.30), -0.10, 0.08,
+         None, None),
+    ]
+
+    for ax, (t, ttl, xlims, ylims, xoff, yoff, cap1, cap2) in zip(axes, panel_specs):
+        ax.set_facecolor(panel_bg)
+        ax.set_aspect("equal", adjustable="box")
+        ax.set_xlim(*xlims); ax.set_ylim(*ylims)
+        ax.set_xticks([]); ax.set_yticks([])
+        for sp_ax in ax.spines.values():
+            sp_ax.set_edgecolor("#CBD5E1")
+            sp_ax.set_linewidth(0.85)
+        ax.set_title(ttl, fontsize=9.1, pad=5, color="#0F172A")
+
+        off2 = np.array([xoff, yoff])
+        split = 0.78
+        u_rec = sstep(0.24, 0.76, t)
+        c2_sq = math.cos(0.5 * math.pi * u_rec) ** 2
+        c3_sq = math.sin(0.5 * math.pi * u_rec) ** 2
+        past_pull = 1.0 - sstep(0.05, 0.54, t)
+        fut_push = sstep(0.46, 0.95, t)
+        bud_out = sstep(0.32, 0.68, t)
+        col_blend = sstep(0.30, 0.70, t)
+        past_sep = split * 1.08 * past_pull
+        fut_sep = split * 1.28 * fut_push
+
+        top_c, top_f, top_e = build_tet([BI["N"], BI["E1"], BI["E2"], BI["E3"]], np.array([0.0, past_sep, 0.0]))
+        bot_c, bot_f, bot_e = build_tet([BI["S"], BI["E1"], BI["E2"], BI["E3"]], np.array([0.0, -past_sep, 0.0]))
+        f_dirs = [
+            (BI["E1"] + BI["E2"]) / np.linalg.norm(BI["E1"] + BI["E2"]),
+            (BI["E2"] + BI["E3"]) / np.linalg.norm(BI["E2"] + BI["E3"]),
+            (BI["E3"] + BI["E1"]) / np.linalg.norm(BI["E3"] + BI["E1"]),
+        ]
+        f_verts = [
+            [BI["N"], BI["S"], BI["E1"], BI["E2"]],
+            [BI["N"], BI["S"], BI["E2"], BI["E3"]],
+            [BI["N"], BI["S"], BI["E3"], BI["E1"]],
+        ]
+        f_tets = [build_tet(vs, np.array([d[0], 0.0, d[2]]) * fut_sep) for vs, d in zip(f_verts, f_dirs)]
+
+        p_cs = 1.0 - sstep(0.14, 0.64, t)
+        f_cs = sstep(0.36, 0.86, t)
+        p_cores = [top_c * p_cs, bot_c * p_cs]
+        f_cores = [fc * f_cs for fc, _, _ in f_tets]
+
+        items = []
+        if c2_sq > 0.7:
+            for ea, eb in top_e + bot_e:
+                pa, za, _ = proj(ea); pb, zb, _ = proj(eb)
+                items.append(("edge", 0.5 * (za + zb) - 0.5, pa + off2, pb + off2, "#6D28D9", 0.34))
+        if c3_sq > 0.7:
+            for _, _, fedges in f_tets:
+                for ea, eb in fedges:
+                    pa, za, _ = proj(ea); pb, zb, _ = proj(eb)
+                    items.append(("edge", 0.5 * (za + zb) - 0.5, pa + off2, pb + off2, "#0F766E", 0.32))
+            pN, zN, _ = proj(BI["N"]); pS, zS, _ = proj(BI["S"])
+            items.append(("spine", 0.5 * (zN + zS) - 0.1, pN + off2, pS + off2))
+
+        inter_amp = 4.0 * c2_sq * c3_sq
+        for idx, fc, n, area, pi, fi in bf_data:
+            p_off = np.array([0.0, past_sep, 0.0]) if pi == 0 else np.array([0.0, -past_sep, 0.0])
+            f_off = np.array([f_dirs[fi][0], 0.0, f_dirs[fi][2]]) * fut_sep
+            fpos = fc + p_off + f_off
+            tip = fpos + 0.45 * n
+            pt, zt, sc = proj(tip)
+            rad = 0.155 * math.sqrt(area / 1.15) * sc
+            rgb = tuple(past_cols[pi][c] * (1.0 - col_blend) + fut_cols[fi][c] * col_blend for c in range(3))
+            bone_orig = p_cores[pi] * (1.0 - u_rec) + f_cores[fi] * u_rec
+            po, _, _ = proj(bone_orig)
+            items.append(("sphere", zt + 0.02, po + off2, pt + off2, rad, rgb, 1.0, idx * 1.91 + 1.0, 1.0 + 1.4 * inter_amp))
+
+        if c2_sq > 0.02:
+            pv = math.sqrt(c2_sq)
+            for pc, pcol in zip(p_cores, ["#7C3AED", "#2563EB"]):
+                po, zo, _ = proj(pc)
+                items.append(("node", zo, po + off2, pcol, pv))
+            top_eq = [f for f in top_f if abs(f[1][1]) > 0.95][0]
+            bot_eq = [f for f in bot_f if abs(f[1][1]) > 0.95][0]
+            slen = 0.22 * past_pull
+            pA3 = top_eq[0] + slen * top_eq[1]
+            pB3 = bot_eq[0] + slen * bot_eq[1]
+            pA, zA, sA = proj(pA3); pB, zB, sB = proj(pB3)
+            poA, _, _ = proj(p_cores[0]); poB, _, _ = proj(p_cores[1])
+            r_eq = 0.155 * math.sqrt(top_eq[2] / 1.15) * (0.48 + 0.52 * pv)
+            items.append(("sphere", zA + 0.02, poA + off2, pA + off2, r_eq * sA, gold_rgb, pv, 11.3, 1.0))
+            items.append(("sphere", zB + 0.02, poB + off2, pB + off2, r_eq * sB, gold_rgb, pv, 13.7, 1.0))
+            if float(np.linalg.norm(pA3 - pB3)) > 0.06:
+                items.append(("bond", 0.5 * (zA + zB) - 0.01, pA + off2, pB + off2, pv))
+
+        if c3_sq > 0.02:
+            fv = math.sqrt(c3_sq)
+            int_i = 0
+            for bi, (fc_c, ffaces, _) in enumerate(f_tets):
+                po, zo, _ = proj(f_cores[bi])
+                items.append(("node", zo, po + off2, ["#0D9488", "#0284C7", "#4F46E5"][bi], fv))
+                for fcen, fn, farea in ffaces:
+                    if abs(fn[1]) >= 0.15:
+                        continue
+                    bud_b = fcen * bud_out
+                    tip3 = bud_b + (0.19 * fut_push) * fn
+                    pt, zt, sc = proj(tip3)
+                    r_in = 0.148 * math.sqrt(farea / 1.15) * (0.48 + 0.52 * fv) * sc
+                    items.append(("sphere", zt + 0.02, po + off2, pt + off2, r_in, gold_rgb, fv, 20.0 + int_i * 1.73, 1.0))
+                    int_i += 1
+            for ia, ib in [(0, 1), (1, 2), (2, 0)]:
+                def _find_kiss(c_a, f_a, c_b):
+                    d_ab = (c_b - c_a) / max(1e-9, float(np.linalg.norm(c_b - c_a)))
+                    cands = [ff for ff in f_a if abs(ff[1][1]) < 0.15]
+                    return max(cands, key=lambda ff: float(np.dot(ff[1], d_ab)))
+                fA = _find_kiss(f_tets[ia][0], f_tets[ia][1], f_tets[ib][0])
+                fB = _find_kiss(f_tets[ib][0], f_tets[ib][1], f_tets[ia][0])
+                pA3 = fA[0] * bud_out + (0.19 * fut_push) * fA[1]
+                pB3 = fB[0] * bud_out + (0.19 * fut_push) * fB[1]
+                if float(np.linalg.norm(pA3 - pB3)) > 0.06:
+                    pA, zA, _ = proj(pA3); pB, zB, _ = proj(pB3)
+                    items.append(("bond", 0.5 * (zA + zB) - 0.01, pA + off2, pB + off2, fv))
+
+        items.sort(key=lambda x: x[1])
+        for it in items:
+            kind = it[0]
+            if kind == "edge":
+                _, _, pa, pb, col, al = it
+                ax.plot([pa[0], pb[0]], [pa[1], pb[1]], color=col, ls="--", lw=0.80, alpha=al, zorder=2.2)
+            elif kind == "spine":
+                _, _, pa, pb = it
+                ax.plot([pa[0], pb[0]], [pa[1], pb[1]], color="#0D9488", lw=4.0, alpha=0.18, solid_capstyle="round", zorder=3.0)
+                ax.plot([pa[0], pb[0]], [pa[1], pb[1]], color="#0D9488", lw=1.55, alpha=0.90, solid_capstyle="round", zorder=3.1)
+            elif kind == "node":
+                _, _, po, col, al = it
+                ax.scatter([po[0]], [po[1]], s=60, color=col, alpha=0.22 * al, edgecolors="none", zorder=4.2)
+                ax.scatter([po[0]], [po[1]], s=18, color="#FFFFFF", edgecolors=col, lw=1.0, alpha=al, zorder=4.4)
+            elif kind == "bond":
+                _, _, pa, pb, al = it
+                _draw_flux_p2(ax, pa, pb, alpha=al, zord=4.0)
+            else:
+                _, _, po, pt, rad, rgb, al, sd, kb = it
+                ax.plot([po[0], pt[0]], [po[1], pt[1]], color=rgb, lw=1.25, alpha=0.88 * al, zorder=4.1)
+                _draw_q2sphere_p2(ax, pt, rad, rgb, nc=4, seed=sd, R=R, alpha=al, res=210, kappa_boost=kb, zord=5)
+
+        if c2_sq > 0.9:
+            for lbl, pos3, col, dx, dy in [
+                (r"$P_1\,(+\frac{1}{2})$", top_c + np.array([0, 0.50, 0]), "#6D28D9", 1.68, -0.05),
+                (r"$P_2\,(+\frac{1}{2})$", bot_c + np.array([0, -0.50, 0]), "#1D4ED8", 1.68, 0.05),
+            ]:
+                pp, _, _ = proj(pos3)
+                ax.text(pp[0] + dx, pp[1] + dy + yoff, lbl, color=col, fontsize=8.0, ha="center", va="center",
+                        bbox=dict(boxstyle="round,pad=0.24", fc="#FFFFFF", ec=col, lw=0.90), zorder=8)
+
+        if c3_sq > 0.9:
+            for lbl, bi, col, dx, dy in [
+                (r"$F_1\,(-\frac{1}{3})$", 0, "#0F766E",  0.00, -0.88),
+                (r"$F_2\,(-\frac{1}{3})$", 1, "#0369A1", -0.36, +0.80),
+                (r"$F_3\,(-\frac{1}{3})$", 2, "#4338CA", +0.36, +0.80),
+            ]:
+                pp, _, _ = proj(f_tets[bi][0] + np.array([f_dirs[bi][0], 0.0, f_dirs[bi][2]]) * 0.72)
+                ax.text(pp[0] + dx + xoff, pp[1] + dy + yoff, lbl, color=col, fontsize=8.0, ha="center", va="center",
+                        bbox=dict(boxstyle="round,pad=0.24", fc="#FFFFFF", ec=col, lw=0.90), zorder=8)
+
+            # Clean right-side causal symmetry-breaking summary card in the wide bottom panel
+            x0 = 3.25
+            ax.plot([2.85, 2.85], [-2.00, 1.98], color="#E2E8F0", lw=0.9, zorder=2)
+            ax.text(x0, 1.66, r"Causal $2 \rightarrow 3$ Symmetry Breaking", color="#0F172A", fontsize=8.8, ha="left", va="center")
+            ax.text(x0, 0.96, r"$\bullet$  Past doublet $(P_1, P_2)$: $\mathrm{SU}(2)_L$, $Y = +\frac{1}{2}$",
+                    color="#5B21B6", fontsize=7.9, ha="left", va="center")
+            ax.text(x0, 0.28, r"$\bullet$  Future triplet $(F_1, F_2, F_3)$: $\mathrm{SU}(3)_c$, $Y = -\frac{1}{3}$",
+                    color="#0F766E", fontsize=7.9, ha="left", va="center")
+            ax.text(x0, -0.40, r"$\bullet$  3 radial entanglement bridges around N-S spine",
+                    color="#1E293B", fontsize=7.9, ha="left", va="center")
+            ax.text(x0, -1.36,
+                    r"Traceless orientation matrix $E_{\mathrm{tr}} = -\frac{12}{5}Y_{\mathrm{SM}}$:" + "\n"
+                    + r"$\mathrm{Tr}(Y) = 3(-\frac{1}{3}) + 2(+\frac{1}{2}) = 0 \;\Rightarrow\; G_{\mathrm{SM}}$",
+                    color="#9A3412", fontsize=8.0, ha="left", va="center", linespacing=1.45,
+                    bbox=dict(boxstyle="round,pad=0.38", fc="#FFFBEB", ec="#F59E0B", lw=0.85), zorder=6)
+
+        if cap1 is not None:
+            y1 = ylims[0] + 0.13 * (ylims[1] - ylims[0])
+            y2 = ylims[0] + 0.05 * (ylims[1] - ylims[0])
+            ax.text(0.0, y1, cap1, color="#0F172A", fontsize=7.6, ha="center", va="center")
+            ax.text(0.0, y2, cap2, color="#9A3412", fontsize=7.4, ha="center", va="center")
+
+    pdf_path = os.path.join(OUT_DIR, "fig0_2to3_flip_geometry.pdf")
+    png_path = os.path.join(OUT_DIR, "fig0_2to3_flip_geometry.png")
+    fig.savefig(pdf_path, dpi=600)
+    fig.savefig(png_path, dpi=600)
+    plt.close(fig)
+    print("Wrote", pdf_path)
+
+
 def main():
     res_alg = load_json("simplex_algebra_and_anomalies.json", "simplex_algebra_and_anomalies.py")
     res_split = load_json("causal_split_and_higgs.json", "causal_split_and_higgs.py")
@@ -398,6 +801,7 @@ def main():
     res_hodge = load_json("hodge_star_and_lattice_proca.json", "hodge_star_and_lattice_proca.py")
     res_connes = load_json("connes_geometry_and_causal_weights.json", "connes_geometry_and_causal_weights.py")
     res_spec = load_json("spectral_higgs_and_generations.json", "spectral_higgs_and_generations.py")
+    make_fig0_2to3_geometry()
     make_fig1(res_alg, res_split, res_hodge, res_connes, res_spec)
     make_fig2(res_rg, res_hodge, res_connes, res_spec)
 

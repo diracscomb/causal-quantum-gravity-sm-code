@@ -52,7 +52,7 @@ Every script executes cleanly under `python3 -W error` and reproduces the exact 
 | `lorentzian_twistor_vertex.py` | Penrose twistor $\mathrm{SL}(2,\mathbb{C})$ Casimirs, $1 \to 4$ Lorentzian 4-simplex Hessian, absence of vector-geometry saddles, and curved $K = 4$ ring continuum window |
 | `causal_orientation_projector.py` | Engle's gauge-invariant proper-vertex projector $\Pi_+^{(v)}$, backward-branch suppression, and removal of folded spacetime interference |
 | `graviton_propagator_and_uv.py` | Single-simplex $10 \times 10$ linearized 4D Regge/Einstein graviton propagator (at $\gamma = 1/2$ and locked $\gamma$), spike-vertex zero modes, and $\mathrm{SU}(2)_q$ one-loop UV/IR scaling |
-| `make_figures.py` | Generates vector PDF figures (`fig1`, `fig2`) in `flagship1_quantum_gravity/figures/` |
+| `make_figures.py` | Generates 600-DPI overview and vector PDF figures (`fig0`, `fig1`, `fig2`) in `flagship1_quantum_gravity/figures/` |
 
 ### `flagship2_standard_model/anc/`
 | Script | Physical Benchmarks Verified |
@@ -64,7 +64,7 @@ Every script executes cleanly under `python3 -W error` and reproduces the exact 
 | `quantized_areas_and_flavor.py` | Quantized coprime area triples, dimensionless four-volume extremum, and $\mathbb{Z}_3$ circulant ring obstructions |
 | `connes_geometry_and_causal_weights.py` | Connes KO-dimension 6 spectral triple on $\Lambda^*(\mathbb{C}^5)$ (including distinct Yukawas), Type-I Majorana seesaw, chiral causal projector $\Pi_{\mathrm{causal}}$ ($8 : 7 : 5$), and two-loop SM/2HDM running |
 | `spectral_higgs_and_generations.py` | Non-circular Connes first-order color-triplet exclusion, inner-fluctuation Higgs doublet, exact 1-loop BSM RGE vacuum stability ($m_H \approx 129$ to $144\,\mathrm{GeV}$), and $q = 3$ fuzzy 2-sphere Dirac index + complex-symmetric Autonne-Takagi mixing |
-| `make_figures.py` | Generates vector PDF figures (`fig1`, `fig2`) in `flagship2_standard_model/figures/` |
+| `make_figures.py` | Generates 600-DPI overview and vector PDF figures (`fig0`, `fig1`, `fig2`) in `flagship2_standard_model/figures/` |
 
 ### `paper3_cosmic_history/anc/`
 | Script | Physical Benchmarks Verified |
@@ -72,11 +72,11 @@ Every script executes cleanly under `python3 -W error` and reproduces the exact 
 | `covariant_bounce_and_dark_energy.py` | Bare $|\phi|^6$ $Q^2$ scaling vs. direct relational-time GFT $\mu_6(Q)$ integration ($7.4 \times 10^{-15}$ spread across $Q = 50$ to $500$), zero-clock pure SM radiation LQC bounce ($T_{\mathrm{bounce}} = 4.01 \times 10^{18}\,\mathrm{GeV}$), and finite de Sitter horizon rank $N_{\mathrm{hor}} = 3.09 \times 10^{61}$ ($\Omega_\Lambda = 0.6847$) |
 | `clock_dark_matter_and_remnants.py` | 32D complex-$\sigma$ KO-dim 6 & $\mathrm{U}(1)_{B-L}$ anomaly check, 2-loop complex-$\sigma$ RGEs ($m_H = 129.2\,\mathrm{GeV}$, locked $f_\sigma = 1.225 \times 10^{14}\,\mathrm{GeV}$), exact pendulum wakeup ($\langle w_\theta \rangle = +0.0018$), smooth-$g_*$ Majoron DM ($m_\theta = 4.05 \times 10^{-10}\,\mathrm{eV}$, $r < 1.69 \times 10^{-10}$, $T_{\mathrm{rest}} = 5.9\,T_{\mathrm{RH}}^{\max}$, $\Delta N_{\mathrm{eff}} = 0.0268$), dynamical Immirzi $\gamma(x)$ elimination, and full-SM Page $N_c = 2$ Kostant remnant bounds |
 | `fuzzy_s2_boltzmann_leptogenesis.py` | Exact $K_z$-block Wigner $D^{(1)}$ covariance ($j_L = 8, 220$ to $< 3 \times 10^{-15}$), coupled 2-flavor Radau Boltzmann thermal leptogenesis with Nardi spectator matrix $A^{(2\mathrm{f})}$ and regulated $\Delta L = 2$ washout across $\eta_u = 18, 35, 400$ at locked $y_{\nu 3} = 0.445$ and $\eta_e = 55$ |
-| `make_figures.py` | Generates vector PDF figures (`fig1`, `fig2`) in `paper3_cosmic_history/figures/` |
+| `make_figures.py` | Generates 600-DPI overview and vector PDF figures (`fig0`, `fig1`, `fig2`) in `paper3_cosmic_history/figures/` |
 
 ## Contact & Critique
 
-- **Author:** Dillon Berger (Independent Researcher; Ph.D., University of California, Irvine)
+- **Author:** Dillon Berger (New York, NY, USA; Ph.D., University of California, Irvine)
 - **Email:** [dillonberger9@gmail.com](mailto:dillonberger9@gmail.com)
 - **Feedback:** Questions, adversarial pushback, and bug reports are welcome by email or via [GitHub Issues](https://github.com/diracscomb/causal-quantum-gravity-sm-code/issues).
 

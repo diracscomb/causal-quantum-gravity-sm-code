@@ -16,6 +16,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from matplotlib.patches import FancyBboxPatch, Circle, Wedge
+
 ANC_DIR = os.path.dirname(os.path.abspath(__file__))
 FIG_DIR = os.path.join(os.path.dirname(ANC_DIR), "figures")
 os.makedirs(FIG_DIR, exist_ok=True)
@@ -345,6 +347,278 @@ def make_fig2():
     print(f"Wrote {pdf_path}")
 
 
+def make_fig0_cosmic_overview():
+    """
+    True 1:1 print-width (6.40 in, 600 DPI) white-paper 2+1 visual overview matching
+    Papers 1 and 2 identically:
+      (a) Zero-clock quantum bounce throat -> finite-rank de Sitter horizon (68.5% DE)
+      (b) Complex-sigma Mexican-hat potential & tilted Majoron valley (26.5% DM)
+      (c) Unified cosmic budget timeline + decisive 10-year experimental fork
+    """
+    fig = plt.figure(figsize=(6.40, 5.55), dpi=600)
+    fig.patch.set_facecolor("white")
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.08],
+                          left=0.015, right=0.985, top=0.950, bottom=0.015,
+                          wspace=0.06, hspace=0.16)
+    ax_a = fig.add_subplot(gs[0, 0])
+    ax_b = fig.add_subplot(gs[0, 1])
+    ax_c = fig.add_subplot(gs[1, :])
+
+    panel_bg = "#FAFBFD"
+    for ax, ttl in [
+        (ax_a, r"(a) Quantum Bounce $\rightarrow$ Horizon Dark Energy"),
+        (ax_b, r"(b) Complex-$\sigma$ Valley $\rightarrow$ Majoron DM"),
+        (ax_c, r"(c) Complete Cosmic Energy Budget & Decisive 10-Year Experimental Fork"),
+    ]:
+        ax.set_facecolor(panel_bg)
+        ax.set_xticks([]); ax.set_yticks([])
+        for sp in ax.spines.values():
+            sp.set_edgecolor("#CBD5E1")
+            sp.set_linewidth(0.85)
+        ax.set_title(ttl, fontsize=9.0, pad=5, color="#0F172A", fontweight="normal")
+
+    # -------------------------------------------------------------------------
+    # Panel (a): Contracting Universe -> Smooth Quantum Bounce -> de Sitter Horizon
+    # Box aspect ~ 3.02 x 2.34 in (ratio 1.29)
+    # -------------------------------------------------------------------------
+    ax = ax_a
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlim(-1.82, 1.82)
+    ax.set_ylim(-1.42, 1.40)
+
+    # Smooth bouncing cosmic hourglass radius a(t) = sqrt(a_min^2 + c * t^2) with exponential de Sitter flare on right
+    xs_l = np.linspace(-1.48, 0.0, 140)
+    xs_r = np.linspace(0.0, 1.38, 180)
+    ys_l = 0.24 + 0.19 * (xs_l ** 2)
+    ys_r = 0.24 + 0.16 * (xs_r ** 2) + 0.16 * (np.exp(1.12 * xs_r) - 1.0) / (math.exp(1.12 * 1.38) - 1.0)
+    y_sh = 0.16
+
+    # Translucent volume fill (slate-blue contraction -> warm amber throat -> teal-navy expansion)
+    ax.fill_between(xs_l, -ys_l + y_sh, ys_l + y_sh, color="#3B82F6", alpha=0.11, zorder=2)
+    ax.fill_between(xs_r, -ys_r + y_sh, ys_r + y_sh, color="#0D9488", alpha=0.14, zorder=2)
+    ax.plot(xs_l, ys_l + y_sh, color="#3B5BDB", lw=1.55, alpha=0.85, zorder=4)
+    ax.plot(xs_l, -ys_l + y_sh, color="#3B5BDB", lw=1.55, alpha=0.85, zorder=4)
+    ax.plot(xs_r, ys_r + y_sh, color="#0D9488", lw=1.65, alpha=0.92, zorder=4)
+    ax.plot(xs_r, -ys_r + y_sh, color="#0D9488", lw=1.65, alpha=0.92, zorder=4)
+
+    # Subtle 3D perspective cross-section ellipses along the throat
+    th = np.linspace(0.0, 2.0 * math.pi, 120)
+    for xv, col, lw_e, al_e in [(-1.15, "#3B5BDB", 0.75, 0.35), (-0.55, "#3B5BDB", 0.75, 0.35),
+                                (0.55, "#0D9488", 0.80, 0.40), (1.05, "#0D9488", 0.85, 0.45)]:
+        yv = (0.24 + 0.19 * (xv ** 2)) if xv < 0 else (0.24 + 0.16 * (xv ** 2) + 0.16 * (math.exp(1.12 * xv) - 1.0) / (math.exp(1.12 * 1.38) - 1.0))
+        ax.plot(xv + 0.11 * np.cos(th), y_sh + yv * np.sin(th), color=col, lw=lw_e, ls="--", alpha=al_e, zorder=3)
+
+    # Quantum bounce throat ring at x = 0 (finite V_min > 0, discrete quantum tetrahedra!)
+    ax.plot(0.085 * np.cos(th), y_sh + 0.24 * np.sin(th), color="#D97706", lw=1.8, zorder=6)
+    ax.fill(0.085 * np.cos(th), y_sh + 0.24 * np.sin(th), color="#FEF3C7", alpha=0.85, zorder=5)
+    # 5 tiny quantum-2-sphere dots inside the bounce throat (showing discrete spatial quanta)
+    for dx, dy, dc in [(0.0, 0.0, "#0D9488"), (-0.03, 0.10, "#D97706"), (0.03, -0.10, "#0284C7"),
+                       (0.04, 0.05, "#7C3AED"), (-0.04, -0.05, "#0D9488")]:
+        ax.scatter([dx], [y_sh + dy], s=14, color=dc, edgecolors="white", lw=0.4, zorder=7)
+
+    # Right de Sitter fuzzy horizon shell ellipse at x = 1.38
+    y_hor = ys_r[-1]
+    ax.fill(1.38 + 0.18 * np.cos(th), y_sh + y_hor * np.sin(th), color="#0F766E", alpha=0.14, zorder=4)
+    ax.plot(1.38 + 0.18 * np.cos(th), y_sh + y_hor * np.sin(th), color="#0F766E", lw=1.7, zorder=6)
+    # Subtle pixelated horizon nodes around the de Sitter shell
+    th_pts = np.linspace(0.0, 2.0 * math.pi, 18, endpoint=False)
+    ax.scatter(1.38 + 0.18 * np.cos(th_pts), y_sh + y_hor * np.sin(th_pts),
+               s=8, color="#0D9488", alpha=0.82, zorder=7)
+
+    # Clean directional time arrow through center
+    ax.annotate("", xy=(1.22, y_sh), xytext=(-1.32, y_sh),
+                arrowprops=dict(arrowstyle="-|>", color="#64748B", lw=0.95, ls=":"), zorder=3.5)
+
+    # Callouts with crisp breathing room
+    ax.annotate(r"Smooth Bounce" + "\n" + r"($V_{\min}>0,\;0.33\,M_P$)",
+                xy=(0.0, y_sh + 0.26), xytext=(-0.10, 1.07),
+                fontsize=7.3, color="#B45309", ha="center", va="center",
+                bbox=dict(boxstyle="round,pad=0.22", fc="#FFFBEB", ec="#F59E0B", lw=0.8),
+                arrowprops=dict(arrowstyle="->", color="#D97706", lw=1.0), zorder=8)
+    ax.text(-1.02, y_sh - 0.82, r"Contraction", fontsize=7.2, color="#3B5BDB", ha="center", va="center")
+    ax.text(0.95, y_sh - 0.84, r"Horizon $S^2_{N_{\mathrm{hor}}}$", fontsize=7.3, color="#0F766E", ha="center", va="center")
+
+    ax.text(0.0, -1.04, r"Zero-clock SM radiation bounce ($T_b = 4.0\!\times\!10^{18}\,\mathrm{GeV}$)",
+            color="#0F172A", fontsize=7.4, ha="center", va="center")
+    ax.text(0.0, -1.28, r"Finite horizon $N_{\mathrm{hor}} = 3.09\!\times\!10^{61} \Rightarrow \Omega_\Lambda = 68.5\%$",
+            color="#0F766E", fontsize=7.3, ha="center", va="center")
+
+    # -------------------------------------------------------------------------
+    # Panel (b): 3D Tilted Complex-Sigma Mexican Hat & Majoron Valley (26.5% DM)
+    # -------------------------------------------------------------------------
+    ax = ax_b
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlim(-1.82, 1.82)
+    ax.set_ylim(-1.42, 1.40)
+
+    # Project clean 3D Mexican-hat wireframe + translucent rings (pure orthographic 3D projection)
+    def proj_hat(x3, y3, z3):
+        # Gentle isometric tilt: view from front-top
+        px = 0.86 * x3 - 0.22 * y3
+        py = 0.34 * y3 + 0.78 * z3 + 0.16
+        return px, py
+
+    # Draw tilted potential surface rings (r from 0.08 to 1.48) + radial ribs
+    phi_grid = np.linspace(0.0, 2.0 * math.pi, 160)
+    r_rings = [0.16, 0.38, 0.62, 0.84, 1.04, 1.24, 1.42]
+    tilt = 0.16  # visual exaggeration of gravitational instanton cosine ripple
+
+    def V_hat(rr, pp):
+        v0 = 0.72 * ((rr ** 2 - 1.0) ** 2)
+        return v0 + tilt * (rr / 1.0) ** 2 * (1.0 - np.cos(pp + 0.55)) * 0.45
+
+    # Back-to-front surface rings for clean 3D depth on white paper
+    for ri, rr in enumerate(r_rings):
+        x3 = rr * np.cos(phi_grid)
+        y3 = rr * np.sin(phi_grid)
+        z3 = V_hat(rr, phi_grid) - 0.36
+        px, py = proj_hat(x3, y3, z3)
+        is_val = abs(rr - 1.04) < 0.08
+        col_r = "#0D9488" if is_val else ("#7C3AED" if rr < 1.0 else "#0284C7")
+        lw_r = 2.0 if is_val else 0.72
+        al_r = 0.92 if is_val else 0.42
+        ax.plot(px, py, color=col_r, lw=lw_r, alpha=al_r, zorder=4 if is_val else 3)
+
+    # Radial ribs showing the steep radial seesaw wall m_{rho_sigma}
+    r_rib = np.linspace(0.0, 1.42, 60)
+    for ang in np.linspace(0.0, 2.0 * math.pi, 12, endpoint=False):
+        x3 = r_rib * math.cos(ang)
+        y3 = r_rib * math.sin(ang)
+        z3 = V_hat(r_rib, ang) - 0.36
+        px, py = proj_hat(x3, y3, z3)
+        ax.plot(px, py, color="#94A3B8", lw=0.55, alpha=0.45, zorder=2.5)
+
+    # Central symmetry peak dot at |sigma| = 0
+    px0, py0 = proj_hat(0.0, 0.0, V_hat(0.0, 0.0) - 0.36)
+    ax.scatter([px0], [py0], s=26, color="#7C3AED", edgecolors="white", lw=0.6, zorder=6)
+
+    # Oscillating Majoron phase ball + curved oscillation arrows along bottom of tilted valley
+    phi_min = -0.55
+    phi_arc = np.linspace(phi_min - 0.62, phi_min + 0.62, 60)
+    r_val = 1.04
+    px_a, py_a = proj_hat(r_val * np.cos(phi_arc), r_val * np.sin(phi_arc), V_hat(r_val, phi_arc) - 0.36)
+    ax.plot(px_a, py_a, color="#D97706", lw=2.6, alpha=0.88, zorder=6.5)
+
+    # Majoron condensate ball slightly displaced at theta_i = 1.0 rad rolling toward minimum
+    phi_ball = phi_min + 0.48
+    px_b, py_b = proj_hat(r_val * math.cos(phi_ball), r_val * math.sin(phi_ball), V_hat(r_val, phi_ball) - 0.36)
+    ax.scatter([px_b], [py_b], s=64, color="#D97706", edgecolors="#FFFFFF", lw=1.0, zorder=8)
+    # Arrow showing pendulum oscillation along the valley
+    px_t, py_t = proj_hat(r_val * math.cos(phi_min + 0.04), r_val * math.sin(phi_min + 0.04), V_hat(r_val, phi_min + 0.04) - 0.36)
+    ax.annotate("", xy=(px_t, py_t), xytext=(px_b, py_b),
+                arrowprops=dict(arrowstyle="-|>", color="#9A3412", lw=1.4, mutation_scale=10), zorder=7.5)
+
+    # Crisp callout labels
+    ax.text(px0, py0 + 0.21, r"$|\sigma|=0$ ($\mathrm{U}(1)_{B-L}$)", fontsize=7.2, color="#6D28D9", ha="center", va="bottom", zorder=8)
+    ax.annotate(r"Radial wall $m_{\rho_\sigma}$",
+                xy=proj_hat(-1.32, 0.30, V_hat(1.35, 2.92) - 0.36),
+                xytext=(-1.22, 1.18),
+                fontsize=7.2, color="#0369A1", ha="center", va="center",
+                arrowprops=dict(arrowstyle="->", color="#0284C7", lw=0.95), zorder=8)
+    ax.annotate(r"Majoron $\theta=\arg(\sigma)$" + "\n" + r"(oscillates, $w_\theta\!\to\!0$)",
+                xy=(px_b + 0.04, py_b - 0.04), xytext=(0.98, -0.68),
+                fontsize=7.1, color="#9A3412", ha="center", va="center",
+                bbox=dict(boxstyle="round,pad=0.20", fc="#FFFBEB", ec="#F59E0B", lw=0.75),
+                arrowprops=dict(arrowstyle="->", color="#D97706", lw=1.0), zorder=8)
+    ax.text(-0.98, -0.66, r"Valley radius" + "\n" + r"$f_\sigma = 1.23\!\times\!10^{14}\,\mathrm{GeV}$",
+            fontsize=7.0, color="#0F766E", ha="center", va="center", zorder=8)
+
+    ax.text(0.0, -1.04, r"0 new fields: complex $\sigma$ locks $f_\sigma$ & $m_H = 129.2\,\mathrm{GeV}$",
+            color="#0F172A", fontsize=7.4, ha="center", va="center")
+    ax.text(0.0, -1.28, r"Instanton tilt ($S_{\mathrm{inst}}=195.6$) $\Rightarrow m_\theta=4.1\!\times\!10^{-10}\,\mathrm{eV}$",
+            color="#9A3412", fontsize=7.3, ha="center", va="center")
+
+    # -------------------------------------------------------------------------
+    # Panel (c): Wide Panoramic Cosmic Budget Bar + Timeline + 10-Year Fork Card
+    # Box aspect ~ 6.21 x 2.52 in (ratio 2.46)
+    # -------------------------------------------------------------------------
+    ax = ax_c
+    ax.set_xlim(0.0, 10.0)
+    ax.set_ylim(0.0, 4.05)
+
+    # Left half (x in [0.22, 5.28]): Cosmic Energy Budget Bar + Epoch Timeline
+    ax.text(2.75, 3.66, r"Observed Cosmic Budget (Zero New Particle Fields)",
+            fontsize=8.0, color="#0F172A", ha="center", va="center")
+
+    # Stacked horizontal bar at y = 2.72..3.28 spanning x = 0.26..5.22 (total width 4.96)
+    bx0, bw, by0, bh = 0.26, 4.96, 2.72, 0.56
+    w_de = bw * 0.685
+    w_dm = bw * 0.265
+    w_bm = bw * 0.050
+
+    ax.add_patch(FancyBboxPatch((bx0, by0), w_de, bh, boxstyle="round,pad=0.0,rounding_size=0.05",
+                                fc="#1D3557", ec="white", lw=1.0, zorder=4))
+    ax.add_patch(FancyBboxPatch((bx0 + w_de, by0), w_dm, bh, boxstyle="round,pad=0.0,rounding_size=0.0",
+                                fc="#6D28D9", ec="white", lw=1.0, zorder=4))
+    ax.add_patch(FancyBboxPatch((bx0 + w_de + w_dm, by0), w_bm, bh, boxstyle="round,pad=0.0,rounding_size=0.05",
+                                fc="#0D9488", ec="white", lw=1.0, zorder=4))
+
+    ax.text(bx0 + 0.5 * w_de, by0 + 0.5 * bh, r"Dark Energy  68.5%",
+            color="white", fontsize=7.8, ha="center", va="center", zorder=6)
+    ax.text(bx0 + w_de + 0.5 * w_dm, by0 + 0.5 * bh, r"DM 26.5%",
+            color="white", fontsize=7.3, ha="center", va="center", zorder=6)
+
+    # Crisp sub-labels directly beneath each slice
+    ax.text(bx0 + 0.5 * w_de, 2.40, r"Horizon rank $N_{\mathrm{hor}} = 3.09\!\times\!10^{61}$",
+            color="#1D3557", fontsize=7.0, ha="center", va="center")
+    ax.text(bx0 + w_de + 0.36 * w_dm, 2.40, r"Majoron $\arg(\sigma)$",
+            color="#5B21B6", fontsize=7.0, ha="center", va="center")
+    ax.annotate(r"Baryons 4.9%" + "\n" + r"($q\!=\!3$ $S^2$ lepto.)",
+                xy=(bx0 + w_de + w_dm + 0.5 * w_bm, by0),
+                xytext=(4.78, 1.98),
+                color="#0F766E", fontsize=6.7, ha="center", va="center",
+                arrowprops=dict(arrowstyle="->", color="#0D9488", lw=0.9), zorder=7)
+
+    # Clean 5-epoch horizontal timeline across bottom-left (y = 1.05)
+    ty = 1.05
+    ax.annotate("", xy=(5.24, ty), xytext=(0.26, ty),
+                arrowprops=dict(arrowstyle="-|>", color="#64748B", lw=1.35, mutation_scale=11), zorder=3)
+    stops = [
+        (0.55, r"Bounce", r"$4\!\times\!10^{18}\,\mathrm{GeV}$", "#D97706"),
+        (1.62, r"Seesaw $f_\sigma$", r"$1.2\!\times\!10^{14}$", "#6D28D9"),
+        (2.74, r"Lepto. $M_1$", r"$1.9\!\times\!10^{10}$", "#0D9488"),
+        (3.88, r"DM Wakeup", r"$361\,\mathrm{MeV}$", "#0284C7"),
+        (4.88, r"Today", r"$H_0$", "#1D3557"),
+    ]
+    for sx, top_l, bot_l, scol in stops:
+        ax.scatter([sx], [ty], s=42, color=scol, edgecolors="white", lw=0.9, zorder=6)
+        ax.text(sx, ty + 0.28, top_l, color=scol, fontsize=7.0, ha="center", va="bottom")
+        ax.text(sx, ty - 0.28, bot_l, color="#334155", fontsize=6.7, ha="center", va="top")
+
+    ax.text(2.75, 0.28, r"Margin: $T_{\mathrm{rest}} = 5.9\,T_{\mathrm{RH}}^{\max}$ (0 strings) and $T_{\mathrm{RH}}^{\max} = 2{,}561\,M_1$",
+            color="#475569", fontsize=6.9, ha="center", va="center")
+
+    # Right half (x in [5.74, 9.75]): Decisive 10-Year Experimental Fork Card
+    ax.plot([5.50, 5.50], [0.26, 3.78], color="#E2E8F0", lw=0.95, zorder=2)
+    rx = 5.74
+    ax.text(rx, 3.64, r"Decisive 10-Year Experimental Fork", color="#0F172A", fontsize=8.3, ha="left", va="center")
+    ax.text(rx, 3.04, r"$\bullet$  CMB-S4 / LiteBIRD null ($r < 1.7\!\times\!10^{-10}$):",
+            color="#0F766E", fontsize=7.4, ha="left", va="center")
+    ax.text(rx + 0.16, 2.70, r"Selects Majoron DM (optional $\Delta N_{\mathrm{eff}} \approx 0.027$)",
+            color="#1E293B", fontsize=7.1, ha="left", va="center")
+    ax.text(rx, 2.18, r"$\bullet$  Confirmed $B$-modes ($r \sim 10^{-3}$):",
+            color="#B91C1C", fontsize=7.4, ha="left", va="center")
+    ax.text(rx + 0.16, 1.84, r"Falsifies Majoron; selects $n_H\!=\!2$ inert Higgs",
+            color="#1E293B", fontsize=7.1, ha="left", va="center")
+    ax.text(rx, 1.32, r"$\bullet$  DESI + Euclid + CMB-S4 neutrino mass:",
+            color="#1D3557", fontsize=7.4, ha="left", va="center")
+    ax.text(rx + 0.16, 0.98, r"Tests normal hierarchy $\sum m_\nu \approx 0.063\,\mathrm{eV}$",
+            color="#1E293B", fontsize=7.1, ha="left", va="center")
+
+    ax.text(rx, 0.40,
+            r"1 added scale ($m_\theta$): clears Lyman-$\alpha$ & BH SR",
+            color="#9A3412", fontsize=7.0, ha="left", va="center",
+            bbox=dict(boxstyle="round,pad=0.26", fc="#FFFBEB", ec="#F59E0B", lw=0.8), zorder=6)
+
+    pdf_path = os.path.join(FIG_DIR, "fig0_cosmic_overview.pdf")
+    png_path = os.path.join(FIG_DIR, "fig0_cosmic_overview.png")
+    fig.savefig(pdf_path, dpi=600)
+    fig.savefig(png_path, dpi=600)
+    plt.close(fig)
+    print(f"Wrote {pdf_path}")
+
+
 if __name__ == "__main__":
+    make_fig0_cosmic_overview()
     make_fig1()
     make_fig2()
