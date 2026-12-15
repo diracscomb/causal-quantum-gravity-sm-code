@@ -362,6 +362,7 @@
       <button class="tab-btn" data-tab="atom" type="button">Fuzzy 2-Sphere Atom</button>
       <button class="tab-btn" data-tab="web" type="button">Entanglement Web</button>
       <button class="tab-btn" data-tab="network" type="button">Network View</button>
+      <button class="tab-btn" data-tab="hairy" type="button">Hairy Ball Flow</button>
       <button class="tab-btn" data-tab="majoron" type="button">Majoron &amp; Cosmos</button>
     </div>
 
@@ -404,9 +405,10 @@
           <div class="btn-row">
             <button id="playBtn" class="ctrl primary" type="button">Pause</button>
             <button id="netFlatBtn" class="ctrl primary" type="button" style="display:none;">10-Tube Web</button>
-            <button id="netCurvBtn" class="ctrl" type="button" style="display:none;">Curvature (100)</button>
+            <button id="netCurvBtn" class="ctrl" type="button" style="display:none;">Curvature Lab</button>
             <button id="netSlitBtn" class="ctrl" type="button" style="display:none;">2D Double Slit</button>
             <button id="netSignalBtn" class="ctrl" type="button" style="display:none;">Send Signal A -> B</button>
+            <button id="hbSnapZeroBtn" class="ctrl" type="button" style="display:none;">Snap Tr(Y)=0</button>
             <button id="qwPlayBtn" class="ctrl primary" type="button" style="display:none;">Send 1 Particle</button>
             <button id="dsFire1Btn" class="ctrl" type="button" style="display:none;">+50 Hits</button>
             <button id="qwSpeedBtn" class="ctrl" type="button" style="display:none;">0.25x</button>
@@ -422,6 +424,11 @@
           <label class="slider" id="secondarySliderWrap">
             <span id="secondarySliderLabel">Split</span>
             <input id="secondarySlider" type="range" min="0" max="100" value="68" />
+          </label>
+
+          <label class="slider" id="curvTubesSliderWrap" style="display:none;">
+            <span id="curvTubesLabel">Tubes 196</span>
+            <input id="curvTubesSlider" type="range" min="0" max="5" step="1" value="4" />
           </label>
         </div>
 
@@ -441,6 +448,9 @@
           <label id="lblQwGates" style="display:none;"><input id="chkQwGates" type="checkbox" checked /> Two Slits</label>
           <label id="lblQwGrav" style="display:none;"><input id="chkQwGrav" type="checkbox" /> Gravity Near Slit 1</label>
           <label id="lblDsDet" style="display:none;"><input id="chkDsDet" type="checkbox" /> Slit 1 Observer (Dephase)</label>
+          <label id="lblHbSym" style="display:none;"><input id="chkHbSym" type="checkbox" checked /> Spin Singlet</label>
+          <label id="lblHbWaves" style="display:none;"><input id="chkHbWaves" type="checkbox" checked /> Harmonic Waves</label>
+          <label id="lblHbSaddles" style="display:none;"><input id="chkHbSaddles" type="checkbox" checked /> Cleavage Saddles</label>
         </div>
 
         <div class="stage-wrap">
@@ -509,6 +519,7 @@
     const netCurvBtn = document.getElementById("netCurvBtn");
     const netSlitBtn = document.getElementById("netSlitBtn");
     const netSignalBtn = document.getElementById("netSignalBtn");
+    const hbSnapZeroBtn = document.getElementById("hbSnapZeroBtn");
     const qwPlayBtn = document.getElementById("qwPlayBtn");
     const qwSpeedBtn = document.getElementById("qwSpeedBtn");
     const dsFire1Btn = document.getElementById("dsFire1Btn");
@@ -517,10 +528,13 @@
 
     const primarySliderWrap = document.getElementById("primarySliderWrap");
     const secondarySliderWrap = document.getElementById("secondarySliderWrap");
+    const curvTubesSliderWrap = document.getElementById("curvTubesSliderWrap");
     const primarySlider = document.getElementById("primarySlider");
     const secondarySlider = document.getElementById("secondarySlider");
+    const curvTubesSlider = document.getElementById("curvTubesSlider");
     const primaryLabel = document.getElementById("primarySliderLabel");
     const secondaryLabel = document.getElementById("secondarySliderLabel");
+    const curvTubesLabel = document.getElementById("curvTubesLabel");
     const pillBR = document.getElementById("pillBR");
     const introNcWrap = document.getElementById("introNcWrap");
     const ncBtns = Array.from(document.querySelectorAll(".nc-btn"));
@@ -545,6 +559,12 @@
     const lblDsDet = document.getElementById("lblDsDet");
     const chkDsAuto = document.getElementById("chkDsAuto");
     const lblDsAuto = document.getElementById("lblDsAuto");
+    const chkHbSym = document.getElementById("chkHbSym");
+    const lblHbSym = document.getElementById("lblHbSym");
+    const chkHbWaves = document.getElementById("chkHbWaves");
+    const lblHbWaves = document.getElementById("lblHbWaves");
+    const chkHbSaddles = document.getElementById("chkHbSaddles");
+    const lblHbSaddles = document.getElementById("lblHbSaddles");
     const ds2ParticleWrap = document.getElementById("ds2ParticleWrap");
     const dsPartBtns = Array.from(document.querySelectorAll(".ds-part-btn"));
 
@@ -909,7 +929,7 @@
     }
     const SH_POOL_HI = Array.from({ length: 6 }, () => makeShaderSlot(128));
     const SH_POOL_LO = Array.from({ length: 32 }, () => makeShaderSlot(52));
-    const SH_POOL_NET = Array.from({ length: 108 }, () => makeShaderSlot(24));
+    const SH_POOL_NET = Array.from({ length: 160 }, () => makeShaderSlot(24));
     let shHiCursor = 0, shLoCursor = 0, shNetCursor = 0;
 
     // =========================================================================
@@ -2152,12 +2172,15 @@
       return { nodes, edges, nodeA, nodeB, pathAB };
     })();
 
-    // 2. 100-TUBE CURVATURE & LENSING LAB (71 pyramids, 100 flux tubes, 44 closed 6-rings!)
-    const CURV64_NET = (() => {
+    // 2. MULTI-SCALE CURVATURE & LENSING LAB (52 to 244 flux tubes, 28 to 164 closed 6-rings!)
+    const CURV_LEVELS = [16, 19, 24, 27, 35, 40]; // 52, 64, 100, 136, 196, 244 flux tubes
+    const CURV_CACHE = new Array(CURV_LEVELS.length).fill(null);
+
+    function buildCurvLattice(r2Max) {
       const seen = new Map();
       const kOf = (g) => `${g[0]},${g[1]},${g[2]}`;
       seen.set("0,0,0", { g: [0, 0, 0], parity: +1 });
-      for (let step = 0; step < 6; step++) {
+      for (let step = 0; step < 9; step++) {
         const cur = Array.from(seen.values());
         for (const it of cur) {
           for (let d = 0; d < 4; d++) {
@@ -2168,7 +2191,7 @@
         }
       }
       const raw = Array.from(seen.values())
-        .filter(it => it.g[0] * it.g[0] + it.g[1] * it.g[1] + it.g[2] * it.g[2] <= 24)
+        .filter(it => it.g[0] * it.g[0] + it.g[1] * it.g[1] + it.g[2] * it.g[2] <= r2Max)
         .sort((a, b) => {
           const ra = a.g[0] * a.g[0] + a.g[1] * a.g[1] + a.g[2] * a.g[2];
           const rb = b.g[0] * b.g[0] + b.g[1] * b.g[1] + b.g[2] * b.g[2];
@@ -2178,10 +2201,10 @@
       const s3 = Math.sqrt(3);
       const nodes = raw.map((it, id) => {
         const r2 = it.g[0] * it.g[0] + it.g[1] * it.g[1] + it.g[2] * it.g[2];
-        const shell = r2 === 0 ? 0 : (r2 <= 3 ? 1 : (r2 <= 8 ? 2 : (r2 <= 12 ? 3 : (r2 <= 19 ? 4 : 5))));
-        return { id, g: it.g, basePos: [it.g[0] / s3, it.g[1] / s3, it.g[2] / s3], parity: it.parity, shell, adj: [], bonds: [] };
+        const shell = r2 === 0 ? 0 : (r2 <= 3 ? 1 : (r2 <= 8 ? 2 : (r2 <= 12 ? 3 : (r2 <= 19 ? 4 : (r2 <= 27 ? 5 : 6)))));
+        return { id, g: it.g, key: kOf(it.g), basePos: [it.g[0] / s3, it.g[1] / s3, it.g[2] / s3], parity: it.parity, shell, adj: [], bonds: [] };
       });
-      const idxMap = new Map(nodes.map(n => [kOf(n.g), n.id]));
+      const idxMap = new Map(nodes.map(n => [n.key, n.id]));
       const edges = [];
       for (let i = 0; i < nodes.length; i++) {
         const ni = nodes[i];
@@ -2227,11 +2250,39 @@
       };
       for (let s = 0; s < V; s++) dfsRing(s, s, [s]);
 
-      // Exact antipodal endpoints A = (-4,0,0) and B = (+4,0,0) along x-axis (8 hops through center 0!)
-      const nodeA = idxMap.get("-4,0,0");
-      const nodeB = idxMap.get("4,0,0");
+      // Pick widest symmetric horizontal antipodal pair A (left) -> B (right)
+      let maxX = 0;
+      for (const nd of nodes) if (nd.g[0] > maxX) maxX = nd.g[0];
+      const lefts = nodes.filter(nd => nd.g[0] === -maxX);
+      const rights = nodes.filter(nd => nd.g[0] === maxX);
+      let nodeA = idxMap.get("-4,0,0") ?? 0;
+      let nodeB = idxMap.get("4,0,0") ?? (V - 1);
+      let bestScore = [-1e9, -1e9, -1e9];
+      for (const a of lefts) {
+        // BFS distances from a
+        const distB = new Int32Array(V).fill(-1);
+        const q = [a.id]; distB[a.id] = 0;
+        for (let qi = 0; qi < q.length; qi++) {
+          const u = q[qi];
+          for (const nb of nodes[u].adj) {
+            if (distB[nb] === -1) { distB[nb] = distB[u] + 1; q.push(nb); }
+          }
+        }
+        for (const b of rights) {
+          const hops = distB[b.id];
+          if (hops < 0) continue;
+          const s0 = -(a.g[1] * a.g[1] + a.g[2] * a.g[2] + b.g[1] * b.g[1] + b.g[2] * b.g[2]);
+          const s1 = hops;
+          const s2 = -Math.abs(a.g[1] + b.g[1]) - Math.abs(a.g[2] + b.g[2]);
+          if (s0 > bestScore[0] || (s0 === bestScore[0] && (s1 > bestScore[1] || (s1 === bestScore[1] && s2 > bestScore[2])))) {
+            bestScore = [s0, s1, s2];
+            nodeA = a.id;
+            nodeB = b.id;
+          }
+        }
+      }
 
-      // Exact 47x47 SPD Robin/Dirichlet Graph Laplacian L + alpha_inf * D_bnd & precomputed Cholesky C
+      // Exact VxV SPD Robin/Dirichlet Graph Laplacian L + alpha_inf * D_bnd & precomputed Cholesky C
       const L = Array.from({ length: V }, () => new Float64Array(V));
       for (const e of edges) {
         L[e.a][e.a] += 1.0; L[e.b][e.b] += 1.0;
@@ -2239,7 +2290,7 @@
       }
       for (let i = 0; i < V; i++) {
         const deg = nodes[i].adj.length;
-        if (deg < 4) L[i][i] += 0.65 * (4 - deg); // flat asymptotic spatial infinity boundary!
+        if (deg < 4) L[i][i] += 0.65 * (4 - deg);
       }
       const chol = Array.from({ length: V }, () => new Float64Array(V));
       for (let i = 0; i < V; i++) {
@@ -2272,7 +2323,7 @@
           let s = y[i];
           for (let k = i + 1; k < V; k++) s -= chol[k][i] * xSol[k];
           xSol[i] = s / chol[i][i];
-          phi[i] = -xSol[i]; // gravitational potential Phi <= 0!
+          phi[i] = -xSol[i];
         }
         return phi;
       };
@@ -2315,8 +2366,19 @@
       };
 
       const flatGeo = solveGeodesic(new Float64Array(V));
-      return { nodes, edges, rings, nodeA, nodeB, flatGeo, L, solvePoisson, solveGeodesic, edgeOpticalTime };
-    })();
+      const scaleRatio = Math.sqrt(r2Max / 24.0);
+      const camZ = 12.0 * Math.pow(scaleRatio, 0.88);
+      const maxMassR = Math.sqrt(r2Max / 3.0) * 0.86;
+      const insideCount = nodes.filter(nd => nd.shell <= 1).length;
+      return { r2Max, scaleRatio, camZ, maxMassR, insideCount, idxMap, nodes, edges, rings, nodeA, nodeB, flatGeo, L, solvePoisson, solveGeodesic, edgeOpticalTime };
+    }
+
+    let curvLevelIdx = 4; // Default: 196 flux tubes (123 pyramids, 116 closed 6-rings!)
+    function getCurvNet(idx = curvLevelIdx) {
+      if (!CURV_CACHE[idx]) CURV_CACHE[idx] = buildCurvLattice(CURV_LEVELS[idx]);
+      return CURV_CACHE[idx];
+    }
+    let CURV64_NET = getCurvNet(curvLevelIdx);
 
     // Network View interactive state
     let netMode = "flat10"; // "flat10" (static 10 flux tubes) | "curv64" (47-cell 64-tube Curvature Lab)
@@ -2339,6 +2401,7 @@
       const isWave = (mode === "slit");
       const isCurv = (mode === "curv64");
       netSignalBtn.style.display = (activeTab === "network" && !isWave) ? "inline-flex" : "none";
+      curvTubesSliderWrap.style.display = (activeTab === "network" && isCurv) ? "flex" : "none";
       resetCamBtn.style.display = (activeTab === "network" && isWave) ? "none" : "inline-flex";
       qwPlayBtn.style.display = (activeTab === "network" && isWave) ? "inline-flex" : "none";
       qwSpeedBtn.style.display = (activeTab === "network" && isWave) ? "inline-flex" : "none";
@@ -2366,6 +2429,9 @@
         primaryLabel.textContent = "Mass M";
         secondaryLabel.textContent = "Move Mass";
         secondarySliderWrap.style.display = "flex";
+        curvTubesSliderWrap.style.display = "flex";
+        curvTubesSlider.value = String(curvLevelIdx);
+        curvTubesLabel.textContent = `Tubes ${CURV64_NET.edges.length}`;
         pVal = 0.78; sVal = 0.50;
         primarySlider.value = 780; secondarySlider.value = 50;
         curvMassPos = [0.0, 0.0, 0.0];
@@ -2437,10 +2503,31 @@
       return { pos: pts[nSeg], done: true, segIdx: nSeg - 1 };
     }
 
-    // Smoothly damped potential buffer so moving Mass M ripples the 100-flux-tube crystal like fluid geometry
-    const phiSmooth = new Float64Array(CURV64_NET.nodes.length);
+    // Smoothly damped potential buffer so moving Mass M ripples the crystal like fluid geometry
+    let phiSmooth = new Float64Array(CURV64_NET.nodes.length);
     let phiSmoothInit = false;
     let lastFrameDt = 0.016;
+
+    function setCurvLevel(newIdx) {
+      const clamped = Math.max(0, Math.min(CURV_LEVELS.length - 1, Math.round(newIdx)));
+      const prevNet = CURV64_NET;
+      const prevPhi = phiSmooth;
+      curvLevelIdx = clamped;
+      CURV64_NET = getCurvNet(curvLevelIdx);
+      const nextPhi = new Float64Array(CURV64_NET.nodes.length);
+      if (phiSmoothInit && prevNet) {
+        for (let i = 0; i < CURV64_NET.nodes.length; i++) {
+          const oldId = prevNet.idxMap.get(CURV64_NET.nodes[i].key);
+          if (oldId !== undefined && oldId < prevPhi.length) nextPhi[i] = prevPhi[oldId];
+        }
+      }
+      phiSmooth = nextPhi;
+      // Clamp mass position inside the new shell radius
+      const rLen = len(curvMassPos);
+      if (rLen > CURV64_NET.maxMassR) curvMassPos = mul(curvMassPos, CURV64_NET.maxMassR / rLen);
+      curvTubesSlider.value = String(curvLevelIdx);
+      curvTubesLabel.textContent = `Tubes ${CURV64_NET.edges.length}`;
+    }
 
     // Live 3D Orientation Compass Gizmo (Right-handed Z-up: X x Y = Z, XY horizontal plane + click-to-reset!)
     function drawOrientationGizmo(w, h, pal) {
@@ -2608,14 +2695,14 @@
       ctx.restore();
     }
 
-    // Stress-aware entanglement flux tube for the 64-tube Curvature Lab
-    function drawCurvFluxTube(pA, pB, stress, isPath, isCut, alpha, w, h, pal, camZ) {
+    // Stress-aware entanglement flux tube for the multi-scale Curvature Lab (52-244 tubes)
+    function drawCurvFluxTube(pA, pB, stress, isPath, isCut, alpha, w, h, pal, camZ, wScale = 1.0) {
       if (alpha < 0.03) return;
       const a = project3D(pA, w, h, camZ);
       const b = project3D(pB, w, h, camZ);
       const dx = b.x - a.x, dy = b.y - a.y;
       const dist = Math.hypot(dx, dy);
-      if (dist < 3) return;
+      if (dist < 2.5) return;
       const nx = -dy / dist, ny = dx / dist;
       const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
 
@@ -2631,14 +2718,14 @@
       ctx.globalAlpha = alpha;
       if (!pal.light) ctx.globalCompositeOperation = "lighter";
 
-      const haloW = isCut ? 10.5 : (isPath ? 9.5 : 3.4 + 6.0 * st);
-      ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(isCut || isPath ? 0.34 : 0.14 + 0.22 * st).toFixed(3)})`;
+      const haloW = (isCut ? 10.5 : (isPath ? 9.5 : 3.2 + 5.6 * st)) * wScale;
+      ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(isCut || isPath ? 0.34 : (0.12 + 0.22 * st) * Math.min(1.0, wScale + 0.12)).toFixed(3)})`;
       ctx.lineWidth = haloW;
       ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
 
-      ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(isCut || isPath ? 0.96 : 0.52 + 0.42 * st).toFixed(3)})`;
-      ctx.lineWidth = isCut ? 2.4 : (isPath ? 2.6 : 1.05 + 1.15 * st);
+      ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(isCut || isPath ? 0.96 : 0.48 + 0.44 * st).toFixed(3)})`;
+      ctx.lineWidth = (isCut ? 2.4 : (isPath ? 2.6 : 1.02 + 1.12 * st)) * wScale;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
 
       // Curved multi-strand geodesic flux bowing on stressed, path, or cut flux tubes
@@ -2780,7 +2867,7 @@
       }
       infoHeading.textContent = "Static 10-Tube Entanglement Web + Signal A -> B";
       infoBody.textContent = "This clean static cluster starts immediately with 11 pyramids and 10 entanglement flux tubes (44 live SU(2) quantum 2-spheres). Because it has 0 closed loops, space is strictly flat and every A -> B signal travels along one unique shortest path at constant speed c.";
-      infoCallout.textContent = "Switch to Curvature Lab (100 Tubes) above to close 44 six-pyramid curvature rings across 71 pyramids, drop in a movable mass M, and watch real discrete gravity warp the flux tubes, slow Phase Flow clocks, and lens the A -> B signal!";
+      infoCallout.textContent = "Switch to Curvature Lab above to sweep from 52 up to 244 flux tubes (28 to 164 closed six-pyramid rings), drop in a movable mass M, and watch real discrete gravity warp the flux tubes, slow Phase Flow clocks, and lens the A -> B signal!";
       infoSub.textContent = "Click Send Signal A -> B to relaunch the pulse, or check Boundary Cut (Area Law) to highlight the 6 severed flux links.";
       k1.textContent = "Flux Tubes"; m1.textContent = "10 (Flat Tree)";
       k2.textContent = "Closed 6-Rings"; m2.textContent = "0 loops";
@@ -2821,7 +2908,9 @@
 
       // 3. Deform 3D pyramid embeddings via real gravitational metric contraction toward movable Mass M
       const latticeScale = 1.08;
-      const camZ = 12.0;
+      const camZ = CURV64_NET.camZ;
+      const tubeWScale = Math.min(1.06, Math.pow(CURV64_NET.scaleRatio, -0.45));
+      const spScale = Math.min(1.08, Math.pow(CURV64_NET.scaleRatio, -0.52));
       const worldMass = mul(curvMassPos, latticeScale);
       const mProj = project3D(worldMass, w, h, camZ);
       curvMassScreen = { x: mProj.x, y: mProj.y, s: mProj.s };
@@ -2871,7 +2960,8 @@
       const items = [];
       let cutLinks = 0;
 
-      // 5. All 64 entanglement flux tubes (with live stress colors, curved path highlight, or Area-Law cut)
+      // 5. All entanglement flux tubes (with live stress colors, gentle depth fade at high tube counts, or Area-Law cut)
+      const calmBaseAlpha = CURV64_NET.edges.length >= 180 ? 0.42 : (CURV64_NET.edges.length >= 130 ? 0.50 : 0.62);
       for (const e of CURV64_NET.edges) {
         const pA = pos3D[e.a], pB = pos3D[e.b];
         const mid = mul(add(pA, pB), 0.5);
@@ -2880,11 +2970,13 @@
         const onPath = curvedEdgeSet.has(`${e.a}_${e.b}`);
         const crossesCut = showCut && (isInsideCut(CURV64_NET.nodes[e.a]) !== isInsideCut(CURV64_NET.nodes[e.b]));
         if (crossesCut) cutLinks++;
-        const bAlpha = showCut ? (crossesCut ? 1.0 : 0.24) : (onPath ? 0.50 : 0.62 + 0.34 * stress);
-        items.push({ kind: "curvTube", z: project3D(mid, w, h, camZ).z, pA, pB, stress, isPath: false, isCut: crossesCut, alpha: bAlpha });
+        const zMid = project3D(mid, w, h, camZ).z;
+        const depthFade = CURV64_NET.edges.length >= 130 ? Math.max(0.55, Math.min(1.0, 0.84 + 0.08 * zMid)) : 1.0;
+        const bAlpha = (showCut ? (crossesCut ? 1.0 : 0.22) : (onPath ? 0.48 : calmBaseAlpha + 0.46 * stress)) * depthFade;
+        items.push({ kind: "curvTube", z: zMid, pA, pB, stress, isPath: false, isCut: crossesCut, alpha: bAlpha });
       }
 
-      // 6. All 47 pyramid nodes: live SU(2) quantum 2-spheres with gravitational time dilation (5 lapse bins!)
+      // 6. All pyramid nodes: live SU(2) quantum 2-spheres with gravitational time dilation (5 lapse bins!)
       for (let i = 0; i < CURV64_NET.nodes.length; i++) {
         const nd = CURV64_NET.nodes[i];
         const pos = pos3D[i];
@@ -2894,7 +2986,7 @@
         const stress = Math.min(1.0, (-phi[i]) / 0.35);
 
         if (showEdges) {
-          const verts = DIAMOND_STEPS.map(d => add(pos, mul(d, -nd.parity * 0.20)));
+          const verts = DIAMOND_STEPS.map(d => add(pos, mul(d, -nd.parity * 0.20 * spScale)));
           const tet = buildTetra(verts, [0, 0, 0], showCut ? (isInsideCut(nd) ? pal.fut1 : pal.past1) : lerpRGB(pal.past1, pal.gold, stress), 0.14, 0.55);
           for (const ed of tet.edges) items.push({ kind: "edge", z: project3D(ed.mid, w, h, camZ).z, edge: ed });
         }
@@ -2908,11 +3000,11 @@
         } else {
           // Bin nodes into 5 gravitational-redshift clock rates so spheres near Mass M visibly tick SLOWER!
           const lapseBin = Math.max(0, Math.min(4, Math.floor((lapse - 0.35) / 0.14)));
-          const rad = isEnd ? 0.175 : (0.118 + 0.032 * stress);
+          const rad = isEnd ? (0.175 * Math.min(1.05, Math.pow(CURV64_NET.scaleRatio, -0.32))) : ((0.118 + 0.032 * stress) * spScale);
           items.push({
             kind: "sphere", z: z + 0.02,
             base: pos, normal: DIAMOND_UNITS[i % 4], len: 0.0, rad,
-            rgb: nRgb, alpha: showCut && !isInsideCut(nd) ? 0.62 : 0.94,
+            rgb: nRgb, alpha: showCut && !isInsideCut(nd) ? 0.58 : (isEnd ? 0.98 : 0.90),
             Nc: 4, seed: (i % 8) * 1.57, simKey: `curv_l${lapseBin}`,
             boneOrigin: null,
           });
@@ -2927,7 +3019,7 @@
       items.sort((a, b) => a.z - b.z);
       for (const it of items) {
         if (it.kind === "curvTube") {
-          drawCurvFluxTube(it.pA, it.pB, it.stress, it.isPath, it.isCut, it.alpha, w, h, pal, camZ);
+          drawCurvFluxTube(it.pA, it.pB, it.stress, it.isPath, it.isCut, it.alpha, w, h, pal, camZ, tubeWScale);
         } else if (it.kind === "edge") {
           drawWireEdge(it.edge, w, h, camZ, 0.95);
         } else if (it.kind === "node") {
@@ -3076,28 +3168,32 @@
         drawStageBadge(`Mass M=${massM.toFixed(2)} (drag)`, mProj.x, mProj.y + 28, pal.coral, pal);
       }
 
+      const nV = CURV64_NET.nodes.length;
+      const nE = CURV64_NET.edges.length;
+      const nR = CURV64_NET.rings.length;
+      const nIn = CURV64_NET.insideCount;
       if (showCut) {
-        pillTL.textContent = `CURVATURE LAB (AREA-LAW CUT): 5 Inside vs 66 Outside (${cutLinks} Severed Flux Tubes)`;
+        pillTL.textContent = `CURVATURE LAB (AREA-LAW CUT): ${nIn} Inside vs ${nV - nIn} Outside (${cutLinks} Severed Flux Tubes)`;
         pillTR.textContent = `S_EE = ${cutLinks} * S_face = A_cut / 4G`;
       } else if (showInterf) {
-        pillTL.textContent = `CURVATURE LAB: 71 Pyramids, 100 Flux Tubes, 44 Closed 6-Rings`;
+        pillTL.textContent = `CURVATURE LAB: ${nV} Pyramids, ${nE} Flux Tubes, ${nR} Closed 6-Rings`;
         pillTR.textContent = `dPhi ${dPhiInterf.toFixed(2)} rad | I(B) ${Math.round(interfIntensity * 100)}% | Clock ${coreLapse.toFixed(2)}x`;
       } else {
-        pillTL.textContent = `CURVATURE LAB: 71 Pyramids, 100 Flux Tubes, 44 Closed 6-Rings`;
+        pillTL.textContent = `CURVATURE LAB: ${nV} Pyramids, ${nE} Flux Tubes, ${nR} Closed 6-Rings`;
         pillTR.textContent = `Shapiro +${shapiroPct.toFixed(1)}% | Clock ${coreLapse.toFixed(2)}x | ${deflected ? "LENSED" : "DIRECT"}`;
       }
-      infoHeading.textContent = showInterf ? "2-Arc Gravitational Phase Interferometer (Z-Up)" : "Real Discrete Curvature: 100 Flux Tubes & Smooth Lensing";
-      infoBody.textContent = "With 71 pyramids, 100 flux tubes, and 44 closed six-pyramid rings, the browser solves the exact 71x71 discrete Einstein/Regge Poisson equation (L Phi = 4 pi G M) live every frame as you drag Mass M.";
+      infoHeading.textContent = showInterf ? `2-Arc Gravitational Phase Interferometer (${nE} Tubes)` : `Real Discrete Curvature: ${nE} Flux Tubes & Smooth Lensing`;
+      infoBody.textContent = `With ${nV} pyramids, ${nE} flux tubes, and ${nR} closed six-pyramid rings, the browser solves the exact ${nV}x${nV} discrete Einstein/Regge Poisson equation (L Phi = 4 pi G M) live every frame as you drag Mass M or sweep the Tubes slider (52 to 244 tubes).`;
       infoCallout.textContent = showInterf
         ? `The split quantum pulse rides both opposite curved arcs (cyan vs. violet). Dragging Mass M asymmetrically shifts their proper clock difference dT = ${Math.abs(arc2Geo.totalTime - curvedGeo.totalTime).toFixed(2)}, sweeping dPhi = ${dPhiInterf.toFixed(2)} rad and shifting Receiver B's interference fringe to ${Math.round(interfIntensity * 100)}% (${interfIntensity > 0.72 ? "Constructive" : (interfIntensity < 0.28 ? "Destructive" : "Partial")}).`
         : `Flux tubes dimple smoothly toward the mass, Phase Flow clocks slow to ${coreLapse.toFixed(2)}x, and the spline-smoothed cyan A -> B signal ${deflected ? "lenses cleanly around the well and " : ""}lags the straight "flat c" control circle by +${shapiroPct.toFixed(1)}% (Shapiro delay).`;
-      infoSub.textContent = "Right-handed Z-up compass (bottom-left, X x Y = Z) tracks your exact 3D orientation; click it anytime to snap back to front view.";
+      infoSub.textContent = "Drag the Tubes slider (52 to 244) to scale bulk curvature volume live; click the bottom-left compass anytime to snap back to front view.";
       k1.textContent = showInterf ? "Phase Shift" : "Shapiro Delay";
       m1.textContent = showInterf ? `${dPhiInterf.toFixed(2)} rad` : `+${shapiroPct.toFixed(1)}%`;
       k2.textContent = "Core Clock"; m2.textContent = `${coreLapse.toFixed(2)}x rate`;
       k3.textContent = showInterf ? "Fringe at B" : "A -> B Path";
       m3.textContent = showInterf ? `${Math.round(interfIntensity * 100)}% I(B)` : (deflected ? "Lensed Arc" : "Direct (Flat)");
-      k4.textContent = "6-Rings / Tubes"; m4.textContent = "44 / 100";
+      k4.textContent = "6-Rings / Tubes"; m4.textContent = `${nR} / ${nE}`;
       whyBody.textContent = "Gravity is not an extra force painted on top: mass disturbs boundary entanglement density across the closed 6-rings, curving both the flux-tube metric and null A -> B trajectories.";
     }
 
@@ -3850,6 +3946,574 @@
     }
 
     // =========================================================================
+    // SCENE 3D: INTERACTIVE HAIRY BALL FLOW FIELD (EXACT 2 -> 3 CHIRAL FLUX)
+    // Real complex harmonic potential W(z) = sum_k q_k / (z - z_k):
+    //   2 Past Weak Vortices (SU(2)_L, Y = +1/2 each)
+    //   3 Future Color Vortices (SU(3)_c, Y = -1/3 + deltaY each)
+    // When deltaY = 0 -> Tr(Y) = 2(+1/2) + 3(-1/3) = 0:
+    //   - Both net flux & net vorticity at infinity vanish identically (100% closed!)
+    //   - Numerator drops from degree 4 to degree 3 -> 3 exact cleavage saddles W(z)=0!
+    // Drag any of the 5 fuzzy 2-spheres or break Tr(Y) != 0 to watch anomaly flux leak!
+    // =========================================================================
+    const HB_DEFAULT_POLES = [
+      { x: -0.68, y:  0.37, role: "past", tag: "P1" },
+      { x: -0.68, y: -0.37, role: "past", tag: "P2" },
+      { x:  0.62, y:  0.49, role: "fut",  tag: "F1" },
+      { x:  0.80, y:  0.00, role: "fut",  tag: "F2" },
+      { x:  0.62, y: -0.49, role: "fut",  tag: "F3" },
+    ];
+    let hbPoles = HB_DEFAULT_POLES.map(p => ({ ...p }));
+    let hbDragIdx = -1;
+    let hbHoverIdx = -1;
+    let hbGeomCache = { cx: 0, cy: 0, sc: 200, w: 0, h: 0 };
+    let hbLastSig = "";
+    let hbCurves = [];
+    let hbSaddles = [];
+    let hbCapturedPct = 100;
+    let hbSaddleDeg = 3;
+    const hbWaveCanvas = document.createElement("canvas");
+    hbWaveCanvas.width = 230;
+    hbWaveCanvas.height = 165;
+    const hbWaveCtx = hbWaveCanvas.getContext("2d");
+    const hbLineCanvas = document.createElement("canvas");
+    const hbLineCtx = hbLineCanvas.getContext("2d");
+
+    function hbResetLayout() {
+      hbPoles = HB_DEFAULT_POLES.map(p => ({ ...p }));
+      pVal = 0.50; // kappa = 0.575
+      sVal = 0.50; // deltaY = 0.000 (exact Tr(Y) = 0!)
+      primarySlider.value = 500;
+      secondarySlider.value = 50;
+      hbLastSig = "";
+    }
+
+    function hbGetParams() {
+      const kappa = pVal * 1.15;
+      const rawD = sVal - 0.50;
+      const deltaY = Math.abs(rawD) <= 0.015 ? 0.0 : rawD * 0.50;
+      const yFut = -1.0 / 3.0 + deltaY;
+      const sym = chkHbSym.checked;
+      const qs = [
+        [ 0.5,  0.5 * kappa],
+        [ 0.5,  0.5 * (sym ? -kappa : kappa)],
+        [yFut, yFut * kappa],
+        [yFut, yFut * (sym ? 0.0 : kappa)],
+        [yFut, yFut * (sym ? -kappa : kappa)],
+      ];
+      return { kappa, deltaY, yFut, sym, qs, trY: 2 * 0.5 + 3 * yFut };
+    }
+
+    function hbEvalW(zx, zy, qs) {
+      let wx = 0.0, wy = 0.0;
+      for (let k = 0; k < 5; k++) {
+        const dx = zx - hbPoles[k].x;
+        const dy = zy - hbPoles[k].y;
+        const r2 = dx * dx + dy * dy + 1e-12;
+        const qr = qs[k][0], qi = qs[k][1];
+        // (qr + i*qi) / (dx + i*dy) = ((qr*dx + qi*dy) + i*(qi*dx - qr*dy)) / r2
+        wx += (qr * dx + qi * dy) / r2;
+        wy += (qi * dx - qr * dy) / r2;
+      }
+      return [wx, wy];
+    }
+
+    // Exact Durand-Kerner complex root finder for the numerator polynomial of W(z) = 0
+    function hbSolveSaddles(qs) {
+      const cmul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+      const cdiv = (a, b) => {
+        const d = b[0] * b[0] + b[1] * b[1] + 1e-30;
+        return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
+      };
+      // P(z) = sum_k q_k * prod_{m!=k} (z - z_m), stored ascending in power [c0, c1, c2, c3, c4]
+      const coeffs = [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]];
+      for (let k = 0; k < 5; k++) {
+        let poly = [[1, 0]];
+        for (let m = 0; m < 5; m++) {
+          if (m === k) continue;
+          const zNeg = [-hbPoles[m].x, -hbPoles[m].y];
+          const next = Array.from({ length: poly.length + 1 }, () => [0, 0]);
+          for (let i = 0; i < poly.length; i++) {
+            const prod = cmul(poly[i], zNeg);
+            next[i][0] += prod[0]; next[i][1] += prod[1];
+            next[i + 1][0] += poly[i][0]; next[i + 1][1] += poly[i][1];
+          }
+          poly = next;
+        }
+        for (let i = 0; i < 5; i++) {
+          const term = cmul(qs[k], poly[i]);
+          coeffs[i][0] += term[0]; coeffs[i][1] += term[1];
+        }
+      }
+      let deg = 4;
+      while (deg > 0 && Math.hypot(coeffs[deg][0], coeffs[deg][1]) < 1e-6) deg--;
+      if (deg <= 0) return { deg: 0, roots: [] };
+      const lead = coeffs[deg];
+      const monic = [];
+      for (let i = 0; i <= deg; i++) monic.push(cdiv(coeffs[i], lead));
+      const evalP = (z) => {
+        let res = [monic[deg][0], monic[deg][1]];
+        for (let i = deg - 1; i >= 0; i--) {
+          res = cmul(res, z);
+          res[0] += monic[i][0]; res[1] += monic[i][1];
+        }
+        return res;
+      };
+      // Distinct circular initial guesses
+      const roots = [];
+      for (let i = 0; i < deg; i++) {
+        const ang = (2 * Math.PI * i) / deg + 0.37;
+        roots.push([0.95 * Math.cos(ang), 0.95 * Math.sin(ang)]);
+      }
+      for (let iter = 0; iter < 36; iter++) {
+        let maxStep = 0;
+        for (let i = 0; i < deg; i++) {
+          const pz = evalP(roots[i]);
+          let denom = [1, 0];
+          for (let j = 0; j < deg; j++) {
+            if (i === j) continue;
+            denom = cmul(denom, [roots[i][0] - roots[j][0], roots[i][1] - roots[j][1]]);
+          }
+          const step = cdiv(pz, denom);
+          roots[i][0] -= step[0];
+          roots[i][1] -= step[1];
+          maxStep = Math.max(maxStep, Math.hypot(step[0], step[1]));
+        }
+        if (maxStep < 1e-10) break;
+      }
+      const clean = [];
+      for (const r of roots) {
+        if (!Number.isFinite(r[0]) || !Number.isFinite(r[1])) continue;
+        if (Math.hypot(r[0], r[1]) > 8.0) continue;
+        const w = hbEvalW(r[0], r[1], qs);
+        if (Math.hypot(w[0], w[1]) < 1e-3) clean.push({ x: r[0], y: r[1] });
+      }
+      return { deg, roots: clean };
+    }
+
+    function hbFlowColor(s, escaped, alpha) {
+      if (escaped) {
+        // Closed start transitions to warning coral-amber as anomaly flux escapes to infinity
+        const t = Math.max(0, Math.min(1, s));
+        const r = Math.round(170 + 85 * t);
+        const g = Math.round(135 - 18 * t);
+        const b = Math.round(240 - 135 * t);
+        return `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+      }
+      // 5-stop exact Mockup 3 museum gradient: lavender -> violet -> spun gold -> mint -> seafoam
+      const stops = [
+        [0.00, 205, 184, 255],
+        [0.24, 154, 124, 226],
+        [0.50, 247, 205, 114],
+        [0.76,  85, 199, 158],
+        [1.00, 184, 255, 227],
+      ];
+      const u = Math.max(0, Math.min(1, s));
+      for (let i = 0; i < stops.length - 1; i++) {
+        if (u <= stops[i + 1][0] || i === stops.length - 2) {
+          const f = (u - stops[i][0]) / Math.max(1e-6, stops[i + 1][0] - stops[i][0]);
+          const r = Math.round(stops[i][1] + (stops[i + 1][1] - stops[i][1]) * f);
+          const g = Math.round(stops[i][2] + (stops[i + 1][2] - stops[i][2]) * f);
+          const b = Math.round(stops[i][3] + (stops[i + 1][3] - stops[i][3]) * f);
+          return `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+        }
+      }
+      return `rgba(247,205,114,${alpha.toFixed(3)})`;
+    }
+
+    function hbRebuildField(w, h, pal, isDragging) {
+      const { kappa, deltaY, yFut, sym, qs, trY } = hbGetParams();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.max(1, Math.round(w * dpr));
+      const ch = Math.max(1, Math.round(h * dpr));
+      if (hbLineCanvas.width !== cw || hbLineCanvas.height !== ch) {
+        hbLineCanvas.width = cw;
+        hbLineCanvas.height = ch;
+      }
+      const sc = Math.min(w / 3.16, h / 2.24);
+      const cx = w * 0.50;
+      const cy = h * 0.51;
+      hbGeomCache = { cx, cy, sc, w, h };
+      const toSx = (x) => cx + x * sc;
+      const toSy = (y) => cy - y * sc;
+
+      // 1. Exact algebraic cleavage saddles W(z) = 0
+      const sadRes = hbSolveSaddles(qs);
+      hbSaddles = sadRes.roots;
+      hbSaddleDeg = sadRes.deg;
+
+      // 2. Cached harmonic interference background wash
+      if (chkHbWaves.checked) {
+        const bw = hbWaveCanvas.width, bh = hbWaveCanvas.height;
+        const img = hbWaveCtx.createImageData(bw, bh);
+        const data = img.data;
+        const bgC = [5, 6, 14];
+        const vioC = [76, 52, 148];
+        const gldC = [122, 86, 34];
+        const mntC = [30, 108, 86];
+        const corC = [150, 56, 54];
+        const anomAmt = Math.min(1.0, Math.abs(trY) * 2.2);
+        for (let py = 0; py < bh; py++) {
+          const wy = (0.51 - py / (bh - 1)) * (h / sc);
+          for (let px = 0; px < bw; px++) {
+            const wx = (px / (bw - 1) - 0.50) * (w / sc);
+            let phiRe = 0.0;
+            let wRe = 0.0, wIm = 0.0;
+            for (let k = 0; k < 5; k++) {
+              const dx = wx - hbPoles[k].x;
+              const dy = wy - hbPoles[k].y;
+              const r2 = dx * dx + dy * dy + 1e-6;
+              const qr = qs[k][0], qi = qs[k][1];
+              phiRe += 0.5 * qr * Math.log(r2) - qi * Math.atan2(dy, dx);
+              wRe += (qr * dx + qi * dy) / r2;
+              wIm += (qi * dx - qr * dy) / r2;
+            }
+            const mag = Math.hypot(wRe, wIm);
+            const logM = Math.log1p(mag);
+            const rip = 0.5 + 0.5 * Math.cos(14.0 * phiRe);
+            const tLR = Math.max(0, Math.min(1, (wx + 0.95) / 1.90));
+            const wV = Math.max(0, 1 - 2 * tLR);
+            const wM = Math.max(0, 2 * tLR - 1);
+            const wG = 1 - Math.abs(2 * tLR - 1);
+            const vig = Math.exp(-((wx / 1.40) ** 2 + (wy / 1.02) ** 2) * 1.05);
+            const glow = Math.min(0.60, logM * 0.24) * vig;
+            const amp = 0.48 * glow + 0.085 * rip * glow;
+            const tr = (wV * vioC[0] + wG * gldC[0] + wM * mntC[0]) * (1 - 0.25 * anomAmt) + corC[0] * (0.25 * anomAmt);
+            const tg = (wV * vioC[1] + wG * gldC[1] + wM * mntC[1]) * (1 - 0.25 * anomAmt) + corC[1] * (0.25 * anomAmt);
+            const tb = (wV * vioC[2] + wG * gldC[2] + wM * mntC[2]) * (1 - 0.25 * anomAmt) + corC[2] * (0.25 * anomAmt);
+            const idx = (py * bw + px) * 4;
+            data[idx]     = Math.min(255, Math.round(bgC[0] + tr * amp));
+            data[idx + 1] = Math.min(255, Math.round(bgC[1] + tg * amp));
+            data[idx + 2] = Math.min(255, Math.round(bgC[2] + tb * amp));
+            data[idx + 3] = 255;
+          }
+        }
+        hbWaveCtx.putImageData(img, 0, 0);
+      }
+
+      // 3. RK4 Streamlines (adaptive step outside core so wide closed dipole loops reach future poles -> 100% closed at Tr(Y)=0!)
+      const nPerPast = isDragging ? 52 : 96;
+      const dsBase = isDragging ? 0.024 : 0.017;
+      const maxSteps = isDragging ? 520 : 880;
+      const rSeed = 0.052;
+      const stopR2 = 0.050 * 0.050;
+      const escapeR2 = 120.0 * 120.0;
+      const visBoundX = (w / sc) * 0.60;
+      const visBoundY = (h / sc) * 0.60;
+
+      const traceCurve = (x0, y0, dirSign) => {
+        const pts = [[x0, y0]];
+        let x = x0, y = y0;
+        let captured = false;
+        const vel = (xx, yy) => {
+          const wv = hbEvalW(xx, yy, qs);
+          // dz/dt = dirSign * conj(W(z)) / |W(z)|
+          const vx = dirSign * wv[0];
+          const vy = -dirSign * wv[1];
+          const n = Math.hypot(vx, vy) + 1e-10;
+          return [vx / n, vy / n];
+        };
+        for (let st = 0; st < maxSteps; st++) {
+          const r2 = x * x + y * y;
+          // Fine uniform step inside canvas; smooth quadratic growth far outside so huge dipole loops close effortlessly
+          const ds = r2 <= 2.25 ? dsBase : dsBase * Math.min(220.0, 1.0 + 0.65 * (r2 - 2.25));
+          const k1 = vel(x, y);
+          const k2 = vel(x + 0.5 * ds * k1[0], y + 0.5 * ds * k1[1]);
+          const k3 = vel(x + 0.5 * ds * k2[0], y + 0.5 * ds * k2[1]);
+          const k4 = vel(x + ds * k3[0], y + ds * k3[1]);
+          x += (ds / 6.0) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+          y += (ds / 6.0) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+          // Keep full detail inside visible viewport + thin anchor points outside
+          if (Math.abs(x) <= visBoundX * 1.15 && Math.abs(y) <= visBoundY * 1.15) {
+            pts.push([x, y]);
+          } else if (pts.length > 0) {
+            const last = pts[pts.length - 1];
+            if (Math.abs(last[0]) <= visBoundX * 1.15 && Math.abs(last[1]) <= visBoundY * 1.15) {
+              pts.push([x, y]); // boundary exit anchor
+            } else if (st % 8 === 0) {
+              pts.push([x, y]);
+            }
+          }
+          // Check arrival at opposite poles
+          if (dirSign > 0) {
+            for (let f = 2; f < 5; f++) {
+              const dx = x - hbPoles[f].x, dy = y - hbPoles[f].y;
+              if (dx * dx + dy * dy < stopR2) { captured = true; break; }
+            }
+          } else {
+            for (let p = 0; p < 2; p++) {
+              const dx = x - hbPoles[p].x, dy = y - hbPoles[p].y;
+              if (dx * dx + dy * dy < stopR2) { captured = true; break; }
+            }
+          }
+          if (captured) { pts.push([x, y]); break; }
+          if (x * x + y * y > escapeR2) break;
+        }
+        return { pts, captured, escaped: !captured };
+      };
+
+      hbCurves = [];
+      let totalPast = 0, capPast = 0;
+      for (let pIdx = 0; pIdx < 2; pIdx++) {
+        const p = hbPoles[pIdx];
+        const signY = (pIdx === 0 || !sym) ? 1.0 : -1.0;
+        for (let k = 0; k < nPerPast; k++) {
+          const ang = signY * (2.0 * Math.PI * (k + 0.27) / nPerPast);
+          const tr = traceCurve(p.x + rSeed * Math.cos(ang), p.y + rSeed * Math.sin(ang), +1);
+          if (tr.pts.length < 6) continue;
+          totalPast++;
+          if (tr.captured) capPast++;
+          const mod = 0.34 + 0.66 * Math.pow(0.5 + 0.5 * Math.sin(6.0 * Math.abs(ang)), 1.5);
+          const accent = (k % 10 === 0);
+          hbCurves.push({ pts: tr.pts, escaped: tr.escaped, mod, accent, fromInfinity: false, seedPhase: (k / nPerPast) + pIdx * 0.5 });
+        }
+      }
+
+      // If deltaY < 0 (excess negative future charge), also trace open flux sucked IN from infinity!
+      let extraEscaped = 0;
+      if (deltaY < -0.008) {
+        const nPerFut = isDragging ? 24 : 42;
+        for (let fIdx = 2; fIdx < 5; fIdx++) {
+          const pf = hbPoles[fIdx];
+          for (let k = 0; k < nPerFut; k++) {
+            const ang = 2.0 * Math.PI * (k + 0.5) / nPerFut;
+            const tr = traceCurve(pf.x + rSeed * Math.cos(ang), pf.y + rSeed * Math.sin(ang), -1);
+            if (tr.escaped && tr.pts.length >= 6) {
+              tr.pts.reverse(); // flow travels IN from infinity into the future pole!
+              extraEscaped++;
+              hbCurves.push({ pts: tr.pts, escaped: true, mod: 0.72, accent: (k % 5 === 0), fromInfinity: true, seedPhase: k / nPerFut });
+            }
+          }
+        }
+      }
+      const denom = Math.max(1, totalPast + extraEscaped);
+      hbCapturedPct = Math.round((capPast / denom) * 100);
+
+      // 4. Render all cached silk streamlines onto hbLineCanvas once (crisp 60 FPS blit!)
+      hbLineCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      hbLineCtx.clearRect(0, 0, w, h);
+      hbLineCtx.globalCompositeOperation = "lighter";
+      hbLineCtx.lineCap = "round";
+
+      const chunkSize = isDragging ? 14 : 9;
+      for (const c of hbCurves) {
+        const nP = c.pts.length;
+        const baseLw = (c.accent ? 1.55 : 0.72) * (0.76 + 0.42 * c.mod);
+        const baseAl = (c.accent ? 0.72 : 0.34) * c.mod;
+        for (let i = 0; i < nP - 1; i += chunkSize) {
+          const iEnd = Math.min(nP - 1, i + chunkSize);
+          const sMid = (i + iEnd) * 0.5 / Math.max(1, nP - 1);
+          const env = Math.pow(Math.sin(Math.PI * Math.max(0.03, Math.min(0.97, sMid))), 0.32);
+          hbLineCtx.strokeStyle = hbFlowColor(sMid, c.escaped, Math.max(0.03, Math.min(0.86, baseAl * env)));
+          hbLineCtx.lineWidth = baseLw * (0.68 + 0.42 * env);
+          hbLineCtx.beginPath();
+          let penDown = false;
+          for (let j = i; j <= iEnd; j++) {
+            const pt = c.pts[j];
+            const inVis = Math.abs(pt[0]) <= visBoundX * 1.18 && Math.abs(pt[1]) <= visBoundY * 1.18;
+            if (!inVis) { penDown = false; continue; }
+            if (!penDown) { hbLineCtx.moveTo(toSx(pt[0]), toSy(pt[1])); penDown = true; }
+            else hbLineCtx.lineTo(toSx(pt[0]), toSy(pt[1]));
+          }
+          hbLineCtx.stroke();
+        }
+      }
+    }
+
+    function renderHairyBallScene(w, h, pal) {
+      const { kappa, deltaY, yFut, sym, trY } = hbGetParams();
+      const showWaves = chkHbWaves.checked;
+      const showSaddles = chkHbSaddles.checked;
+      const showPulses = chkPhase.checked;
+      const poleSig = hbPoles.map(p => `${p.x.toFixed(3)},${p.y.toFixed(3)}`).join(";");
+      const sig = `${Math.round(w)}x${Math.round(h)}|${kappa.toFixed(3)}|${deltaY.toFixed(4)}|${sym?1:0}|${showWaves?1:0}|${hbDragIdx>=0?1:0}|${poleSig}`;
+      if (sig !== hbLastSig) {
+        hbRebuildField(w, h, pal, hbDragIdx >= 0);
+        hbLastSig = sig;
+      }
+
+      const { cx, cy, sc } = hbGeomCache;
+      const toSx = (x) => cx + x * sc;
+      const toSy = (y) => cy - y * sc;
+
+      // 1. Background midnight velvet + cached harmonic interference ripples
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(0, 0, w, h, 10);
+      ctx.clip();
+      if (showWaves) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(hbWaveCanvas, 0, 0, w, h);
+      } else {
+        ctx.fillStyle = "#05060D";
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 2. Blit cached silky bi-chromatic RK4 streamlines (instant!)
+      ctx.drawImage(hbLineCanvas, 0, 0, w, h);
+
+      // 3. Live animated glowing quantum phase pulses streaming from 2 past -> 3 future vortices!
+      if (showPulses && hbCurves.length > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const pulseRate = 0.24;
+        const stepSkip = hbDragIdx >= 0 ? 2 : 2;
+        for (let ci = 0; ci < hbCurves.length; ci += stepSkip) {
+          const c = hbCurves[ci];
+          const nP = c.pts.length;
+          if (nP < 8) continue;
+          const u = ((stepClock * pulseRate + c.seedPhase * 3.17) % 1.0 + 1.0) % 1.0;
+          const idxF = u * (nP - 1);
+          const i0 = Math.min(nP - 2, Math.floor(idxF));
+          const frac = idxF - i0;
+          const px = toSx(c.pts[i0][0] + (c.pts[i0 + 1][0] - c.pts[i0][0]) * frac);
+          const py = toSy(c.pts[i0][1] + (c.pts[i0 + 1][1] - c.pts[i0][1]) * frac);
+          const env = Math.sin(Math.PI * u);
+          const rGlow = (c.accent ? 7.2 : 4.8) * (0.65 + 0.55 * env);
+          const g = ctx.createRadialGradient(px, py, 0, px, py, rGlow);
+          g.addColorStop(0.0, `rgba(255,250,235,${(0.92 * env).toFixed(3)})`);
+          g.addColorStop(0.45, hbFlowColor(u, c.escaped, 0.55 * env));
+          g.addColorStop(1.0, hbFlowColor(u, c.escaped, 0.0));
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(px, py, rGlow, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 4. Exact algebraic cleavage saddles W(z) = 0 rendered as radiant golden diamond stars!
+      if (showSaddles) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (const s of hbSaddles) {
+          const sx = toSx(s.x), sy = toSy(s.y);
+          if (sx < -20 || sx > w + 20 || sy < -20 || sy > h + 20) continue;
+          const pulse = 0.88 + 0.12 * Math.sin(clock * 3.2 + s.x * 4.0);
+          const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, 18 * pulse);
+          g.addColorStop(0.0, "rgba(255,248,225,0.96)");
+          g.addColorStop(0.32, "rgba(248,206,112,0.62)");
+          g.addColorStop(1.0, "rgba(248,206,112,0.0)");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(sx, sy, 18 * pulse, 0, Math.PI * 2); ctx.fill();
+          // Crisp 4-point diamond core
+          const d = 4.2 * pulse;
+          ctx.fillStyle = "rgba(255,250,235,0.98)";
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - d); ctx.lineTo(sx + d, sy);
+          ctx.lineTo(sx, sy + d); ctx.lineTo(sx - d, sy);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 5. Render the 5 draggable fuzzy quantum 2-spheres right on the Hairy-Ball poles!
+      const isClosed = Math.abs(trY) < 1e-4;
+      for (let i = 0; i < 5; i++) {
+        const p = hbPoles[i];
+        const sx = toSx(p.x), sy = toSy(p.y);
+        const isPast = p.role === "past";
+        const radPx = (isPast ? 0.105 : 0.094) * sc;
+        const isHot = (i === hbHoverIdx || i === hbDragIdx);
+
+        // Outer luminous Husimi aura
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const auraR = radPx * (isHot ? 2.45 : 2.05);
+        const ag = ctx.createRadialGradient(sx, sy, radPx * 0.25, sx, sy, auraR);
+        if (isPast) {
+          ag.addColorStop(0.0, "rgba(218,196,255,0.52)");
+          ag.addColorStop(0.45, "rgba(154,124,226,0.24)");
+          ag.addColorStop(1.0, "rgba(154,124,226,0.0)");
+        } else {
+          ag.addColorStop(0.0, "rgba(184,255,227,0.50)");
+          ag.addColorStop(0.45, "rgba(85,199,158,0.24)");
+          ag.addColorStop(1.0, "rgba(85,199,158,0.0)");
+        }
+        ctx.fillStyle = ag;
+        ctx.beginPath(); ctx.arc(sx, sy, auraR, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // 3D shaded fuzzy quantum 2-sphere body with gentle rotating combed phase bands!
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sx, sy, radPx, 0, Math.PI * 2);
+        ctx.clip();
+        const sg = ctx.createRadialGradient(
+          sx - radPx * 0.34, sy - radPx * 0.34, radPx * 0.08,
+          sx, sy, radPx * 1.15
+        );
+        if (isPast) {
+          sg.addColorStop(0.0, "#FFF6DE");
+          sg.addColorStop(0.28, "#CBB6FF");
+          sg.addColorStop(0.68, "#7D60C8");
+          sg.addColorStop(1.0, "#24194A");
+        } else {
+          sg.addColorStop(0.0, "#FFF8E4");
+          sg.addColorStop(0.28, "#8EF0CA");
+          sg.addColorStop(0.68, "#2C9675");
+          sg.addColorStop(1.0, "#103931");
+        }
+        ctx.fillStyle = sg;
+        ctx.fillRect(sx - radPx, sy - radPx, radPx * 2, radPx * 2);
+
+        // Warm gold tetrahedral Husimi patch & animated combed Hairy-Ball swirls inside the orb
+        const spinSign = (i === 1 || i === 4) && sym ? -1 : 1;
+        const rotAng = stepClock * 0.85 * spinSign + i * 1.1;
+        const gx = sx + Math.cos(rotAng) * radPx * 0.36;
+        const gy = sy + Math.sin(rotAng) * radPx * 0.28;
+        const pg = ctx.createRadialGradient(gx, gy, 0, gx, gy, radPx * 0.78);
+        pg.addColorStop(0.0, "rgba(248,208,118,0.68)");
+        pg.addColorStop(0.6, "rgba(235,178,76,0.18)");
+        pg.addColorStop(1.0, "rgba(235,178,76,0.0)");
+        ctx.fillStyle = pg;
+        ctx.fillRect(sx - radPx, sy - radPx, radPx * 2, radPx * 2);
+
+        ctx.strokeStyle = "rgba(255,244,214,0.28)";
+        ctx.lineWidth = 1.1;
+        for (let b = -1; b <= 1; b++) {
+          ctx.beginPath();
+          ctx.ellipse(sx, sy + b * radPx * 0.32, radPx * 0.92, radPx * 0.24, 0.26 * spinSign, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Crisp rim + grab handle halo on hover/drag
+        ctx.save();
+        ctx.strokeStyle = isHot ? "rgba(255,235,175,0.95)" : (isPast ? "rgba(210,192,255,0.65)" : "rgba(155,245,212,0.65)");
+        ctx.lineWidth = isHot ? 2.0 : 1.1;
+        ctx.beginPath(); ctx.arc(sx, sy, radPx, 0, Math.PI * 2); ctx.stroke();
+        if (isHot) {
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = "rgba(248,206,112,0.85)";
+          ctx.lineWidth = 1.25;
+          ctx.beginPath(); ctx.arc(sx, sy, radPx + 6, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // 6. Quiet HUD pills & crisp educational side panel
+      pillTL.textContent = isClosed
+        ? "HAIRY BALL FLOW: EXACT 2 -> 3 CLOSURE (Tr(Y) = 0)"
+        : `HAIRY BALL FLOW: ANOMALY LEAKAGE (Tr(Y) = ${trY >= 0 ? "+" : ""}${trY.toFixed(3)})`;
+      pillTR.textContent = `Closed ${hbCapturedPct}% | ${hbSaddles.length} Saddles (deg ${hbSaddleDeg}) | kappa=${kappa.toFixed(2)}`;
+      infoHeading.textContent = isClosed
+        ? "Interactive Hairy Ball Flow Field (Tr(Y) = 0)"
+        : "Gauge Anomaly Active: Uncancelled Flux Escaping!";
+      infoBody.textContent = "Drag any of the 5 fuzzy quantum 2-spheres to deform the 2 -> 3 transition live. Two violet past weak vortices (Y = +1/2 each) emit chiral Berry-phase flux that braids across the golden cleavage and terminates on three mint future color vortices (Y = -1/3 each).";
+      infoCallout.textContent = isClosed
+        ? `Because 2(+1/2) + 3(-1/3) = 0, BOTH net flux and net vorticity vanish at infinity: ${hbCapturedPct}% of streamlines seal cleanly inside the 2 -> 3 transition, leaving exactly ${hbSaddles.length} algebraic cleavage saddles (gold stars). Drag Anomaly dY off zero to watch the cocoon rip open!`
+        : `Anomaly dY = ${deltaY >= 0 ? "+" : ""}${deltaY.toFixed(3)} breaks Tr(Y) = 0 (net charge ${trY >= 0 ? "+" : ""}${trY.toFixed(3)}). Coral flux lines now bleed to infinity (${100 - hbCapturedPct}% uncaptured) and the numerator jumps to degree ${hbSaddleDeg}. Click Snap Tr(Y)=0 to reseal the universe!`;
+      infoSub.textContent = "Drag any sphere directly | Slide Chiral Spin kappa to twist the Hairy-Ball vortices | Toggle Spin Singlet for butterfly vs. pinwheel chirality.";
+      k1.textContent = "Tr(Y) Charge"; m1.textContent = isClosed ? "0.000 (Closed)" : `${trY >= 0 ? "+" : ""}${trY.toFixed(3)} (Leak)`;
+      k2.textContent = "Captured Flux"; m2.textContent = `${hbCapturedPct}% Closed`;
+      k3.textContent = "Cleavage Saddles"; m3.textContent = `${hbSaddles.length} (deg ${hbSaddleDeg})`;
+      k4.textContent = "Chiral Spin"; m4.textContent = `kappa = ${kappa.toFixed(2)}`;
+      whyBody.textContent = "Standard Model hypercharge anomaly cancellation (Tr(Y) = 0) is literally a topological closure condition: only when 2(+1/2) + 3(-1/3) = 0 does every flux line born on the 2 past weak spheres terminate cleanly on the 3 future color spheres.";
+    }
+
+    // =========================================================================
     // SCENE 4: EXACT RK4 KLEIN-GORDON MAJORON DIAL & COSMOS (PAPER 3 v3)
     // =========================================================================
     function renderMajoronScene(w, h, pal, isGuided = false) {
@@ -4075,17 +4739,21 @@
         introToolbar.style.display = "none";
         sandboxToolbar.style.display = "flex";
         const isNet = (tab === "network");
+        const isHairy = (tab === "hairy");
         pillBR.style.display = (isNet && netMode === "slit") ? "none" : "";
         playBtn.style.display = isNet ? "none" : "inline-flex";
         netFlatBtn.style.display = isNet ? "inline-flex" : "none";
         netCurvBtn.style.display = isNet ? "inline-flex" : "none";
         netSlitBtn.style.display = isNet ? "inline-flex" : "none";
         netSignalBtn.style.display = (isNet && netMode !== "slit") ? "inline-flex" : "none";
+        hbSnapZeroBtn.style.display = isHairy ? "inline-flex" : "none";
+        curvTubesSliderWrap.style.display = (isNet && netMode === "curv64") ? "flex" : "none";
         qwPlayBtn.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         qwSpeedBtn.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         dsFire1Btn.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         dsClearBtn.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         resetCamBtn.style.display = (isNet && netMode === "slit") ? "none" : "inline-flex";
+        resetCamBtn.textContent = isHairy ? "Reset Layout" : "Reset View";
         lblNetCut.style.display = (isNet && netMode !== "slit") ? "inline-flex" : "none";
         lblNetInterf.style.display = (isNet && netMode === "curv64") ? "inline-flex" : "none";
         lblQwGates.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
@@ -4093,8 +4761,12 @@
         lblDsDet.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         lblDsAuto.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         ds2ParticleWrap.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
+        lblHbSym.style.display = isHairy ? "inline-flex" : "none";
+        lblHbWaves.style.display = isHairy ? "inline-flex" : "none";
+        lblHbSaddles.style.display = isHairy ? "inline-flex" : "none";
         secondarySliderWrap.style.display = "flex";
-        pillBR.textContent = "Drag to rotate 3D | Scroll to zoom";
+        pillBR.textContent = isHairy ? "Drag any of the 5 spheres | Slide Anomaly dY to test Tr(Y)=0" : "Drag to rotate 3D | Scroll to zoom";
+        canvas.style.cursor = isHairy ? "default" : "";
         if (tab === "flip") {
           primaryLabel.textContent = "Flip"; secondaryLabel.textContent = "Split";
           toggleBar.style.display = "flex";
@@ -4117,6 +4789,13 @@
           lblPhase.style.display = "inline-flex";
           yaw = 0.26; pitch = 0.24; zoom = 1.0;
           setNetMode(netMode);
+        } else if (tab === "hairy") {
+          primaryLabel.textContent = "Chiral Spin"; secondaryLabel.textContent = "Anomaly dY";
+          toggleBar.style.display = "flex";
+          chkBones.parentElement.style.display = "none";
+          chkEdges.parentElement.style.display = "none";
+          lblPhase.style.display = "inline-flex";
+          hbResetLayout();
         } else if (tab === "majoron") {
           primaryLabel.textContent = "ODE Time u"; secondaryLabel.textContent = "Tilt";
           toggleBar.style.display = "flex";
@@ -4126,7 +4805,7 @@
           pVal = 0.0; sVal = 0.45;
           primarySlider.value = 0; secondarySlider.value = 45;
         }
-        if (tab !== "majoron" && !(tab === "network" && netMode === "slit")) {
+        if (tab !== "majoron" && tab !== "hairy" && !(tab === "network" && netMode === "slit")) {
           chkBones.parentElement.style.display = "inline-flex";
           chkEdges.parentElement.style.display = "inline-flex";
         }
@@ -4156,10 +4835,11 @@
       else if (activeTab === "atom") renderAtomScene(w, h, pal);
       else if (activeTab === "web") renderWebScene(w, h, pal, false);
       else if (activeTab === "network") renderNetworkScene(w, h, pal);
+      else if (activeTab === "hairy") renderHairyBallScene(w, h, pal);
       else renderMajoronScene(w, h, pal, false);
 
-      // Live 3D Orientation Compass (right-handed Z-up X/Y/Z triad + XY horizon ring across every 3D view; hidden in pure 2D Double Slit)
-      if (!(activeTab === "network" && netMode === "slit")) {
+      // Live 3D Orientation Compass (right-handed Z-up X/Y/Z triad + XY horizon ring across every 3D view; hidden in pure 2D views)
+      if (!(activeTab === "network" && netMode === "slit") && activeTab !== "hairy") {
         drawOrientationGizmo(w, h, pal);
       }
     }
@@ -4292,8 +4972,24 @@
     chkDsDet.addEventListener("change", () => { ds2ClearHits(); qwLastSig = ""; ds2LaunchOne(); draw(); });
     chkNetCut.addEventListener("change", () => draw());
     chkNetInterf.addEventListener("change", () => draw());
+    chkHbSym.addEventListener("change", () => { hbLastSig = ""; draw(); });
+    chkHbWaves.addEventListener("change", () => { hbLastSig = ""; draw(); });
+    chkHbSaddles.addEventListener("change", () => draw());
+    hbSnapZeroBtn.addEventListener("click", () => {
+      sVal = 0.50;
+      secondarySlider.value = 50;
+      hbLastSig = "";
+      draw();
+    });
+    curvTubesSlider.addEventListener("input", () => {
+      setCurvLevel(Number(curvTubesSlider.value));
+      fireNetSignal();
+      draw();
+    });
     resetCamBtn.addEventListener("click", () => {
-      if (activeTab === "network" && (netMode === "curv64" || netMode === "slit")) {
+      if (activeTab === "hairy") {
+        hbResetLayout();
+      } else if (activeTab === "network" && (netMode === "curv64" || netMode === "slit")) {
         yaw = 0.24; pitch = 0.22; zoom = 1.0;
         if (netMode === "curv64") { curvMassPos = [0.0, 0.0, 0.0]; sVal = 0.50; secondarySlider.value = 50; }
       } else {
@@ -4310,17 +5006,22 @@
         draw();
         return;
       }
-      if (activeTab !== "network") { playing = false; playBtn.textContent = "Play"; }
+      if (activeTab !== "network" && activeTab !== "hairy") { playing = false; playBtn.textContent = "Play"; }
       pVal = Number(primarySlider.value) / 1000;
+      if (activeTab === "hairy") { hbLastSig = ""; draw(); }
     });
     secondarySlider.addEventListener("input", () => {
       sVal = Number(secondarySlider.value) / 100;
       if (activeTab === "network" && netMode === "curv64") {
-        curvMassPos = [0.0, (sVal - 0.5) * 3.1, (sVal - 0.5) * 0.6];
+        const spanY = CURV64_NET.maxMassR * 1.28;
+        curvMassPos = [0.0, (sVal - 0.5) * spanY, (sVal - 0.5) * 0.6];
       } else if (activeTab === "network" && netMode === "slit") {
         ds2ClearHits();
         qwLastSig = "";
         qwBuildTrajectory();
+        draw();
+      } else if (activeTab === "hairy") {
+        hbLastSig = "";
         draw();
       }
     });
@@ -4352,6 +5053,23 @@
       lastX = e.clientX; lastY = e.clientY;
       downX = e.clientX; downY = e.clientY;
       yawVel = 0; pitchVel = 0;
+      if (activeTab === "hairy") {
+        const { cx, cy, sc } = hbGeomCache;
+        let hit = -1, bestD = 36;
+        for (let i = 0; i < 5; i++) {
+          const sx = cx + hbPoles[i].x * sc, sy = cy - hbPoles[i].y * sc;
+          const d = Math.hypot(lx - sx, ly - sy);
+          if (d < bestD) { bestD = d; hit = i; }
+        }
+        if (hit >= 0) {
+          hbDragIdx = hit;
+          canvas.style.cursor = "grabbing";
+          canvas.setPointerCapture(e.pointerId);
+          hbLastSig = "";
+          draw();
+        }
+        return;
+      }
       // Clicking the 3D Orientation Compass resets orientation cleanly!
       if (Math.hypot(lx - gizmoCenter.x, ly - gizmoCenter.y) <= gizmoCenter.r) {
         if (activeTab === "network" && netMode === "curv64") { yaw = 0.24; pitch = 0.22; zoom = 1.0; }
@@ -4372,6 +5090,40 @@
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener("pointermove", (e) => {
+      if (activeTab === "hairy") {
+        const rect = canvas.getBoundingClientRect();
+        const lx = e.clientX - rect.left, ly = e.clientY - rect.top;
+        const { cx, cy, sc } = hbGeomCache;
+        if (hbDragIdx >= 0) {
+          let wx = Math.max(-1.42, Math.min(1.42, (lx - cx) / Math.max(10, sc)));
+          let wy = Math.max(-0.96, Math.min(0.96, (cy - ly) / Math.max(10, sc)));
+          // Keep poles gently separated (min distance 0.20) so no two singularities coincide
+          for (let j = 0; j < 5; j++) {
+            if (j === hbDragIdx) continue;
+            const dx = wx - hbPoles[j].x, dy = wy - hbPoles[j].y;
+            const d = Math.hypot(dx, dy);
+            if (d < 0.20) {
+              const ang = d > 1e-6 ? Math.atan2(dy, dx) : (hbDragIdx * 1.2);
+              wx = hbPoles[j].x + 0.20 * Math.cos(ang);
+              wy = hbPoles[j].y + 0.20 * Math.sin(ang);
+            }
+          }
+          hbPoles[hbDragIdx].x = wx;
+          hbPoles[hbDragIdx].y = wy;
+          hbLastSig = "";
+          draw();
+          return;
+        }
+        let hov = -1, bestD = 34;
+        for (let i = 0; i < 5; i++) {
+          const sx = cx + hbPoles[i].x * sc, sy = cy - hbPoles[i].y * sc;
+          const d = Math.hypot(lx - sx, ly - sy);
+          if (d < bestD) { bestD = d; hov = i; }
+        }
+        hbHoverIdx = hov;
+        canvas.style.cursor = hov >= 0 ? "grab" : "default";
+        return;
+      }
       if (activeTab === "network" && netMode === "slit") {
         const rect = canvas.getBoundingClientRect();
         const lx = e.clientX - rect.left, ly = e.clientY - rect.top;
@@ -4390,7 +5142,8 @@
         const worldDelta = invRotate3D([dx / sc, -dy / sc, 0]);
         const nextPos = add(curvMassPos, worldDelta);
         const rLen = len(nextPos);
-        curvMassPos = rLen > 2.45 ? mul(nextPos, 2.45 / rLen) : nextPos;
+        const maxR = CURV64_NET.maxMassR;
+        curvMassPos = rLen > maxR ? mul(nextPos, maxR / rLen) : nextPos;
         return;
       }
       if (!dragging) return;
@@ -4402,12 +5155,19 @@
       pitchVel = pitchVel * 0.45 + dPitch * 0.55;
       lastX = e.clientX; lastY = e.clientY;
     });
-    canvas.addEventListener("pointerup", () => {
+    const endPointer = () => {
       dragging = false; draggingMass = false;
-    });
-    canvas.addEventListener("pointercancel", () => { dragging = false; draggingMass = false; });
+      if (hbDragIdx >= 0) {
+        hbDragIdx = -1;
+        canvas.style.cursor = hbHoverIdx >= 0 ? "grab" : "default";
+        hbLastSig = "";
+        draw();
+      }
+    };
+    canvas.addEventListener("pointerup", endPointer);
+    canvas.addEventListener("pointercancel", endPointer);
     canvas.addEventListener("wheel", (e) => {
-      if (activeTab === "network" && netMode === "slit") return;
+      if ((activeTab === "network" && netMode === "slit") || activeTab === "hairy") return;
       e.preventDefault();
       zoom = Math.max(0.55, Math.min(1.85, zoom * (e.deltaY > 0 ? 0.94 : 1.06)));
     }, { passive: false });
