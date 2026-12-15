@@ -937,11 +937,11 @@
 
     // =========================================================================
     // EXACT RK4 KLEIN-GORDON PENDULUM ODE FOR SCENE 4 (PAPER 3 EQ. 11)
-    // d^2 theta / du^2 + (3 / (2 u)) d theta / du + sin(theta) = 0, theta(0) = 1.0
+    // d^2 theta / du^2 + (3 / (2 u)) d theta / du + sin(theta) = 0, theta(0) = theta0
     // =========================================================================
-    const KG_TRAJ = (() => {
+    function integrateMajoronKG(theta0 = 1.0) {
       const out = [];
-      let u = 0.01, th = 1.0, dth = 0.0;
+      let u = 0.01, th = theta0, dth = 0.0;
       const du = 0.015;
       const steps = 2800; // u up to ~42
       const f = (uu, y0, y1) => [y1, -(1.5 / uu) * y1 - Math.sin(y0)];
@@ -962,7 +962,9 @@
         u += du;
       }
       return out;
-    })();
+    }
+    let kgLastTheta0 = 1.0;
+    let KG_TRAJ = integrateMajoronKG(1.0);
 
     function getPalette() {
       return {
@@ -1232,8 +1234,12 @@
           const d2 = norm(add(d, mul(t2, epsAng)));
           const ph1 = sim.evalCoherent(d1[0], d1[1], d1[2])[1];
           const ph2 = sim.evalCoherent(d2[0], d2[1], d2[2])[1];
-          const g1 = wrapDiff(ph1, ph0) / epsAng;
-          const g2 = wrapDiff(ph2, ph0) / epsAng;
+          // Gauge-invariant Berry-covariant derivative: cancel north-pole Hopf Dirac-monopole connection A_Hopf = -(j/(1+z))*(-y, x, 0)
+          const inv1pZ = 1.0 / Math.max(0.04, 1.0 + d[2]);
+          const corr1 = jSpin * inv1pZ * (-d[1] * t1[0] + d[0] * t1[1]);
+          const corr2 = jSpin * inv1pZ * (-d[1] * t2[0] + d[0] * t2[1]);
+          const g1 = wrapDiff(ph1, ph0) / epsAng + corr1;
+          const g2 = wrapDiff(ph2, ph0) / epsAng + corr2;
           const gMag = Math.hypot(g1, g2);
           if (gMag < 0.10) continue;
 
@@ -1404,8 +1410,9 @@
       const Nc = introRankNc;
       const jEff = 0.5 * (Nc - 1.0);
       const sigma = 1.0 / Math.sqrt(Math.max(0.5, jEff));
-      const bits = Math.round((Nc * (Nc - 1)) / 2);
-      const bitStr = bits === 1 ? "1 bit" : `${bits} bits`;
+      const areaBits = Math.sqrt(jEff * (jEff + 1.0));
+      const qubits = Math.log2(Nc);
+      const bitStr = `${qubits.toFixed(2)} qbits (${areaBits.toFixed(2)} area)`;
 
       const dir = norm([0.16, 0.97, 0.16]);
       const pBot = project3D(mul(dir, -1.04), w, h, 4.8);
@@ -1449,9 +1456,9 @@
       infoSub.textContent = "Patch shapes deform organically under unitary flow, while the minimum quantum cell area is fixed at 4 pi / (2j + 1).";
       k1.textContent = "Hilbert Dim"; m1.textContent = `N_c = ${Nc} (j=${jEff.toFixed(1)})`;
       k2.textContent = "dJx * dJy"; m2.textContent = `${sim.heisProd.toFixed(2)} >= ${sim.heisBound.toFixed(2)}`;
-      k3.textContent = "Kostant Bits"; m3.textContent = bitStr;
+      k3.textContent = "Capacity / Area"; m3.textContent = `${qubits.toFixed(2)} qb / ${areaBits.toFixed(2)} b`;
       k4.textContent = "[Jx,Jy]-iJz"; m4.textContent = sim.ops.commErr.toExponential(1);
-      whyBody.textContent = "Every pixel computes the exact inner product |<j, n | psi(t)>|^2 in C^(2j+1). Matching its discrete Kostant bits to area locks the Immirzi parameter gamma = ln(2)/(2 pi).";
+      whyBody.textContent = "Every pixel computes the exact inner product |<j, n | psi(t)>|^2 in C^(2j+1). Matching horizon area A = 8 pi gamma l_P^2 sqrt(j(j+1)) to discrete bits fixes gamma = ln(2)/(2 pi).";
     }
 
     function renderIntroStep2SnapToPyramid(w, h, pal) {
@@ -1788,7 +1795,7 @@
       ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textAlign = "left";
       ctx.fillStyle = pal.muted;
-      ctx.fillText(`Unitary amplitude: |c_2|^2 (1 bond) = ${c2Sq.toFixed(2)}  |  |c_3|^2 (3 bonds) = ${c3Sq.toFixed(2)}`, 16, h - 18);
+      ctx.fillText(`Kinematic transition weight: |c_2|^2 (1 bond) = ${c2Sq.toFixed(2)}  |  |c_3|^2 (3 bonds) = ${c3Sq.toFixed(2)}`, 16, h - 18);
       ctx.restore();
 
       for (const bd of badges) {
@@ -1912,8 +1919,9 @@
       const Nc = Math.round(2 + pVal * 10); // N_c = 2..12
       const jSpin = 0.5 * (Nc - 1);
       const sigma = 1.0 / Math.sqrt(jSpin);
-      const bits = Math.round((Nc * (Nc - 1)) / 2);
-      const bitStr = bits === 1 ? "1 bit" : `${bits} bits`;
+      const qubits = Math.log2(Nc);
+      const areaBits = Math.sqrt(jSpin * (jSpin + 1.0));
+      const bitStr = `${qubits.toFixed(2)} qbits | ${areaBits.toFixed(2)} area bits`;
       const spikeL = 0.28 + sVal * 0.72;
       const sphRad = 0.22 + Math.min(0.11, (Nc - 2) * 0.012);
       const showBones = chkBones.checked;
@@ -1964,15 +1972,15 @@
         });
       }
 
-      pillTL.textContent = `FUZZY PYRAMID ATOM: N_c = ${Nc} Patches (Blur 1/sqrt(j) = ${sigma.toFixed(2)} rad)`;
-      pillTR.textContent = `j = ${jSpin.toFixed(1)} | ${bitStr}/face`;
+      pillTL.textContent = `FUZZY PYRAMID ATOM: N_c = ${Nc} States (Blur 1/sqrt(j) = ${sigma.toFixed(2)} rad)`;
+      pillTR.textContent = `j = ${jSpin.toFixed(1)} | ${qubits.toFixed(2)} qbits | ${areaBits.toFixed(2)} area bits`;
       infoHeading.textContent = "Watch Quantum Uncertainty Shrink as 1 / sqrt(j)";
-      infoBody.textContent = "Drag Rank N_c down to 2 (j = 1/2, minimal 1-bit horizon floor): each face is a huge, strongly fluctuating 2-patch Gaussian cloud (1.41 rad angular uncertainty).";
-      infoCallout.textContent = "Now drag Rank N_c up to 12 (j = 5.5): the fuzzy patches shrink as 1/sqrt(j) and settle into a sharper semiclassical sphere with 66 discrete Kostant bits per face.";
+      infoBody.textContent = "Drag Rank N_c down to 2 (j = 1/2, minimal 1-qubit horizon floor): each face is a huge, strongly fluctuating 2-state coherent cloud (1.41 rad angular uncertainty).";
+      infoCallout.textContent = "Now drag Rank N_c up to 12 (j = 5.5): the fuzzy patches shrink as 1/sqrt(j) and settle into a sharper semiclassical sphere with log2(12) = 3.58 qubits and sqrt(j(j+1)) = 5.98 area bits per face.";
       infoSub.textContent = "Area-weighted Minkowski closure |sum A_a n_a| holds identically to machine precision.";
       k1.textContent = "Rank N_c"; m1.textContent = `${Nc} (j=${jSpin.toFixed(1)})`;
       k2.textContent = "Gaussian Blur"; m2.textContent = `${sigma.toFixed(2)} rad`;
-      k3.textContent = "Kostant Bits"; m3.textContent = `${bitStr}/face`;
+      k3.textContent = "Area / Qubits"; m3.textContent = `${areaBits.toFixed(2)} b / ${qubits.toFixed(2)} qb`;
       k4.textContent = "Closure Err"; m4.textContent = tet.closureErr.toExponential(1);
       whyBody.textContent = "There is no classical sharp surface anywhere in the theory: smooth geometry only emerges in the large-j limit as 1/sqrt(j) -> 0.";
     }
@@ -2916,7 +2924,7 @@
       }
       infoHeading.textContent = "Static 10-Tube Entanglement Web + Signal A -> B";
       infoBody.textContent = "This clean static cluster starts immediately with 11 pyramids and 10 entanglement flux tubes (44 live SU(2) quantum 2-spheres). Because it has 0 closed loops, space is strictly flat and every A -> B signal travels along one unique shortest path at constant speed c.";
-      infoCallout.textContent = "Switch to Curvature Lab above to sweep from 52 up to 244 flux tubes (28 to 164 closed six-pyramid rings), drop in a movable mass M, and watch real discrete gravity warp the flux tubes, slow Phase Flow clocks, and lens the A -> B signal!";
+      infoCallout.textContent = "Switch to Curvature Lab above to sweep from 59 up to 4,225 flux tubes across exact 4-valent spin foams (27 to 2,126 Regge loops), drop in a movable mass M, and watch raw discrete sphere-to-sphere hops emerge into gravitational lensing!";
       infoSub.textContent = "Click Send Signal A -> B to relaunch the pulse, or check Boundary Cut (Area Law) to highlight the 6 severed flux links.";
       k1.textContent = "Flux Tubes"; m1.textContent = "10 (Flat Tree)";
       k2.textContent = "Closed 6-Rings"; m2.textContent = "0 loops";
@@ -4601,7 +4609,7 @@
       infoHeading.textContent = isClosed
         ? "Interactive Hairy Ball Flow Field (Tr(Y) = 0)"
         : "Gauge Anomaly Active: Uncancelled Flux Escaping!";
-      infoBody.textContent = "Drag any of the 5 fuzzy quantum 2-spheres to deform the 2 -> 3 transition live. Two violet past weak vortices (Y = +1/2 each) emit chiral Berry-phase flux that braids across the golden cleavage and terminates on three mint future color vortices (Y = -1/3 each).";
+      infoBody.textContent = "A 2D complex-plane harmonic analogy of a single 2 -> 3 flip: drag any of the 5 vortices to deform the chiral flux field live. Two violet past sources (Y = +1/2 each) emit swirling phase flux that terminates on three mint future sinks (Y = -1/3 each).";
       infoCallout.textContent = isClosed
         ? `Because 2(+1/2) + 3(-1/3) = 0, BOTH net flux and net vorticity vanish at infinity: ${hbCapturedPct}% of streamlines seal cleanly inside the 2 -> 3 transition, leaving exactly ${hbSaddles.length} algebraic cleavage saddles (gold stars). Drag Anomaly dY off zero to watch the cocoon rip open!`
         : `Anomaly dY = ${deltaY >= 0 ? "+" : ""}${deltaY.toFixed(3)} breaks Tr(Y) = 0 (net charge ${trY >= 0 ? "+" : ""}${trY.toFixed(3)}). Coral flux lines now bleed to infinity (${100 - hbCapturedPct}% uncaptured) and the numerator jumps to degree ${hbSaddleDeg}. Click Snap Tr(Y)=0 to reseal the universe!`;
@@ -4618,11 +4626,17 @@
     // =========================================================================
     function renderMajoronScene(w, h, pal, isGuided = false) {
       // Sample exact RK4 solution of d^2 theta / du^2 + (3/(2u)) d theta / du + sin(theta) = 0
+      // Live re-integrated whenever Init Angle theta_0 changes (shows true hilltop anharmonic delay near pi!)
+      const theta0 = isGuided ? 1.0 : (0.25 + sVal * 2.70);
+      if (Math.abs(theta0 - kgLastTheta0) > 1e-4) {
+        KG_TRAJ = integrateMajoronKG(theta0);
+        kgLastTheta0 = theta0;
+      }
       const idx = Math.min(KG_TRAJ.length - 1, Math.floor(pVal * (KG_TRAJ.length - 1)));
       const st = KG_TRAJ[idx];
       const theta = st.th;
       const rVev = 1.25;
-      const tilt = 0.06 + (isGuided ? 0.45 : sVal) * 0.22;
+      const tilt = 0.16;
 
       const rings = [0.22, 0.50, 0.85, 1.25, 1.62];
       const nSeg = 48;
@@ -4766,13 +4780,14 @@
       }
       ctx.stroke();
 
-      // Plot theta(u) in mint (1.0 -> damped CDM cosine)
+      // Plot theta(u) in mint (theta0 -> damped CDM cosine, auto-scaled cleanly for theta0 up to ~3 rad!)
+      const thScale = Math.max(1.05, kgLastTheta0 * 1.06);
       ctx.strokeStyle = `rgba(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]}, 0.95)`;
       ctx.lineWidth = 1.65;
       ctx.beginPath();
       for (let i = 0; i < KG_TRAJ.length; i += 2) {
         const x = gx0 + (i / (KG_TRAJ.length - 1)) * gw;
-        const y = yMid - KG_TRAJ[i].th * (gh * 0.44);
+        const y = yMid - (KG_TRAJ[i].th / thScale) * (gh * 0.44);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
@@ -4796,7 +4811,7 @@
       pillTL.textContent = isGuided
         ? "STEP 5 OF 5: Exact Klein-Gordon Majoron Pendulum & Horizon"
         : (frozen ? `FROZEN (u=${st.u.toFixed(2)}): w_theta = ${st.w.toFixed(2)}` : `OSCILLATING (u=${st.u.toFixed(1)}): w_theta = ${st.w >= 0 ? "+" : ""}${st.w.toFixed(2)} (<w> -> 0 CDM)`);
-      pillTR.textContent = `u = m t = ${st.u.toFixed(1)} | w = ${st.w.toFixed(2)}`;
+      pillTR.textContent = `u = m t = ${st.u.toFixed(1)} | w = ${st.w.toFixed(2)} | theta0 = ${kgLastTheta0.toFixed(2)}`;
       infoHeading.textContent = isGuided ? "Step 5: All Three Cosmic Slices, Zero New Fields" : "Exact RK4 Majoron Pendulum & Cosmic Horizon";
       infoBody.textContent = "This quantum phase wavepacket is driven by the exact Klein-Gordon pendulum ODE (theta'' + (3/2u) theta' + sin theta = 0) from Paper 3. Paper 2's complex scalar sigma locks its radial VEV at 1.225e14 GeV (stabilizing the Higgs at 129.2 GeV and generating 4.9% ordinary matter via heavy neutrinos).";
       infoCallout.textContent = "Its compass angle (Majoron) starts frozen (w = -1) and wakes at 361 MeV into pressureless 98 kHz dark-matter oscillations (26.5% DM), inside the finite cosmic horizon shell (outer violet ring, 68.5% DE).";
@@ -4898,13 +4913,13 @@
           lblPhase.style.display = "inline-flex";
           hbResetLayout();
         } else if (tab === "majoron") {
-          primaryLabel.textContent = "ODE Time u"; secondaryLabel.textContent = "Tilt";
+          primaryLabel.textContent = "ODE Time u"; secondaryLabel.textContent = "Init Angle";
           toggleBar.style.display = "flex";
           chkBones.parentElement.style.display = "none";
           chkEdges.parentElement.style.display = "none";
           lblPhase.style.display = "inline-flex";
-          pVal = 0.0; sVal = 0.45;
-          primarySlider.value = 0; secondarySlider.value = 45;
+          pVal = 0.0; sVal = 0.28; // theta0 = 1.00 rad default
+          primarySlider.value = 0; secondarySlider.value = 28;
         }
         if (tab !== "majoron" && tab !== "hairy" && !(tab === "network" && netMode === "slit")) {
           chkBones.parentElement.style.display = "inline-flex";
@@ -5136,6 +5151,8 @@
       } else if (activeTab === "hairy") {
         hbMarkInteractive();
         hbLastSig = "";
+        draw();
+      } else if (activeTab === "majoron") {
         draw();
       }
     });
