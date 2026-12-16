@@ -864,9 +864,9 @@
         this.kappa = 0.72 + 0.48 * rng(); // quadratic Jx^2 squeezing -> organic splitting & revivals!
         this.eps   = 0.32 + 0.28 * rng(); // transverse Jy drive
 
-        // Initialize with an exact SU(2) coherent state (or superposition of 2 coherent patches)
+        // Initialize with a single exact Livine-Speziale SU(2) coherent state |j, n>
+        // Exact one-axis twisting H = omega Jz + (kappa/2j) Jx^2 + eps Jy stretches this single patch into a curved quantum streak!
         const th1 = 0.55 + 1.45 * rng(), ph1 = rng() * Math.PI * 2;
-        const th2 = 0.85 + 1.40 * rng(), ph2 = ph1 + 1.8 + 1.2 * rng();
         const addCS = (th, ph, w, phase) => {
           const c = Math.cos(0.5 * th), s = Math.sin(0.5 * th);
           const twoJ = this.ops.twoJ;
@@ -878,7 +878,6 @@
           }
         };
         addCS(th1, ph1, 1.0, 0.0);
-        if (Nc >= 4) addCS(th2, ph2, 0.68, 1.15);
         this.normalize();
         this.updateObservables();
       }
@@ -1334,10 +1333,10 @@
         return [x2, y1, z2];
       };
 
-      // Refresh Born-rule measurement shot noise at ~12 Hz shutter rate (real tomography feel, zero strobe!)
+      // Faithful Born-rule measurement noise (high-shot M so near-zero probability stays genuinely transparent!)
       const shotFrame = Math.floor(clock * 12.0) + Math.round(seedOffset * 31);
-      const invSqrtM = 1.0 / Math.sqrt(detailed ? 18.0 : 14.0); // finite-M Born-rule measurement shot noise!
-      const qGain = 0.94 + 0.16 * (NcInt - 2); // strong clean density contrast against empty vacuum
+      const invSqrtM = 1.0 / Math.sqrt(detailed ? 96.0 : 64.0);
+      const qGain = 1.0; // Strictly unboosted true Husimi probability Q(n, t) in [0, 1]
 
       const usePhase = chkPhase.checked;
       const invHalf = 2.0 / (N - 1);
@@ -1357,56 +1356,60 @@
           const [fx, fy, fz] = mapNormal(nx, ny, nz);
           const [bx, by, bz] = mapNormal(nx, ny, -nz);
           const qpF = sim.evalCoherent(fx, fy, fz);
-          const qF = Math.min(1.0, qpF[0] * qGain);
+          const qF = Math.min(1.0, Math.max(0.0, qpF[0]));
           const phF = qpF[1];
           const qpB = sim.evalCoherent(bx, by, bz);
-          const qB = Math.min(1.0, qpB[0] * qGain);
+          const qB = Math.min(1.0, Math.max(0.0, qpB[0]));
 
-          // Exact finite-M Born-rule quantum shot noise: sigma_Q = sqrt(Q * (1 - Q) / M)
-          // Zero noise where Q = 0 so empty space stays genuinely transparent!
+          // Exact finite-M Born-rule shot noise: sigma_Q = sqrt(Q*(1-Q)/M), strictly 0 where Q -> 0
           const xi = fastNoiseHash(px, py, shotFrame);
-          const qFMeas = qF > 0.006 ? Math.max(0.0, Math.min(1.0, qF + Math.sqrt(qF * Math.max(0.03, 1.0 - qF * 0.7)) * invSqrtM * xi)) : 0.0;
-          const qBMeas = qB > 0.006 ? Math.max(0.0, Math.min(1.0, qB + Math.sqrt(qB * Math.max(0.03, 1.0 - qB * 0.7)) * invSqrtM * (-xi))) : 0.0;
+          const qFMeas = qF > 0.015 ? Math.max(0.0, Math.min(1.0, qF + Math.sqrt(qF * (1.0 - qF)) * invSqrtM * xi)) : 0.0;
+          const qBMeas = qB > 0.015 ? Math.max(0.0, Math.min(1.0, qB + Math.sqrt(qB * (1.0 - qB)) * invSqrtM * (-xi))) : 0.0;
 
-          const pFront = Math.pow(qFMeas, 1.24);
-          const pBack  = Math.pow(qBMeas, 1.28);
+          // Pure translucent ghost shader (uniform across ALL tabs: Step 1, Flip, Atom, Web, Network, Spin!)
+          // Zero probability = completely translucent void; front glows brightly while back ghosts faintly through empty front.
+          const pFront = Math.pow(qFMeas, 1.85);
+          const pBack  = Math.pow(qBMeas, 2.05);
           const edgeAA = smoothstep(1.0, 0.94, r2);
 
-          // Pure wavefunction alpha: strictly 0 in vacuum, luminous where probability lives!
-          const density = Math.min(1.0, 0.98 * pFront + 0.36 * pBack);
-          if (density < 0.008) {
+          const backContrib = 0.28 * pBack;
+          const density = Math.min(1.0, pFront + backContrib * (1.0 - 0.65 * pFront));
+          if (density < 0.012) {
             data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; data[idx + 3] = 0;
             idx += 4;
             continue;
           }
-          const hot = Math.min(1.0, pFront * 1.05);
+          // Depth tint: back hemisphere sits slightly dimmer/cooler than front hemisphere for instant 3D spherical read
+          const frontFrac = pFront / Math.max(1e-5, pFront + backContrib);
+          const depthTint = 0.62 + 0.38 * frontFrac;
+          const hot = Math.min(1.0, pFront * 1.15);
 
           let outR, outG, outB, outA;
           if (pal.light) {
-            outR = r * (1.0 - 0.34 * hot);
-            outG = g * (1.0 - 0.34 * hot);
-            outB = b * (1.0 - 0.34 * hot);
-            outA = Math.min(248, 255 * edgeAA * Math.min(1.0, density * 1.08));
+            outR = r * (1.0 - 0.34 * hot) * depthTint;
+            outG = g * (1.0 - 0.34 * hot) * depthTint;
+            outB = b * (1.0 - 0.34 * hot) * depthTint;
+            outA = Math.min(246, 255 * edgeAA * density);
           } else {
-            outR = r + (hiR - r) * hot + 36 * Math.pow(pFront, 2.2);
-            outG = g + (hiG - g) * hot + 36 * Math.pow(pFront, 2.2);
-            outB = b + (hiB - b) * hot + 36 * Math.pow(pFront, 2.2);
-            outA = Math.min(250, 255 * edgeAA * Math.min(1.0, density * 1.08));
+            outR = (r + (hiR - r) * hot) * depthTint + 42 * Math.pow(pFront, 2.0);
+            outG = (g + (hiG - g) * hot) * depthTint + 42 * Math.pow(pFront, 2.0);
+            outB = (b + (hiB - b) * hot) * depthTint + 42 * Math.pow(pFront, 2.0);
+            outA = Math.min(248, 255 * edgeAA * density);
           }
 
           // When Phase Flow is active: draw crisp wavefront crests (arg psi = 0 in luminous gold, arg psi = pi in cool white)
-          // weighted by local density Q(n) so wavefronts glide visibly across the active probability patch!
-          if (usePhase && qF > 0.05) {
-            const crest0  = Math.pow(Math.max(0, Math.cos(phF)), 26.0);       // sharp wavefront crest at phase = 0
-            const crestPi = Math.pow(Math.max(0, -Math.cos(phF)), 28.0);      // secondary wave crest at phase = pi
-            const visW = smoothstep(0.05, 0.24, qF);
+          // weighted strictly by high local density Q(n) so crests never appear in empty translucent void!
+          if (usePhase && qF > 0.12) {
+            const crest0  = Math.pow(Math.max(0, Math.cos(phF)), 26.0);
+            const crestPi = Math.pow(Math.max(0, -Math.cos(phF)), 28.0);
+            const visW = smoothstep(0.12, 0.36, qF);
             const gHit = crest0 * visW;
-            const cHit = crestPi * visW * 0.55;
+            const cHit = crestPi * visW * 0.50;
             if (gHit > 0.01 || cHit > 0.01) {
               outR = outR * (1 - gHit) + pal.gold[0] * gHit + 55 * cHit;
               outG = outG * (1 - gHit) + pal.gold[1] * gHit + 70 * cHit;
               outB = outB * (1 - gHit) + pal.gold[2] * gHit + 85 * cHit;
-              outA = Math.min(255, outA + 150 * (gHit + cHit) * edgeAA);
+              outA = Math.min(255, outA + 135 * (gHit + cHit) * edgeAA);
             }
           }
 
@@ -1437,8 +1440,8 @@
           const vDir = rotate3D(dWorld);
           if (vDir[2] < 0.14) continue; // front hemisphere only for crystal clarity
           const qp0 = sim.evalCoherent(d[0], d[1], d[2]);
-          const q0 = Math.min(1.0, qp0[0] * qGain);
-          if (q0 < 0.09) continue;
+          const q0 = Math.min(1.0, Math.max(0.0, qp0[0]));
+          if (q0 < 0.16) continue;
           const ph0 = qp0[1];
           const [t1, t2] = tangentBasis(d);
           const d1 = norm(add(d, mul(t1, epsAng)));
@@ -1630,20 +1633,25 @@
       const preSim = getFuzzySim("solo", Nc, 0.0);
       const jNorm = len(preSim.expJ);
       const dir = jNorm > 1e-4 ? mul(preSim.expJ, 1.0 / jNorm) : [0.0, 0.0, 1.0];
-      const pTop = project3D(mul(dir, 1.36), w, h, 4.8);
+      const pTop = project3D(mul(dir, 1.34), w, h, 4.8);
       const dirCam = rotate3D(dir);
       const tipInFront = dirCam[2] >= 0;
 
-      // Split the 3D shaded cylindrical tube arrow cleanly into back half (occluded by sphere) and front half (emerging from sphere!)
-      const drawTailHalf = () => draw3DTubeArrow(mul(dir, -1.14), mul(dir, -0.76), 0.024, 0.024, 0.0, pal.fut1, w, h, 4.8, false);
-      const drawTipHalf  = () => draw3DTubeArrow(mul(dir,  0.76), mul(dir,  1.36), 0.024, 0.062, 0.19, pal.fut1, w, h, 4.8, true);
-
-      if (tipInFront) drawTailHalf(); else drawTipHalf();
+      // Single-sided 3D shaded vector arrow originating at sphere center [0,0,0] (zero back butt!)
+      // When pointing toward camera: inner stem sits inside the translucent ghost sphere while tip pierces out in front.
+      // When pointing away: entire arrow sits behind the translucent front probability cloud.
+      if (tipInFront) {
+        draw3DTubeArrow([0, 0, 0], mul(dir, 0.78), 0.022, 0.022, 0.0, pal.fut1, w, h, 4.8, false);
+      } else {
+        draw3DTubeArrow([0, 0, 0], mul(dir, 1.34), 0.022, 0.060, 0.19, pal.fut1, w, h, 4.8, true);
+      }
 
       // ONE single fuzzy quantum 2-sphere running exact (2j+1)D Schrodinger evolution + Born-rule shot noise!
       const sim = drawFuzzyQuantum2Sphere([0, 0, 0], dir, 0.0, 0.80, pal.fut2, 1.0, Nc, w, h, pal, 4.8, true, 0.0, "solo");
 
-      if (tipInFront) drawTipHalf(); else drawTailHalf();
+      if (tipInFront) {
+        draw3DTubeArrow(mul(dir, 0.76), mul(dir, 1.34), 0.022, 0.060, 0.19, pal.fut1, w, h, 4.8, true);
+      }
 
       // Place the <J> label cleanly outside the sphere silhouette so it never collides with bright Husimi density
       const pCtr = project3D([0, 0, 0], w, h, 4.8);
@@ -2177,7 +2185,7 @@
         tet.faces.forEach((f, idx) => {
           const tip = add(f.center, mul(f.normal, spikeL + sphRad + 0.30));
           const pp = project3D(tip, w, h, atomCamZ);
-          drawStageBadge(`S2 #${idx + 1}`, pp.x, pp.y, fColors[idx], pal);
+          drawStageBadge(`S\u00B2 #${idx + 1}`, pp.x, pp.y, fColors[idx], pal);
         });
       }
 
