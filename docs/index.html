@@ -455,7 +455,7 @@
           <div id="spinModeWrap" class="btn-row" style="display:none; gap:4px; margin-right:6px;">
             <span style="color:var(--muted); font-size:0.74rem; font-weight:600;">Spin Mode:</span>
             <button class="ctrl spin-mode-btn" data-spin="0" type="button" style="padding:3px 8px; font-size:0.74rem;">Spin 0 (Higgs)</button>
-            <button class="ctrl spin-mode-btn primary" data-spin="0.5" type="button" style="padding:3px 8px; font-size:0.74rem;">Spin 1/2 (Belt)</button>
+            <button class="ctrl spin-mode-btn primary" data-spin="0.5" type="button" style="padding:3px 8px; font-size:0.74rem;">Spin 1/2 (Electron)</button>
             <button class="ctrl spin-mode-btn" data-spin="1" type="button" style="padding:3px 8px; font-size:0.74rem;">Spin 1 (Photon)</button>
             <button class="ctrl spin-mode-btn" data-spin="2" type="button" style="padding:3px 8px; font-size:0.74rem;">Spin 2 (Graviton)</button>
           </div>
@@ -5124,7 +5124,7 @@
         // SPIN 0 (HIGGS), SPIN 1/2 (EXACT 720-DEG S^3 4-BELT + REAL SU(2) FUZZY SPHERE), SPIN 1 (TRUE VECTOR DIPOLE!)
         const rIn = 0.56;
         const rOut = 2.02;
-        const halfW = sMode === 0.5 ? (0.09 + 0.13 * sVal) : 0.085;
+        const halfW = 0.088;
         const nSeg = 26;
         const drawItems = [];
 
@@ -5289,8 +5289,8 @@
         ctx.fillText(`Turn: ${Math.round(thetaDeg)}\u00B0`, tx, dy0 + 42);
         ctx.fillStyle = pal.muted;
         const beltHint = sMode === 0.5
-          ? (Math.abs(thetaDeg - 360) < 35 ? "Belts tangled (360\u00B0)" : (thetaDeg > 685 || thetaDeg < 35 ? "Belts untangled" : "Untangling \u2192 720\u00B0"))
-          : (sMode === 2 ? "180\u00B0 = identical" : (sMode === 1 ? "360\u00B0 = identical" : "Invariant under turn"));
+          ? (Math.abs(thetaDeg - 360) < 35 ? "Flux tubes twisted (360\u00B0)" : (thetaDeg > 685 || thetaDeg < 35 ? "Flux tubes untangled" : "Untangling \u2192 720\u00B0"))
+          : (sMode === 2 ? "180\u00B0 = identical web" : (sMode === 1 ? "360\u00B0 = identical flow" : "Same at every angle"));
         ctx.fillText(beltHint, tx, dy0 + 60);
         ctx.restore();
       } else {
@@ -5300,59 +5300,59 @@
       const near360 = Math.abs(thetaDeg - 360) < 28;
       const near720 = thetaDeg > 690 || thetaDeg < 25;
       if (sMode === 0.5) {
-        pillBR.textContent = "Drag to orbit 3D | Freeze at 360\u00B0 to inspect tangled belts";
+        pillBR.textContent = "Drag to orbit 3D | Freeze at 360\u00B0 to inspect the 4 twisted flux tubes";
         pillTL.textContent = near360
-          ? "SPIN \u00BD AT 360\u00B0: Sphere Orientation Repeats, Phase = -1 & Belts Tangled!"
-          : (near720 ? "SPIN \u00BD (DIRAC BELT): Live SU(2) Fuzzy Sphere & 4 Flux Ribbons" : "SPIN \u00BD (DIRAC BELT): Turn Past 360\u00B0 \u2192 720\u00B0 to Untangle All 4 Belts");
+          ? "SPIN \u00BD AT 360\u00B0: Sphere Faces Forward, 4 Flux Tubes Twisted (-1)!"
+          : (near720 ? "SPIN \u00BD (ELECTRON): Fuzzy 2-Sphere Wired by 4 Flux Tubes" : "SPIN \u00BD (ELECTRON): Turn 360\u00B0 \u2192 720\u00B0 to Untangle 4 Flux Tubes");
         pillTR.textContent = `s = \u00BD | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | exp(i\u03B8/2) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
-        setMath(infoHeading, String.raw`Spin $\tfrac{1}{2}$: Live $\mathrm{SU}(2)$ Fuzzy Sphere & $720^\circ$ Belt`);
-        setMath(infoBody, String.raw`A live $(2j+1)\times(2j+1)$ $\mathrm{SU}(2)$ fuzzy 2-sphere ($j = 2.5$) rotated around the vertical $z$-axis by $e^{-i\theta J_z}$ and tethered to $4$ fixed outer tetrahedral spheres by four entanglement ribbons (kept $109.47^\circ$ apart with zero self-crossing).`);
+        setMath(infoHeading, String.raw`Spin $\tfrac{1}{2}$: Why Matter Needs Two Full Turns`);
+        setMath(infoBody, String.raw`An electron or quark is never a lonely point in empty space: it is a fuzzy quantum 2-sphere ($j = \tfrac{5}{2}$) wired to surrounding space by $4$ entanglement flux tubes. One $360^\circ$ turn ($e^{-i\theta J_z}$) returns the sphere to its starting face, yet leaves those $4$ flux tubes twisted (mint/gold flipped).`);
         setMath(infoCallout, near360
-          ? String.raw`STOP AT $360^\circ$: The fuzzy sphere and gold pointer arrow have returned to their exact starting direction, yet $e^{-i 2\pi J_z} = -1$ flipped the quantum phase to coral and all $4$ ribbons are locked in an untangleable twist. Keep turning to $720^\circ$.`
-          : String.raw`Drag Rotate to $360^\circ$ to see the sphere face the same way while its phase flips to $-1$ and all $4$ ribbons wrap tightly. Continue to $720^\circ$ to watch the ribbons glide around the sphere and untangle back to $+1$.`);
-        setMath(infoSub, String.raw`Drag in 3D to inspect the tangled ribbons at $360^\circ$ | Adjust Belt Width | Switch Spin $0 / \tfrac{1}{2} / 1 / 2$ above.`);
+          ? String.raw`STOP AT $360^\circ$: The sphere looks unchanged, yet its $4$ flux tubes to the universe are locked in a twist and its phase flipped ($e^{-i\pi} = -1$, coral). No 3D wiggle can undo one turn; that $-1$ sign is why no two electrons can share the same state (Pauli exclusion). Keep turning to $720^\circ$.`
+          : String.raw`Drag Rotate to $360^\circ$: the sphere returns to its starting face, yet all $4$ flux tubes lock into a twist (phase $-1$, the origin of Pauli exclusion). Continue to $720^\circ$ and watch the flux tubes glide cleanly around the sphere and untangle back to $+1$.`);
+        setMath(infoSub, String.raw`Drag in 3D to orbit around the twisted flux tubes at $360^\circ$ | Switch Spin $0 / \tfrac{1}{2} / 1 / 2$ above.`);
         setMath(k1, "Particle Spin"); m1.textContent = "s = \u00BD (Fermion)";
         setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, String.raw`Phase $e^{i\theta/2}$`); m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
         setMath(k4, "Full Return"); m4.textContent = "720\u00B0 (2 turns)";
       } else if (sMode === 0) {
-        pillBR.textContent = "Drag to orbit 3D | Uniform scalar stays invariant (+1)";
-        pillTL.textContent = "SPIN 0 (HIGGS / SCALAR): Uniform Scalar Breathing (Phase = +1 Always)";
+        pillBR.textContent = "Drag to orbit 3D | Uniform flux-tube breathing (+1 always)";
+        pillTL.textContent = "SPIN 0 (HIGGS / SCALAR): Uniform Breathing of All 4 Flux Tubes (+1)";
         pillTR.textContent = `s = 0 | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | Phase = +1.00`;
-        setMath(infoHeading, String.raw`Spin $0$: Uniform Scalar Breathing (Higgs & Majoron)`);
-        setMath(infoBody, String.raw`A spin-$0$ excitation changes only the overall coupling strength uniformly in every direction, with zero preferred axis. Turning the system by any angle $\theta$ leaves its phase identically $+1$.`);
-        setMath(infoCallout, String.raw`Winding number $0$: in Paper 2, Connes' first-order condition eliminates color-triplet scalars and leaves this exact uniform breathing mode as the Standard Model Higgs doublet.`);
-        setMath(infoSub, String.raw`Slide Wave Amp to exaggerate scalar breathing, or switch to Spin $\tfrac{1}{2}$ to see the $720^\circ$ ribbon twist.`);
+        setMath(infoHeading, String.raw`Spin $0$: Uniform Breathing of All $4$ Flux Tubes`);
+        setMath(infoBody, String.raw`A spin-$0$ particle has no arrow and no twist. It simply swells and shrinks the entanglement strength equally across all $4$ flux tubes at once, so turning the core by any angle $\theta$ changes nothing (phase $+1$ always).`);
+        setMath(infoCallout, String.raw`Because a uniform flux-tube pulse picks no direction in space, it is the only kind of field that can settle to a nonzero vacuum everywhere without breaking rotational symmetry: that is why the Higgs can give particles mass across the entire universe.`);
+        setMath(infoSub, String.raw`Slide Wave Amp to exaggerate the breathing pulse, or switch to Spin $\tfrac{1}{2}$ to see the $720^\circ$ flux-tube twist.`);
         setMath(k1, "Particle Spin"); m1.textContent = "s = 0 (Scalar)";
         setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, "Phase Factor"); m3.textContent = "+1.00 (Fixed)";
         setMath(k4, "Full Return"); m4.textContent = "Any angle";
       } else if (sMode === 1) {
-        pillBR.textContent = "Drag to orbit 3D | Cyan = +dipole, Coral = -dipole";
-        pillTL.textContent = "SPIN 1 (PHOTON / GAUGE LINK): Dipole Flux u\u0302\u2096\u00B7p\u0302(\u03B8) Returns at 360\u00B0";
+        pillBR.textContent = "Drag to orbit 3D | Cyan = outward current, Coral = inward current";
+        pillTL.textContent = "SPIN 1 (PHOTON / GAUGE): Directed Current Along Flux Tubes (360\u00B0 Return)";
         pillTR.textContent = `s = 1 | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | exp(i\u03B8) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
-        setMath(infoHeading, String.raw`Spin $1$: Dipole Link Twist (Photon, $W/Z$, Gluons)`);
-        setMath(infoBody, String.raw`Each tetrahedral flux link carries the exact dipole projection $A_k(\theta) = \hat{u}_k \cdot \hat{p}(\theta)$ along the rotating gold polarization arrow: links aligned with $+\hat{p}$ glow cyan ($+$), opposite links glow coral ($-$).`);
-        setMath(infoCallout, String.raw`Watch opposite links flip sign every $180^\circ$ ($e^{i\pi} = -1$) and return identically after one full $360^\circ$ turn ($e^{2\pi i} = +1$, winding number $1$).`);
-        setMath(infoSub, String.raw`Scrub Rotate $0^\circ \to 720^\circ$ to see two full Spin-$1$ dipole cycles per single Spin-$\tfrac{1}{2}$ ribbon return.`);
+        setMath(infoHeading, String.raw`Spin $1$: Directed Current Along the Flux Tubes`);
+        setMath(infoBody, String.raw`Matter sits at the nodes; forces travel along the links between them. A photon, gluon, or $W/Z$ boson is a directed phase wave running through the flux tubes themselves: pushing outward along tubes aligned with the gold arrow ($A_k = \hat{u}_k \cdot \hat{p}(\theta) > 0$, cyan) and pulling inward on opposite tubes ($< 0$, coral).`);
+        setMath(infoCallout, String.raw`A directed current reverses completely after half a turn ($180^\circ$, $e^{i\pi} = -1$) and returns identically after one full $360^\circ$ turn ($e^{2\pi i} = +1$). Unlike Spin $\tfrac{1}{2}$, the flux tubes never twist around the core.`);
+        setMath(infoSub, String.raw`Scrub Rotate $0^\circ \to 720^\circ$ to see two full Spin-$1$ flux-tube cycles per single Spin-$\tfrac{1}{2}$ twist return.`);
         setMath(k1, "Particle Spin"); m1.textContent = "s = 1 (Gauge)";
         setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, String.raw`Phase $e^{i\theta}$`); m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
         setMath(k4, "Full Return"); m4.textContent = "360\u00B0 (1 turn)";
       } else {
-        pillBR.textContent = "Drag to orbit 3D | Mint = stretch, Coral = squeeze (180\u00B0 return)";
-        pillTL.textContent = "SPIN 2 (GRAVITON): 3D 4-Valent Spin-Foam Quadrupole Strain (180\u00B0 Return!)";
+        pillBR.textContent = "Drag to orbit 3D | Mint = stretched tube, Coral = squeezed tube";
+        pillTL.textContent = "SPIN 2 (GRAVITON): Stretching the 3D Flux-Tube Web Itself (180\u00B0 Return)";
         pillTR.textContent = `s = 2 | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | exp(2i\u03B8) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
-        setMath(infoHeading, String.raw`Spin $2$: 3D Spin-Foam Graviton Shear`);
-        setMath(infoBody, String.raw`Our live 3D 4-valent spin foam ($35$ tetrahedral nodes, $59$ flux tubes) sheared by a passing gravitational wave ($h_+, h_\times$). Every link is colored by its exact fractional length change $\delta L / L_0$ (mint = stretch, coral = squeeze).`);
-        setMath(infoCallout, String.raw`Watch the gold stretch axis: turning by just $180^\circ$ maps every stretched and squeezed link identically back onto itself ($e^{2i\pi} = +1$, winding number $2$). Slide Polarization to rotate $+$ into $\times$ by $45^\circ$.`);
-        setMath(infoSub, String.raw`Drag in 3D to see how a transverse gravitational wave leaves $z$-aligned flux tubes unstretched while shearing the $xy$-plane.`);
+        setMath(infoHeading, String.raw`Spin $2$: Stretching the 3D Flux-Tube Web Itself`);
+        setMath(infoBody, String.raw`Matter sits at the nodes and forces travel along the links; gravity is the fabric of the links themselves. A passing gravitational wave ($h_+, h_\times$) ripples the lengths of this 3D flux-tube web ($35$ nodes, $59$ tubes), stretching tubes along the gold axis ($\delta L / L_0 > 0$, mint) while squeezing perpendicular tubes ($\delta L / L_0 < 0$, coral).`);
+        setMath(infoCallout, String.raw`A stretch axis has no arrowhead, only two identical opposite ends, so turning by just half a circle ($180^\circ$) maps every stretched and squeezed flux tube straight back onto itself ($e^{2i\pi} = +1$). Slide Polarization to rotate $+$ into $\times$ by $45^\circ$.`);
+        setMath(infoSub, String.raw`Drag in 3D to see how a passing gravitational wave leaves $z$-aligned flux tubes unstretched while shearing the $xy$-plane.`);
         setMath(k1, "Particle Spin"); m1.textContent = "s = 2 (Graviton)";
         setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, String.raw`Phase $e^{2i\theta}$`); m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
         setMath(k4, "Full Return"); m4.textContent = "180\u00B0 (\u00BD turn)";
       }
-      setMath(whyBody, String.raw`Particles here are not structureless spinning points: spin is the exact rotational memory of fuzzy $\mathrm{SU}(2)$ quantum 2-spheres and their 4-valent links ($0$ = uniform breathing, $\tfrac{1}{2}$ = $720^\circ$ ribbon, $1$ = $360^\circ$ dipole, $2$ = $180^\circ$ 3D metric shear).`);
+      setMath(whyBody, String.raw`Textbooks call spin an abstract quantum number because a point in empty space cannot remember being turned. Here nothing sits in empty space: every particle is stitched to the universe by entanglement flux tubes, and spin is literally how those flux tubes respond to a turn ($0$ = uniform pulse, $\tfrac{1}{2}$ = $720^\circ$ tube twist, $1$ = $360^\circ$ current along tubes, $2$ = $180^\circ$ web-length stretch).`);
     }
 
     // =========================================================================
@@ -5930,7 +5930,7 @@
         secondarySliderWrap.style.display = "flex";
         pillBR.textContent = isHairy
           ? "Drag any of the 5 spheres | Slide Anomaly dY to test Tr(Y)=0"
-          : (isSpin ? "Drag to orbit 3D | Freeze at 360 deg to inspect tangled belts" : "Drag to rotate 3D | Scroll to zoom");
+          : (isSpin ? "Drag to orbit 3D | Freeze at 360\u00B0 to inspect the 4 twisted flux tubes" : "Drag to rotate 3D | Scroll to zoom");
         canvas.style.cursor = isHairy ? "default" : "";
         if (tab === "flip") {
           primaryLabel.textContent = "Flip"; secondaryLabel.textContent = "Split";
@@ -5963,7 +5963,8 @@
           hbResetLayout();
         } else if (tab === "spin") {
           primaryLabel.textContent = "Rotate 0-720";
-          secondaryLabel.textContent = spinModeVal === 2 ? "Polarization" : (spinModeVal === 0.5 ? "Belt Width" : "Wave Amp");
+          secondarySliderWrap.style.display = spinModeVal === 0.5 ? "none" : "flex";
+          secondaryLabel.textContent = spinModeVal === 2 ? "Polarization" : "Wave Amp";
           toggleBar.style.display = "flex";
           chkBones.parentElement.style.display = "none";
           chkEdges.parentElement.style.display = "none";
@@ -6162,7 +6163,8 @@
     spinModeBtns.forEach(btn => btn.addEventListener("click", () => {
       spinModeVal = Number(btn.dataset.spin);
       spinModeBtns.forEach(b => b.classList.toggle("primary", Number(b.dataset.spin) === spinModeVal));
-      secondaryLabel.textContent = spinModeVal === 2 ? "Polarization" : (spinModeVal === 0.5 ? "Belt Width" : "Wave Amp");
+      secondarySliderWrap.style.display = spinModeVal === 0.5 ? "none" : "flex";
+      secondaryLabel.textContent = spinModeVal === 2 ? "Polarization" : "Wave Amp";
       lblPhase.style.display = spinModeVal === 2 ? "none" : "inline-flex";
       if (spinModeVal === 2) { yaw = 0.25; pitch = 0.72; } else { yaw = 0.42; pitch = 0.34; }
       draw();
