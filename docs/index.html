@@ -420,8 +420,8 @@
             <button id="netFlatBtn" class="ctrl primary" type="button" style="display:none;">10-Tube Web</button>
             <button id="netCurvBtn" class="ctrl" type="button" style="display:none;">Curvature Lab</button>
             <button id="netSlitBtn" class="ctrl" type="button" style="display:none;">2D Double Slit</button>
-            <button id="netSignalBtn" class="ctrl" type="button" style="display:none;">Send Signal A -> B</button>
-            <button id="hbSnapZeroBtn" class="ctrl" type="button" style="display:none;">Snap Tr(Y)=0</button>
+            <button id="netSignalBtn" class="ctrl" type="button" style="display:none;">Send Signal A &rarr; B</button>
+            <button id="hbSnapZeroBtn" class="ctrl" type="button" style="display:none;">Snap Tr(Y) = 0</button>
             <button id="qwPlayBtn" class="ctrl primary" type="button" style="display:none;">Send 1 Particle</button>
             <button id="dsFire1Btn" class="ctrl" type="button" style="display:none;">+50 Hits</button>
             <button id="qwSpeedBtn" class="ctrl" type="button" style="display:none;">0.25x</button>
@@ -485,7 +485,7 @@
         <div class="stage-wrap">
           <canvas id="scene"></canvas>
           <div id="pillTL" class="pill tl">STEP 1 OF 5: A Fuzzy Quantum 2-Sphere</div>
-          <div id="pillTR" class="pill tr">sigma_theta = 1 / sqrt(j)</div>
+          <div id="pillTR" class="pill tr">&sigma; = 1 / &radic;j</div>
           <div id="pillBR" class="pill br">Drag to rotate 3D | Scroll to zoom</div>
         </div>
       </div>
@@ -1130,6 +1130,95 @@
       return { x: w * 0.5 + r[0] * s, y: h * 0.52 - r[1] * s, z: r[2], s, r };
     }
 
+    // Real 3D shaded cylindrical tube + faceted 3D cone arrowhead for clear spatial orientation
+    function draw3DTubeArrow(pA, pB, rShaft, rHead, headLen, rgb, w, h, camZ = 4.8, hasHead = true) {
+      const axis = sub(pB, pA);
+      const L = len(axis);
+      if (L < 1e-5) return;
+      const d = mul(axis, 1.0 / L);
+      const ref = Math.abs(d[1]) < 0.88 ? [0, 1, 0] : [1, 0, 0];
+      const u = norm(cross(ref, d));
+      const v = cross(d, u);
+
+      const hL = hasHead ? Math.min(headLen, L * 0.62) : 0.0;
+      const pNeck = hasHead ? sub(pB, mul(d, hL)) : pB;
+      const N = 14;
+      const ringA = [], ringN = [], ringH = [], radDirs = [];
+      for (let i = 0; i < N; i++) {
+        const ang = (i / N) * Math.PI * 2;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const rad = add(mul(u, ca), mul(v, sa));
+        radDirs.push(rad);
+        ringA.push(add(pA, mul(rad, rShaft)));
+        ringN.push(add(pNeck, mul(rad, rShaft)));
+        if (hasHead) ringH.push(add(pNeck, mul(rad, rHead)));
+      }
+
+      const lightCam = norm([-0.42, 0.55, 0.72]);
+      const halfCam = norm(add(lightCam, [0, 0, 1]));
+      const shadeFacet = (nWorld) => {
+        const nC = rotate3D(nWorld);
+        const diff = Math.max(0, dot(nC, lightCam));
+        const rim = Math.pow(1.0 - Math.min(1.0, Math.abs(nC[2])), 2.2) * 0.16;
+        const spec = Math.pow(Math.max(0, dot(nC, halfCam)), 18) * 0.55;
+        const k = 0.26 + 0.74 * diff + rim;
+        const rC = Math.min(255, Math.round(rgb[0] * k + 255 * spec));
+        const gC = Math.min(255, Math.round(rgb[1] * k + 255 * spec));
+        const bC = Math.min(255, Math.round(rgb[2] * k + 255 * spec));
+        return `rgb(${rC},${gC},${bC})`;
+      };
+
+      const facets = [];
+      // 1. Cylindrical shaft quads
+      if (!hasHead || L > hL + 1e-4) {
+        for (let i = 0; i < N; i++) {
+          const j = (i + 1) % N;
+          const pts = [ringA[i], ringA[j], ringN[j], ringN[i]];
+          const mid = mul(add(add(pts[0], pts[1]), add(pts[2], pts[3])), 0.25);
+          const nW = norm(add(radDirs[i], radDirs[j]));
+          facets.push({ pts, z: rotate3D(mid)[2], col: shadeFacet(nW) });
+        }
+      }
+      // 2. End cap at pA (facing -d)
+      const capA = rotate3D(mul(d, -1));
+      if (capA[2] > -0.15) {
+        facets.push({ pts: ringA.slice().reverse(), z: rotate3D(pA)[2] - 0.002, col: shadeFacet(mul(d, -1)) });
+      }
+      // 3. Cone head facets + underside collar cap
+      if (hasHead) {
+        const capH = rotate3D(mul(d, -1));
+        if (capH[2] > -0.15) {
+          facets.push({ pts: ringH.slice().reverse(), z: rotate3D(pNeck)[2] - 0.002, col: shadeFacet(mul(d, -1)) });
+        }
+        const slope = rHead / Math.max(1e-4, hL);
+        for (let i = 0; i < N; i++) {
+          const j = (i + 1) % N;
+          const pts = [ringH[i], ringH[j], pB];
+          const mid = mul(add(add(pts[0], pts[1]), pts[2]), 1.0 / 3.0);
+          const nRad = norm(add(radDirs[i], radDirs[j]));
+          const nW = norm(add(nRad, mul(d, slope)));
+          facets.push({ pts, z: rotate3D(mid)[2], col: shadeFacet(nW) });
+        }
+      }
+
+      facets.sort((a, b) => a.z - b.z);
+      ctx.save();
+      ctx.lineJoin = "round";
+      for (const f of facets) {
+        const pr = f.pts.map(p => project3D(p, w, h, camZ));
+        ctx.beginPath();
+        ctx.moveTo(pr[0].x, pr[0].y);
+        for (let i = 1; i < pr.length; i++) ctx.lineTo(pr[i].x, pr[i].y);
+        ctx.closePath();
+        ctx.fillStyle = f.col;
+        ctx.fill();
+        ctx.strokeStyle = f.col;
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
@@ -1541,25 +1630,20 @@
       const preSim = getFuzzySim("solo", Nc, 0.0);
       const jNorm = len(preSim.expJ);
       const dir = jNorm > 1e-4 ? mul(preSim.expJ, 1.0 / jNorm) : [0.0, 0.0, 1.0];
-      const pBot = project3D(mul(dir, -1.04), w, h, 4.8);
-      const pTop = project3D(mul(dir,  1.26), w, h, 4.8);
+      const pTop = project3D(mul(dir, 1.36), w, h, 4.8);
+      const dirCam = rotate3D(dir);
+      const tipInFront = dirCam[2] >= 0;
 
-      // Live spin expectation arrow <J> piercing the single 2-sphere
-      ctx.save();
-      ctx.strokeStyle = `rgba(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]}, 0.90)`;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.moveTo(pBot.x, pBot.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
-      const ang = Math.atan2(pTop.y - pBot.y, pTop.x - pBot.x);
-      ctx.fillStyle = `rgb(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]})`;
-      ctx.beginPath();
-      ctx.moveTo(pTop.x, pTop.y);
-      ctx.lineTo(pTop.x - 11 * Math.cos(ang - 0.35), pTop.y - 11 * Math.sin(ang - 0.35));
-      ctx.lineTo(pTop.x - 11 * Math.cos(ang + 0.35), pTop.y - 11 * Math.sin(ang + 0.35));
-      ctx.closePath(); ctx.fill();
-      ctx.restore();
+      // Split the 3D shaded cylindrical tube arrow cleanly into back half (occluded by sphere) and front half (emerging from sphere!)
+      const drawTailHalf = () => draw3DTubeArrow(mul(dir, -1.14), mul(dir, -0.76), 0.024, 0.024, 0.0, pal.fut1, w, h, 4.8, false);
+      const drawTipHalf  = () => draw3DTubeArrow(mul(dir,  0.76), mul(dir,  1.36), 0.024, 0.062, 0.19, pal.fut1, w, h, 4.8, true);
+
+      if (tipInFront) drawTailHalf(); else drawTipHalf();
 
       // ONE single fuzzy quantum 2-sphere running exact (2j+1)D Schrodinger evolution + Born-rule shot noise!
       const sim = drawFuzzyQuantum2Sphere([0, 0, 0], dir, 0.0, 0.80, pal.fut2, 1.0, Nc, w, h, pal, 4.8, true, 0.0, "solo");
+
+      if (tipInFront) drawTipHalf(); else drawTailHalf();
 
       // Place the <J> label cleanly outside the sphere silhouette so it never collides with bright Husimi density
       const pCtr = project3D([0, 0, 0], w, h, 4.8);
@@ -1571,24 +1655,24 @@
       const uy = lDist > 1e-3 ? ly / lDist : -0.62;
       const tipOffX = lDist < minRad ? pCtr.x + ux * minRad : pTop.x + ux * 14;
       const tipOffY = lDist < minRad ? pCtr.y + uy * minRad : pTop.y + uy * 14;
-      drawStageBadge("Live spin axis <J>", tipOffX + (ux >= 0 ? 44 : -44), tipOffY, pal.fut1, pal);
+      drawStageBadge("Mean spin \u27E8J\u27E9", tipOffX + (ux >= 0 ? 44 : -44), tipOffY, pal.fut1, pal);
 
       // Clean left-aligned live physics footer (never collides with bottom-right drag hint!)
       ctx.fillStyle = `rgb(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]})`;
       ctx.textAlign = "left";
-      ctx.fillText(`Live ${Nc}x${Nc} SU(2) Schrodinger sim: dJx*dJy = ${sim.heisProd.toFixed(2)} >= |<Jz>|/2 = ${sim.heisBound.toFixed(2)}`, 16, h - 34);
+      ctx.fillText(`Live ${Nc}\u00D7${Nc} SU(2) quantum sim: \u0394Jx\u00B7\u0394Jy = ${sim.heisProd.toFixed(2)} \u2265 |\u27E8Jz\u27E9|/2 = ${sim.heisBound.toFixed(2)}`, 16, h - 34);
       ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.fillStyle = pal.muted;
-      ctx.fillText("Exact Husimi Q(n,t) = |<j,n|psi(t)>|^2 + Born-rule shot noise", 16, h - 16);
+      ctx.fillText("Directional probability Q(n\u0302, t) = |\u27E8j, n\u0302 | \u03C8(t)\u27E9|\u00B2 + shot noise", 16, h - 16);
 
-      pillTL.textContent = `STEP 1 OF 5: Live ${Nc}x${Nc} Matrix Quantum 2-Sphere Simulation`;
-      pillTR.textContent = `j = ${jEff.toFixed(1)} | <psi|psi> = ${sim.norm.toFixed(5)} | sigma = ${sigma.toFixed(2)}`;
+      pillTL.textContent = `STEP 1 OF 5: Live ${Nc}\u00D7${Nc} Quantum 2-Sphere Simulation`;
+      pillTR.textContent = `j = ${jEff.toFixed(1)} | \u27E8\u03C8|\u03C8\u27E9 = ${sim.norm.toFixed(5)} | \u03C3 = ${sigma.toFixed(2)}`;
       setMath(infoHeading, String.raw`Step 1: Live $\mathrm{SU}(2)$ Quantum 2-Sphere`);
       setMath(infoBody, `A smooth classical ball can be zoomed forever; a quantum 2-sphere cannot. This live $${Nc}$-state simulation evolves $i\\,\\partial_t|\\psi\\rangle = H|\\psi\\rangle$ with noncommuting directions $[J_x, J_y] = iJ_z$ under $H = \\omega J_z + \\frac{\\kappa}{2j}J_x^2 + \\epsilon J_y$.`);
       setMath(infoCallout, String.raw`Each bright patch plots the exact directional probability $Q(\hat{n}, t) = |\langle j, \hat{n} \mid \psi(t) \rangle|^2$ with live finite-shot measurement noise. Switch Rank ($N_c = 2, 4, 6, 10$) above to watch the fuzzy patches tighten as $\sigma_\theta = 1/\sqrt{j}$.`);
       setMath(infoSub, String.raw`Patches deform smoothly under unitary flow, while the minimum quantum cell area stays fixed at $\frac{4\pi}{2j+1}$.`);
       setMath(k1, "Hilbert Dim"); m1.textContent = `Nc = ${Nc} (j = ${jEff.toFixed(1)})`;
-      setMath(k2, String.raw`$\Delta J_x \Delta J_y$`); m2.textContent = `${sim.heisProd.toFixed(2)} >= ${sim.heisBound.toFixed(2)}`;
+      setMath(k2, String.raw`$\Delta J_x \Delta J_y$`); m2.textContent = `${sim.heisProd.toFixed(2)} \u2265 ${sim.heisBound.toFixed(2)}`;
       setMath(k3, "Qubits / Area"); m3.textContent = `${qubits.toFixed(2)} qb / ${areaBits.toFixed(2)} b`;
       setMath(k4, String.raw`$\|[J_x,J_y]-iJ_z\|$`); m4.textContent = sim.ops.commErr.toExponential(1);
       setMath(whyBody, String.raw`Every pixel evaluates the exact inner product $|\langle j, \hat{n} \mid \psi(t) \rangle|^2$ in $\mathbb{C}^{2j+1}$. Matching Paper 1's Weyl horizon area $A = 8\pi\gamma \ell_P^2 (j + \tfrac{1}{2})$ to $1$ bit on the minimal shell ($j = \tfrac{1}{2}$) locks $\gamma = \frac{\ln 2}{2\pi}$.`);
@@ -1644,12 +1728,12 @@
       }
 
       pillTL.textContent = snap > 0.7 ? "STEP 2 OF 5: Locked! 4 Fuzzy 2-Spheres = 1 Rigid Pyramid" : "STEP 2 OF 5: Four Fuzzy 2-Spheres Closing...";
-      pillTR.textContent = `|sum A_a n_a| = ${tet.closureErr.toExponential(1)}`;
+      pillTR.textContent = `|\u2211 A\u2090 n\u0302\u2090| = ${tet.closureErr.toExponential(1)}`;
       setMath(infoHeading, "Step 2: Four Quantum Spheres Lock Into a Tetrahedron");
       setMath(infoBody, String.raw`Four separate quantum 2-spheres pull together until their area-weighted outward directions balance to zero: $\sum_{a=1}^4 A_a \hat{n}_a = 0$. By Minkowski's theorem, that single balance law locks them into one rigid 3D tetrahedron.`);
       setMath(infoCallout, String.raw`Each face carries one live quantum 2-sphere of radius proportional to $\sqrt{A_a}$ along its outward normal $\hat{n}_a$. Toggle Show Bones for the dual spin-network core, or Show Edges to draw the emergent 3D tetrahedron.`);
       setMath(infoSub, "Both edges and bones stay off by default so you see the four pure quantum 2-spheres unobstructed.");
-      setMath(k1, "Inputs"); m1.textContent = "4 Fuzzy S^2";
+      setMath(k1, "Inputs"); m1.textContent = "4 Fuzzy S\u00B2";
       setMath(k2, "Result"); m2.textContent = "1 Tetrahedron";
       setMath(k3, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m3.textContent = tet.closureErr.toExponential(1);
       setMath(k4, "Floppy Modes"); m4.textContent = "0 (Rigid)";
@@ -1928,7 +2012,7 @@
       ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textAlign = "left";
       ctx.fillStyle = pal.muted;
-      ctx.fillText(`Kinematic transition weight: |c_2|^2 (1 bond) = ${c2Sq.toFixed(2)}  |  |c_3|^2 (3 bonds) = ${c3Sq.toFixed(2)}`, 16, h - 18);
+      ctx.fillText(`Unitary transition weight: |c\u2082|\u00B2 (1 link) = ${c2Sq.toFixed(2)}  |  |c\u2083|\u00B2 (3 links) = ${c3Sq.toFixed(2)}`, 16, h - 18);
       ctx.restore();
 
       for (const bd of badges) {
@@ -1964,8 +2048,8 @@
       }
 
       if (t < 0.30) {
-        pillTL.textContent = "PAST: 2 Pyramids (Weak Pair, Y = +1/2)";
-        pillTR.textContent = `Closure |sum A n| = ${clStr}`;
+        pillTL.textContent = "PAST: 2 Tetrahedra (Weak Pair, Y = +\u00BD)";
+        pillTR.textContent = `Closure |\u2211 A n\u0302| = ${clStr}`;
         setMath(infoHeading, String.raw`Past Slice: $2$ Tetrahedra Glued at the Equator`);
         setMath(infoBody, String.raw`Two 3D tetrahedra ($P_1, P_2$) sit glued base-to-base across the gold equatorial triangle. Each face carries a live quantum 2-sphere scaled by $\sqrt{A_a}$.`);
         setMath(infoCallout, String.raw`Drag Split to $0\%$ to verify the $5$ outer corners never move, then pull apart to inspect the vertical entanglement link joining the shared equatorial spheres.`);
@@ -1975,19 +2059,19 @@
         setMath(k3, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m3.textContent = clStr;
         setMath(k4, String.raw`$\mathrm{Tr}(Y)$`); m4.textContent = "0 (Exact)";
       } else if (t < 0.70) {
-        pillTL.textContent = "FLIP: Equator Dissolves -> Spine N-S Forms";
-        pillTR.textContent = `Closure |sum A n| = ${clStr}`;
+        pillTL.textContent = "FLIP: Equator Dissolves \u2192 Spine N-S Forms";
+        pillTR.textContent = `Closure |\u2211 A n\u0302| = ${clStr}`;
         setMath(infoHeading, "The Quantum Tick: Re-Wiring Space");
         setMath(infoBody, String.raw`All $5$ outer corners stay fixed while the flat equatorial wall dissolves and a vertical mint spine connects the North tip straight to the South tip.`);
         setMath(infoCallout, String.raw`Together, the $2$ past tetrahedra and $3$ future tetrahedra form the complete $5$-cell boundary of one causal 4D 4-simplex (unitary handoff $|c_2|^2 + |c_3|^2 = 1$).`);
         setMath(infoSub, String.raw`This $2 \to 3$ Pachner move is the smallest local quantum step of 4D spacetime.`);
-        setMath(k1, "Transition"); m1.textContent = "2 -> 3";
-        setMath(k2, "Spine"); m2.textContent = "N <-> S";
+        setMath(k1, "Transition"); m1.textContent = "2 \u2192 3";
+        setMath(k2, "Spine"); m2.textContent = "N \u2194 S";
         setMath(k3, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m3.textContent = clStr;
-        setMath(k4, "Hypercharge"); m4.textContent = "+1/2 vs -1/3";
+        setMath(k4, "Hypercharge"); m4.textContent = "+\u00BD vs -\u2153";
       } else {
-        pillTL.textContent = "FUTURE: 3 Pyramids (Color Triplet, Y = -1/3)";
-        pillTR.textContent = `Closure |sum A n| = ${clStr}`;
+        pillTL.textContent = "FUTURE: 3 Tetrahedra (Color Triplet, Y = -\u2153)";
+        pillTR.textContent = `Closure |\u2211 A n\u0302| = ${clStr}`;
         setMath(infoHeading, String.raw`Future Slice: $3$ Wedge Tetrahedra`);
         setMath(infoBody, String.raw`The exact same $5$ outer corners are now sliced like an orange into $3$ wedge tetrahedra ($F_1, F_2, F_3$) hugging the vertical spine, linked across $3$ internal faces.`);
         setMath(infoCallout, String.raw`The traceless causal balance $3(-\tfrac{1}{3}) + 2(+\tfrac{1}{2}) = 0$ breaks $\mathfrak{su}(5)$ directly into the Standard Model symmetry $\big(\mathrm{SU}(3)_c \times \mathrm{SU}(2)_L \times \mathrm{U}(1)_Y\big)/\mathbb{Z}_6$ with zero extra Higgs fields.`);
@@ -1995,7 +2079,7 @@
         setMath(k1, "Tetrahedra"); m1.textContent = "3 (Future)";
         setMath(k2, String.raw`Quantum $S^2$`); m2.textContent = "12 Faces";
         setMath(k3, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m3.textContent = clStr;
-        setMath(k4, "Gauge Group"); m4.textContent = "SM / Z6";
+        setMath(k4, "Gauge Group"); m4.textContent = "SM / \u2124\u2086";
       }
       setMath(whyBody, String.raw`One forward $2 \to 3$ flip is a single 4D spacetime event (one 4-simplex). The animation smoothly interpolates the discrete Pachner recoupling while preserving exact Minkowski closure.`);
     }
@@ -2038,7 +2122,7 @@
       if (spP > 0.01) { ctx.strokeStyle = `rgba(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]}, ${spP})`; ctx.lineWidth = 4.0; ctx.beginPath(); ctx.moveTo(cx, cy - ry * spP); ctx.lineTo(cx, cy + ry * spP); ctx.stroke(); }
 
       pillTL.textContent = "2D ANALOGY: Flipping a Diamond Crease";
-      pillTR.textContent = "Horizontal -> Vertical";
+      pillTR.textContent = "Horizontal \u2192 Vertical";
       setMath(infoHeading, "2D Analogy: Same Outer Diamond, New Cut");
       setMath(infoBody, String.raw`In 2D, erasing a horizontal crease and drawing a vertical spine turns top/bottom triangles into left/right triangles without moving the $4$ outer corners.`);
       setMath(infoCallout, String.raw`In 3D, erasing the equatorial triangle and drawing a vertical North-South spine turns $2$ tetrahedra into $3$.`);
@@ -2097,8 +2181,8 @@
         });
       }
 
-      pillTL.textContent = `FUZZY PYRAMID ATOM: N_c = ${Nc} States (Blur 1/sqrt(j) = ${sigma.toFixed(2)} rad)`;
-      pillTR.textContent = `j = ${jSpin.toFixed(1)} | ${qubits.toFixed(2)} qbits | ${areaBits.toFixed(2)} Weyl bits`;
+      pillTL.textContent = `QUANTUM TETRAHEDRON: Nc = ${Nc} States (Blur 1/\u221Aj = ${sigma.toFixed(2)} rad)`;
+      pillTR.textContent = `j = ${jSpin.toFixed(1)} | ${qubits.toFixed(2)} qubits | ${areaBits.toFixed(2)} Weyl bits`;
       setMath(infoHeading, String.raw`Quantum Blur Shrinks as $\sigma_\theta = 1/\sqrt{j}$`);
       setMath(infoBody, String.raw`Drag Rank $N_c = 2j + 1$ down to $2$ ($j = \tfrac{1}{2}$, the minimal $1$-qubit / $1$-bit horizon floor): each face is a broad, strongly fluctuating quantum cloud ($\sigma_\theta = 1.41\,\mathrm{rad}$).`);
       setMath(infoCallout, String.raw`Drag Rank $N_c$ up to $12$ ($j = 5.5$): the fuzzy patches tighten as $1/\sqrt{j}$ into a sharper classical-looking sphere holding $\log_2(12) = 3.58$ qubits and $j + \tfrac{1}{2} = 6.00$ Weyl area bits per face.`);
@@ -2828,7 +2912,7 @@
 
       ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.fillStyle = `rgb(${pal.fut2[0]},${pal.fut2[1]},${pal.fut2[2]})`;
-      ctx.fillText(`dPhi = ${dPhi.toFixed(2)} rad`, tx, by + 26);
+      ctx.fillText(`\u0394\u03C6 = ${dPhi.toFixed(2)} rad`, tx, by + 26);
 
       const stateTxt = intensity > 0.72 ? "CONSTRUCTIVE" : (intensity < 0.28 ? "DESTRUCTIVE" : "PARTIAL");
       const stCol = intensity > 0.72 ? pal.fut1 : (intensity < 0.28 ? pal.coral : pal.gold);
@@ -2844,7 +2928,7 @@
 
       ctx.font = "500 9px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.fillStyle = pal.muted;
-      ctx.fillText(`dT=${Math.abs(T2 - T1).toFixed(2)} ticks`, tx, by + 71);
+      ctx.fillText(`\u0394T = ${Math.abs(T2 - T1).toFixed(2)} ticks`, tx, by + 71);
       ctx.restore();
     }
 
@@ -3034,10 +3118,10 @@
       const hops = FLAT10_NET.pathAB.length - 1;
       if (showCut) {
         pillTL.textContent = `FLAT 10-TUBE WEB (AREA-LAW CUT): 5 Inside vs 6 Outside (${cutLinks} Severed Links)`;
-        pillTR.textContent = `S_EE = ${cutLinks} * S_face = A_cut / 4G`;
+        pillTR.textContent = `S_EE = ${cutLinks} \u00B7 S_face = A_cut / 4G`;
       } else {
-        pillTL.textContent = "FLAT NETWORK: 11 Pyramids, 10 Flux Tubes (0 Closed Loops = Flat Space)";
-        pillTR.textContent = `Signal A -> B: ${hops} hops | T = ${hops}.00 ticks`;
+        pillTL.textContent = "FLAT NETWORK: 11 Tetrahedra, 10 Flux Tubes (0 Closed Loops = Flat Space)";
+        pillTR.textContent = `Signal A \u2192 B: ${hops} hops | T = ${hops}.00 ticks`;
       }
       setMath(infoHeading, String.raw`Static $10$-Tube Entanglement Web & Signal $A \to B$`);
       setMath(infoBody, String.raw`This static cluster joins $11$ tetrahedra via $10$ entanglement flux tubes ($44$ live $\mathrm{SU}(2)$ quantum 2-spheres). Because it contains $0$ closed loops, space is strictly flat and every signal from $A \to B$ follows one unique shortest path at constant speed $c$.`);
@@ -4277,7 +4361,7 @@
       setMath(infoSub, String.raw`Hover any screen bin to inspect live Slit 1 + Slit 2 phase arrows, scrub Time $t$, or slide $\mathrm{U}(1)$ Twist $\xi$ to $\pi$.`);
       setMath(k1, "Particle"); m1.textContent = P.name;
       setMath(k2, "Total Prob"); m2.textContent = rk4Norm.toFixed(5);
-      setMath(k3, String.raw`$\mathrm{U}(1)$ Twist $\xi$`); m3.textContent = `${xiPi} pi`;
+      setMath(k3, String.raw`$\mathrm{U}(1)$ Twist $\xi$`); m3.textContent = `${xiPi} \u03C0`;
       setMath(k4, "Contrast"); m4.textContent = `${contrastRatio.toFixed(1)}x`;
       setMath(whyBody, `Running exact unitary wave mechanics on $${DS2_V.toLocaleString()}$ disordered nodes ($${ds2ActiveCount.toLocaleString()}$ links) shows that crisp double-slit interference and gravitational phase shifts need zero background Cartesian grid.`);
     }
@@ -4859,7 +4943,7 @@
       pillTL.textContent = isClosed
         ? "HAIRY BALL FLOW: EXACT 2 -> 3 CLOSURE (Tr(Y) = 0)"
         : `HAIRY BALL FLOW: ANOMALY LEAKAGE (Tr(Y) = ${trY >= 0 ? "+" : ""}${trY.toFixed(3)})`;
-      pillTR.textContent = `Closed ${hbCapturedPct}% | ${hbSaddles.length} Saddles (deg ${hbSaddleDeg}) | kappa=${kappa.toFixed(2)}`;
+      pillTR.textContent = `Closed ${hbCapturedPct}% | ${hbSaddles.length} Saddles (deg ${hbSaddleDeg}) | \u03BA = ${kappa.toFixed(2)}`;
       setMath(infoHeading, isClosed
         ? String.raw`Hairy Ball Flow Analogy ($\mathrm{Tr}(Y) = 0$)`
         : String.raw`Gauge Anomaly Active ($\mathrm{Tr}(Y) \neq 0$)`);
@@ -4928,20 +5012,9 @@
     }
 
     function drawSpinPointer3D(center3D, dir3D, rStart, rEnd, rgb, w, h, camZ) {
-      const pB = project3D(add(center3D, mul(dir3D, rStart)), w, h, camZ);
-      const pT = project3D(add(center3D, mul(dir3D, rEnd)), w, h, camZ);
-      const ang = Math.atan2(pT.y - pB.y, pT.x - pB.x);
-      ctx.save();
-      ctx.strokeStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
-      ctx.fillStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
-      ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.moveTo(pB.x, pB.y); ctx.lineTo(pT.x, pT.y); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(pT.x, pT.y);
-      ctx.lineTo(pT.x - 9 * Math.cos(ang - 0.45), pT.y - 9 * Math.sin(ang - 0.45));
-      ctx.lineTo(pT.x - 9 * Math.cos(ang + 0.45), pT.y - 9 * Math.sin(ang + 0.45));
-      ctx.closePath(); ctx.fill();
-      ctx.restore();
+      const pStart = add(center3D, mul(dir3D, rStart));
+      const pEnd = add(center3D, mul(dir3D, rEnd));
+      draw3DTubeArrow(pStart, pEnd, 0.028, 0.072, 0.17, rgb, w, h, camZ, true);
     }
 
     function renderSpinBeltsScene(w, h, pal) {
@@ -5152,10 +5225,14 @@
             const coreRgb = sMode === 0 ? pal.fut1 : phaseRgb;
             const coreNc = sMode === 0.5 ? 6 : 5;
             const coreKey = sMode === 0.5 ? "spin_core_j25" : "spin_core_j20";
+            // Crisp 3D gold orientation / polarization tube arrow riding the real fuzzy 2-sphere (proper depth order!)
+            const ptrFront = rotate3D(polDir)[2] >= 0;
+            if (sMode !== 0 && !ptrFront) {
+              drawSpinPointer3D([0, 0, 0], polDir, breathR * 0.88, breathR * 1.68, pal.gold, w, h, camZ);
+            }
             drawFuzzyQuantum2Sphere([0, 0, 0], [0, 1, 0], 0.0, breathR, coreRgb, 1.0, coreNc, w, h, pal, camZ, true, 0.35, coreKey, null, false, sMode === 0 ? 0.0 : theta);
-            // Crisp gold physical orientation / polarization pointer riding the real fuzzy 2-sphere!
-            if (sMode !== 0) {
-              drawSpinPointer3D([0, 0, 0], polDir, breathR * 0.88, breathR * 1.65, pal.gold, w, h, camZ);
+            if (sMode !== 0 && ptrFront) {
+              drawSpinPointer3D([0, 0, 0], polDir, breathR * 0.88, breathR * 1.68, pal.gold, w, h, camZ);
             }
           }
         }
@@ -5207,11 +5284,11 @@
         ctx.fillText(`PHASE: ${signStr}`, tx, dy0 + 22);
         ctx.font = compact ? "500 9.5px -apple-system, BlinkMacSystemFont, sans-serif" : "500 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
         ctx.fillStyle = pal.fg;
-        ctx.fillText(`Turn: ${Math.round(thetaDeg)} deg`, tx, dy0 + 42);
+        ctx.fillText(`Turn: ${Math.round(thetaDeg)}\u00B0`, tx, dy0 + 42);
         ctx.fillStyle = pal.muted;
         const beltHint = sMode === 0.5
-          ? (Math.abs(thetaDeg - 360) < 35 ? "Belts tangled (360d)" : (thetaDeg > 685 || thetaDeg < 35 ? "Belts untangled" : "Untangling -> 720d"))
-          : (sMode === 2 ? "180 deg = identical" : (sMode === 1 ? "360 deg = identical" : "Invariant under turn"));
+          ? (Math.abs(thetaDeg - 360) < 35 ? "Belts tangled (360\u00B0)" : (thetaDeg > 685 || thetaDeg < 35 ? "Belts untangled" : "Untangling \u2192 720\u00B0"))
+          : (sMode === 2 ? "180\u00B0 = identical" : (sMode === 1 ? "360\u00B0 = identical" : "Invariant under turn"));
         ctx.fillText(beltHint, tx, dy0 + 60);
         ctx.restore();
       } else {
@@ -5221,57 +5298,57 @@
       const near360 = Math.abs(thetaDeg - 360) < 28;
       const near720 = thetaDeg > 690 || thetaDeg < 25;
       if (sMode === 0.5) {
-        pillBR.textContent = "Drag to orbit 3D | Freeze at 360 deg to inspect tangled belts";
+        pillBR.textContent = "Drag to orbit 3D | Freeze at 360\u00B0 to inspect tangled belts";
         pillTL.textContent = near360
-          ? "SPIN 1/2 AT 360 DEG: Sphere Orientation Repeats, Phase = -1 & Belts Tangled!"
-          : (near720 ? "SPIN 1/2 (DIRAC BELT): Real SU(2) Fuzzy Sphere & 4 Flat Flux Ribbons" : "SPIN 1/2 (DIRAC BELT): Turn Past 360 -> 720 deg to Untangle All 4 Belts");
-        pillTR.textContent = `s = 1/2 | theta = ${Math.round(thetaDeg)} deg | e^(i theta/2) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
+          ? "SPIN \u00BD AT 360\u00B0: Sphere Orientation Repeats, Phase = -1 & Belts Tangled!"
+          : (near720 ? "SPIN \u00BD (DIRAC BELT): Live SU(2) Fuzzy Sphere & 4 Flux Ribbons" : "SPIN \u00BD (DIRAC BELT): Turn Past 360\u00B0 \u2192 720\u00B0 to Untangle All 4 Belts");
+        pillTR.textContent = `s = \u00BD | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | exp(i\u03B8/2) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
         setMath(infoHeading, String.raw`Spin $\tfrac{1}{2}$: Live $\mathrm{SU}(2)$ Fuzzy Sphere & $720^\circ$ Belt`);
         setMath(infoBody, String.raw`A live $(2j+1)\times(2j+1)$ $\mathrm{SU}(2)$ fuzzy 2-sphere ($j = 2.5$) rotated around the vertical $z$-axis by $e^{-i\theta J_z}$ and tethered to $4$ fixed outer tetrahedral spheres by four entanglement ribbons (kept $109.47^\circ$ apart with zero self-crossing).`);
         setMath(infoCallout, near360
           ? String.raw`STOP AT $360^\circ$: The fuzzy sphere and gold pointer arrow have returned to their exact starting direction, yet $e^{-i 2\pi J_z} = -1$ flipped the quantum phase to coral and all $4$ ribbons are locked in an untangleable twist. Keep turning to $720^\circ$.`
           : String.raw`Drag Rotate to $360^\circ$ to see the sphere face the same way while its phase flips to $-1$ and all $4$ ribbons wrap tightly. Continue to $720^\circ$ to watch the ribbons glide around the sphere and untangle back to $+1$.`);
         setMath(infoSub, String.raw`Drag in 3D to inspect the tangled ribbons at $360^\circ$ | Adjust Belt Width | Switch Spin $0 / \tfrac{1}{2} / 1 / 2$ above.`);
-        setMath(k1, "Particle Spin"); m1.textContent = "s = 1/2 (Fermion)";
-        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)} deg`;
+        setMath(k1, "Particle Spin"); m1.textContent = "s = \u00BD (Fermion)";
+        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, String.raw`Phase $e^{i\theta/2}$`); m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
-        setMath(k4, "Full Return"); m4.textContent = "720 deg (2 turns)";
+        setMath(k4, "Full Return"); m4.textContent = "720\u00B0 (2 turns)";
       } else if (sMode === 0) {
-        pillBR.textContent = "Drag to orbit 3D | Isotropic scalar stays invariant (+1)";
-        pillTL.textContent = "SPIN 0 (HIGGS / SCALAR): Isotropic Monopole Breathing (Phase = +1 Always)";
-        pillTR.textContent = `s = 0 | theta = ${Math.round(thetaDeg)} deg | Phase = +1.00`;
+        pillBR.textContent = "Drag to orbit 3D | Uniform scalar stays invariant (+1)";
+        pillTL.textContent = "SPIN 0 (HIGGS / SCALAR): Uniform Scalar Breathing (Phase = +1 Always)";
+        pillTR.textContent = `s = 0 | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | Phase = +1.00`;
         setMath(infoHeading, String.raw`Spin $0$: Uniform Scalar Breathing (Higgs & Majoron)`);
         setMath(infoBody, String.raw`A spin-$0$ excitation changes only the overall coupling strength uniformly in every direction, with zero preferred axis. Turning the system by any angle $\theta$ leaves its phase identically $+1$.`);
         setMath(infoCallout, String.raw`Winding number $0$: in Paper 2, Connes' first-order condition eliminates color-triplet scalars and leaves this exact uniform breathing mode as the Standard Model Higgs doublet.`);
         setMath(infoSub, String.raw`Slide Wave Amp to exaggerate scalar breathing, or switch to Spin $\tfrac{1}{2}$ to see the $720^\circ$ ribbon twist.`);
         setMath(k1, "Particle Spin"); m1.textContent = "s = 0 (Scalar)";
-        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)} deg`;
+        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, "Phase Factor"); m3.textContent = "+1.00 (Fixed)";
         setMath(k4, "Full Return"); m4.textContent = "Any angle";
       } else if (sMode === 1) {
         pillBR.textContent = "Drag to orbit 3D | Cyan = +dipole, Coral = -dipole";
-        pillTL.textContent = "SPIN 1 (PHOTON / GAUGE LINK): Dipole Flux u_k . p(theta) Returns at 360 deg";
-        pillTR.textContent = `s = 1 | theta = ${Math.round(thetaDeg)} deg | e^(i theta) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
+        pillTL.textContent = "SPIN 1 (PHOTON / GAUGE LINK): Dipole Flux u\u0302\u2096\u00B7p\u0302(\u03B8) Returns at 360\u00B0";
+        pillTR.textContent = `s = 1 | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | exp(i\u03B8) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
         setMath(infoHeading, String.raw`Spin $1$: Dipole Link Twist (Photon, $W/Z$, Gluons)`);
         setMath(infoBody, String.raw`Each tetrahedral flux link carries the exact dipole projection $A_k(\theta) = \hat{u}_k \cdot \hat{p}(\theta)$ along the rotating gold polarization arrow: links aligned with $+\hat{p}$ glow cyan ($+$), opposite links glow coral ($-$).`);
         setMath(infoCallout, String.raw`Watch opposite links flip sign every $180^\circ$ ($e^{i\pi} = -1$) and return identically after one full $360^\circ$ turn ($e^{2\pi i} = +1$, winding number $1$).`);
         setMath(infoSub, String.raw`Scrub Rotate $0^\circ \to 720^\circ$ to see two full Spin-$1$ dipole cycles per single Spin-$\tfrac{1}{2}$ ribbon return.`);
         setMath(k1, "Particle Spin"); m1.textContent = "s = 1 (Gauge)";
-        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)} deg`;
+        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, String.raw`Phase $e^{i\theta}$`); m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
-        setMath(k4, "Full Return"); m4.textContent = "360 deg (1 turn)";
+        setMath(k4, "Full Return"); m4.textContent = "360\u00B0 (1 turn)";
       } else {
-        pillBR.textContent = "Drag to orbit 3D | Mint = stretch, Coral = squeeze (180-deg return)";
-        pillTL.textContent = "SPIN 2 (GRAVITON): 3D 4-Valent Spin-Foam Quadrupole Strain (180-deg Return!)";
-        pillTR.textContent = `s = 2 | theta = ${Math.round(thetaDeg)} deg | e^(2i theta) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
+        pillBR.textContent = "Drag to orbit 3D | Mint = stretch, Coral = squeeze (180\u00B0 return)";
+        pillTL.textContent = "SPIN 2 (GRAVITON): 3D 4-Valent Spin-Foam Quadrupole Strain (180\u00B0 Return!)";
+        pillTR.textContent = `s = 2 | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | exp(2i\u03B8) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
         setMath(infoHeading, String.raw`Spin $2$: 3D Spin-Foam Graviton Shear`);
         setMath(infoBody, String.raw`Our live 3D 4-valent spin foam ($35$ tetrahedral nodes, $59$ flux tubes) sheared by a passing gravitational wave ($h_+, h_\times$). Every link is colored by its exact fractional length change $\delta L / L_0$ (mint = stretch, coral = squeeze).`);
         setMath(infoCallout, String.raw`Watch the gold stretch axis: turning by just $180^\circ$ maps every stretched and squeezed link identically back onto itself ($e^{2i\pi} = +1$, winding number $2$). Slide Polarization to rotate $+$ into $\times$ by $45^\circ$.`);
         setMath(infoSub, String.raw`Drag in 3D to see how a transverse gravitational wave leaves $z$-aligned flux tubes unstretched while shearing the $xy$-plane.`);
         setMath(k1, "Particle Spin"); m1.textContent = "s = 2 (Graviton)";
-        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)} deg`;
+        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, String.raw`Phase $e^{2i\theta}$`); m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
-        setMath(k4, "Full Return"); m4.textContent = "180 deg (1/2 turn)";
+        setMath(k4, "Full Return"); m4.textContent = "180\u00B0 (\u00BD turn)";
       }
       setMath(whyBody, String.raw`Particles here are not structureless spinning points: spin is the exact rotational memory of fuzzy $\mathrm{SU}(2)$ quantum 2-spheres and their 4-valent links ($0$ = uniform breathing, $\tfrac{1}{2}$ = $720^\circ$ ribbon, $1$ = $360^\circ$ dipole, $2$ = $180^\circ$ 3D metric shear).`);
     }
@@ -5415,9 +5492,9 @@
       ctx.restore();
 
       const stateTag = isSingCrash
-        ? "CLASSICAL SINGULARITY: Volume = 0.000, Density -> Infinity!"
+        ? "CLASSICAL SINGULARITY: Volume = 0.000, Density \u2192 \u221E!"
         : (isRepulsive
-          ? "QUANTUM BOUNCE: 4-Valent Area Floor -> Outward Pressure (a'' > 0)"
+          ? "QUANTUM BOUNCE: 4-Valent Area Floor \u2192 Outward Pressure (\u00E4 > 0)"
           : (tCur < 0 ? "PRE-BOUNCE CONTRACTION (4-Valent Spin Foam, H < 0)" : "POST-BOUNCE EXPANSION (4-Valent Spin Foam, H > 0)"));
       const tagCol = isSingCrash ? pal.coral : (isRepulsive ? pal.gold : (tCur < 0 ? pal.past1 : pal.fut1));
       drawStageBadge(stateTag, leftW * 0.5, leftH - (sideBySide ? 20 : 15), tagCol, pal);
@@ -5446,7 +5523,7 @@
         ctx.font = bw < 280 ? "700 9.5px ui-monospace, SFMono-Regular, Menlo, monospace" : "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
         ctx.textAlign = "left"; ctx.textBaseline = "middle";
         ctx.fillStyle = mode === "a" ? `rgb(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]})` : `rgb(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]})`;
-        ctx.fillText(mode === "a" ? "SCALE FACTOR a(t)" : "ENERGY DENSITY rho(t)", bx + 12, by + 13);
+        ctx.fillText(mode === "a" ? "SCALE FACTOR a(t)" : "ENERGY DENSITY \u03C1(t)", bx + 12, by + 13);
         if (chkBounceGR.checked && bw >= 240) {
           ctx.textAlign = "right";
           ctx.fillStyle = "rgba(240, 113, 103, 0.85)";
@@ -5485,7 +5562,7 @@
 
         ctx.textAlign = "right";
         ctx.fillText("0", bx + pL - 5, by + pT + ph);
-        ctx.fillText(mode === "a" ? yMax.toFixed(1) : (isClassicalLimit ? "inf" : yMax.toFixed(1)), bx + pL - 5, by + pT + 4);
+        ctx.fillText(mode === "a" ? yMax.toFixed(1) : (isClassicalLimit ? "\u221E" : yMax.toFixed(1)), bx + pL - 5, by + pT + 4);
         if (mode === "rho" && !isClassicalLimit && Number.isFinite(stBounce.rho)) {
           const yCrit = gy(stBounce.rho);
           ctx.save();
@@ -5497,7 +5574,7 @@
           ctx.fillStyle = "rgba(244, 196, 108, 0.82)";
           ctx.font = "600 8.5px ui-monospace, SFMono-Regular, Menlo, monospace";
           ctx.textAlign = "left";
-          ctx.fillText(`rho_c=${stBounce.rho.toFixed(1)}`, bx + pL + 4, yCrit - 4);
+          ctx.fillText(`\u03C1c = ${stBounce.rho.toFixed(1)}`, bx + pL + 4, yCrit - 4);
           ctx.restore();
         }
 
@@ -5565,9 +5642,9 @@
       }
 
       pillTL.textContent = isClassicalLimit
-        ? `CLASSICAL GR LIMIT (Area Floor = 0): Big Bang Singularity (a = 0, rho = inf)`
+        ? `CLASSICAL GR LIMIT (Area Floor = 0): Big Bang Singularity (a = 0, \u03C1 = \u221E)`
         : `QUANTUM BOUNCE (${eos.name.toUpperCase()}): 4-Valent Spin Foam Rebounds on Area Floor`;
-      pillTR.textContent = `t = ${tCur >= 0 ? "+" : ""}${tCur.toFixed(2)} | a = ${st.a.toFixed(3)} | rho/rho_c = ${isClassicalLimit ? "DIV" : (st.rhoFrac * 100).toFixed(0) + "%"}`;
+      pillTR.textContent = `t = ${tCur >= 0 ? "+" : ""}${tCur.toFixed(2)} | a = ${st.a.toFixed(3)} | \u03C1/\u03C1c = ${isClassicalLimit ? "\u221E" : (st.rhoFrac * 100).toFixed(0) + "%"}`;
       setMath(infoHeading, `Quantum Bounce on 4-Valent Spin Foam (${eos.name})`);
       setMath(infoBody, eos.desc);
       setMath(infoCallout, isClassicalLimit
@@ -5578,8 +5655,8 @@
       setMath(infoSub, String.raw`Drag the 3D spin foam to orbit | Scrub Cosmic Time $t$ through $t = 0$ | Drag Area Floor $j_0 \to 0$ to test the classical limit.`);
       setMath(k1, String.raw`Cosmic Time $t$`); m1.textContent = `${tCur >= 0 ? "+" : ""}${tCur.toFixed(2)}`;
       setMath(k2, String.raw`Scale $a(t)$`); m2.textContent = isSingCrash ? "0.000 (Crash)" : (isClassicalLimit ? `${st.a.toFixed(3)} (GR)` : `${st.a.toFixed(3)} (min ${stBounce.a.toFixed(2)})`);
-      setMath(k3, String.raw`Density $\rho/\rho_c$`); m3.textContent = isSingCrash ? "-> Infinity" : (isClassicalLimit ? `rho = ${st.rho.toFixed(1)}` : `${(st.rhoFrac * 100).toFixed(1)}%`);
-      setMath(k4, "Gravity Sign"); m4.textContent = isSingCrash ? "SINGULARITY" : (isRepulsive ? "REPULSIVE (a''>0)" : "ATTRACTIVE (a''<0)");
+      setMath(k3, String.raw`Density $\rho/\rho_c$`); m3.textContent = isSingCrash ? "\u2192 \u221E" : (isClassicalLimit ? `\u03C1 = ${st.rho.toFixed(1)}` : `${(st.rhoFrac * 100).toFixed(1)}%`);
+      setMath(k4, "Gravity Sign"); m4.textContent = isSingCrash ? "SINGULARITY" : (isRepulsive ? "REPULSIVE (\u00E4 > 0)" : "ATTRACTIVE (\u00E4 < 0)");
       setMath(whyBody, String.raw`Because every fuzzy 2-sphere face carries a minimum quantum area ($j_0$), energy density cannot compress past $\rho_c$ ($T_{\mathrm{bounce}} = {4.01 \times 10^{18}}\,\mathrm{GeV}$ for Standard Model radiation), replacing the Big Bang singularity with a smooth bounce.`);
     }
 
@@ -5714,8 +5791,8 @@
       };
 
       const onRight = pM.x >= p0.x;
-      drawPillLabel(`Majoron phase theta = ${theta.toFixed(2)} rad`, pM.x + (onRight ? 24 : -24), pM.y + (pM.y >= p0.y ? 14 : -14), pal.fut1, onRight ? "left" : "right");
-      drawPillLabel("Locked VEV f = 1.225e14 GeV", p0.x, p0.y - 34, pal.gold, "center");
+      drawPillLabel(`Majoron phase \u03B8 = ${theta.toFixed(2)} rad`, pM.x + (onRight ? 24 : -24), pM.y + (pM.y >= p0.y ? 14 : -14), pal.fut1, onRight ? "left" : "right");
+      drawPillLabel("Locked scale f\u03C3 = 1.225\u00D710\u00B9\u2074 GeV", p0.x, p0.y - 34, pal.gold, "center");
 
       // Live scientific inset plot: exact RK4 theta(u) & equation of state w(u)
       const pw = Math.min(228, w * 0.34), ph = 92;
@@ -5762,18 +5839,18 @@
       ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textAlign = "left";
       ctx.fillStyle = `rgb(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]})`;
-      ctx.fillText("theta(u)", px + 10, py + 14);
+      ctx.fillText("\u03B8(u)", px + 10, py + 14);
       ctx.fillStyle = `rgb(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]})`;
-      ctx.fillText("w(u)->0", px + 76, py + 14);
+      ctx.fillText("w(u) \u2192 0", px + 60, py + 14);
       ctx.fillStyle = pal.muted; ctx.textAlign = "right";
-      ctx.fillText(`u=${st.u.toFixed(1)}`, px + pw - 10, py + 14);
+      ctx.fillText(`u = ${st.u.toFixed(1)}`, px + pw - 10, py + 14);
       ctx.restore();
 
       const frozen = st.u < 0.7;
       pillTL.textContent = isGuided
         ? "STEP 5 OF 5: Exact Klein-Gordon Majoron Pendulum & Horizon"
-        : (frozen ? `FROZEN (u=${st.u.toFixed(2)}): w_theta = ${st.w.toFixed(2)}` : `OSCILLATING (u=${st.u.toFixed(1)}): w_theta = ${st.w >= 0 ? "+" : ""}${st.w.toFixed(2)} (<w> -> 0 CDM)`);
-      pillTR.textContent = `u = m t = ${st.u.toFixed(1)} | w = ${st.w.toFixed(2)} | theta0 = ${kgLastTheta0.toFixed(2)}`;
+        : (frozen ? `FROZEN (u = ${st.u.toFixed(2)}): w = ${st.w.toFixed(2)}` : `OSCILLATING (u = ${st.u.toFixed(1)}): w = ${st.w >= 0 ? "+" : ""}${st.w.toFixed(2)} (\u27E8w\u27E9 \u2192 0 CDM)`);
+      pillTR.textContent = `u = m t = ${st.u.toFixed(1)} | w = ${st.w.toFixed(2)} | \u03B8\u2080 = ${kgLastTheta0.toFixed(2)}`;
       setMath(infoHeading, isGuided ? "Step 5: All Three Cosmic Slices, Zero New Fields" : "Exact RK4 Majoron Pendulum & Cosmic Horizon");
       setMath(infoBody, String.raw`This live phase wavepacket solves Paper 3's exact Klein-Gordon pendulum equation, $\theta'' + \frac{3}{2u}\theta' + \sin\theta = 0$ ($u = m_\theta t$). Paper 2's complex scalar $\sigma$ locks its radial scale at $f_\sigma = {1.225 \times 10^{14}}\,\mathrm{GeV}$, stabilizing the Higgs ($m_H = 129.2\,\mathrm{GeV}$) and seeding $4.9\%$ ordinary matter via heavy neutrinos.`);
       setMath(infoCallout, String.raw`At the Paper 3 benchmark ($\theta_0 = 1$), the Majoron phase starts frozen ($w = -1$) and wakes at $T = 361\,\mathrm{MeV}$ into pressureless $98\,\mathrm{kHz}$ dark-matter oscillations ($m_\theta = {4.05 \times 10^{-10}}\,\mathrm{eV}$, $26.5\%$ dark matter), inside the finite cosmic horizon shell (outer violet ring, $68.5\%$ dark energy).`);
