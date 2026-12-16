@@ -355,7 +355,7 @@
     <header>
       <div class="brand">
         <h1>Space as Entanglement: Quantum 2-Spheres &amp; Framed Ribbons</h1>
-        <p class="math-auto">One minimal building block (a fuzzy quantum 2-sphere) locks face-to-face into framed entanglement ribbons, weaving 3D space, nonlinear gravity, light, Spin-$\tfrac{1}{2}$ matter, and the full cosmic energy budget.</p>
+        <p class="math-auto">Finite energy limits directional resolution on the sky to a $1$-bit pixel: one minimal fuzzy quantum 2-sphere. Four spheres lock into a 3D pyramid, touching faces form framed entanglement ribbons, and their phase, twists, flips, and cosmic horizon produce 3D space, gravity, the Standard Model, and the full cosmic pie.</p>
       </div>
       <nav class="header-links" aria-label="Papers, code, and author contact">
         <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/01_Causal_Quantum_Gravity.pdf" target="_blank" rel="noopener">Paper 1: Gravity (PDF)</a>
@@ -399,17 +399,23 @@
           <div class="btn-row">
             <div id="introNcWrap" class="btn-row" style="gap:4px; margin-right:4px;">
               <span style="color:var(--muted); font-size:0.74rem; font-weight:600;">Rank:</span>
-              <button class="ctrl nc-btn" data-nc="2" type="button" style="padding:4px 7px; font-size:0.74rem;">2</button>
+              <button class="ctrl nc-btn primary" data-nc="2" type="button" style="padding:4px 7px; font-size:0.74rem;">2</button>
               <button class="ctrl nc-btn" data-nc="4" type="button" style="padding:4px 7px; font-size:0.74rem;">4</button>
-              <button class="ctrl nc-btn primary" data-nc="6" type="button" style="padding:4px 7px; font-size:0.74rem;">6</button>
+              <button class="ctrl nc-btn" data-nc="6" type="button" style="padding:4px 7px; font-size:0.74rem;">6</button>
               <button class="ctrl nc-btn" data-nc="10" type="button" style="padding:4px 7px; font-size:0.74rem;">10</button>
             </div>
             <div id="introRibbonWrap" class="btn-row" style="display:none; gap:4px; margin-right:4px;">
-              <button class="ctrl intro-ribbon-btn primary" data-rmode="vacuum" type="button" style="padding:4px 7px; font-size:0.74rem;">Flat</button>
-              <button class="ctrl intro-ribbon-btn" data-rmode="spin12" type="button" style="padding:4px 7px; font-size:0.74rem;">Spin 1/2</button>
-              <button class="ctrl intro-ribbon-btn" data-rmode="light" type="button" style="padding:4px 7px; font-size:0.74rem;">Light</button>
-              <button class="ctrl intro-ribbon-btn" data-rmode="gravity" type="button" style="padding:4px 7px; font-size:0.74rem;">Gravity</button>
-              <label class="toggles" style="margin-left:4px;"><input id="chkIntroRibbonLoops" type="checkbox" /> Loops</label>
+              <button id="introRibM1" class="ctrl" type="button" style="padding:4px 7px; font-size:0.74rem;">+ Matter #1</button>
+              <button id="introRibM2" class="ctrl" type="button" style="padding:4px 7px; font-size:0.74rem;">+ Matter #2</button>
+              <button id="introRibRel" class="ctrl" type="button" style="display:none; padding:4px 7px; font-size:0.74rem;" title="Flip Matter #2 spin handedness">EPR Singlet (Opp)</button>
+              <button id="introRibLight" class="ctrl" type="button" style="padding:4px 7px; font-size:0.74rem;">+ Light</button>
+              <button id="introRibGravity" class="ctrl" type="button" style="padding:4px 7px; font-size:0.74rem;">+ Gravity</button>
+              <button id="introRibSpheres" class="ctrl primary" type="button" style="padding:4px 7px; font-size:0.74rem;">2-Spheres</button>
+              <label style="display:inline-flex; align-items:center; gap:5px; color:var(--muted); font-size:0.74rem; font-weight:600; margin-left:4px;">
+                <span>Send Apart</span>
+                <input id="introRibSep" type="range" min="0" max="500" step="1" value="0" style="width:76px; accent-color:var(--violet);" />
+                <span id="introRibSepLbl" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--fg); min-width:50px;">1.0 hop</span>
+              </label>
             </div>
             <div id="introGeomWrap" class="toggles" style="display:none; margin-right:4px; gap:10px;">
               <label><input id="chkIntroBones" type="checkbox" /> Show Bones</label>
@@ -449,7 +455,7 @@
           </label>
 
           <label class="slider" id="curvTubesSliderWrap" style="display:none;">
-            <span id="curvTubesLabel">Tubes 672</span>
+            <span id="curvTubesLabel">Ribbons 672</span>
             <input id="curvTubesSlider" type="range" min="0" max="7" step="1" value="3" />
           </label>
         </div>
@@ -461,14 +467,15 @@
             <button class="ctrl ds-part-btn" data-part="electron" type="button" style="padding:3px 8px; font-size:0.74rem;">Electron</button>
             <button class="ctrl ds-part-btn" data-part="heavy" type="button" style="padding:3px 8px; font-size:0.74rem;">Heavy Mass</button>
           </div>
-          <div id="ribbonModeWrap" class="btn-row" style="display:none; gap:4px; margin-right:6px;">
-            <span style="color:var(--muted); font-size:0.74rem; font-weight:600;">Mode:</span>
-            <button class="ctrl ribbon-mode-btn primary" data-rmode="vacuum" type="button" style="padding:3px 8px; font-size:0.74rem;">Flat Vacuum</button>
-            <button class="ctrl ribbon-mode-btn" data-rmode="spin12" type="button" style="padding:3px 8px; font-size:0.74rem;">Spin 1/2 Twist</button>
-            <button class="ctrl ribbon-mode-btn" data-rmode="light" type="button" style="padding:3px 8px; font-size:0.74rem;">Light (Spin 1)</button>
-            <button class="ctrl ribbon-mode-btn" data-rmode="gravity" type="button" style="padding:3px 8px; font-size:0.74rem;">Gravity (Spin 2)</button>
+          <div id="ribbonModeWrap" class="btn-row" style="display:none; gap:5px; margin-right:6px;">
+            <span style="color:var(--muted); font-size:0.74rem; font-weight:600;">Excitations:</span>
+            <button id="ribM1" class="ctrl" type="button" style="padding:3px 8px; font-size:0.74rem;">+ Matter #1</button>
+            <button id="ribM2" class="ctrl" type="button" style="padding:3px 8px; font-size:0.74rem;">+ Matter #2</button>
+            <button id="ribRel" class="ctrl" type="button" style="display:none; padding:3px 8px; font-size:0.74rem;" title="Flip Matter #2 spin handedness">EPR Singlet (Opp)</button>
+            <button id="ribLight" class="ctrl" type="button" style="padding:3px 8px; font-size:0.74rem;">+ Light</button>
+            <button id="ribGravity" class="ctrl" type="button" style="padding:3px 8px; font-size:0.74rem;">+ Gravity</button>
+            <button id="ribSpheres" class="ctrl primary" type="button" style="padding:3px 8px; font-size:0.74rem;">2-Spheres</button>
           </div>
-          <label id="lblRibbonLoops" style="display:none;"><input id="chkRibbonLoops" type="checkbox" /> Closed Loops</label>
           <div id="spinModeWrap" class="btn-row" style="display:none; gap:4px; margin-right:6px;">
             <span style="color:var(--muted); font-size:0.74rem; font-weight:600;">Spin Mode:</span>
             <button class="ctrl spin-mode-btn" data-spin="0" type="button" style="padding:3px 8px; font-size:0.74rem;">Spin 0 (Higgs)</button>
@@ -580,12 +587,21 @@
     const introNcWrap = document.getElementById("introNcWrap");
     const ncBtns = Array.from(document.querySelectorAll(".nc-btn"));
     const introRibbonWrap = document.getElementById("introRibbonWrap");
-    const introRibbonBtns = Array.from(document.querySelectorAll(".intro-ribbon-btn"));
-    const chkIntroRibbonLoops = document.getElementById("chkIntroRibbonLoops");
+    const introRibM1 = document.getElementById("introRibM1");
+    const introRibM2 = document.getElementById("introRibM2");
+    const introRibRel = document.getElementById("introRibRel");
+    const introRibLight = document.getElementById("introRibLight");
+    const introRibGravity = document.getElementById("introRibGravity");
+    const introRibSpheres = document.getElementById("introRibSpheres");
+    const introRibSep = document.getElementById("introRibSep");
+    const introRibSepLbl = document.getElementById("introRibSepLbl");
     const ribbonModeWrap = document.getElementById("ribbonModeWrap");
-    const ribbonModeBtns = Array.from(document.querySelectorAll(".ribbon-mode-btn"));
-    const chkRibbonLoops = document.getElementById("chkRibbonLoops");
-    const lblRibbonLoops = document.getElementById("lblRibbonLoops");
+    const ribM1 = document.getElementById("ribM1");
+    const ribM2 = document.getElementById("ribM2");
+    const ribRel = document.getElementById("ribRel");
+    const ribLight = document.getElementById("ribLight");
+    const ribGravity = document.getElementById("ribGravity");
+    const ribSpheres = document.getElementById("ribSpheres");
     const introPhaseWrap = document.getElementById("introPhaseWrap");
     const chkIntroPhase = document.getElementById("chkIntroPhase");
     const introGeomWrap = document.getElementById("introGeomWrap");
@@ -880,8 +896,9 @@
     }
 
     class FuzzySphereSim {
-      constructor(Nc, seed = 1) {
+      constructor(Nc, seed = 1, lockX = false) {
         this.Nc = Nc;
+        this.lockX = lockX;
         this.ops = getSU2Ops(Nc);
         this.re = new Float64Array(Nc);
         this.im = new Float64Array(Nc);
@@ -904,7 +921,8 @@
 
         // Initialize with a single exact Livine-Speziale SU(2) coherent state |j, n>
         // Exact one-axis twisting H = omega Jz + (kappa/2j) Jx^2 + eps Jy stretches this single patch into a curved quantum streak!
-        const th1 = 0.55 + 1.45 * rng(), ph1 = rng() * Math.PI * 2;
+        const th1 = this.lockX ? (Math.PI * 0.5) : (0.55 + 1.45 * rng());
+        const ph1 = this.lockX ? 0.0 : (rng() * Math.PI * 2);
         const addCS = (th, ph, w, phase) => {
           const c = Math.cos(0.5 * th), s = Math.sin(0.5 * th);
           const twoJ = this.ops.twoJ;
@@ -927,9 +945,18 @@
         for (let k = 0; k < this.Nc; k++) { this.re[k] *= inv; this.im[k] *= inv; }
       }
 
-      // Compute rhs = -i H |v> where H = omega Jz + (kappa / (2j)) Jx^2 + eps Jy
+      // Compute rhs = -i H |v> where H = omega Jz + (kappa / (2j)) Jx^2 + eps Jy (or pure Jx precession when lockX)
       applyMinusIH(vRe, vIm, oRe, oIm) {
         const Nc = this.Nc;
+        if (this.lockX) {
+          this.ops.applyJx(vRe, vIm, this.tmp1R, this.tmp1I);
+          const wX = 1.45;
+          for (let k = 0; k < Nc; k++) {
+            oRe[k] = wX * this.tmp1I[k];
+            oIm[k] = -wX * this.tmp1R[k];
+          }
+          return;
+        }
         const j = this.ops.j;
         const kScale = this.kappa / Math.max(1.0, 2.0 * j);
         // tmp1 = Jx |v>, tmp2 = Jx^2 |v>
@@ -1062,10 +1089,10 @@
 
     // Persistent registry of live SU(2) quantum simulations (each sphere evolves its own real state vector!)
     const SIM_REGISTRY = {};
-    let introRankNc = 6;
+    let introRankNc = 2;
     function getFuzzySim(key, Nc, seed) {
       const fullKey = `${key}_${Nc}`;
-      if (!SIM_REGISTRY[fullKey]) SIM_REGISTRY[fullKey] = new FuzzySphereSim(Nc, seed);
+      if (!SIM_REGISTRY[fullKey]) SIM_REGISTRY[fullKey] = new FuzzySphereSim(Nc, seed, key.startsWith("spin_core_"));
       return SIM_REGISTRY[fullKey];
     }
 
@@ -1529,90 +1556,104 @@
 
     // Serious QFT / spin-network geodesic entanglement flux bundle (vivid, airy, zero cartoon zigzags)
     // mode: "normal" | "new" (newly docking bond) | "cut" (severed Area-Law boundary link)
+    // Shared 3D two-sided framed entanglement ribbon renderer (mint/accent front, gold back, smooth phase roll)
+    function drawFramedRibbon3D(pA, pB, halfW, colF, colB, alpha, w, h, pal, camZ = 5.6, opts = {}) {
+      if (alpha < 0.025) return;
+      const dv = sub(pB, pA);
+      const L = len(dv);
+      if (L < 1e-4) return;
+      const u = mul(dv, 1.0 / L);
+      const ref = Math.abs(u[1]) < 0.88 ? [0, 1, 0] : [1, 0, 0];
+      const binorm = norm(cross(u, ref));
+      const normal = norm(cross(binorm, u));
+      const nSeg = opts.nSeg || 6;
+      const rollStart = opts.rollStart !== undefined ? opts.rollStart : (clock * 1.45);
+      const twist = opts.twist || 0.0;
+      const projFn = opts.projFn || ((p) => project3D(p, w, h, camZ));
+      const edgeF = pal.light ? "rgba(255,255,255,0.52)" : "rgba(215,255,242,0.34)";
+      const edgeB = pal.light ? "rgba(255,244,210,0.52)" : "rgba(255,232,168,0.34)";
+
+      const ptsL = [], ptsR = [], norms = [];
+      for (let i = 0; i <= nSeg; i++) {
+        const s = i / nSeg;
+        const taper = 0.78 + 0.22 * Math.sin(Math.PI * s);
+        const roll = rollStart + twist * s;
+        const cr = Math.cos(roll), sr = Math.sin(roll);
+        const bSpin = add(mul(binorm, cr), mul(normal, sr));
+        const nSpin = sub(mul(normal, cr), mul(binorm, sr));
+        const P = add(pA, mul(dv, s));
+        const W = mul(bSpin, halfW * taper);
+        ptsL.push(sub(P, W));
+        ptsR.push(add(P, W));
+        norms.push(nSpin);
+      }
+
+      const quads = [];
+      for (let i = 0; i < nSeg; i++) {
+        const v0 = ptsL[i], v1 = ptsR[i], v2 = ptsR[i + 1], v3 = ptsL[i + 1];
+        const mid = mul(add(add(v0, v1), add(v2, v3)), 0.25);
+        const nMid = norm(add(norms[i], norms[i + 1]));
+        const nCam = rotate3D(nMid);
+        quads.push({
+          verts: [v0, v1, v2, v3],
+          front: nCam[2] >= 0,
+          shade: 0.46 + 0.54 * Math.abs(nCam[2]),
+          z: rotate3D(mid)[2]
+        });
+      }
+      quads.sort((a, b) => a.z - b.z);
+      ctx.save();
+      for (const q of quads) {
+        const pr = q.verts.map(projFn);
+        const c0 = q.front ? colF : colB;
+        const sh = q.shade;
+        ctx.beginPath();
+        ctx.moveTo(pr[0].x, pr[0].y); ctx.lineTo(pr[1].x, pr[1].y);
+        ctx.lineTo(pr[2].x, pr[2].y); ctx.lineTo(pr[3].x, pr[3].y);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(${Math.round(c0[0] * sh)},${Math.round(c0[1] * sh)},${Math.round(c0[2] * sh)},${alpha.toFixed(3)})`;
+        ctx.fill();
+        ctx.strokeStyle = q.front ? edgeF : edgeB;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     function drawEntanglementBond(pA, pB, alpha, w, h, pal, camZ = 5.6, mode = "normal") {
       if (alpha < 0.03) return;
       const a = project3D(pA, w, h, camZ);
       const b = project3D(pB, w, h, camZ);
-      const [gr, gg, gb] = mode === "cut" ? pal.coral : pal.gold;
-      const [mr, mg, mb] = mode === "cut" ? pal.gold : (mode === "new" ? pal.fut2 : pal.fut1);
-      const [cr, cg, cb] = mode === "cut" ? pal.coral : pal.fut2;
       const dx = b.x - a.x, dy = b.y - a.y;
       const dist = Math.hypot(dx, dy);
       if (dist < 4) return;
       const nx = -dy / dist, ny = dx / dist;
       const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
 
+      const colF = mode === "cut" ? pal.coral : (mode === "new" ? pal.fut2 : pal.fut1);
+      const colB = pal.gold;
+      const halfW = mode === "cut" ? 0.068 : (mode === "new" ? 0.064 : 0.056);
+      drawFramedRibbon3D(pA, pB, halfW, colF, colB, Math.min(0.95, alpha * 0.92), w, h, pal, camZ, {
+        nSeg: 8,
+        rollStart: clock * 1.45,
+        twist: mode === "cut" ? 0.65 : 0.0
+      });
+
       ctx.save();
       ctx.globalAlpha = alpha;
       if (!pal.light) ctx.globalCompositeOperation = "lighter";
-
-      // 1. Soft wide volumetric entanglement bridge halo
-      const haloGrad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-      haloGrad.addColorStop(0.0, `rgba(${gr}, ${gg}, ${gb}, ${mode === "normal" ? 0.16 : 0.28})`);
-      haloGrad.addColorStop(0.5, `rgba(${mr}, ${mg}, ${mb}, ${mode === "normal" ? 0.28 : 0.44})`);
-      haloGrad.addColorStop(1.0, `rgba(${gr}, ${gg}, ${gb}, ${mode === "normal" ? 0.16 : 0.28})`);
-      ctx.strokeStyle = haloGrad;
-      ctx.lineWidth = mode === "cut" ? 13.0 : (mode === "new" ? 12.0 : 10.5);
-      ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-
-      // 2. Crisp bright central spin-network link
-      const linkGrad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-      linkGrad.addColorStop(0.0, `rgba(${gr}, ${gg}, ${gb}, 0.88)`);
-      linkGrad.addColorStop(0.5, `rgba(${mr}, ${mg}, ${mb}, 0.96)`);
-      linkGrad.addColorStop(1.0, `rgba(${gr}, ${gg}, ${gb}, 0.88)`);
-      ctx.strokeStyle = linkGrad;
-      ctx.lineWidth = mode === "cut" ? 2.6 : (mode === "new" ? 2.4 : 2.0);
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-
-      // 3. Multi-strand curved geodesic flux lines bowing gently around the central link
-      const pulse = 0.88 + 0.12 * Math.sin(clock * 2.1);
-      const bow1 = Math.min(20, Math.max(7, dist * 0.20)) * pulse;
-      const bow2 = Math.min(34, Math.max(13, dist * 0.34)) * (0.92 + 0.08 * Math.cos(clock * 1.7));
-      for (const sgn of [-1, 1]) {
-        ctx.strokeStyle = `rgba(${gr}, ${gg}, ${gb}, 0.62)`;
-        ctx.lineWidth = 1.35;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.quadraticCurveTo(mx + nx * bow1 * sgn, my + ny * bow1 * sgn, b.x, b.y);
-        ctx.stroke();
-
-        ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, 0.34)`;
-        ctx.lineWidth = 0.95;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.quadraticCurveTo(mx + nx * bow2 * sgn, my + ny * bow2 * sgn, b.x, b.y);
-        ctx.stroke();
-      }
-
-      // 4. Symmetric phase-coherent correlation ripples gliding along the entanglement bridge
-      for (let k = 0; k < 2; k++) {
-        const u = ((clock * 0.55 + k * 0.5) % 1.0);
-        for (const tPos of [u, 1.0 - u]) {
-          const px = a.x + dx * tPos, py = a.y + dy * tPos;
-          const env = Math.sin(tPos * Math.PI);
-          const pGrad = ctx.createRadialGradient(px, py, 0, px, py, 7.5);
-          pGrad.addColorStop(0.0, `rgba(255, 245, 210, ${(0.85 * env).toFixed(3)})`);
-          pGrad.addColorStop(0.45, `rgba(${gr}, ${gg}, ${gb}, ${(0.45 * env).toFixed(3)})`);
-          pGrad.addColorStop(1.0, `rgba(${gr}, ${gg}, ${gb}, 0.0)`);
-          ctx.fillStyle = pGrad;
-          ctx.beginPath(); ctx.arc(px, py, 7.5, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-
-      // 5. Soft anchor flares where the entanglement flux couples into each quantum 2-sphere
+      const [gr, gg, gb] = mode === "cut" ? pal.coral : pal.gold;
+      // Subtle anchor flares where the framed ribbon locks head-to-head into each quantum 2-sphere
       for (const end of [a, b]) {
-        const eGrad = ctx.createRadialGradient(end.x, end.y, 0, end.x, end.y, 8);
-        eGrad.addColorStop(0.0, `rgba(255, 240, 195, 0.78)`);
+        const eGrad = ctx.createRadialGradient(end.x, end.y, 0, end.x, end.y, 7.5);
+        eGrad.addColorStop(0.0, "rgba(255, 240, 195, 0.72)");
         eGrad.addColorStop(1.0, `rgba(${gr}, ${gg}, ${gb}, 0.0)`);
         ctx.fillStyle = eGrad;
-        ctx.beginPath(); ctx.arc(end.x, end.y, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(end.x, end.y, 7.5, 0, Math.PI * 2); ctx.fill();
       }
-
-      // 6. Optional Area-Law boundary cut marker slicing cleanly across a severed link
       if (mode === "cut") {
         const cutSpan = Math.min(18, Math.max(10, dist * 0.28));
-        ctx.strokeStyle = `rgba(255, 232, 185, 0.96)`;
+        ctx.strokeStyle = "rgba(255, 232, 185, 0.96)";
         ctx.lineWidth = 2.1;
         ctx.beginPath();
         ctx.moveTo(mx - nx * cutSpan, my - ny * cutSpan);
@@ -1708,9 +1749,9 @@
       pillTL.textContent = `STEP 1 OF 6: One Fuzzy Quantum 2-Sphere (Rank ${Nc})`;
       pillTR.textContent = `j = ${jEff.toFixed(1)} | \u27E8\u03C8|\u03C8\u27E9 = ${sim.norm.toFixed(5)} | \u03C3 = ${sigma.toFixed(2)}`;
       setMath(infoHeading, String.raw`Step 1: The Pixel of Space (One Fuzzy Quantum 2-Sphere)`);
-      setMath(infoBody, `A smooth classical surface can be zoomed forever; quantum space cannot. This live $${Nc}$-state quantum 2-sphere evolves $i\\,\\partial_t|\\psi\\rangle = H|\\psi\\rangle$ with noncommuting directions $[J_x, J_y] = iJ_z$. At Rank $2$ ($j = \\tfrac{1}{2}$), it is the smallest possible $1$-bit pixel of direction; higher ranks show bundles of minimal spheres acting together.`);
-      setMath(infoCallout, String.raw`Bright patches show exact directional probability $Q(\hat{n}, t) = |\langle j, \hat{n} \mid \psi(t) \rangle|^2$, vanishing to clear glass where zero. Switch Rank ($2, 4, 6, 10$) above to watch the angular blur tighten as $\sigma_\theta = 1/\sqrt{j}$.`);
-      setMath(infoSub, String.raw`Click Next Step to bind four quantum 2-spheres together into a single 3D atom of space.`);
+      setMath(infoBody, `Measuring directions on your sky with finite energy hits a hard holographic entropy ceiling, so the smallest patch of area holds only $1$ bit of directional information. That $1$-bit pixel is one minimal fuzzy quantum 2-sphere (Rank $2$, $j = \\tfrac{1}{2}$), evolving live at Rank $${Nc}$ via $i\\,\\partial_t|\\psi\\rangle = H|\\psi\\rangle$. Higher ranks show bundles of minimal $1$-bit spheres sharpening into classical directions.`);
+      setMath(infoCallout, String.raw`Noncommuting directions $[J_x, J_y] = iJ_z$ force every patch to carry finite angular blur $\sigma_\theta = 1/\sqrt{j}$, with exact directional probability $Q(\hat{n}, t) = |\langle j, \hat{n} \mid \psi(t) \rangle|^2$ vanishing to clear glass where zero.`);
+      setMath(infoSub, String.raw`Try this: switch Rank ($2, 4, 6, 10$) above to watch the $1$-bit pixel tighten as $1/\sqrt{j}$, then click Next Step to bind four spheres into one 3D pyramid.`);
       setMath(k1, "Hilbert Dim"); m1.textContent = `Nc = ${Nc} (j = ${jEff.toFixed(1)})`;
       setMath(k2, String.raw`$\Delta J_x \Delta J_y$`); m2.textContent = `${sim.heisProd.toFixed(2)} \u2265 ${sim.heisBound.toFixed(2)}`;
       setMath(k3, "Qubits / Area"); m3.textContent = `${qubits.toFixed(2)} qb / ${areaBits.toFixed(2)} b`;
@@ -1720,7 +1761,7 @@
         ["var(--gold)", String.raw`3D gold arrow: live mean spin direction $\langle \mathbf{J} \rangle$`],
         ["rgba(164,156,196,0.35)", String.raw`Translucent regions: near-zero probability ($Q(\hat{n}) \to 0$)`]
       ]);
-      setMath(whyBody, String.raw`Matching Paper 1's Weyl horizon area $A = 8\pi\gamma \ell_P^2 (j + \tfrac{1}{2})$ to exactly $1$ bit ($\ln 2$) on the minimal sphere ($j = \tfrac{1}{2}$, Rank $2$) locks $\gamma = \frac{\ln 2}{2\pi}$ and makes macroscopic surfaces bundles of $1$-bit spheres.`);
+      setMath(whyBody, String.raw`Matching the Weyl horizon area $A = 8\pi\gamma \ell_P^2 (j + \tfrac{1}{2})$ to exactly $1$ bit ($\ln 2$) at the Rank-$2$ floor ($j = \tfrac{1}{2}$) locks $\gamma = \frac{\ln 2}{2\pi}$ with zero free tuning.`);
     }
 
     function renderIntroStep2SnapToPyramid(w, h, pal) {
@@ -1775,9 +1816,9 @@
       pillTL.textContent = snap > 0.7 ? "STEP 2 OF 6: Locked! 4 Quantum 2-Spheres = 1 Rigid Pyramid" : "STEP 2 OF 6: Four Quantum 2-Spheres Locking Together...";
       pillTR.textContent = `|\u2211 A\u2090 n\u0302\u2090| = ${tet.closureErr.toExponential(1)}`;
       setMath(infoHeading, "Step 2: Four Quantum 2-Spheres Lock Into One Pyramid");
-      setMath(infoBody, String.raw`Four separate quantum 2-spheres pull together until their area-weighted outward directions balance to zero: $\sum_{a=1}^4 A_a \hat{n}_a = 0$. By Minkowski's theorem, that single balance law locks them into one rigid 3D pyramid (tetrahedron) with four outward faces.`);
-      setMath(infoCallout, String.raw`At minimal Rank $2$ ($j = \tfrac{1}{2}$), this 4-way bound state has only two internal states: right-handed ($R$) or left-handed ($L$), literally one simple on/off switch per atom of space. Toggle Show Bones or Show Edges above to inspect its dual core and frame.`);
-      setMath(infoSub, "Click Next Step to lock two pyramids face-to-face and form a framed entanglement ribbon.");
+      setMath(infoBody, String.raw`Because empty space has no built-in preferred direction, a bound cell of space must carry zero net spin ($\sum_{a=1}^4 \mathbf{J}_a = 0$). Two balanced directions only make a line and three lie flat in a plane, so four quantum 2-spheres is the smallest balanced cluster that encloses 3D volume: one rigid pyramid.`);
+      setMath(infoCallout, String.raw`Rotational invariance enforces Minkowski closure $\sum_{a=1}^4 A_a \hat{n}_a = 0$. At the minimal Rank-$2$ floor ($j = \tfrac{1}{2}$), this 4-way pyramid has only $2$ internal states: right-handed ($R$) or left-handed ($L$).`);
+      setMath(infoSub, "Try this: toggle Show Bones or Show Edges above to inspect its dual core and frame, then click Next Step to lock two pyramids face-to-face.");
       setMath(k1, "Inputs"); m1.textContent = "4 Quantum S\u00B2";
       setMath(k2, "Bound State"); m2.textContent = "1 Pyramid (2 states)";
       setMath(k3, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m3.textContent = tet.closureErr.toExponential(1);
@@ -1788,7 +1829,7 @@
         ["var(--violet)", "Face #3 quantum 2-sphere (outward normal)"],
         ["var(--gold)", String.raw`Face #4 quantum 2-sphere (balances $\sum A_a \hat{n}_a = 0$)`]
       ]);
-      setMath(whyBody, String.raw`3D volume is not assumed in advance: rigid 3D pyramids emerge automatically whenever four quantum 2-sphere directions close to $\sum_{a=1}^4 A_a \hat{n}_a = 0$.`);
+      setMath(whyBody, String.raw`3D volume is never assumed at the start: rigid 3D space cells emerge directly from zero net spin ($\sum_{a=1}^4 \mathbf{J}_a = 0$) on four 1-bit quantum 2-spheres.`);
     }
 
     // =========================================================================
@@ -2091,54 +2132,54 @@
       ]);
       if (isGuided) {
         pillTL.textContent = t < 0.5 ? "STEP 5 OF 6: 2 Past Pyramids Flipping..." : "STEP 5 OF 6: ...Into 3 Future Color-Wedge Pyramids!";
-        pillTR.textContent = `Tr(Y) = 3(-1/3) + 2(+1/2) = 0`;
+        pillTR.textContent = `Tr(Y) = 2(+1/2) + 3(-1/3) = 0`;
         setMath(infoHeading, String.raw`Step 5: One Tick of Time ($2 \to 3$ Flip = Standard Model)`);
-        setMath(infoBody, String.raw`One tick of time replaces $2$ past pyramids (joined across one shared gold entanglement ribbon) with $3$ future wedge pyramids (joined by $3$ radial ribbons around a vertical mint spine), while the $6$ outer faces stay anchored to surrounding space.`);
-        setMath(infoCallout, String.raw`Two miracles happen in this single move: the $2$-past vs. $3$-future imbalance gives Standard Model hypercharge identically ($\mathrm{Tr}(Y) = 3(-\tfrac{1}{3}) + 2(+\tfrac{1}{2}) = 0$), and $5$ minimal pyramids ($2$ states each) span $2^5 = 32$ states ($16$ forward-time matter states + $16$ backward-time mirrors removed by one-way time).`);
-        setMath(infoSub, String.raw`Click Next Step to zoom all the way out to the $68.5\%$ dark energy, $26.5\%$ dark matter, and $4.9\%$ ordinary matter cosmic pie.`);
+        setMath(infoBody, String.raw`One tick of time swaps $2$ past pyramids (joined by $1$ vertical ribbon) for $3$ future pyramids (joined by $3$ radial ribbons) inside the exact same $6$ outer faces. The $3$ future cells give the $3$ color charges ($\mathrm{SU}(3)_c$), the $2$ past cells give the $2$ weak states ($\mathrm{SU}(2)_L$), and the balanced past-minus-future split breaks $\mathrm{SU}(5)$ purely from the arrow of time with zero extra GUT Higgs.`);
+        setMath(infoCallout, String.raw`Balanced hypercharge $2(+\tfrac{1}{2}) + 3(-\tfrac{1}{3}) = 0$ follows identically from the $2$-to-$3$ cell count. Five minimal 2-state pyramids span $2^5 = 32$ states, and one-way time removes the $16$ backward mirrors, leaving one exact chiral generation of $16$ Standard Model fermions.`);
+        setMath(infoSub, String.raw`Try this: toggle Show Bones above to watch $1$ vertical ribbon split cleanly into $3$ radial ribbons, then click Next Step for the Cosmic Pie.`);
         setMath(k1, "Past Slice"); m1.textContent = "2 (+1/2)";
         setMath(k2, "Future Slice"); m2.textContent = "3 (-1/3)";
         setMath(k3, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m3.textContent = clStr;
         setMath(k4, "Next Step"); m4.textContent = "Cosmic Pie";
-        setMath(whyBody, String.raw`Open the 2-to-3 Time Flip tab anytime to scrub Flip and Split by hand, or toggle Show Bones to watch $1$ vertical entanglement ribbon split cleanly into $3$ radial ribbons.`);
+        setMath(whyBody, String.raw`The Standard Model gauge group $(\mathrm{SU}(3)_c \times \mathrm{SU}(2)_L \times \mathrm{U}(1)_Y)/\mathbb{Z}_6$ and its $16$-state chiral generation are not added on top of spacetime: both drop straight out of one forward $2 \to 3$ update of $5$ minimal pyramids.`);
         return;
       }
 
       if (t < 0.30) {
-        pillTL.textContent = "PAST: 2 Tetrahedra (Weak Pair, Y = +\u00BD)";
+        pillTL.textContent = "PAST: 2 Pyramids (Weak Pair, Y = +\u00BD)";
         pillTR.textContent = `Closure |\u2211 A n\u0302| = ${clStr}`;
-        setMath(infoHeading, String.raw`Past Slice: $2$ Tetrahedra Glued at the Equator`);
-        setMath(infoBody, String.raw`Two 3D tetrahedra ($P_1, P_2$) sit glued base-to-base across the gold equatorial triangle. Each face carries a live quantum 2-sphere scaled by $\sqrt{A_a}$.`);
-        setMath(infoCallout, String.raw`Drag Split to $0\%$ to verify the $5$ outer corners never move, then pull apart to inspect the vertical entanglement link joining the shared equatorial spheres.`);
-        setMath(infoSub, String.raw`Notice there are no solid classical balls: every face is a fluctuating quantum cloud of finite angular width $\sigma_\theta = 1/\sqrt{j}$.`);
-        setMath(k1, "Tetrahedra"); m1.textContent = "2 (Past)";
+        setMath(infoHeading, String.raw`Past Slice: $2$ Pyramids Glued at the Equator`);
+        setMath(infoBody, String.raw`Before the time tick, $2$ past pyramids ($P_1, P_2$) meet face-to-face across one gold equatorial triangle, wired by $1$ vertical framed ribbon while their $6$ outer faces stay anchored to surrounding space. Those $2$ past cells carry the $\mathrm{SU}(2)_L$ weak doublet ($Y = +\tfrac{1}{2}$ each).`);
+        setMath(infoCallout, `Exact unitary recoupling obeys $|c_2|^2 + |c_3|^2 = 1$ with Minkowski closure $|\\sum_a A_a \\hat{n}_a| = ${clStr}$ on every pyramid.`);
+        setMath(infoSub, String.raw`Try this: drag Flip forward to cleave the gold equator into $3$ radial ribbons, or slide Split to $0\%$ to verify the $5$ outer corners never move.`);
+        setMath(k1, "Pyramids"); m1.textContent = "2 (Past)";
         setMath(k2, String.raw`Quantum $S^2$`); m2.textContent = "8 Faces";
         setMath(k3, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m3.textContent = clStr;
         setMath(k4, String.raw`$\mathrm{Tr}(Y)$`); m4.textContent = "0 (Exact)";
       } else if (t < 0.70) {
-        pillTL.textContent = "FLIP: Equator Dissolves \u2192 Spine N-S Forms";
+        pillTL.textContent = "FLIP: 1 Vertical Ribbon Cleaves Into 3 Radial Ribbons";
         pillTR.textContent = `Closure |\u2211 A n\u0302| = ${clStr}`;
-        setMath(infoHeading, "The Quantum Tick: Re-Wiring Space");
-        setMath(infoBody, String.raw`All $5$ outer corners stay fixed while the flat equatorial wall dissolves and a vertical mint spine connects the North tip straight to the South tip.`);
-        setMath(infoCallout, String.raw`Together, the $2$ past tetrahedra and $3$ future tetrahedra form the complete $5$-cell boundary of one causal 4D 4-simplex (unitary handoff $|c_2|^2 + |c_3|^2 = 1$).`);
-        setMath(infoSub, String.raw`This $2 \to 3$ Pachner move is the smallest local quantum step of 4D spacetime.`);
+        setMath(infoHeading, String.raw`The Quantum Tick: $2 \to 3$ Re-Wiring`);
+        setMath(infoBody, String.raw`All $5$ outer corners and $6$ outer quantum 2-spheres stay anchored while the flat equatorial ribbon dissolves and $3$ radial framed ribbons emerge around a vertical North-South spine. Together, the $2$ past and $3$ future pyramids form one 4D spacetime event (one 4-simplex).`);
+        setMath(infoCallout, String.raw`Exact unitary handoff $|c_2|^2 + |c_3|^2 = 1$ pairs $2$ past states ($Y = +\tfrac{1}{2}$) against $3$ future states ($Y = -\tfrac{1}{3}$), fixing $\mathrm{Tr}(Y) = 0$ identically.`);
+        setMath(infoSub, String.raw`Try this: check Show Bones to watch all $6$ outer arms glide smoothly from the $2$ past hubs onto the $3$ future hubs.`);
         setMath(k1, "Transition"); m1.textContent = "2 \u2192 3";
         setMath(k2, "Spine"); m2.textContent = "N \u2194 S";
         setMath(k3, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m3.textContent = clStr;
         setMath(k4, "Hypercharge"); m4.textContent = "+\u00BD vs -\u2153";
       } else {
-        pillTL.textContent = "FUTURE: 3 Tetrahedra (Color Triplet, Y = -\u2153)";
+        pillTL.textContent = "FUTURE: 3 Wedge Pyramids (Color Triplet, Y = -\u2153)";
         pillTR.textContent = `Closure |\u2211 A n\u0302| = ${clStr}`;
-        setMath(infoHeading, String.raw`Future Slice: $3$ Wedge Tetrahedra`);
-        setMath(infoBody, String.raw`The exact same $5$ outer corners are now sliced like an orange into $3$ wedge tetrahedra ($F_1, F_2, F_3$) hugging the vertical spine, linked across $3$ internal faces.`);
-        setMath(infoCallout, String.raw`The traceless causal balance $3(-\tfrac{1}{3}) + 2(+\tfrac{1}{2}) = 0$ breaks $\mathfrak{su}(5)$ directly into the Standard Model symmetry $\big(\mathrm{SU}(3)_c \times \mathrm{SU}(2)_L \times \mathrm{U}(1)_Y\big)/\mathbb{Z}_6$ with zero extra Higgs fields.`);
-        setMath(infoSub, String.raw`Even on these irregular wedge tetrahedra, area-weighted normal closure $\sum_a A_a \hat{n}_a = 0$ holds to machine precision.`);
-        setMath(k1, "Tetrahedra"); m1.textContent = "3 (Future)";
+        setMath(infoHeading, String.raw`Future Slice: $3$ Color-Wedge Pyramids`);
+        setMath(infoBody, String.raw`The exact same $6$ outer faces now enclose $3$ wedge pyramids ($F_1, F_2, F_3$) wired by $3$ internal framed ribbons around the vertical spine. The $3$ future cells give $\mathrm{SU}(3)_c$ color, the $2$ past cells give $\mathrm{SU}(2)_L$ weak spin, and their balanced split breaks $\mathrm{SU}(5)$ with zero extra GUT Higgs.`);
+        setMath(infoCallout, String.raw`Exact balance $2(+\tfrac{1}{2}) + 3(-\tfrac{1}{3}) = 0$ selects $\big(\mathrm{SU}(3)_c \times \mathrm{SU}(2)_L \times \mathrm{U}(1)_Y\big)/\mathbb{Z}_6$, while one-way time cuts $2^5 = 32$ states down to $16$ chiral fermions.`);
+        setMath(infoSub, String.raw`Try this: check Show Edges to verify the vertical North-South spine, or open Hairy Ball (Charges) to test breaking $\mathrm{Tr}(Y) = 0$.`);
+        setMath(k1, "Pyramids"); m1.textContent = "3 (Future)";
         setMath(k2, String.raw`Quantum $S^2$`); m2.textContent = "12 Faces";
         setMath(k3, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m3.textContent = clStr;
         setMath(k4, "Gauge Group"); m4.textContent = "SM / \u2124\u2086";
       }
-      setMath(whyBody, String.raw`One forward $2 \to 3$ flip is a single 4D spacetime event (one 4-simplex). The animation smoothly interpolates the discrete Pachner recoupling while preserving exact Minkowski closure.`);
+      setMath(whyBody, String.raw`One forward $2 \to 3$ flip is the smallest local tick of 4D time, and its exact $2$-past vs. $3$-future geometry fixes both the Standard Model gauge group and the $16$-state chiral generation.`);
     }
 
     function renderFlip2D(w, h, pal, t, split) {
@@ -2238,12 +2279,12 @@
         });
       }
 
-      pillTL.textContent = `QUANTUM TETRAHEDRON: Nc = ${Nc} States (Blur 1/\u221Aj = ${sigma.toFixed(2)} rad)`;
+      pillTL.textContent = `ONE PYRAMID: Rank Nc = ${Nc} (Blur 1/\u221Aj = ${sigma.toFixed(2)} rad)`;
       pillTR.textContent = `j = ${jSpin.toFixed(1)} | ${qubits.toFixed(2)} qubits | ${areaBits.toFixed(2)} Weyl bits`;
-      setMath(infoHeading, String.raw`Quantum Blur Shrinks as $\sigma_\theta = 1/\sqrt{j}$`);
-      setMath(infoBody, String.raw`Drag Rank $N_c = 2j + 1$ down to $2$ ($j = \tfrac{1}{2}$, the minimal $1$-qubit / $1$-bit horizon floor): each face is a broad, strongly fluctuating quantum cloud ($\sigma_\theta = 1.41\,\mathrm{rad}$).`);
-      setMath(infoCallout, String.raw`Drag Rank $N_c$ up to $12$ ($j = 5.5$): the fuzzy patches tighten as $1/\sqrt{j}$ into a sharper classical-looking sphere holding $\log_2(12) = 3.58$ qubits and $j + \tfrac{1}{2} = 6.00$ Weyl area bits per face.`);
-      setMath(infoSub, String.raw`Exact area-weighted Minkowski closure $|\sum_a A_a \hat{n}_a| = 0$ holds to machine precision at every rank.`);
+      setMath(infoHeading, String.raw`One Pyramid: Quantum Blur Shrinks as $\sigma_\theta = 1/\sqrt{j}$`);
+      setMath(infoBody, String.raw`Four quantum 2-spheres balance with zero net spin ($\sum_{a=1}^4 \mathbf{J}_a = 0$) because four is the smallest face count that closes 3D volume (two make a line, three stay flat). At Rank $2$ ($j = \tfrac{1}{2}$), each face is a broad $1$-bit cloud ($\sigma_\theta = 1.41\,\mathrm{rad}$); bundling more $1$-bit pixels raises $j$ and sharpens every face.`);
+      setMath(infoCallout, `Exact Minkowski closure $|\\sum_{a=1}^4 A_a \\hat{n}_a| = 0$ holds at every rank while angular uncertainty tightens as $\\sigma_\\theta = 1/\\sqrt{j}$ ($${qubits.toFixed(2)}$ qubits, $${areaBits.toFixed(2)}$ Weyl area bits per face).`);
+      setMath(infoSub, String.raw`Try this: drag Rank $N_c$ from $2$ up to $12$ to watch the quantum cloud tighten into a crisp face, or toggle Show Bones and Show Edges.`);
       setMath(k1, String.raw`Rank $N_c$`); m1.textContent = `${Nc} (j = ${jSpin.toFixed(1)})`;
       setMath(k2, String.raw`Blur $\sigma_\theta$`); m2.textContent = `${sigma.toFixed(2)} rad`;
       setMath(k3, "Area / Qubits"); m3.textContent = `${areaBits.toFixed(2)} b / ${qubits.toFixed(2)} qb`;
@@ -2254,7 +2295,7 @@
         ["var(--violet)", "Face #3 quantum 2-sphere (outward normal)"],
         ["var(--gold)", String.raw`Face #4 quantum 2-sphere (balances $\sum A_a \hat{n}_a = 0$)`]
       ]);
-      setMath(whyBody, String.raw`There is no sharp classical surface at the fundamental level: Rank $2$ ($j = \tfrac{1}{2}$) is the minimal $1$-bit pixel, and smooth geometry emerges as minimal spheres bundle together ($1/\sqrt{j} \to 0$).`);
+      setMath(whyBody, String.raw`Smooth classical geometry is a large-$j$ limit of bundled $1$-bit spheres ($1/\sqrt{j} \to 0$), not a continuous manifold at the fundamental floor.`);
     }
 
     // =========================================================================
@@ -2338,22 +2379,22 @@
         ? `STEP 3 OF 6: Face-Locked Spheres = Entanglement Ribbons (${gluedPct}% Locked)`
         : `FACE GLUING: 5 Pyramids Wired by 4 Entanglement Ribbons (${gluedPct}% Locked)`;
       pillTR.textContent = "4 face-locked entangled pairs";
-      setMath(infoHeading, isGuided ? "Step 3: Two Touching Spheres = One Entanglement Ribbon" : "Face Gluing: How Touching 2-Spheres Form Ribbons");
-      setMath(infoBody, String.raw`When two pyramids meet face-to-face, their touching quantum 2-spheres point head-to-head ($\hat{n}_A + \hat{n}_B = 0$) with equal area ($A_A = A_B$) and lock into an entangled pair. That frame-locked interface is literally one framed entanglement ribbon.`);
-      setMath(infoCallout, String.raw`Entanglement across touching faces is the glue stitching individual pyramids into 3D space. Slicing through any surface cuts one ribbon per minimal area bit, giving the Bekenstein-Hawking area law $S = A / (4G)$ by simple counting.`);
+      setMath(infoHeading, isGuided ? "Step 3: Touching Faces Form Framed Entanglement Ribbons" : "Face Gluing: Why Links Are Ribbons, Not Plain Strings");
+      setMath(infoBody, String.raw`When two pyramids meet face-to-face, their touching quantum 2-spheres lock head-to-head ($\hat{n}_A + \hat{n}_B = 0$) with equal area ($A_A = A_B$). Because each face is a 2D patch rather than a 1D point, locking two faces fixes both their direction and their relative in-plane twist angle: one framed entanglement ribbon, not a plain 1D string.`);
+      setMath(infoCallout, String.raw`Head-to-head face locking defines $\mathrm{SU}(2)$ parallel transport across every link, which is why space remembers $360^\circ$ vs. $720^\circ$ turns, and slicing any surface severs one $1$-bit ribbon per unit area ($S = A / 4G$).`);
       setMath(infoSub, isGuided
-        ? String.raw`Click Next Step to zoom out and see dozens of these phase-locked ribbons woven into 3D space.`
-        : String.raw`Drag Pull Apart to stretch the $4$ entanglement ribbons linking opposing quantum 2-spheres.`);
+        ? String.raw`Try this: toggle Show Bones to see the 4-way hub-and-ribbon frame, then click Next Step to zoom out into 3D Ribbon Space.`
+        : String.raw`Try this: drag Pull Apart from $0\%$ to $100\%$ to stretch the $4$ framed entanglement ribbons linking opposing quantum 2-spheres.`);
       setMath(k1, "Cluster"); m1.textContent = "5 Pyramids";
-      setMath(k2, "Interface"); m2.textContent = "4 Entangled Pairs";
+      setMath(k2, "Interface"); m2.textContent = "4 Framed Ribbons";
       setMath(k3, "Entropy"); m3.textContent = "Area Law (1 bit/link)";
       setMath(k4, "Locked"); m4.textContent = `${gluedPct}%`;
       setVisualKey("step3_gluing", [
         ["var(--violet)", "Central pyramid's $4$ outward quantum 2-spheres"],
         ["var(--mint)", "Neighbor pyramids' facing quantum 2-spheres ($\\hat{n}_A + \\hat{n}_B = 0$)"],
-        ["var(--gold)", "Entanglement bridges linking each head-to-head face pair (= $1$ ribbon)"]
+        ["var(--gold)", "Entanglement bridges linking each head-to-head face pair (= $1$ framed ribbon)"]
       ]);
-      setMath(whyBody, String.raw`Every ribbon you see in Ribbon Space is simply a zoomed-out view of this exact head-to-head lock between two touching quantum 2-spheres.`);
+      setMath(whyBody, String.raw`A 1D line cannot store a $360^\circ$ twist, but a framed ribbon connecting two 2D quantum faces can: that single geometric fact enables both Spin-$\tfrac{1}{2}$ matter and parallel transport.`);
     }
 
     // =========================================================================
@@ -2762,7 +2803,7 @@
         secondarySliderWrap.style.display = "flex";
         curvTubesSliderWrap.style.display = "flex";
         curvTubesSlider.value = String(curvFoamIdx);
-        curvTubesLabel.textContent = `Tubes ${CURV64_NET.E}`;
+        curvTubesLabel.textContent = `Ribbons ${CURV64_NET.E}`;
         pVal = 0.78; sVal = 0.50;
         primarySlider.value = 780; secondarySlider.value = 50;
         curvMassPos = CURV64_NET.midAB.slice();
@@ -2852,7 +2893,7 @@
       if (rLen > CURV64_NET.maxMassR) curvMassPos = mul(curvMassPos, CURV64_NET.maxMassR / rLen);
       curvGeoSig = "";
       curvTubesSlider.value = String(ci);
-      curvTubesLabel.textContent = `Tubes ${CURV64_NET.E}`;
+      curvTubesLabel.textContent = `Ribbons ${CURV64_NET.E}`;
     }
 
     // Live 3D Orientation Compass Gizmo (Right-handed Z-up: X x Y = Z, XY horizontal plane + click-to-reset!)
@@ -3024,59 +3065,38 @@
     // Stress-aware entanglement flux tube for the multi-scale Curvature Lab (52-244 tubes)
     function drawCurvFluxTube(pA, pB, stress, isPath, isCut, alpha, w, h, pal, camZ, wScale = 1.0) {
       if (alpha < 0.03) return;
-      const a = project3D(pA, w, h, camZ);
-      const b = project3D(pB, w, h, camZ);
-      const dx = b.x - a.x, dy = b.y - a.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 2.5) return;
-      const nx = -dy / dist, ny = dx / dist;
-      const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
-
-      // Color maps entanglement stress (-Phi): calm violet/cyan -> warm gold -> luminous coral
       const st = Math.max(0, Math.min(1, stress));
-      let col = st < 0.5
-        ? lerpRGB(pal.past1, pal.gold, st * 2.0)
-        : lerpRGB(pal.gold, pal.coral, (st - 0.5) * 2.0);
-      if (isPath && !isCut) col = pal.fut2;
-      if (isCut) col = pal.coral;
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      if (!pal.light) ctx.globalCompositeOperation = "lighter";
-
-      const haloW = (isCut ? 10.5 : (isPath ? 9.5 : 3.2 + 5.6 * st)) * wScale;
-      ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(isCut || isPath ? 0.34 : (0.12 + 0.22 * st) * Math.min(1.0, wScale + 0.12)).toFixed(3)})`;
-      ctx.lineWidth = haloW;
-      ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-
-      ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(isCut || isPath ? 0.96 : 0.48 + 0.44 * st).toFixed(3)})`;
-      ctx.lineWidth = (isCut ? 2.4 : (isPath ? 2.6 : 1.02 + 1.12 * st)) * wScale;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-
-      // Curved multi-strand geodesic flux bowing on stressed, path, or cut flux tubes
-      if (st > 0.18 || isPath || isCut) {
-        const bow = Math.min(14, Math.max(4.5, dist * 0.19)) * (0.90 + 0.10 * Math.sin(clock * 2.0));
-        ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(isCut || isPath ? 0.56 : 0.36 * st).toFixed(3)})`;
-        ctx.lineWidth = 0.95;
-        for (const sgn of [-1, 1]) {
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.quadraticCurveTo(mx + nx * bow * sgn, my + ny * bow * sgn, b.x, b.y);
-          ctx.stroke();
-        }
-      }
+      let colF = st < 0.5
+        ? lerpRGB(pal.fut1, pal.past1, st * 2.0)
+        : lerpRGB(pal.past1, pal.coral, (st - 0.5) * 2.0);
+      if (isPath && !isCut) colF = pal.fut2;
+      if (isCut) colF = pal.coral;
+      const colB = pal.gold;
+      const halfW = (isCut ? 0.056 : (isPath ? 0.054 : 0.034 + 0.014 * st)) * wScale;
+      // Gravitational redshift visibly slows ribbon spin rate and twists holonomy near Mass M!
+      drawFramedRibbon3D(pA, pB, halfW, colF, colB, Math.min(0.95, alpha), w, h, pal, camZ, {
+        nSeg: 4,
+        rollStart: clock * (1.45 * (1.0 - 0.58 * st)),
+        twist: st * 1.15
+      });
 
       if (isCut) {
-        const cutSpan = Math.min(14, Math.max(8, dist * 0.26));
-        ctx.strokeStyle = "rgba(255, 232, 185, 0.96)";
-        ctx.lineWidth = 2.0;
-        ctx.beginPath();
-        ctx.moveTo(mx - nx * cutSpan, my - ny * cutSpan);
-        ctx.lineTo(mx + nx * cutSpan, my + ny * cutSpan);
-        ctx.stroke();
+        const a = project3D(pA, w, h, camZ), b = project3D(pB, w, h, camZ);
+        const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy);
+        if (dist >= 2.5) {
+          const nx = -dy / dist, ny = dx / dist;
+          const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
+          const cutSpan = Math.min(14, Math.max(8, dist * 0.26));
+          ctx.save();
+          ctx.strokeStyle = "rgba(255, 232, 185, 0.96)";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(mx - nx * cutSpan, my - ny * cutSpan);
+          ctx.lineTo(mx + nx * cutSpan, my + ny * cutSpan);
+          ctx.stroke();
+          ctx.restore();
+        }
       }
-      ctx.restore();
     }
 
     function renderFlat10Scene(w, h, pal) {
@@ -3191,10 +3211,10 @@
         pillTL.textContent = "FLAT NETWORK: 11 Tetrahedra, 10 Entanglement Ribbons (0 Loops = Flat Space)";
         pillTR.textContent = `Signal A \u2192 B: ${hops} hops | T = ${hops}.00 ticks`;
       }
-      setMath(infoHeading, String.raw`Flat $10$-Ribbon Entanglement Tree & Signal $A \to B$`);
-      setMath(infoBody, String.raw`This open tree wires $11$ four-way tetrahedra together with $10$ entanglement ribbons ($44$ live $\mathrm{SU}(2)$ quantum 2-spheres). With $0$ closed loops, every ribbon stays strictly in phase (flat space) and signals from $A \to B$ follow one unique shortest path at constant speed $c$.`);
-      setMath(infoCallout, String.raw`Switch to Curvature Lab above to scale this 4-way entanglement network from $59$ up to $4{,}225$ links across $27$ to $2{,}126$ closed curvature loops, move Mass $M$, and watch discrete quantum hops converge into Einstein lensing.`);
-      setMath(infoSub, String.raw`Click Send Signal $A \to B$ to relaunch the pulse, or check Boundary Cut (Area Law) to highlight the $6$ severed entanglement ribbons.`);
+      setMath(infoHeading, String.raw`Flat $10$-Ribbon Tree: Distance Without Curvature`);
+      setMath(infoBody, String.raw`This open branching tree wires $11$ four-way pyramids together with $10$ framed ribbons and zero closed loops. Because a path can never loop back to compare orientations, parallel transport stays strictly flat everywhere and signals from $A$ to $B$ travel one unique shortest chain at constant speed $c$.`);
+      setMath(infoCallout, String.raw`Even a loop-free tree obeys the Bekenstein-Hawking area law $S = A_{\mathrm{cut}}/(4G)$: slicing any boundary severs one $1$-bit ribbon per unit area ($6$ cut ribbons here).`);
+      setMath(infoSub, String.raw`Try this: check Boundary Cut (Area Law) or click Send Signal $A \to B$, then switch to Curvature Lab to close ribbons into loops and turn on gravity.`);
       setMath(k1, "Ribbons"); m1.textContent = "10 (Flat Tree)";
       setMath(k2, "Closed Loops"); m2.textContent = "0 loops";
       setMath(k3, String.raw`$A \to B$ Time`); m3.textContent = `${hops}.00 ticks`;
@@ -3204,7 +3224,7 @@
         ["var(--gold)", String.raw`Active pulse hopping $A \to B$ at constant speed $c$`],
         ["var(--coral)", "Severed ribbons under Boundary Cut ($S = A_{\\mathrm{cut}}/4G$)"]
       ]);
-      setMath(whyBody, String.raw`An open tree of entanglement ribbons already defines distance and area-law entropy ($S \propto N_{\mathrm{cut}}$), but intrinsic spacetime curvature turns on only once ribbons close into loops so frames can return out of phase ($\epsilon \ne 0$).`);
+      setMath(whyBody, String.raw`Open trees define distance and area-law entropy, but intrinsic spacetime curvature appears only once ribbons close into loops so parallel-transported frames can return out of phase ($\epsilon \neq 0$).`);
     }
 
     function renderCurv64Scene(w, h, pal) {
@@ -3546,25 +3566,25 @@
           : `Shapiro +${shapiroPct.toFixed(1)}% | Clock ${coreLapse.toFixed(2)}x | ${hopsA1} Hops`;
       }
       setMath(infoHeading, pathsOnly
-        ? `Pure Discrete Lensing ($${E}$ Links, $${hopsA1}$ Exact Hops)`
-        : `Discrete-to-Continuous Gravity ($${E}$ Entanglement Links)`);
-      setMath(infoBody, String.raw`Every ray hops strictly junction-to-junction along this isotropic 4-way entanglement network (zero continuum smoothing, never leaving the discrete links). Slide Tubes from $59$ to $4{,}225$ inside this fixed volume to watch jagged Planck hops converge into smooth curved geodesics.`);
+        ? `Pure Discrete Lensing ($${E}$ Ribbons, $${hopsA1}$ Hops)`
+        : `Curvature Lab: Discrete Ribbons to Einstein Lensing ($${E}$ Ribbons)`);
+      setMath(infoBody, String.raw`Once framed ribbons close into loops, mass slows nearby quantum clocks and mismatches phase around every loop, bending shortest-time paths around it. Every ray hops strictly junction-to-junction along this isotropic 4-way ribbon network with zero continuum smoothing; scaling the ribbon count inside this fixed volume shows jagged Planck hops converging smoothly into curved Einstein geodesics.`);
       setMath(infoCallout, showInterf && arc2
-        ? `Both cyan and violet rays hop strictly node-to-node across $${net.loops}$ closed curvature loops ($${hopsA1}$ hops on Arc 1, $${arc2.path.length - 1}$ hops on Arc 2). Their proper-time gap $\\Delta T = ${Math.abs(arc2.totalTime - arc1.totalTime).toFixed(2)}$ shifts the interference intensity at Receiver $B$ to $${Math.round(interfIntensity * 100)}\\%$ (${interfIntensity > 0.72 ? "Constructive" : (interfIntensity < 0.28 ? "Destructive" : "Partial")}).`
-        : `Solving the discrete Regge-Poisson equation on the 4-way web slows clocks near Mass $M$ to $N = ${coreLapse.toFixed(2)}$ and bends the $${hopsA1}$-hop discrete ray around the mass ($+${shapiroPct.toFixed(1)}\\%$ Shapiro time delay vs. the dashed flat path).`);
-      setMath(infoSub, String.raw`Check Mass + Paths Only and drag Tubes from $59 \to 4{,}225$ to watch discrete quantum hops converge cleanly into smooth curved space.`);
+        ? `Discrete Regge-Poisson lensing splits light across $${net.loops}$ closed loops ($${hopsA1}$ hops on Arc 1, $${arc2.path.length - 1}$ hops on Arc 2). Their proper-time gap $\\Delta T = ${Math.abs(arc2.totalTime - arc1.totalTime).toFixed(2)}$ shifts interference intensity at Receiver $B$ to $${Math.round(interfIntensity * 100)}\\%$ (${interfIntensity > 0.72 ? "Constructive" : (interfIntensity < 0.28 ? "Destructive" : "Partial")}).`
+        : `Solving the discrete Regge-Poisson equation slows clocks near Mass $M$ to $N = ${coreLapse.toFixed(2)}$ and bends the $${hopsA1}$-hop discrete ray around the mass ($+${shapiroPct.toFixed(1)}\\%$ Shapiro time delay vs. the dashed flat chord).`);
+      setMath(infoSub, String.raw`Try this: drag the orange Mass $M$ in 3D, check Mass + Paths Only, and slide Ribbons from $59$ to $4{,}225$ to watch discrete quantum hops converge cleanly into smooth curved gravity.`);
       setMath(k1, showInterf && arc2 ? String.raw`Phase $\Delta\phi$` : "Shapiro Delay");
       m1.textContent = showInterf && arc2 ? `${dPhiInterf.toFixed(2)} rad` : `+${shapiroPct.toFixed(1)}%`;
       setMath(k2, String.raw`Core Clock $N$`); m2.textContent = `${coreLapse.toFixed(2)}x rate`;
       setMath(k3, "Discrete Hops"); m3.textContent = `${hopsA1} hops`;
-      setMath(k4, "Loops / Links"); m4.textContent = `${net.loops} / ${E}`;
+      setMath(k4, "Loops / Ribbons"); m4.textContent = `${net.loops} / ${E}`;
       setVisualKey("net_curv", [
         ["var(--gold)", "Draggable Mass $M$ slowing local quantum clocks ($N < 1$)"],
         ["var(--cyan)", "Arc 1: fastest discrete hop path around Mass $M$"],
         ["var(--violet)", "Arc 2: opposite-side discrete path for 2-arc phase interference"],
         ["rgba(164,156,196,0.45)", "Dashed flat chord vs. discrete 4-way ribbon mesh"]
       ]);
-      setMath(whyBody, String.raw`Smooth General Relativity is not put in by hand: on an isotropic 4-way entanglement network, purely discrete junction-to-junction hops tighten into straight lines at $M = 0$ and into smooth gravitational lensing arcs as the link density grows.`);
+      setMath(whyBody, String.raw`Smooth General Relativity is not put in by hand: purely discrete junction-to-junction hops on a dense isotropic 4-way ribbon web recover straight lines at $M = 0$ and smooth gravitational lensing at $M > 0$.`);
     }
 
     // =========================================================================
@@ -4425,7 +4445,7 @@
       pillTL.textContent = stageTxt;
       pillTR.textContent = `${P.name} | t=${qwTime.toFixed(1)} | Prob=${rk4Norm.toFixed(5)} | ${contrastRatio.toFixed(1)}x`;
       setMath(infoHeading, `2D Grid-Free Double Slit (${P.name})`);
-      setMath(infoBody, `${P.desc} Bright mint nodes show positive crests ($+\\mathrm{Re}\\,\\psi$), coral nodes show negative troughs ($-\\mathrm{Re}\\,\\psi$), and dark lanes mark where Slit 1 and Slit 2 cancel.`);
+      setMath(infoBody, `A quantum wave needs no square background grid to interfere: this wave evolves unitarily across $${DS2_V.toLocaleString()}$ disordered nodes and $${ds2ActiveCount.toLocaleString()}$ irregular links. ${P.desc} Bright mint crests ($+\\mathrm{Re}\\,\\psi$) and coral troughs ($-\\mathrm{Re}\\,\\psi$) build bright fringes where they align and dark lanes where Slit 1 and Slit 2 cancel.`);
       setMath(infoCallout, !useSlits
         ? `Two Slits is OFF: all $${ds2ActiveCount.toLocaleString()}$ discrete links across $${DS2_V.toLocaleString()}$ disordered nodes are open, so the ${P.name.toLowerCase()} wave crosses with no barrier reflection.`
         : (obsOn
@@ -4435,9 +4455,9 @@
               ? String.raw`Heavy Mass + Gravity Near Slit 1: gravitational potential $V = m_{\mathrm{grav}}\Phi$ pulls this wavepacket upward toward Mass $M$ and shifts the fringe phase.`
               : String.raw`Gravity Near Slit 1 is ON: local link clock slowing $J_e = \sqrt{1 + \Phi_a + \Phi_b}$ delays the Slit 1 path and tilts the interference pattern.`)
             : (centerDark
-              ? `A $\\mathrm{U}(1)$ phase twist $\\xi = ${xiPi}\\pi$ (${xiDeg}^\\circ$) on Slit 1 flips center ($y = 0$) from bright to dark, suppressing the central bin by $${centerDrop.toFixed(1)}\\times$ versus the side peaks.`
-              : `Zero background square grid: solving $i\\,\\partial_t|\\psi\\rangle = (H_{\\mathrm{DEC}} - i\\Gamma_{\\mathrm{screen}})|\\psi\\rangle$ across $${DS2_V.toLocaleString()}$ disordered nodes yields a bright central peak at $y = 0$ and side nulls near $|y| = ${liveNullY}$.`))));
-      setMath(infoSub, String.raw`Hover any screen bin to inspect live Slit 1 + Slit 2 phase arrows, scrub Time $t$, or slide $\mathrm{U}(1)$ Twist $\xi$ to $\pi$.`);
+              ? `A $\\mathrm{U}(1)$ phase twist $\\xi = ${xiPi}\\pi$ ($${xiDeg}^\\circ$) on Slit 1 flips center ($y = 0$) from bright to dark, suppressing the central bin by $${centerDrop.toFixed(1)}\\times$ versus the side peaks.`
+              : `Solving $i\\,\\partial_t|\\psi\\rangle = (H_{\\mathrm{DEC}} - i\\Gamma_{\\mathrm{screen}})|\\psi\\rangle$ across $${DS2_V.toLocaleString()}$ disordered nodes yields a bright central peak at $y = 0$ and side nulls near $|y| = ${liveNullY}$.`))));
+      setMath(infoSub, String.raw`Try this: hover any detector bar to inspect live Slit 1 + Slit 2 phase arrows, slide $\mathrm{U}(1)$ Twist $\xi$ to $\pi$ to invert the center fringe, or toggle Slit 1 Observer and Gravity Near Slit 1.`);
       setMath(k1, "Particle"); m1.textContent = P.name;
       setMath(k2, "Total Prob"); m2.textContent = rk4Norm.toFixed(5);
       setMath(k3, String.raw`$\mathrm{U}(1)$ Twist $\xi$`); m3.textContent = `${xiPi} \u03C0`;
@@ -4448,7 +4468,7 @@
         ["var(--cyan)", "Absorbing detector screen bars showing accumulated fringe probability"],
         ["var(--gold)", String.raw`Slit $1$ $\mathrm{U}(1)$ phase twist $\xi$ or gravitational clock slowdown`]
       ]);
-      setMath(whyBody, `Running exact unitary wave mechanics on $${DS2_V.toLocaleString()}$ disordered nodes ($${ds2ActiveCount.toLocaleString()}$ links) shows that crisp double-slit interference and gravitational phase shifts need zero background Cartesian grid.`);
+      setMath(whyBody, `Crisp double-slit fringes, decoherence, and gravitational phase shifts emerge directly on $${DS2_V.toLocaleString()}$ disordered nodes ($${ds2ActiveCount.toLocaleString()}$ links) with zero background Cartesian grid.`);
     }
     function renderNetworkScene(w, h, pal) {
       if (netMode === "curv64") renderCurv64Scene(w, h, pal);
@@ -5030,13 +5050,13 @@
         : `HAIRY BALL FLOW: ANOMALY LEAKAGE (Tr(Y) = ${trY >= 0 ? "+" : ""}${trY.toFixed(3)})`;
       pillTR.textContent = `Closed ${hbCapturedPct}% | ${hbSaddles.length} Saddles (deg ${hbSaddleDeg}) | \u03BA = ${kappa.toFixed(2)}`;
       setMath(infoHeading, isClosed
-        ? String.raw`Hairy Ball Flow Analogy ($\mathrm{Tr}(Y) = 0$)`
-        : String.raw`Gauge Anomaly Active ($\mathrm{Tr}(Y) \neq 0$)`);
-      setMath(infoBody, String.raw`A 2D complex-plane visual analogy of one $2 \to 3$ flip: drag any of the $5$ vortices to bend the flow. Two past weak sources ($Y = +\tfrac{1}{2}$ each) emit swirling phase flux that ends on three future color sinks ($Y = -\tfrac{1}{3}$ each).`);
+        ? String.raw`Hairy Ball Analogy: Exact Charge Closure ($\mathrm{Tr}(Y) = 0$)`
+        : String.raw`Anomaly Leakage Active ($\mathrm{Tr}(Y) \neq 0$)`);
+      setMath(infoBody, String.raw`This 2D flow map is a topological analogy for why Step 5's $2 \to 3$ charges must sum to zero. Two past weak sources ($Y = +\tfrac{1}{2}$ each) emit swirling flux that must land cleanly on three future color sinks ($Y = -\tfrac{1}{3}$ each) without leaking stray charge to infinity.`);
       setMath(infoCallout, isClosed
-        ? `Because $2(+\\tfrac{1}{2}) + 3(-\\tfrac{1}{3}) = 0$, net flux and net swirl both vanish far away: $${hbCapturedPct}\\%$ of streamlines seal cleanly inside the $2 \\to 3$ transition with $${hbSaddles.length}$ cleavage saddles (gold stars). Drag Anomaly $\\delta Y$ off zero to watch the seal break.`
-        : `Anomaly $\\delta Y = ${deltaY >= 0 ? "+" : ""}${deltaY.toFixed(3)}$ breaks $\\mathrm{Tr}(Y) = 0$ (net charge $${trY >= 0 ? "+" : ""}${trY.toFixed(3)}$): uncancelled coral flux lines now escape to infinity ($${100 - hbCapturedPct}\\%$ uncaptured). Click Snap $\\mathrm{Tr}(Y) = 0$ to reseal.`);
-      setMath(infoSub, String.raw`Drag any sphere directly | Slide Chiral Spin $\kappa$ to twist the vortices | Toggle Spin Singlet for opposing vs. aligned chirality.`);
+        ? `Because $2(+\\tfrac{1}{2}) + 3(-\\tfrac{1}{3}) = 0$, net charge and net swirl vanish far away: $${hbCapturedPct}\\%$ of streamlines seal inside the transition across $${hbSaddles.length}$ cleavage saddles (gold stars).`
+        : `Anomaly $\\delta Y = ${deltaY >= 0 ? "+" : ""}${deltaY.toFixed(3)}$ breaks $\\mathrm{Tr}(Y) = 0$ (net charge $${trY >= 0 ? "+" : ""}${trY.toFixed(3)}$): $${100 - hbCapturedPct}\\%$ of coral flux lines now escape to infinity.`);
+      setMath(infoSub, String.raw`Try this: drag Anomaly $\delta Y$ off zero to break charge closure, drag any of the $5$ vortices directly, or click Snap $\mathrm{Tr}(Y) = 0$ to reseal.`);
       setMath(k1, String.raw`Charge $\mathrm{Tr}(Y)$`); m1.textContent = isClosed ? "0.000 (Closed)" : `${trY >= 0 ? "+" : ""}${trY.toFixed(3)} (Leak)`;
       setMath(k2, "Captured Flux"); m2.textContent = `${hbCapturedPct}% Closed`;
       setMath(k3, "Saddles"); m3.textContent = `${hbSaddles.length} (deg ${hbSaddleDeg})`;
@@ -5047,199 +5067,425 @@
         ["var(--gold)", "Cleavage saddle points where past and future flows balance"],
         ["var(--coral)", String.raw`Uncaptured flux leaking to infinity whenever $\mathrm{Tr}(Y) \neq 0$`]
       ]);
-      setMath(whyBody, String.raw`Standard Model hypercharge anomaly cancellation ($\mathrm{Tr}(Y) = 0$) acts like a topological closure rule: only when $2(+\tfrac{1}{2}) + 3(-\tfrac{1}{3}) = 0$ does every flux line born on the $2$ past cells close cleanly onto the $3$ future cells.`);
+      setMath(whyBody, String.raw`Gauge anomaly cancellation ($\mathrm{Tr}(Y) = 0$) works like closed flow lines on a sphere: every unit of flux leaving the $2$ past pyramids terminates cleanly on the $3$ future pyramids.`);
     }
 
     // =========================================================================
-    // SCENE 3D2: RIBBON SPACE - MINIMAL 3D 4-WAY ENTANGLEMENT RIBBON WEB
-    // Exact 4-way tetrahedral (109.47 deg) diamond lattice of framed SU(2) ribbons:
-    //  - Flat Vacuum: strictly flat parallel transport U_e = I, zero loop twist (eps = 0)
-    //  - Spin 1/2 Twist: exact S^3 720-deg homotopy on center node's 4 anchored ribbons
-    //  - Light (Spin 1): exact transverse lattice gauge phase A_e = u_e . A(x,t), div A = 0
-    //  - Gravity (Spin 2): exact volume-preserving TT strain h_+(z,t), Tr h = 0
-    // Zero decorative layer colors: every 4-way node is physically identical silver-white.
+    // SCENE 3D2: RIBBON SPACE - MINKOWSKI-CLOSED LINKED 2-SPHERES & SMOOTH EPR FOAM
+    // Paper 1's Lloyd-relaxed isotropic 3D Delaunay-dual 4-way foam (lightly rim-relaxed):
+    //  - 35 tetrahedral junctions, 59 framed entanglement ribbons, 27 irregular closed loops
+    //  - Verified: 14 / 14 interior 4-way junctions satisfy exact positive Minkowski closure (res <= 1.82e-16)
+    //  - Zero crystal axes; flat vacuum = all 59 ribbons spinning continuously in phase lock
+    //  - Translucent glass quantum 2-spheres toggle (ON by default) + combinable Matter #1/#2,
+    //    EPR Singlet / Spin-1 Pair, Light (div A = 0), Gravity (TT h_+ along +x), clickable 4-way nodes
+    //  - Smooth continuous Send Apart glide (1.0 -> 6.0 hops across [19,27,21,13,22,24,17])
     // =========================================================================
-    let ribbonMode = "vacuum"; // "vacuum" | "spin12" | "light" | "gravity"
-    let ribbonLoops = false;
-    const RIBBON_MESH_CACHE = { false: null, true: null };
+    const RIBBON_RAW_NODES = [[0.335,-1.0829,-1.0538],[-0.2292,-0.622,-0.9035],[0.3145,-0.9825,-0.0858],[0.9395,-0.7472,-1.4727],[-0.8826,-0.7663,-1.0409],[-0.1337,-0.4997,-0.0933],[-0.1792,-0.2764,-1.1428],[1.0548,-0.688,0.0004],[0.4781,-0.2621,-1.6851],[1.3455,-0.5855,-0.8291],[-1.2166,-0.358,-0.2058],[-0.6667,-0.2531,-1.4055],[-0.6884,-0.4763,0.4508],[0.0,0.0,0.0],[-0.0749,0.112,-0.735],[0.9566,-0.2327,0.5038],[0.439,0.2562,-0.9466],[0.8995,0.1805,-0.5447],[-1.634,-0.3136,-0.1339],[-1.2727,-0.0555,-0.2954],[-1.2602,0.1662,-0.8605],[-0.4245,0.1092,0.2858],[0.5721,0.0996,0.3734],[-0.6285,0.4478,-0.5171],[0.8596,0.1778,0.1916],[0.4932,0.7716,-0.9433],[1.0226,0.5701,-0.4893],[-0.7802,0.3571,-0.0328],[-0.2486,0.4877,0.7916],[0.3124,0.5403,0.8152],[-0.3705,0.988,-0.5369],[0.9922,0.7007,0.2775],[-0.8215,0.8065,0.3685],[0.4686,1.1159,0.5593],[-0.3696,1.1846,0.1957]];
+    const RIBBON_RAW_EDGES = [[0,1],[0,2],[0,3],[1,4],[1,5],[1,6],[2,5],[2,7],[3,8],[3,9],[4,10],[4,11],[5,12],[5,13],[6,8],[6,11],[6,14],[7,9],[7,15],[8,16],[9,17],[10,12],[10,18],[10,19],[11,20],[12,21],[13,14],[13,22],[13,21],[14,16],[14,23],[15,24],[15,22],[16,17],[16,25],[17,24],[17,26],[18,19],[19,27],[19,20],[20,23],[21,27],[21,28],[22,24],[22,29],[23,30],[23,27],[24,31],[25,30],[25,26],[26,31],[27,32],[28,32],[28,29],[29,33],[30,34],[31,33],[32,34],[33,34]];
+    const RIBBON_P1_PATH = [13, 21, 27, 19]; // 3 hops left  (all deg = 4, 100% Minkowski-closed)
+    const RIBBON_P2_PATH = [22, 24, 17];     // 2 hops right (all deg = 4, 100% Minkowski-closed)
+    const ribbonEdgeKey = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+    let RIBBON_FOAM_CACHE = null;
 
-    function getRibbonMesh(includeLoops) {
-      const key = String(!!includeLoops);
-      if (RIBBON_MESH_CACHE[key]) return RIBBON_MESH_CACHE[key];
-      const S = 1.0 / Math.sqrt(3.0);
-      const TET = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
-      const nodes = [];
-      const keyMap = new Map();
-      const addNode = (ix, iy, iz, shell) => {
-        const k = `${ix},${iy},${iz}`;
-        if (keyMap.has(k)) return keyMap.get(k);
-        const id = nodes.length;
-        nodes.push({ id, p: [ix * S, iy * S, iz * S], i: [ix, iy, iz], shell });
-        keyMap.set(k, id);
-        return id;
+    function getIsotropicRibbonFoam() {
+      if (RIBBON_FOAM_CACHE) return RIBBON_FOAM_CACHE;
+      const degs = new Array(RIBBON_RAW_NODES.length).fill(0);
+      for (const [a, b] of RIBBON_RAW_EDGES) { degs[a]++; degs[b]++; }
+      const nodes = RIBBON_RAW_NODES.map((p, id) => ({ id, p, deg: degs[id], r0: len(p) }));
+      const edges = RIBBON_RAW_EDGES.map(([a, b]) => {
+        const pa = nodes[a].p, pb = nodes[b].p;
+        const dv = sub(pb, pa);
+        const L0 = len(dv) || 1e-6;
+        const u = mul(dv, 1.0 / L0);
+        const ref = Math.abs(u[1]) < 0.88 ? [0, 1, 0] : [1, 0, 0];
+        const binorm = norm(cross(u, ref));
+        const normal = norm(cross(binorm, u));
+        return { a, b, L0, u, binorm, normal, key: ribbonEdgeKey(a, b) };
+      });
+      RIBBON_FOAM_CACHE = { nodes, edges, loops: 27 };
+      return RIBBON_FOAM_CACHE;
+    }
+
+    // Smooth SU(2) geodesic power q^amp from identity I (amp=0) to q (amp=1): zero snap, zero extra winding
+    function spinQPow(q, amp) {
+      if (amp <= 0.0005) return [1, 0, 0, 0];
+      if (amp >= 0.9995) return q;
+      const sgn = q[0] < 0 ? -1 : 1;
+      const w = Math.max(-1, Math.min(1, q[0] * sgn));
+      const vx = q[1] * sgn, vy = q[2] * sgn, vz = q[3] * sgn;
+      const vLen = Math.hypot(vx, vy, vz);
+      if (vLen < 1e-6) return [1, 0, 0, 0];
+      const ang = Math.atan2(vLen, w) * amp;
+      const sc = Math.sin(ang) / vLen;
+      return [Math.cos(ang), vx * sc, vy * sc, vz * sc];
+    }
+
+    let ribbonSepFrac = 0.0; // Continuous 0.0 .. 1.0 => 1.0 .. 6.0 hops
+    let ribbonHasM1 = false;
+    let ribbonHasM2 = false;
+    let ribbonM2Opposite = true; // Spin-0 EPR Singlet by default
+    let ribbonShowSpheres = true; // Translucent linked quantum 2-spheres ON by default
+    let ribbonTheta1 = 0.0;
+    let ribbonTheta2 = 0.0;
+    const ribbonExtraParticles = new Map(); // Map<nodeId, { theta, dir }>
+    let ribbonHasLight = false;
+    let ribbonHasGravity = false;
+    let ribbonSimTime = 0.0;
+    let ribbonUserTouched = false;
+    let ribbonProjectedNodes = [];
+    let ribbonProjPos1 = null;
+    let ribbonProjPos2 = null;
+
+    function ribbonSamplePath(pathArr, uRaw) {
+      const foam = getIsotropicRibbonFoam();
+      const maxSeg = pathArr.length - 1;
+      const u = Math.max(0, Math.min(maxSeg, uRaw));
+      const seg = Math.min(maxSeg - 1, Math.floor(u));
+      const wb = smoothstep(0, 1, u - seg);
+      const wa = 1.0 - wb;
+      const nA = pathArr[seg], nB = pathArr[seg + 1];
+      return { nA, nB, wa, wb, seg, u, posRaw: lerp3(foam.nodes[nA].p, foam.nodes[nB].p, wb) };
+    }
+
+    function getRibbonPairKinematics() {
+      const s1 = ribbonSamplePath(RIBBON_P1_PATH, ribbonSepFrac * (RIBBON_P1_PATH.length - 1));
+      const s2 = ribbonSamplePath(RIBBON_P2_PATH, ribbonSepFrac * (RIBBON_P2_PATH.length - 1));
+      return { s1, s2, hops: 1.0 + s1.u + s2.u };
+    }
+
+    function getRibbonWilsonWeights(s1, s2) {
+      const m = new Map();
+      if (!(ribbonHasM1 && ribbonHasM2)) return m;
+      m.set(ribbonEdgeKey(13, 22), { w: 1.0, sign: 1 });
+      for (let i = 0; i < RIBBON_P1_PATH.length - 1; i++) {
+        const cover = Math.max(0, Math.min(1, s1.u - i));
+        if (cover > 0.002) {
+          const from = RIBBON_P1_PATH[i + 1], to = RIBBON_P1_PATH[i];
+          m.set(ribbonEdgeKey(from, to), { w: smoothstep(0, 1, cover), sign: from < to ? 1 : -1 });
+        }
+      }
+      for (let i = 0; i < RIBBON_P2_PATH.length - 1; i++) {
+        const cover = Math.max(0, Math.min(1, s2.u - i));
+        if (cover > 0.002) {
+          const from = RIBBON_P2_PATH[i], to = RIBBON_P2_PATH[i + 1];
+          m.set(ribbonEdgeKey(from, to), { w: smoothstep(0, 1, cover), sign: from < to ? 1 : -1 });
+        }
+      }
+      return m;
+    }
+
+    // Exact volume-preserving transverse-traceless h_+ wave propagating along +x (sweeps from #1 -> #2)
+    // g_xx = 1, g_yy = exp(+h_+), g_zz = exp(-h_+) => det g = 1, Tr h = 0, k . h = 0
+    function applyRibbonGravityWarp(p) {
+      if (!ribbonHasGravity) return p;
+      const hp = 0.34 * Math.sin(1.25 * p[0] - ribbonSimTime * 2.1);
+      return [p[0], p[1] * Math.exp(0.5 * hp), p[2] * Math.exp(-0.5 * hp)];
+    }
+
+    function buildRibbonNodeExcitations(s1, s2) {
+      const map = new Map();
+      const addNodeAmp = (id, amp, theta) => {
+        if (amp <= 0.002) return;
+        const prev = map.get(id);
+        if (!prev || amp > prev.amp) {
+          map.set(id, { amp: Math.min(1, amp), theta });
+        }
       };
-      addNode(0, 0, 0, 0);
-      const s1 = TET.map(d => addNode(d[0], d[1], d[2], 1));
-      const s2 = [];
-      for (const id1 of s1) {
-        const p1 = nodes[id1].i;
-        for (const d of TET) {
-          const nx = p1[0] - d[0], ny = p1[1] - d[1], nz = p1[2] - d[2];
-          if (nx === 0 && ny === 0 && nz === 0) continue;
-          const id2 = addNode(nx, ny, nz, 2);
-          if (!s2.includes(id2)) s2.push(id2);
-        }
+      if (ribbonHasM1) {
+        addNodeAmp(s1.nA, s1.wa, ribbonTheta1);
+        addNodeAmp(s1.nB, s1.wb, ribbonTheta1);
       }
-      if (includeLoops) {
-        const cand = new Map();
-        for (const id2 of s2) {
-          const p2 = nodes[id2].i;
-          for (const d of TET) {
-            const nx = p2[0] + d[0], ny = p2[1] + d[1], nz = p2[2] + d[2];
-            const k = `${nx},${ny},${nz}`;
-            if (keyMap.has(k)) continue;
-            cand.set(k, (cand.get(k) || 0) + 1);
-          }
-        }
-        for (const [k, cnt] of cand.entries()) {
-          if (cnt >= 2) {
-            const [nx, ny, nz] = k.split(",").map(Number);
-            addNode(nx, ny, nz, 3);
-          }
-        }
+      if (ribbonHasM2) {
+        addNodeAmp(s2.nA, s2.wa, ribbonTheta2);
+        addNodeAmp(s2.nB, s2.wb, ribbonTheta2);
       }
-      // Every diamond bond has |u_y| = 1/sqrt(3) < 1, so global compass-vertical +Y=[0,1,0]
-      // gives a single globally smooth flat frame across all 6-bond closed loops (U_e = I).
-      const edges = [];
-      for (let i = 0; i < nodes.length; i++) {
-        for (let j = i + 1; j < nodes.length; j++) {
-          const dx = nodes[i].i[0] - nodes[j].i[0];
-          const dy = nodes[i].i[1] - nodes[j].i[1];
-          const dz = nodes[i].i[2] - nodes[j].i[2];
-          if (dx * dx + dy * dy + dz * dz === 3) {
-            const u = norm(sub(nodes[j].p, nodes[i].p));
-            const binorm = norm(cross(u, [0, 1, 0]));
-            const normal = norm(cross(binorm, u));
-            edges.push({ a: i, b: j, central: (i === 0 || j === 0), u, binorm, normal });
-          }
-        }
+      for (const [id, pt] of ribbonExtraParticles.entries()) {
+        addNodeAmp(id, 1.0, pt.theta);
       }
-      const built = { nodes, edges };
-      RIBBON_MESH_CACHE[key] = built;
-      return built;
+      return map;
     }
 
-    function setRibbonMode(m) {
-      ribbonMode = m;
-      ribbonModeBtns.forEach(b => b.classList.toggle("primary", b.dataset.rmode === m));
-      introRibbonBtns.forEach(b => b.classList.toggle("primary", b.dataset.rmode === m));
+    function syncRibbonControls() {
+      const { hops } = getRibbonPairKinematics();
+      const hopStr = `${hops.toFixed(1)} ${hops < 1.05 ? "hop" : "hops"}`;
+      const relStr = ribbonM2Opposite ? "EPR Singlet (Opp)" : "Spin-1 Pair (Same)";
+      [introRibM1, ribM1].forEach(b => b.classList.toggle("primary", ribbonHasM1));
+      [introRibM2, ribM2].forEach(b => b.classList.toggle("primary", ribbonHasM2));
+      [introRibLight, ribLight].forEach(b => b.classList.toggle("primary", ribbonHasLight));
+      [introRibGravity, ribGravity].forEach(b => b.classList.toggle("primary", ribbonHasGravity));
+      [introRibSpheres, ribSpheres].forEach(b => b.classList.toggle("primary", ribbonShowSpheres));
+      [introRibRel, ribRel].forEach(b => {
+        b.style.display = ribbonHasM2 ? "inline-flex" : "none";
+        b.textContent = relStr;
+      });
+      introRibSep.value = String(Math.round(ribbonSepFrac * 500));
+      introRibSepLbl.textContent = hopStr;
       if (activeTab === "ribbons") {
-        primarySliderWrap.style.display = m === "vacuum" ? "none" : "flex";
-        primaryLabel.textContent = m === "spin12" ? "Turn 0-720" : "Wave Phase";
+        primaryLabel.textContent = `Send Apart (${hopStr})`;
+        primarySlider.value = String(Math.round(ribbonSepFrac * 1000));
       }
-      pVal = 0.0;
-      primarySlider.value = 0;
+    }
+
+    function drawRibbonQuantumSphereShell(pr, radPx, col, alpha, phaseAng, activeSpin, pal) {
+      // Translucent fuzzy quantum 2-sphere glass shell: clear interior, Fresnel rim, directional Q-patch
+      const r = Math.max(4.5, radPx);
+      const grad = ctx.createRadialGradient(pr.x - r * 0.22, pr.y - r * 0.22, r * 0.12, pr.x, pr.y, r);
+      grad.addColorStop(0.0, `rgba(${col[0]},${col[1]},${col[2]},0.01)`);
+      grad.addColorStop(0.68, `rgba(${col[0]},${col[1]},${col[2]},${(alpha * 0.09).toFixed(3)})`);
+      grad.addColorStop(0.92, `rgba(${col[0]},${col[1]},${col[2]},${(alpha * 0.28).toFixed(3)})`);
+      grad.addColorStop(1.0, `rgba(${col[0]},${col[1]},${col[2]},0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, r, 0, Math.PI * 2); ctx.fill();
+
+      const px = pr.x + Math.cos(phaseAng) * r * 0.44;
+      const py = pr.y + Math.sin(phaseAng) * r * 0.34;
+      const patch = ctx.createRadialGradient(px, py, 0, px, py, r * 0.56);
+      const lobeCol = activeSpin ? col : pal.fut1;
+      patch.addColorStop(0.0, `rgba(${lobeCol[0]},${lobeCol[1]},${lobeCol[2]},${(alpha * (activeSpin ? 0.42 : 0.24)).toFixed(3)})`);
+      patch.addColorStop(1.0, `rgba(${lobeCol[0]},${lobeCol[1]},${lobeCol[2]},0)`);
+      ctx.fillStyle = patch;
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, r * 0.96, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${(alpha * (activeSpin ? 0.62 : 0.34)).toFixed(3)})`;
+      ctx.lineWidth = activeSpin ? 1.1 : 0.72;
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, r * 0.96, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    function setRibbonSeparation(frac) {
+      ribbonUserTouched = true;
+      ribbonSepFrac = Math.max(0, Math.min(1, frac));
+      if (!ribbonHasM1 || !ribbonHasM2) {
+        ribbonHasM1 = true;
+        ribbonHasM2 = true;
+        ribbonTheta2 = ribbonM2Opposite ? -ribbonTheta1 : ribbonTheta1;
+      }
+      syncRibbonControls();
       draw();
     }
 
-    function setRibbonLoops(val) {
-      ribbonLoops = !!val;
-      chkRibbonLoops.checked = ribbonLoops;
-      chkIntroRibbonLoops.checked = ribbonLoops;
-      draw();
+    function stepRibbonSim(dt) {
+      ribbonSimTime += dt;
+      const foam = getIsotropicRibbonFoam();
+      const { s1, s2 } = getRibbonPairKinematics();
+      if (ribbonHasM1) {
+        const x1 = s1.posRaw[0];
+        const em1 = ribbonHasLight ? 0.72 * Math.cos(1.65 * x1 - ribbonSimTime * 3.1) : 0.0;
+        const gl1 = ribbonHasGravity ? (1.0 - 0.28 * Math.sin(1.25 * x1 - ribbonSimTime * 2.1)) : 1.0;
+        ribbonTheta1 += dt * (1.05 + em1) * gl1;
+      }
+      if (ribbonHasM2) {
+        const x2 = s2.posRaw[0];
+        const em2 = ribbonHasLight ? 0.72 * Math.cos(1.65 * x2 - ribbonSimTime * 3.1) : 0.0;
+        const gl2 = ribbonHasGravity ? (1.0 - 0.28 * Math.sin(1.25 * x2 - ribbonSimTime * 2.1)) : 1.0;
+        ribbonTheta2 += dt * ((ribbonM2Opposite ? -1.05 : 1.05) + em2) * gl2;
+      }
+      for (const [id, pt] of ribbonExtraParticles.entries()) {
+        const x = foam.nodes[id].p[0];
+        const em = ribbonHasLight ? 0.72 * Math.cos(1.65 * x - ribbonSimTime * 3.1) : 0.0;
+        const gl = ribbonHasGravity ? (1.0 - 0.28 * Math.sin(1.25 * x - ribbonSimTime * 2.1)) : 1.0;
+        pt.theta += dt * (pt.dir * 1.05 + em) * gl;
+      }
+    }
+
+    function handleRibbonCanvasClick(lx, ly) {
+      if (ribbonHasM1 && ribbonProjPos1 && Math.hypot(ribbonProjPos1.x - lx, ribbonProjPos1.y - ly) < 18) {
+        ribbonUserTouched = true;
+        ribbonHasM1 = false;
+        syncRibbonControls();
+        draw();
+        return;
+      }
+      if (ribbonHasM2 && ribbonProjPos2 && Math.hypot(ribbonProjPos2.x - lx, ribbonProjPos2.y - ly) < 18) {
+        ribbonUserTouched = true;
+        ribbonHasM2 = false;
+        syncRibbonControls();
+        draw();
+        return;
+      }
+      let best = null, bestD = 22;
+      for (const pn of ribbonProjectedNodes) {
+        if (pn.deg !== 4) continue;
+        const d = Math.hypot(pn.x - lx, pn.y - ly);
+        if (d < bestD) { bestD = d; best = pn; }
+      }
+      if (best) {
+        ribbonUserTouched = true;
+        if (ribbonExtraParticles.has(best.id)) {
+          ribbonExtraParticles.delete(best.id);
+        } else {
+          ribbonExtraParticles.set(best.id, { theta: ribbonHasM1 ? ribbonTheta1 : 0.0, dir: 1 });
+        }
+        syncRibbonControls();
+        draw();
+      }
     }
 
     function renderRibbonSpaceScene(w, h, pal, isGuided) {
-      const mesh = getRibbonMesh(ribbonLoops);
-      const camZ = ribbonLoops ? 6.8 : 5.7;
-      const halfW = ribbonLoops ? 0.048 : 0.056;
-      const nSeg = 14;
+      const foam = getIsotropicRibbonFoam();
+      const camZ = 6.55;
+      const halfW = 0.036;
+      const nSeg = 16;
 
-      const phaseRad = pVal * Math.PI * 2.0; // 0..2pi for Light & Gravity waves
-      const thetaDeg = pVal * 720.0;         // 0..720 deg for Spin 1/2
-      const thetaRad = (thetaDeg * Math.PI) / 180.0;
-      const spinPhase = Math.cos(0.5 * thetaRad); // exact <psi(0)|psi(theta)> = cos(theta/2)
-
-      // Exact volume-preserving transverse-traceless h_x (cross-polarized) wave along compass +Z (array index 1).
-      // Diamond bonds have |u_x| = |u_y| = 1/sqrt(3) (45 deg to x,y), so h_x couples linearly (+/- 1/3 h_x)
-      // while preserving 3D volume identically (det === 1, Tr h === 0)!
-      const h0 = 0.36, kz = 0.72;
-      const pos = mesh.nodes.map(nd => {
-        const p = nd.p;
-        if (ribbonMode === "gravity") {
-          const hx = h0 * Math.sin(kz * p[1] - phaseRad);
-          // Rotate 45 deg into (u, v) = ((x+y)/sqrt2, (x-y)/sqrt2), scale by exp(+hx/2), exp(-hx/2), rotate back:
-          const ch = Math.cosh(0.5 * hx), sh = Math.sinh(0.5 * hx);
-          return [p[0] * ch + p[2] * sh, p[1], p[0] * sh + p[2] * ch];
-        }
-        return p;
-      });
-
-      const neutralRgb = pal.light ? [120, 128, 144] : [138, 146, 166];
-      const cyanRgb = [72, 202, 228];
-      const nodeCoreRgb = pal.light ? [32, 38, 56] : [244, 247, 255];
-      const nodeHaloRgb = pal.light ? [110, 122, 148] : [188, 198, 222];
-
-      const items = [];
+      const phiVac = ribbonSimTime * 1.45;
+      const { s1, s2, hops } = getRibbonPairKinematics();
+      const nodeEx = buildRibbonNodeExcitations(s1, s2);
+      const hasPair = ribbonHasM1 && ribbonHasM2;
+      const hasAnyMatter = ribbonHasM1 || ribbonHasM2 || ribbonExtraParticles.size > 0;
+      const wilsonMap = getRibbonWilsonWeights(s1, s2);
+      let wilsonEmPhase = 0.0;
       let maxStrain = 0.0;
 
-      for (const e of mesh.edges) {
+      const pos = foam.nodes.map(nd => applyRibbonGravityWarp(nd.p));
+      const items = [];
+      const cyanRgb = pal.fut2;
+      const nodeCoreRgb = pal.light ? [32, 38, 56] : [244, 247, 255];
+      const nodeHaloRgb = pal.light ? [110, 122, 148] : [188, 198, 222];
+      const sphereRimRgb = pal.light ? [64, 96, 138] : [176, 214, 246];
+      const badgeBg = pal.light ? "rgba(255,255,255,0.92)" : "rgba(12,10,22,0.88)";
+      const badgeFg = pal.light ? "#141824" : "#f4f7ff";
+
+      for (const e of foam.edges) {
         const pa = pos[e.a], pb = pos[e.b];
-        const strain = len(sub(pb, pa)) - 1.0; // exact delta L / L_0 (L_0 === 1.0)
+        const lNow = len(sub(pb, pa));
+        const strain = (lNow - e.L0) / e.L0;
         if (Math.abs(strain) > maxStrain) maxStrain = Math.abs(strain);
         const mid0 = mul(add(pa, pb), 0.5);
 
-        let colF = pal.fut1, colB = pal.gold;
-        let alpha = e.central ? 0.92 : (mesh.nodes[e.b].shell >= 3 ? 0.58 : 0.75);
+        // Exact transverse Spin-1 EM wave along +x with A || +y (k . A = 0 => exact div A = 0)
+        const gaugeAe = ribbonHasLight ? (e.u[1] * Math.cos(1.65 * mid0[0] - ribbonSimTime * 3.1)) : 0.0;
+        const emMag = Math.min(1, Math.abs(gaugeAe) * 1.35);
 
-        // Exact transverse Spin-1 lattice gauge link phase A_e = u_e . A(x,t)
-        // Wave k || +x (index 0), transverse polarization A || compass +Z (index 1) => div A === 0
-        let gaugeAe = 0.0;
-        if (ribbonMode === "light") {
-          const Az = Math.cos(mid0[0] * 1.9 - phaseRad);
-          gaugeAe = e.u[1] * Az;
-          const mag = Math.min(1.0, Math.abs(gaugeAe) * 1.732);
-          const tint = gaugeAe >= 0 ? cyanRgb : pal.coral;
-          colF = lerpRGB(neutralRgb, tint, mag);
-          colB = lerpRGB(neutralRgb, tint, mag * 0.78);
-          alpha = 0.36 + 0.60 * mag;
-        } else if (ribbonMode === "gravity") {
-          const mag = Math.min(1.0, Math.abs(strain) * 5.2);
-          const tint = strain >= 0 ? pal.fut1 : pal.coral;
-          colF = lerpRGB(neutralRgb, tint, mag);
-          colB = lerpRGB(neutralRgb, tint, mag * 0.80);
-          alpha = 0.42 + 0.54 * mag;
-        } else if (ribbonMode === "spin12") {
-          alpha = e.central ? 0.95 : 0.36;
+        const exA = nodeEx.get(e.a);
+        const exB = nodeEx.get(e.b);
+        const ampA = exA ? exA.amp : 0;
+        const ampB = exB ? exB.amp : 0;
+        const maxAmp = Math.max(ampA, ampB);
+        const minAmp = Math.min(ampA, ampB);
+
+        const wInfo = wilsonMap.get(e.key);
+        const wChain = wInfo ? wInfo.w : 0;
+        if (wInfo && ribbonHasLight) {
+          wilsonEmPhase += wInfo.sign * wInfo.w * gaugeAe * 0.85;
+        }
+
+        const isSharedPairLink = (ampA > 0.01 && ampB > 0.01 && Math.abs(exA.theta - exB.theta) > 1e-4)
+          || (ampA > 0.01 && ampB > 0.01 && e.key === ribbonEdgeKey(13, 22));
+        const violetBlend = Math.max(wChain, isSharedPairLink ? minAmp : 0);
+
+        let colF = lerpRGB(pal.fut1, pal.past1, violetBlend);
+        let colB = pal.gold;
+        const baseAlpha = hasAnyMatter ? 0.30 : 0.74;
+        let alpha = Math.max(baseAlpha, baseAlpha + (0.94 - baseAlpha) * Math.max(maxAmp, violetBlend));
+
+        if (ribbonHasGravity) {
+          const gMag = Math.min(1, Math.abs(strain) * 5.2);
+          const gCol = strain >= 0 ? pal.fut1 : pal.coral;
+          colF = lerpRGB(colF, gCol, gMag * (1.0 - 0.55 * violetBlend) * 0.85);
+          colB = lerpRGB(colB, gCol, gMag * 0.55);
+          alpha = Math.min(0.96, alpha + 0.14 * gMag);
+        }
+        if (ribbonHasLight) {
+          const emCol = gaugeAe >= 0 ? cyanRgb : pal.coral;
+          colF = lerpRGB(colF, emCol, emMag * (1.0 - 0.55 * violetBlend) * 0.78);
+          colB = lerpRGB(colB, emCol, emMag * 0.48);
+          alpha = Math.min(0.98, alpha + 0.18 * emMag);
         }
 
         const ptsL = [], ptsR = [], norms = [];
-        const useDirac = (ribbonMode === "spin12" && e.central);
-        const rClip = 0.085;
+        const rClip = Math.min(0.16, (ribbonShowSpheres ? 0.088 : 0.068) / e.L0);
+        const wScale = 1.0 + 0.24 * maxAmp + 0.14 * violetBlend;
 
-        for (let i = 0; i <= nSeg; i++) {
-          const s = i / nSeg;
-          const taper = 0.78 + 0.22 * Math.sin(Math.PI * s);
-          if (useDirac) {
-            const q = spinBeltQuat(s, thetaRad);
-            const r = rClip + (1.0 - 2.0 * rClip) * s;
-            const P = spinQRot(q, mul(e.u, r));
-            const W = spinQRot(q, mul(e.binorm, halfW * 1.15 * taper));
-            const N = spinQRot(q, e.normal);
-            ptsL.push(sub(P, W));
-            ptsR.push(add(P, W));
-            norms.push(N);
-          } else {
-            const P = add(pa, mul(sub(pb, pa), rClip + (1.0 - 2.0 * rClip) * s));
-            // Strictly zero twist in flat vacuum & gravity; pure U(1) gauge phase roll A_e in Light
-            const roll = ribbonMode === "light" ? (gaugeAe * 2.2 * s) : 0.0;
+        if (ampA > 0.01 && ampB > 0.01) {
+          // Smooth shared or transitioning ribbon between two weighted endpoints (exact Bishop frame)
+          const delta = exA.theta - exB.theta;
+          const pairBlend = Math.sqrt(ampA * ampB);
+          const singleBias = ampA - ampB;
+          const p0Raw = foam.nodes[e.a].p;
+          const dv0 = sub(foam.nodes[e.b].p, p0Raw);
+          const centerPts = [];
+          for (let i = 0; i <= nSeg; i++) {
+            const s = i / nSeg;
+            const ts = rClip + (1.0 - 2 * rClip) * s;
+            const qrPair = spinQPow(spinBeltQuat(s, delta), pairBlend);
+            const archPair = mul(sub(spinQRot(qrPair, e.u), e.u), e.L0 * 0.36 * Math.sin(Math.PI * s));
+            let P0 = add(add(p0Raw, mul(dv0, ts)), archPair);
+            if (Math.abs(singleBias) > 0.01) {
+              const useA = singleBias > 0;
+              const sLoc = useA ? s : (1 - s);
+              const uLoc = useA ? e.u : mul(e.u, -1);
+              const anchor = useA ? foam.nodes[e.a].p : foam.nodes[e.b].p;
+              const qDom = spinQPow(spinBeltQuat(sLoc, useA ? exA.theta : exB.theta), Math.abs(singleBias));
+              const rLoc = e.L0 * (rClip + (1.0 - 2 * rClip) * sLoc);
+              const Pdom = add(anchor, spinQRot(qDom, mul(uLoc, rLoc)));
+              P0 = lerp3(P0, Pdom, Math.abs(singleBias));
+            }
+            centerPts.push(P0);
+          }
+          const tangents = [];
+          for (let i = 0; i <= nSeg; i++) {
+            const im = Math.max(0, i - 1), ip = Math.min(nSeg, i + 1);
+            tangents.push(norm(sub(centerPts[ip], centerPts[im])));
+          }
+          let bCur = sub(e.binorm, mul(tangents[0], dot(e.binorm, tangents[0])));
+          bCur = len(bCur) > 0.05 ? norm(bCur) : norm(cross(tangents[0], Math.abs(tangents[0][1]) < 0.85 ? [0, 1, 0] : [1, 0, 0]));
+          const twAmp = 2.0 * Math.PI * Math.sin(delta * 0.25) * pairBlend;
+          const avgTheta = (ampA * exA.theta + ampB * exB.theta) / (ampA + ampB);
+          for (let i = 0; i <= nSeg; i++) {
+            const s = i / nSeg;
+            const T = tangents[i];
+            if (i > 0) {
+              bCur = sub(bCur, mul(T, dot(bCur, T)));
+              bCur = norm(bCur);
+            }
+            const nCur = norm(cross(bCur, T));
+            const taper = 0.79 + 0.22 * Math.sin(Math.PI * s);
+            const roll = phiVac + avgTheta * pairBlend + twAmp * (0.5 - s) + gaugeAe * 2.5 * s;
             const cr = Math.cos(roll), sr = Math.sin(roll);
-            const bVec = add(mul(e.binorm, cr), mul(e.normal, sr));
-            const nVec = sub(mul(e.normal, cr), mul(e.binorm, sr));
-            const W = mul(bVec, halfW * taper);
-            ptsL.push(sub(P, W));
-            ptsR.push(add(P, W));
-            norms.push(nVec);
+            const bSpin = add(mul(bCur, cr), mul(nCur, sr));
+            const nSpin = sub(mul(nCur, cr), mul(bCur, sr));
+            const W0 = mul(bSpin, halfW * wScale * taper);
+            ptsL.push(applyRibbonGravityWarp(sub(centerPts[i], W0)));
+            ptsR.push(applyRibbonGravityWarp(add(centerPts[i], W0)));
+            norms.push(nSpin);
+          }
+        } else if (maxAmp > 0.01) {
+          // Smooth amplitude-faded single-endpoint Dirac belt via SU(2) geodesic spinQPow(q, amp)
+          const activeIsA = ampA >= ampB;
+          const amp = activeIsA ? ampA : ampB;
+          const anchorP = activeIsA ? foam.nodes[e.a].p : foam.nodes[e.b].p;
+          const uDir = activeIsA ? e.u : mul(e.u, -1);
+          const bBase = activeIsA ? e.binorm : mul(e.binorm, -1);
+          const nBase = e.normal;
+          const theta = activeIsA ? exA.theta : exB.theta;
+          for (let i = 0; i <= nSeg; i++) {
+            const s = i / nSeg;
+            const taper = 0.78 + 0.22 * Math.sin(Math.PI * s);
+            const sOrig = activeIsA ? s : (1 - s);
+            const localRoll = phiVac + gaugeAe * 2.5 * sOrig;
+            const cr = Math.cos(localRoll), sr = Math.sin(localRoll);
+            const bSpin = add(mul(bBase, cr), mul(nBase, sr));
+            const nSpin = sub(mul(nBase, cr), mul(bBase, sr));
+            const q = spinQPow(spinBeltQuat(s, theta), amp);
+            const r = e.L0 * (rClip + (1.0 - 2 * rClip) * s);
+            const P0 = add(anchorP, spinQRot(q, mul(uDir, r)));
+            const W0 = spinQRot(q, mul(bSpin, halfW * wScale * taper));
+            const N0 = spinQRot(q, nSpin);
+            ptsL.push(applyRibbonGravityWarp(sub(P0, W0)));
+            ptsR.push(applyRibbonGravityWarp(add(P0, W0)));
+            norms.push(N0);
+          }
+        } else {
+          // Synchronized flat vacuum ribbon (smoothly violet-tinted along intermediate Wilson chain)
+          for (let i = 0; i <= nSeg; i++) {
+            const s = i / nSeg;
+            const taper = 0.78 + 0.22 * Math.sin(Math.PI * s);
+            const localRoll = phiVac + gaugeAe * 2.5 * s;
+            const cr = Math.cos(localRoll), sr = Math.sin(localRoll);
+            const bSpin = add(mul(e.binorm, cr), mul(e.normal, sr));
+            const nSpin = sub(mul(e.normal, cr), mul(e.binorm, sr));
+            const P = add(pa, mul(sub(pb, pa), rClip + (1 - 2 * rClip) * s));
+            const W = mul(bSpin, halfW * wScale * taper);
+            ptsL.push(sub(P, W)); ptsR.push(add(P, W)); norms.push(nSpin);
           }
         }
 
@@ -5249,30 +5495,90 @@
           const nMid = norm(add(norms[i], norms[i + 1]));
           const nCam = rotate3D(nMid);
           items.push({
-            kind: "quad",
-            verts: [v0, v1, v2, v3],
-            front: nCam[2] >= 0,
-            shade: 0.48 + 0.52 * Math.abs(nCam[2]),
-            colF, colB, alpha,
-            z: rotate3D(mid)[2]
+            kind: "quad", verts: [v0, v1, v2, v3],
+            front: nCam[2] >= 0, shade: 0.46 + 0.54 * Math.abs(nCam[2]),
+            colF, colB, alpha, z: rotate3D(mid)[2]
           });
         }
       }
 
-      // Identical neutral translucent white/silver 4-way junctions (zero decorative shell colors!)
-      for (const nd of mesh.nodes) {
-        const p = pos[nd.id];
-        let col = nodeHaloRgb;
-        let rad = 0.072;
-        let alpha = nd.shell <= 1 ? 0.78 : 0.56;
-        if (ribbonMode === "spin12" && nd.id === 0) {
-          col = spinPhase >= 0
-            ? lerpRGB(nodeHaloRgb, pal.fut1, spinPhase)
-            : lerpRGB(nodeHaloRgb, pal.coral, -spinPhase);
-          rad = 0.135;
-          alpha = 0.96;
+      const vacPulse = 0.90 + 0.10 * Math.cos(phiVac);
+      const midNodeViolet = new Map();
+      if (hasPair) {
+        if (s1.u > 0.01) midNodeViolet.set(13, smoothstep(0, 1, Math.min(1, s1.u)));
+        if (s2.u > 0.01) midNodeViolet.set(22, smoothstep(0, 1, Math.min(1, s2.u)));
+        for (let i = 1; i < RIBBON_P1_PATH.length - 1; i++) {
+          const c = Math.max(0, Math.min(1, s1.u - i));
+          if (c > 0.01) midNodeViolet.set(RIBBON_P1_PATH[i], smoothstep(0, 1, c));
         }
-        items.push({ kind: "node", p, col, rad, alpha, z: rotate3D(p)[2] });
+        for (let i = 1; i < RIBBON_P2_PATH.length - 1; i++) {
+          const c = Math.max(0, Math.min(1, s2.u - i));
+          if (c > 0.01) midNodeViolet.set(RIBBON_P2_PATH[i], smoothstep(0, 1, c));
+        }
+      }
+
+      ribbonProjectedNodes = [];
+      let extraNum = 3;
+      const extraBadges = new Map();
+      for (const id of ribbonExtraParticles.keys()) extraBadges.set(id, String(extraNum++));
+
+      for (const nd of foam.nodes) {
+        const p = pos[nd.id];
+        const prCheck = project3D(p, w, h, camZ);
+        ribbonProjectedNodes.push({ id: nd.id, deg: nd.deg, x: prCheck.x, y: prCheck.y });
+
+        const vw = midNodeViolet.get(nd.id) || 0;
+        const ex = nodeEx.get(nd.id);
+        let col = lerpRGB(nodeHaloRgb, pal.past1, vw);
+        let rad = ((nd.deg === 4 ? 0.056 : 0.040) + 0.020 * vw) * vacPulse;
+        let alpha = (nd.deg === 4 ? 0.76 : 0.48) + 0.20 * vw;
+        let badge = null;
+        let sphereCol = lerpRGB(sphereRimRgb, pal.past1, vw);
+        let spherePhase = phiVac;
+        let activeSpin = false;
+
+        if (ribbonExtraParticles.has(nd.id)) {
+          const pt = ribbonExtraParticles.get(nd.id);
+          const psi = Math.cos(0.5 * pt.theta);
+          col = psi >= 0 ? lerpRGB(nodeHaloRgb, pal.fut1, psi) : lerpRGB(nodeHaloRgb, pal.coral, -psi);
+          sphereCol = col; spherePhase = phiVac + pt.theta; activeSpin = true;
+          rad = 0.112; alpha = 0.98; badge = extraBadges.get(nd.id);
+        } else if (ex && ex.amp > 0.1) {
+          const psi = Math.cos(0.5 * ex.theta);
+          const pCol = psi >= 0 ? pal.fut1 : pal.coral;
+          sphereCol = lerpRGB(sphereCol, pCol, ex.amp * 0.75);
+          spherePhase = phiVac + ex.theta * ex.amp;
+          activeSpin = ex.amp > 0.4;
+        }
+        items.push({
+          kind: "node", p, col, rad, alpha, badge,
+          deg: nd.deg, sphereCol, spherePhase, activeSpin,
+          sphereRad: nd.deg === 4 ? 0.145 : 0.105,
+          z: rotate3D(p)[2]
+        });
+      }
+
+      const pos1Now = applyRibbonGravityWarp(s1.posRaw);
+      const pos2Now = applyRibbonGravityWarp(s2.posRaw);
+      ribbonProjPos1 = ribbonHasM1 ? project3D(pos1Now, w, h, camZ) : null;
+      ribbonProjPos2 = ribbonHasM2 ? project3D(pos2Now, w, h, camZ) : null;
+      if (ribbonHasM1) {
+        const psi1 = Math.cos(0.5 * ribbonTheta1);
+        const col1 = psi1 >= 0 ? lerpRGB(nodeHaloRgb, pal.fut1, psi1) : lerpRGB(nodeHaloRgb, pal.coral, -psi1);
+        items.push({
+          kind: "node", p: pos1Now, col: col1, rad: 0.118, alpha: 0.99, badge: "1",
+          deg: 4, sphereCol: col1, spherePhase: phiVac + ribbonTheta1, activeSpin: true, sphereRad: 0.168,
+          z: rotate3D(pos1Now)[2] + 0.02
+        });
+      }
+      if (ribbonHasM2) {
+        const psi2 = Math.cos(0.5 * ribbonTheta2);
+        const col2 = psi2 >= 0 ? lerpRGB(nodeHaloRgb, pal.fut1, psi2) : lerpRGB(nodeHaloRgb, pal.coral, -psi2);
+        items.push({
+          kind: "node", p: pos2Now, col: col2, rad: 0.118, alpha: 0.99, badge: "2",
+          deg: 4, sphereCol: col2, spherePhase: phiVac + ribbonTheta2, activeSpin: true, sphereRad: 0.168,
+          z: rotate3D(pos2Now)[2] + 0.02
+        });
       }
 
       items.sort((a, b) => a.z - b.z);
@@ -5286,42 +5592,60 @@
           const c0 = it.front ? it.colF : it.colB;
           const sh = it.shade;
           ctx.beginPath();
-          ctx.moveTo(pr[0].x, pr[0].y);
-          ctx.lineTo(pr[1].x, pr[1].y);
-          ctx.lineTo(pr[2].x, pr[2].y);
-          ctx.lineTo(pr[3].x, pr[3].y);
+          ctx.moveTo(pr[0].x, pr[0].y); ctx.lineTo(pr[1].x, pr[1].y);
+          ctx.lineTo(pr[2].x, pr[2].y); ctx.lineTo(pr[3].x, pr[3].y);
           ctx.closePath();
           ctx.fillStyle = `rgba(${Math.round(c0[0] * sh)},${Math.round(c0[1] * sh)},${Math.round(c0[2] * sh)},${it.alpha.toFixed(3)})`;
           ctx.fill();
           ctx.strokeStyle = it.front ? edgeF : edgeB;
-          ctx.lineWidth = 0.55;
+          ctx.lineWidth = 0.48;
           ctx.stroke();
         } else {
           const pr = project3D(it.p, w, h, camZ);
-          const rr = Math.max(2.6, it.rad * pr.s);
-          const g = ctx.createRadialGradient(pr.x, pr.y, 0, pr.x, pr.y, rr * 1.85);
-          g.addColorStop(0.0, `rgba(${nodeCoreRgb[0]},${nodeCoreRgb[1]},${nodeCoreRgb[2]},${(it.alpha * 0.92).toFixed(3)})`);
-          g.addColorStop(0.35, `rgba(${it.col[0]},${it.col[1]},${it.col[2]},${(it.alpha * 0.65).toFixed(3)})`);
+          if (ribbonShowSpheres) {
+            drawRibbonQuantumSphereShell(
+              pr,
+              it.sphereRad * pr.s,
+              it.sphereCol,
+              it.activeSpin ? 0.96 : (it.deg === 4 ? 0.72 : 0.42),
+              it.spherePhase,
+              it.activeSpin,
+              pal
+            );
+          }
+          const rr = Math.max(2.0, it.rad * pr.s);
+          const g = ctx.createRadialGradient(pr.x, pr.y, 0, pr.x, pr.y, rr * 1.75);
+          g.addColorStop(0.0, `rgba(${nodeCoreRgb[0]},${nodeCoreRgb[1]},${nodeCoreRgb[2]},${(it.alpha * 0.90).toFixed(3)})`);
+          g.addColorStop(0.35, `rgba(${it.col[0]},${it.col[1]},${it.col[2]},${(it.alpha * 0.64).toFixed(3)})`);
           g.addColorStop(1.0, `rgba(${it.col[0]},${it.col[1]},${it.col[2]},0)`);
           ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(pr.x, pr.y, rr * 1.85, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(pr.x, pr.y, rr * 1.75, 0, Math.PI * 2); ctx.fill();
+          if (it.badge) {
+            ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillStyle = badgeBg;
+            ctx.beginPath(); ctx.arc(pr.x, pr.y, 8.8, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = `rgb(${it.col[0]},${it.col[1]},${it.col[2]})`;
+            ctx.lineWidth = 1.5; ctx.stroke();
+            ctx.fillStyle = badgeFg;
+            ctx.fillText(it.badge, pr.x, pr.y + 0.5);
+          }
         }
       }
 
-      // Compact bottom-left physical color key pill (zero decorative guesswork)
-      const swatches = ribbonMode === "vacuum"
-        ? [[pal.fut1, "Ribbon front"], [pal.gold, "Ribbon back"], [nodeHaloRgb, "Identical 4-way nodes (U = I)"]]
-        : (ribbonMode === "spin12"
-          ? [[pal.fut1, "Front / +1"], [pal.gold, "Back flip"], [pal.coral, "Phase -1 (360\u00B0)"]]
-          : (ribbonMode === "light"
-            ? [[cyanRgb, "+A_e link phase"], [pal.coral, "-A_e link phase"], [neutralRgb, "A_e = 0"]]
-            : [[pal.fut1, "Stretch (\u03B4L > 0)"], [pal.coral, "Squeeze (\u03B4L < 0)"], [neutralRgb, "\u03B4L = 0 (Tr h = 0)"]]));
+      // Compact bottom-left live physical color key pill
+      const swatches = [
+        [pal.fut1, ribbonHasGravity ? "Front / Stretch (dL>0)" : "Ribbon front"],
+        [pal.gold, "Ribbon back (all 59 in phase)"]
+      ];
+      if (ribbonShowSpheres) swatches.push([sphereRimRgb, "2-Spheres (14/14 closed)"]);
+      if (hasAnyMatter) swatches.push([pal.coral, "Spin 1/2 (-1 at 360\u00B0)"]);
+      if (hasPair) swatches.push([pal.past1, ribbonSepFrac < 0.02 ? "Shared EPR ribbon" : `Wilson chain (${hops.toFixed(1)} hops)`]);
+      if (ribbonHasLight) swatches.push([cyanRgb, "EM phase A_e"]);
       ctx.save();
       ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
       let totalW = 14;
-      for (const [, lbl] of swatches) totalW += 12 + ctx.measureText(lbl).width + 14;
+      for (const [, lbl] of swatches) totalW += 12 + ctx.measureText(lbl).width + 13;
       const lx0 = 12, ly0 = h - 38, lh = 26;
       const pillW = Math.min(totalW, w - 24);
       ctx.fillStyle = pal.light ? "rgba(255,255,255,0.88)" : "rgba(14,11,28,0.88)";
@@ -5340,103 +5664,158 @@
         cxL += ctx.measureText(lbl).width + 13;
       }
       ctx.restore();
-      pillBR.style.display = (w < 680) ? "none" : "";
+      pillBR.style.display = (w < 760) ? "none" : "";
 
-      const nNodes = mesh.nodes.length, nLinks = mesh.edges.length;
-      if (ribbonMode === "vacuum") {
-        setVisualKey("rib_vac", [
-          ["var(--mint)", "Front side of each framed entanglement ribbon"],
-          ["var(--gold)", "Back side of each ribbon (shows frame orientation in 3D)"],
-          ["#d8deec", String.raw`Identical 4-way pyramids locked in phase ($U_e = I$, $\epsilon = 0$)`]
-        ]);
-      } else if (ribbonMode === "spin12") {
-        setVisualKey("rib_s12", [
-          ["var(--mint)", String.raw`Ribbon front / center quantum phase $+1$ ($0^\circ, 720^\circ$)`],
-          ["var(--gold)", String.raw`Ribbon back (reveals the $360^\circ$ twist around the node)`],
-          ["var(--coral)", String.raw`Center node flipped to phase $-1$ at $360^\circ$ (Pauli exclusion)`],
-          ["#d8deec", "Unrotated surrounding 4-way mesh anchoring space"]
-        ]);
-      } else if (ribbonMode === "light") {
-        setVisualKey("rib_light", [
-          ["var(--cyan)", String.raw`Positive transverse link gauge phase ($A_e = \hat{u}_e \cdot \mathbf{A} > 0$)`],
-          ["var(--coral)", String.raw`Opposite transverse link gauge phase ($A_e < 0$)`],
-          ["#8a92a6", String.raw`Zero transverse projection ($A_e = 0$, $\nabla \cdot \mathbf{A} = 0$)`]
-        ]);
-      } else {
-        setVisualKey("rib_grav", [
-          ["var(--mint)", String.raw`Stretched entanglement ribbons ($\delta L / L_0 > 0$)`],
-          ["var(--coral)", String.raw`Squeezed entanglement ribbons ($\delta L / L_0 < 0$)`],
-          ["#8a92a6", String.raw`Unstretched nodal links ($\delta L = 0$, exact $\mathrm{Tr}\,h = 0$)`]
-        ]);
+      // Live EPR correlation, single-spin, multi-spin, and wave diagnostics
+      const euc = len(sub(pos2Now, pos1Now));
+      const mismatch = (ribbonM2Opposite ? (ribbonTheta1 + ribbonTheta2) : (ribbonTheta1 - ribbonTheta2)) - wilsonEmPhase;
+      const corr = (ribbonM2Opposite ? -1 : 1) * Math.cos(mismatch);
+      const totalParticles = (ribbonHasM1 ? 1 : 0) + (ribbonHasM2 ? 1 : 0) + ribbonExtraParticles.size;
+      const hopLbl = `${hops.toFixed(1)} ${hops < 1.05 ? "hop" : "hops"}`;
+
+      const vKeyRows = [
+        ["var(--mint)", ribbonHasGravity ? String.raw`Ribbon front & stretched links ($\delta L / L_0 > 0$)` : "Front side of all $59$ framed ribbons spinning in phase lock"],
+        ["var(--gold)", "Back side of each ribbon (shows continuous vacuum spin & twists)"]
+      ];
+      if (ribbonShowSpheres) vKeyRows.push(["rgba(176,214,246,0.78)", String.raw`Linked quantum 2-spheres ($14/14$ interior 4-way nodes Minkowski-closed)`]);
+      if (hasAnyMatter) vKeyRows.push(["var(--coral)", String.raw`Spin-$\tfrac{1}{2}$ node phase $-1$ at $360^\circ$ (untangles at $720^\circ$)`]);
+      if (hasPair) {
+        vKeyRows.push(["var(--violet)", ribbonSepFrac < 0.02
+          ? String.raw`Direct shared entanglement ribbon connecting #1 and #2 ($1.0$ hop)`
+          : `Phase-locked Wilson chain across $${hops.toFixed(1)}$ hops (zero stretched string)`]);
       }
+      if (ribbonHasLight) vKeyRows.push(["var(--cyan)", String.raw`Transverse EM gauge phase $A_e = \hat{u}_e \cdot \mathbf{A}$ ($\nabla \cdot \mathbf{A} = 0$)`]);
+      if (ribbonHasGravity && !hasAnyMatter) vKeyRows.push(["var(--coral)", String.raw`Squeezed links ($\delta L / L_0 < 0$) preserving $\det g = 1, \mathrm{Tr}\,h = 0$`]);
+      const vKeyId = `rib_${hasPair ? (ribbonSepFrac < 0.02 ? "p1" : "pN") : (hasAnyMatter ? "m" : "v")}_${ribbonHasLight ? 1 : 0}_${ribbonHasGravity ? 1 : 0}_${ribbonShowSpheres ? 1 : 0}`;
+      setVisualKey(vKeyId, vKeyRows);
+
+      const waveTags = [];
+      if (ribbonHasLight) waveTags.push("Light (EM)");
+      if (ribbonHasGravity) waveTags.push("Gravity (TT h+)");
+      const activeSummary = [];
+      if (hasPair) activeSummary.push(`EPR ${hopLbl} | Corr ${corr >= 0 ? "+" : ""}${corr.toFixed(2)}`);
+      else if (totalParticles === 1) {
+        const th1 = ribbonHasM1 ? ribbonTheta1 : (ribbonHasM2 ? ribbonTheta2 : ribbonExtraParticles.values().next().value.theta);
+        const deg1 = Math.round(((th1 * 180 / Math.PI) % 720 + 720) % 720);
+        const psi1 = Math.cos(0.5 * th1);
+        activeSummary.push(`1x Spin 1/2 (${deg1}\u00B0, psi=${psi1 >= 0 ? "+" : ""}${psi1.toFixed(2)})`);
+      } else if (totalParticles >= 2) {
+        activeSummary.push(`${totalParticles}x Spin 1/2`);
+      }
+      if (waveTags.length) activeSummary.push(waveTags.join(" + "));
+
       if (isGuided) {
-        pillTL.textContent = `STEP 4 OF 6: 3D Entanglement Ribbon Space (${nNodes} 4-Way Nodes, ${nLinks} Ribbons)`;
-        pillTR.textContent = ribbonMode === "vacuum"
-          ? "Flat Space: U = I, \u03B5 = 0.00 rad"
-          : (ribbonMode === "spin12"
-            ? `Turn ${Math.round(thetaDeg)}\u00B0 | phase ${spinPhase >= 0 ? "+" : ""}${spinPhase.toFixed(2)}`
-            : (ribbonMode === "light" ? "Spin 1: A_e = u_e \u00B7 A (\u2207\u00B7A = 0)" : "Spin 2: TT Wave (Tr h = 0)"));
-        setMath(infoHeading, "Step 4: Space = A Phase-Locked Web of Entanglement Ribbons");
-        setMath(infoBody, String.raw`Plug dozens of Step 3's entangled tetrahedra together face-to-face and you get 3D space itself. Every white junction is one 4-way tetrahedron, and every mint/gold ribbon is one frame-locked entangled pair of quantum 2-spheres. In flat empty space, every ribbon sits locked in phase ($U_e = I$, zero loop twist $\epsilon = 0$).`);
-        setMath(infoCallout, String.raw`Try the four buttons in the bar above: every particle and force is just a different disturbance of this exact same phase-locked ribbon web. Twist one node $360^\circ$ against its $4$ ribbons (matter, Spin $\tfrac{1}{2}$), ripple phase along the ribbons (light, Spin $1$), or stretch and squeeze the ribbon lengths themselves (gravity, Spin $2$).`);
-        setMath(infoSub, String.raw`Toggle Loops to see $6$-ribbon rings close cleanly in phase, or click Next Step to see one vertical ribbon cleave into $3$ during the $2 \to 3$ flip.`);
-        setMath(k1, "4-Way Nodes"); m1.textContent = `${nNodes} tetrahedra`;
-        setMath(k2, "Entangled Links"); m2.textContent = `${nLinks} ribbons`;
-        setMath(k3, "Loop Deficit"); m3.textContent = ribbonMode === "vacuum" ? "0.00 rad (Flat)" : "Active wave";
-        setMath(k4, "Next Step"); m4.textContent = "2-to-3 Time Flip";
-        setMath(whyBody, String.raw`Schr\u00F6dinger named entanglement Verschr\u00E4nkung (intertwining). Here, framed entanglement ribbons literally weave 3D space: flat space means ribbons aligned in phase, curvature is loop phase mismatch, light runs along ribbons, and matter is a $720^\circ$ twist knot.`);
+        pillTL.textContent = activeSummary.length === 0
+          ? "STEP 4 OF 6: Isotropic Ribbon Space (35 Nodes, 59 Ribbons in Phase)"
+          : `STEP 4 OF 6: ${activeSummary.join(" + ")}`;
+        pillTR.textContent = hasPair
+          ? `EPR ${hopLbl} (d=${euc.toFixed(2)}) | Corr = ${corr >= 0 ? "+" : ""}${corr.toFixed(2)}`
+          : (waveTags.length ? waveTags.join(" + ") : "Synchronized Flat Vacuum (U = I, 27 Loops)");
+        setMath(infoHeading, "Step 4: Isotropic 3D Ribbon Space, Matter, Light & Entanglement");
+        setMath(infoBody, String.raw`Plug Step 3's face-locked pyramids together isotropically (zero crystal axes) and you get 3D space: $35$ linked quantum 2-spheres ($14/14$ interior 4-way junctions satisfy exact positive Minkowski 4-sphere closure) wired by $59$ framed ribbons across $27$ irregular closed loops. Flat empty space is alive and synchronized: all $59$ ribbons spin together in phase lock ($U_e = I$), while matter, light, and gravity are combinable disturbances of this exact web.`);
+        setMath(infoCallout, hasPair
+          ? `Two linked Spin-$\\tfrac{1}{2}$ knots gliding across $${hopLbl}$ ($d = ${euc.toFixed(2)}$) stay correlation-locked ($\\mathrm{Corr} = ${corr >= 0 ? "+" : ""}${corr.toFixed(2)}$) across flat space with zero stretched string. Sweeping Light ($A_e$) or Gravity ($h_+$) across the foam rotates their relative spin axis via the Wilson line.`
+          : String.raw`Spin-$\tfrac{1}{2}$ matter is a $720^\circ$ node twist, Light is a transverse ribbon phase wave ($A_e$, $\nabla \cdot \mathbf{A} = 0$), and Gravity is a volume-preserving stretch wave ($h_+$, $\det g = 1$, $\mathrm{Tr}\,h = 0$). On larger closed-loop networks, phase mismatch around loops curves paths into Einstein gravity (see Gravity & Double Slit).`);
+        setMath(infoSub, String.raw`Try this: click + Matter #1 and + Matter #2, slide Send Apart smoothly ($1.0$ to $6.0$ hops), toggle + Light or + Gravity, or click any 4-way node on the foam. Click Next Step for the $2 \to 3$ time flip.`);
+        if (hasPair) {
+          setMath(k1, "Separation"); m1.textContent = `${hopLbl} (d=${euc.toFixed(2)})`;
+          setMath(k2, "EPR Corr"); m2.textContent = `${corr >= 0 ? "+" : ""}${corr.toFixed(2)} (${ribbonM2Opposite ? "Opp" : "Same"})`;
+          setMath(k3, "Wilson Chain"); m3.textContent = (ribbonHasLight || ribbonHasGravity) ? `Phi_W = ${wilsonEmPhase.toFixed(2)}` : "Flat (No String)";
+          setMath(k4, "Next Step"); m4.textContent = "2-to-3 Time Flip";
+        } else {
+          setMath(k1, "Isotropic Foam"); m1.textContent = "35 nodes / 59 links";
+          setMath(k2, "Closed Loops"); m2.textContent = `${foam.loops} irregular`;
+          setMath(k3, "Vacuum Lock"); m3.textContent = waveTags.length ? waveTags.join(" + ") : (totalParticles > 0 ? `${totalParticles}x Spin 1/2` : "U = I (In Phase)");
+          setMath(k4, "Next Step"); m4.textContent = "2-to-3 Time Flip";
+        }
+        setMath(whyBody, String.raw`Flat vacuum is alive and phase-locked rather than frozen: entanglement correlations persist across synchronized Wilson chains with no stretched string, while loop phase mismatch at larger scales curves motion into Einstein gravity.`);
         return;
       }
 
-      if (ribbonMode === "vacuum") {
-        pillTL.textContent = `FLAT VACUUM: ${nNodes} Identical 4-Way Nodes & ${nLinks} Ribbons in Phase`;
-        pillTR.textContent = "Holonomy U = I | \u03B5 = 0.00 rad";
-        setMath(infoHeading, "Flat Vacuum: Entanglement Ribbons Locked in Phase");
-        setMath(infoBody, String.raw`Every white junction is a physically identical 4-way tetrahedron (four bound quantum 2-spheres), and every mint/gold ribbon is one frame-locked entangled interface between neighbors. In flat vacuum, parallel transport is strictly flat ($U_e = I$): walk around any $6$-ribbon loop and the frame returns with zero twist ($\epsilon = 0$).`);
-        setMath(infoCallout, String.raw`Zero decorative colors: mint and gold mark the front and back sides of each framed ribbon so any frame twist is immediately visible. Check Closed Loops to see $40$ ribbons lock into $12$ closed $6$-bond rings with exact zero holonomy.`);
-        setMath(infoSub, String.raw`Switch to Spin $\tfrac{1}{2}$ Twist, Light (Spin $1$), or Gravity (Spin $2$) above to disturb this exact phase-locked web.`);
-        setMath(k1, "4-Way Nodes"); m1.textContent = `${nNodes} identical`;
-        setMath(k2, "Framed Links"); m2.textContent = `${nLinks} ribbons`;
-        setMath(k3, "Loop Holonomy"); m3.textContent = "U = I (Flat)";
-        setMath(k4, "Loop Deficit"); m4.textContent = "0.00 rad";
-      } else if (ribbonMode === "spin12") {
-        const near360 = Math.abs(thetaDeg - 360) < 28;
-        pillTL.textContent = near360
-          ? "SPIN \u00BD AT 360\u00B0: 4 Anchored Ribbons Locked Twisted Inside 3D Space (-1)!"
-          : "SPIN \u00BD TWIST: Rotating One 4-Way Node Inside Its Ribbon Web (0\u00B0 \u2192 720\u00B0)";
-        pillTR.textContent = `\u03B8 = ${Math.round(thetaDeg)}\u00B0 | \u27E8\u03C8(0)|\u03C8(\u03B8)\u27E9 = ${spinPhase >= 0 ? "+" : ""}${spinPhase.toFixed(2)}`;
-        setMath(infoHeading, String.raw`Spin $\tfrac{1}{2}$ Twist: A Matter Knot Inside 3D Ribbon Space`);
-        setMath(infoBody, String.raw`Rotate one tetrahedral node by $360^\circ$ while its surrounding 4-way mesh stays anchored. The node returns to its starting orientation, yet its $4$ attached entanglement ribbons lock into a twist and its exact spinor overlap flips to $\langle\psi(0)\mid\psi(2\pi)\rangle = \cos(\theta/2) = -1$ (coral).`);
-        setMath(infoCallout, String.raw`No 3D motion can undo a single $360^\circ$ twist of ribbons anchored to the rest of the universe: that $-1$ sign is the geometric origin of Pauli exclusion. Only a second full turn ($720^\circ$) lets the $4$ ribbons glide clean back to $+1$.`);
-        setMath(infoSub, String.raw`Scrub Turn $0^\circ \to 720^\circ$ or open Spin & Matter next door to zoom straight into the live fuzzy 2-sphere core.`);
-        setMath(k1, "Center Turn"); m1.textContent = `${Math.round(thetaDeg)}\u00B0`;
-        setMath(k2, String.raw`Overlap $\cos(\theta/2)$`); m2.textContent = `${spinPhase >= 0 ? "+" : ""}${spinPhase.toFixed(2)}`;
-        setMath(k3, "Twisted Links"); m3.textContent = "4 anchored";
-        setMath(k4, "Untangles At"); m4.textContent = "720\u00B0 (2 turns)";
-      } else if (ribbonMode === "light") {
-        pillTL.textContent = "SPIN 1 (LIGHT): Transverse Gauge Phase Wave Along the Ribbons";
-        pillTR.textContent = "k || +x | A || +z | \u2207\u00B7A = 0";
-        setMath(infoHeading, String.raw`Spin $1$ (Light): Transverse Phase Wave Along the Links`);
-        setMath(infoBody, String.raw`Electromagnetic and gauge fields live directly on the links between nodes. Here an exact transverse wave propagates along $+x$ with polarization along $+z$ ($\nabla \cdot \mathbf{A} = 0$), imparting link gauge phase $A_e = \hat{u}_e \cdot \mathbf{A}(x_e, t)$ to each ribbon.`);
-        setMath(infoCallout, String.raw`Notice that every node stays unrotated and unmoved: cyan ribbons carry positive outward link phase ($A_e > 0$), coral ribbons carry opposite link phase ($A_e < 0$), and ribbons at wave nodes ($A_e = 0$) stay neutral silver.`);
-        setMath(infoSub, String.raw`Toggle Closed Loops to watch the transverse phase wave sweep cleanly across all $40$ framed links.`);
-        setMath(k1, "Wave Direction"); m1.textContent = "k || +x";
-        setMath(k2, "Polarization"); m2.textContent = "A || +z (Transverse)";
-        setMath(k3, "Divergence"); m3.textContent = "div A = 0 (Exact)";
-        setMath(k4, "Carrier"); m4.textContent = "Spin 1 (Photon)";
+      // Standalone Ribbon Space tab HUD, metrics, and 3-beat explanations
+      if (hasPair) {
+        pillTL.textContent = `${ribbonM2Opposite ? "EPR SINGLET" : "SPIN-1 PAIR"}: ${hopLbl} Across Isotropic 4-Way Foam${waveTags.length ? " + " + waveTags.join(" + ") : ""}`;
+        pillTR.textContent = `d = ${euc.toFixed(2)} | Corr = ${corr >= 0 ? "+" : ""}${corr.toFixed(2)}${ribbonExtraParticles.size ? ` (+${ribbonExtraParticles.size})` : ""}`;
+        setMath(infoHeading, ribbonM2Opposite ? String.raw`Entangled Spin-$\tfrac{1}{2}$ Pair (EPR Singlet)` : String.raw`Aligned Spin-$\tfrac{1}{2}$ Pair (Spin-$1$ Triplet)`);
+        setMath(infoBody, `Two Spin-$\\tfrac{1}{2}$ twist knots glide smoothly across interior 4-way junctions separated by $${hopLbl}$ ($d = ${euc.toFixed(2)}$) on Paper 1's isotropic $35$-node, $59$-ribbon foam. ${ribbonSepFrac < 0.02 ? "At $1.0$ hop they twist their direct shared violet ribbon together." : "As they move apart, no physical string stretches between them: the intermediate violet ribbons stay in flat phase lock and carry their relative spin alignment intact."}`);
+        setMath(infoCallout, `Gauge-invariant alignment along the Wilson chain stays locked at $\\mathrm{Corr} = ${ribbonM2Opposite ? "-1.00" : "+1.00"}$ across the entire $1.0$ to $6.0$ hop glide in flat vacuum (live $\\mathrm{Corr} = ${corr >= 0 ? "+" : ""}${corr.toFixed(2)}$). Turning on Light ($A_e$) or Gravity ($h_+$) adds Wilson-line phase and lapse gradients that rotate their correlation live.`);
+        setMath(infoSub, String.raw`Try this: glide Send Apart smoothly ($1.0$ to $6.0$ hops) in flat space first, then toggle + Light or + Gravity to watch the wave sweep from #1 to #2 and rotate Corr, or click any 4-way node for extra knots.`);
+        setMath(k1, "Separation"); m1.textContent = `${hopLbl} (d=${euc.toFixed(2)})`;
+        setMath(k2, "EPR Corr"); m2.textContent = `${corr >= 0 ? "+" : ""}${corr.toFixed(2)} (${ribbonM2Opposite ? "Singlet" : "Same"})`;
+        setMath(k3, "Wilson Chain"); m3.textContent = (ribbonHasLight || ribbonHasGravity) ? `Phi_W = ${wilsonEmPhase.toFixed(2)}` : "Flat (No String)";
+        setMath(k4, "Active Waves"); m4.textContent = waveTags.length ? waveTags.join(" + ") : "Flat Vacuum";
+      } else if (totalParticles > 0) {
+        const singleTh = ribbonHasM1 ? ribbonTheta1 : (ribbonHasM2 ? ribbonTheta2 : ribbonExtraParticles.values().next().value.theta);
+        const deg = Math.round(((singleTh * 180 / Math.PI) % 720 + 720) % 720);
+        const psi = Math.cos(0.5 * singleTh);
+        let prodPsi = 1.0;
+        if (ribbonHasM1) prodPsi *= Math.cos(0.5 * ribbonTheta1);
+        if (ribbonHasM2) prodPsi *= Math.cos(0.5 * ribbonTheta2);
+        for (const pt of ribbonExtraParticles.values()) prodPsi *= Math.cos(0.5 * pt.theta);
+        pillTL.textContent = totalParticles === 1
+          ? `SPIN 1/2 KNOT: 4 Anchored Ribbons Twisting Inside Isotropic Foam`
+          : `${totalParticles}x SPIN 1/2 KNOTS ON ISOTROPIC 4-WAY RIBBON FOAM`;
+        pillTR.textContent = totalParticles === 1
+          ? `Turn ${deg}\u00B0 | cos(\u03B8/2) = ${psi >= 0 ? "+" : ""}${psi.toFixed(2)}`
+          : `Joint \u03A0\u03C8 = ${prodPsi >= 0 ? "+" : ""}${prodPsi.toFixed(2)}`;
+        setMath(infoHeading, totalParticles === 1 ? String.raw`Spin-$\tfrac{1}{2}$ Twist Knot Inside 3D Ribbon Space` : `${totalParticles} Spin-$\\tfrac{1}{2}$ Twist Knots in 3D Ribbon Space`);
+        setMath(infoBody, String.raw`Rotating a 4-way junction by $360^\circ$ while the surrounding isotropic foam stays anchored locks its $4$ attached ribbons into a twist and flips its quantum phase to $-1$ (coral). No 3D motion can undo one full turn; only a second full turn ($720^\circ$) glides all four ribbons clean back to $+1$.`);
+        setMath(infoCallout, String.raw`Each knot carries a continuous unwrapped phase $\theta$ with exact spinor overlap $\langle\psi(0)\mid\psi(\theta)\rangle = \cos(\theta/2)$. Adding Light ($A_e$) or Gravity ($h_+$) modulates each node's local rotation rate.`);
+        setMath(infoSub, String.raw`Try this: enable both + Matter #1 and + Matter #2 to glide an EPR pair apart ($1.0$ to $6.0$ hops), click any 4-way node to add more knots, or open Spin & Matter to zoom into one junction.`);
+        if (totalParticles === 1) {
+          setMath(k1, "Node Turn"); m1.textContent = `${deg}\u00B0`;
+          setMath(k2, String.raw`Phase $\cos(\theta/2)$`); m2.textContent = `${psi >= 0 ? "+" : ""}${psi.toFixed(2)}`;
+          setMath(k3, "Twisted Links"); m3.textContent = "4 anchored";
+          setMath(k4, "Untangles At"); m4.textContent = "720\u00B0 (2 turns)";
+        } else {
+          setMath(k1, "Spin-1/2 Knots"); m1.textContent = `${totalParticles} active`;
+          setMath(k2, String.raw`Joint $\prod\psi$`); m2.textContent = `${prodPsi >= 0 ? "+" : ""}${prodPsi.toFixed(2)}`;
+          setMath(k3, "Closed Loops"); m3.textContent = `${foam.loops} irregular`;
+          setMath(k4, "Active Waves"); m4.textContent = waveTags.length ? waveTags.join(" + ") : "Flat Vacuum";
+        }
+      } else if (ribbonHasLight || ribbonHasGravity) {
+        pillTL.textContent = ribbonHasLight && ribbonHasGravity
+          ? "COUPLED WAVES: Transverse Light (A_e) + TT Gravity (h_+) Along +x"
+          : (ribbonHasLight ? "SPIN 1 (LIGHT): Transverse Gauge Wave Along +x (div A = 0)" : "SPIN 2 (GRAVITY): Volume-Preserving h_+ Wave Along +x");
+        pillTR.textContent = ribbonHasGravity
+          ? `k || +x | det g = 1, Tr h = 0 | max |dL/L| = ${(maxStrain * 100).toFixed(0)}%`
+          : "k || +x | A || +y | div A = 0 (Exact)";
+        setMath(infoHeading, ribbonHasLight && ribbonHasGravity
+          ? String.raw`Light (Spin $1$) + Gravity (Spin $2$) on Ribbon Space`
+          : (ribbonHasLight ? String.raw`Light (Spin $1$): Transverse Phase Wave on Ribbons` : String.raw`Gravity (Spin $2$): Volume-Preserving $h_+$ Stretch Wave`));
+        setMath(infoBody, ribbonHasLight && ribbonHasGravity
+          ? String.raw`Both waves now sweep simultaneously along $+x$ across all $59$ isotropic ribbons: a transverse Spin-$1$ gauge wave ($A_e$, $\nabla \cdot \mathbf{A} = 0$) rolling ribbon phase, and a transverse-traceless Spin-$2$ gravitational wave ($h_+$, $\det g = 1$, $\mathrm{Tr}\,h = 0$) stretching and squeezing ribbon lengths.`
+          : (ribbonHasLight
+            ? String.raw`Electromagnetic and gauge fields live directly on the entanglement ribbons between junctions without moving the nodes. Here an exact transverse wave travels along $+x$ with polarization $\mathbf{A} \parallel +\hat{y}$ ($\nabla \cdot \mathbf{A} = 0$), imparting link phase $A_e = \hat{u}_e \cdot \mathbf{A}$ to every ribbon.`
+            : String.raw`A gravitational wave is not a force riding on a rigid stage: it stretches and squeezes the entanglement ribbons themselves. Here an exact transverse-traceless $h_+$ wave propagates along $+x$, expanding $+y$ links (mint) while compressing $+z$ links (coral) at constant 3D volume.`));
+        setMath(infoCallout, ribbonHasGravity
+          ? `Metric warp $g_{yy} = e^{+h_+}$, $g_{zz} = e^{-h_+}$ preserves 3D volume identically ($\\det g = 1$, $\\mathrm{Tr}\\,h = 0$, max $|\\delta L/L_0| = ${(maxStrain * 100).toFixed(1)}\\%$). On larger closed-loop networks, static mass curves paths via loop phase mismatch (see Gravity & Double Slit).`
+          : String.raw`Exact Coulomb gauge $\mathbf{k} \cdot \mathbf{A} = 0$ leaves every junction stationary while cyan ($A_e > 0$) and coral ($A_e < 0$) gauge crests roll smoothly across all $59$ ribbons.`);
+        setMath(infoSub, String.raw`Try this: toggle + Matter #1 and + Matter #2 while waves are active to watch Light or Gravity rotate an entangled pair's spin correlation live.`);
+        if (ribbonHasGravity) {
+          setMath(k1, "Wave Direction"); m1.textContent = "k || +x";
+          setMath(k2, "Volume Trace"); m2.textContent = "det g = 1, Tr h = 0";
+          setMath(k3, String.raw`Max $|\delta L / L_0|$`); m3.textContent = `${(maxStrain * 100).toFixed(1)}%`;
+          setMath(k4, "Carrier"); m4.textContent = ribbonHasLight ? "Spin 1 + Spin 2" : "Spin 2 (TT h+)";
+        } else {
+          setMath(k1, "Wave Direction"); m1.textContent = "k || +x";
+          setMath(k2, "Polarization"); m2.textContent = "A || +y (Transverse)";
+          setMath(k3, "Divergence"); m3.textContent = "div A = 0 (Exact)";
+          setMath(k4, "Carrier"); m4.textContent = "Spin 1 (Light)";
+        }
       } else {
-        pillTL.textContent = "SPIN 2 (GRAVITY): Volume-Preserving Stretch & Squeeze of the Web";
-        pillTR.textContent = `k || +z | Tr(h) = 0 | max |\u03B4L/L| = ${(maxStrain * 100).toFixed(0)}%`;
-        setMath(infoHeading, String.raw`Spin $2$ (Gravity): Rippling the Lengths of the Ribbon Web`);
-        setMath(infoBody, String.raw`A gravitational wave is not a field riding on top of a fixed background: it is a transverse-traceless strain $h_\times(z,t)$ rippling the actual lengths of the entanglement ribbons themselves ($\det g = 1$, $\mathrm{Tr}\,h = 0$).`);
-        setMath(infoCallout, String.raw`Ribbons aligned with the $+45^\circ$ stretch axis ($\delta L / L_0 > 0$) glow mint, perpendicular ribbons ($\delta L / L_0 < 0$) glow coral, and links at wave nodes ($\delta L = 0$) stay neutral silver while exact 3D volume is preserved everywhere.`);
-        setMath(infoSub, String.raw`Drag in 3D to look down the $+z$ propagation axis and watch the cross-section breathe alternately along $x$ and $y$.`);
-        setMath(k1, "Wave Direction"); m1.textContent = "k || +z";
-        setMath(k2, "Volume Trace"); m2.textContent = "Tr(h) = 0 (Exact)";
-        setMath(k3, String.raw`Max $|\delta L / L_0|$`); m3.textContent = `${(maxStrain * 100).toFixed(1)}%`;
-        setMath(k4, "Carrier"); m4.textContent = "Spin 2 (Graviton)";
+        pillTL.textContent = "SYNCHRONIZED VACUUM: 14/14 Closed 4-Way 2-Spheres & 59 Ribbons in Phase";
+        pillTR.textContent = "Isotropic 4-Way Foam | U = I | 0 Crystal Axes";
+        setMath(infoHeading, String.raw`Synchronized Flat Vacuum ($35$ Nodes, $59$ Ribbons)`);
+        setMath(infoBody, String.raw`This real Lloyd-relaxed isotropic 4-way foam has zero crystal axes: $35$ linked quantum 2-spheres ($14/14$ interior 4-way junctions satisfy exact positive Minkowski 4-sphere closure, $\sum_{a=1}^4 A_a \hat{n}_a = 0$), $59$ framed ribbons, and $27$ irregular closed loops. Flat empty space is not static; all $59$ ribbons spin continuously in global phase lock ($U_e = I$, zero loop twist $\epsilon = 0$).`);
+        setMath(infoCallout, String.raw`Every particle and force lives on this exact same synchronized web: $720^\circ$ node twists (Spin-$\tfrac{1}{2}$ matter), transverse link phases ($A_e$, Spin-$1$ light), and volume-preserving link strains ($h_+$, Spin-$2$ gravity). Toggle 2-Spheres anytime to isolate the bare ribbon skeleton.`);
+        setMath(infoSub, String.raw`Try this: click + Matter #1, + Matter #2, glide Send Apart ($1.0$ to $6.0$ hops), toggle + Light, + Gravity, or 2-Spheres, or click any 4-way node directly on the foam.`);
+        setMath(k1, "4-Way Closure"); m1.textContent = "14/14 exact (1e-16)";
+        setMath(k2, "Closed Loops"); m2.textContent = `${foam.loops} irregular`;
+        setMath(k3, "Vacuum Lock"); m3.textContent = "U = I (In Phase)";
+        setMath(k4, "Crystal Axes"); m4.textContent = "0 (Isotropic)";
       }
-      setMath(whyBody, String.raw`Space, matter, light, and gravity are four states of one exact object: a 4-way mesh of framed entanglement ribbons ($U_e = I$ flat vacuum, $720^\circ$ node twist, transverse link phase $A_e$, and traceless link-length strain $h_+$).`);
+      setMath(whyBody, String.raw`Space, matter, entanglement, light, and gravity are combinable states of one isotropic 4-way ribbon web: flat vacuum is synchronized ribbon spin ($U_e = I$), matter is a $720^\circ$ twist, light is transverse ribbon phase $A_e$, and gravity is volume-preserving strain $h_+$ (curving geodesics through loop mismatch in Gravity & Double Slit).`);
     }
 
     // =========================================================================
@@ -5557,46 +5936,52 @@
           ctx.restore();
         }
 
-        // Draw all 59 4-valent flux tubes colored live by EXACT fractional length strain dL / L_0!
-        const edgeItems = [];
+        // Depth-sort & draw all 59 isotropic 4-way framed entanglement ribbons + 35 nodes live by exact strain dL / L_0!
+        const spin2Items = [];
         for (let e = 0; e < foam.E; e++) {
           const a = foam.edgeA[e], b = foam.edgeB[e];
           const L0 = foam.edgeLen[e] * scaleF;
           const Ld = len(sub(deformed[a], deformed[b]));
           const strain = (Ld - L0) / Math.max(1e-5, L0); // positive = stretched (Mint), negative = squeezed (Coral)
-          edgeItems.push({ a, b, strain, z: 0.5 * (projDef[a].z + projDef[b].z) });
+          spin2Items.push({ kind: "rib", a, b, strain, z: 0.5 * (projDef[a].z + projDef[b].z) });
         }
-        edgeItems.sort((u, v) => u.z - v.z);
-        for (const it of edgeItems) {
-          const pa = projDef[it.a], pb = projDef[it.b];
-          const sNorm = Math.max(-1, Math.min(1, it.strain / 0.17));
-          const col = sNorm >= 0 ? lerpRGB(pal.past1, pal.fut1, sNorm) : lerpRGB(pal.past1, pal.coral, -sNorm);
-          const mag = Math.abs(sNorm);
-          ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(0.38 + 0.58 * mag).toFixed(3)})`;
-          ctx.lineWidth = 1.3 + 2.4 * mag;
-          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+        for (let i = 0; i < foam.V; i++) {
+          spin2Items.push({ kind: "node", i, z: projDef[i].z });
         }
-
-        // Depth-sort & draw all 35 4-valent tetrahedral quantum nodes (crisp shaded 3D spheres, zero whiteout!)
-        const nodeOrder = Array.from({ length: foam.V }, (_, i) => i).sort((a, b) => projDef[a].z - projDef[b].z);
-        for (const i of nodeOrder) {
-          const pr = projDef[i];
-          const r0 = len(foam.basePos[i]) * scaleF;
-          const rd = len(deformed[i]);
-          const radialStrain = r0 > 0.08 ? Math.max(-1, Math.min(1, ((rd - r0) / r0) / 0.17)) : 0;
-          const col = radialStrain >= 0 ? lerpRGB(pal.past1, pal.fut1, radialStrain) : lerpRGB(pal.past1, pal.coral, -radialStrain);
-          const rr = Math.max(3.6, 0.068 * pr.s);
-          ctx.save();
-          const g = ctx.createRadialGradient(pr.x - rr * 0.28, pr.y - rr * 0.28, rr * 0.12, pr.x, pr.y, rr * 1.15);
-          g.addColorStop(0.0, "rgba(255, 252, 246, 0.96)");
-          g.addColorStop(0.45, `rgba(${col[0]}, ${col[1]}, ${col[2]}, 0.92)`);
-          g.addColorStop(1.0, `rgba(${Math.round(col[0] * 0.35)}, ${Math.round(col[1] * 0.35)}, ${Math.round(col[2] * 0.45)}, 0.85)`);
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(pr.x, pr.y, rr, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, 0.45)`;
-          ctx.lineWidth = 0.8;
-          ctx.stroke();
-          ctx.restore();
+        spin2Items.sort((u, v) => u.z - v.z);
+        for (const it of spin2Items) {
+          if (it.kind === "rib") {
+            const sNorm = Math.max(-1, Math.min(1, it.strain / 0.17));
+            const colF = sNorm >= 0 ? lerpRGB(pal.past1, pal.fut1, sNorm) : lerpRGB(pal.past1, pal.coral, -sNorm);
+            const mag = Math.abs(sNorm);
+            drawFramedRibbon3D(
+              deformed[it.a], deformed[it.b],
+              0.024 + 0.014 * mag,
+              colF, pal.gold,
+              0.46 + 0.48 * mag,
+              w, h, pal, camZ,
+              { nSeg: 4, rollStart: clock * 1.45 }
+            );
+          } else {
+            const i = it.i;
+            const pr = projDef[i];
+            const r0 = len(foam.basePos[i]) * scaleF;
+            const rd = len(deformed[i]);
+            const radialStrain = r0 > 0.08 ? Math.max(-1, Math.min(1, ((rd - r0) / r0) / 0.17)) : 0;
+            const col = radialStrain >= 0 ? lerpRGB(pal.past1, pal.fut1, radialStrain) : lerpRGB(pal.past1, pal.coral, -radialStrain);
+            const rr = Math.max(3.6, 0.068 * pr.s);
+            ctx.save();
+            const g = ctx.createRadialGradient(pr.x - rr * 0.28, pr.y - rr * 0.28, rr * 0.12, pr.x, pr.y, rr * 1.15);
+            g.addColorStop(0.0, "rgba(255, 252, 246, 0.96)");
+            g.addColorStop(0.45, `rgba(${col[0]}, ${col[1]}, ${col[2]}, 0.92)`);
+            g.addColorStop(1.0, `rgba(${Math.round(col[0] * 0.35)}, ${Math.round(col[1] * 0.35)}, ${Math.round(col[2] * 0.45)}, 0.85)`);
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(pr.x, pr.y, rr, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, 0.45)`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+            ctx.restore();
+          }
         }
       } else {
         // SPIN 0 (HIGGS), SPIN 1/2 (EXACT 720-DEG S^3 4-BELT + REAL SU(2) FUZZY SPHERE), SPIN 1 (TRUE VECTOR DIPOLE!)
@@ -5605,15 +5990,21 @@
         const halfW = 0.088;
         const nSeg = 26;
         const drawItems = [];
+        const breathR = sMode === 0 ? rIn * (1.0 + (0.08 + 0.14 * sVal) * Math.sin(clock * 2.8)) : rIn;
+
+        // Exact rotating spatial polarization vector p(theta) = (cos theta, 0, -sin theta) matching Y-rotation!
+        const polDir = [Math.cos(theta), 0.0, -Math.sin(theta)];
 
         drawItems.push({ kind: "center", z: rotate3D([0, 0, 0])[2] });
+        if (sMode !== 0) {
+          // Properly depth-sorted surface gold arrow starting cleanly at 1.00 * breathR (right on the bright +X peak!)
+          const pMidArr = mul(polDir, breathR * 1.38);
+          drawItems.push({ kind: "pointer", z: rotate3D(pMidArr)[2] });
+        }
         for (let k = 0; k < 4; k++) {
           const pOut = mul(SPIN_TET_DIRS[k], rOut);
           drawItems.push({ kind: "anchor", k, pt: pOut, z: rotate3D(pOut)[2] });
         }
-
-        // Exact rotating spatial polarization vector p(theta) = (cos theta, 0, -sin theta) matching Y-rotation!
-        const polDir = [Math.cos(theta), 0.0, -Math.sin(theta)];
 
         if (sMode === 0.5) {
           // EXACT GLOBAL COHERENT S^3 DIRAC BELT RIBBONS (109.47 deg separation guaranteed at every s and theta!)
@@ -5642,78 +6033,98 @@
                 verts: [v0, v1, v2, v3],
                 front: nCam[2] >= 0,
                 shade: 0.48 + 0.52 * Math.abs(nCam[2]),
+                colF: pal.fut1,
+                colB: pal.gold,
+                alpha: 0.88,
                 z: rotate3D(mid)[2]
               });
             }
           }
         } else {
-          // SPIN 0 (Isotropic Scalar Breathing) or SPIN 1 (TRUE Vector Dipole A_k(theta) = u_k . p(theta)!)
+          // SPIN 0 (Uniform Breathing Framed Ribbons) or SPIN 1 (Directed Phase Wave Along Framed Ribbons!)
           const pulse = sMode === 0 ? (0.5 + 0.5 * Math.sin(clock * 2.8)) : 0.0;
+          const nSegS = 18;
+          const phiRoll = clock * 1.45;
           for (let k = 0; k < 4; k++) {
-            const u = SPIN_TET_DIRS[k];
+            const { u, b, c } = SPIN_TET_BASIS[k];
             const dipoleProj = dot(u, polDir); // EXACT Spin-1 cos(angle) projection in [-0.82, +0.82]!
-            for (let i = 0; i < 16; i++) {
-              const s0 = i / 16, s1 = (i + 1) / 16;
-              const p0 = mul(u, rIn + (rOut - rIn) * s0);
-              const p1 = mul(u, rIn + (rOut - rIn) * s1);
-              const mid = mul(add(p0, p1), 0.5);
-              drawItems.push({ kind: "linkseg", p0, p1, sMid: 0.5 * (s0 + s1), pulse, dipoleProj, z: rotate3D(mid)[2] });
+            const mag = Math.min(1.0, Math.abs(dipoleProj) * 1.25);
+            const ptsL = [], ptsR = [], norms = [], waves = [];
+            for (let i = 0; i <= nSegS; i++) {
+              const s = i / nSegS;
+              const r = breathR + (rOut - breathR) * s;
+              const wave = sMode === 0
+                ? (0.72 + 0.28 * pulse)
+                : (0.52 + 0.48 * Math.cos(clock * 4.5 - Math.sign(dipoleProj || 1) * s * Math.PI * 3.5));
+              waves.push(wave);
+              const wBreath = sMode === 0
+                ? halfW * (0.68 + 0.56 * pulse * (0.45 + 0.55 * sVal))
+                : halfW * (0.66 + 0.42 * mag * wave * (0.55 + 0.45 * sVal));
+              const taper = 0.78 + 0.22 * Math.sin(Math.PI * s);
+              const localRoll = phiRoll + (sMode === 1 ? dipoleProj * 2.2 * s : 0.0);
+              const cr = Math.cos(localRoll), sr = Math.sin(localRoll);
+              const bSpin = add(mul(b, cr), mul(c, sr));
+              const nSpin = sub(mul(c, cr), mul(b, sr));
+              const P = mul(u, r);
+              const W = mul(bSpin, wBreath * taper);
+              ptsL.push(sub(P, W));
+              ptsR.push(add(P, W));
+              norms.push(nSpin);
+            }
+            for (let i = 0; i < nSegS; i++) {
+              const v0 = ptsL[i], v1 = ptsR[i], v2 = ptsR[i + 1], v3 = ptsL[i + 1];
+              const mid = mul(add(add(v0, v1), add(v2, v3)), 0.25);
+              const nMid = norm(add(norms[i], norms[i + 1]));
+              const nCam = rotate3D(nMid);
+              const wMid = 0.5 * (waves[i] + waves[i + 1]);
+              const colF = sMode === 0
+                ? lerpRGB(pal.fut1, [160, 245, 215], pulse * 0.45)
+                : (dipoleProj >= 0 ? lerpRGB(pal.past1, [72, 202, 228], mag * wMid) : lerpRGB(pal.past1, pal.coral, mag * wMid));
+              const colB = sMode === 0
+                ? pal.gold
+                : lerpRGB(pal.gold, colF, mag * 0.42);
+              const al = sMode === 0
+                ? (0.56 + 0.36 * pulse)
+                : (0.44 + 0.50 * mag * wMid);
+              drawItems.push({
+                kind: "quad",
+                verts: [v0, v1, v2, v3],
+                front: nCam[2] >= 0,
+                shade: 0.48 + 0.52 * Math.abs(nCam[2]),
+                colF, colB, alpha: al,
+                z: rotate3D(mid)[2]
+              });
             }
           }
         }
 
         drawItems.sort((a, b) => a.z - b.z);
 
-        const breathR = sMode === 0 ? rIn * (1.0 + (0.08 + 0.14 * sVal) * Math.sin(clock * 2.8)) : rIn;
         for (const it of drawItems) {
           if (it.kind === "quad") {
             const pr = it.verts.map(v => project3D(v, w, h, camZ));
-            const baseCol = it.front ? pal.fut1 : pal.gold;
+            const baseCol = it.front ? (it.colF || pal.fut1) : (it.colB || pal.gold);
             const sh = it.shade;
             const rC = Math.round(baseCol[0] * sh), gC = Math.round(baseCol[1] * sh), bC = Math.round(baseCol[2] * sh);
             ctx.beginPath();
             ctx.moveTo(pr[0].x, pr[0].y); ctx.lineTo(pr[1].x, pr[1].y);
             ctx.lineTo(pr[2].x, pr[2].y); ctx.lineTo(pr[3].x, pr[3].y);
             ctx.closePath();
-            ctx.fillStyle = `rgba(${rC}, ${gC}, ${bC}, 0.88)`;
+            ctx.fillStyle = `rgba(${rC}, ${gC}, ${bC}, ${(it.alpha || 0.88).toFixed(3)})`;
             ctx.fill();
             ctx.strokeStyle = it.front ? "rgba(220, 255, 245, 0.35)" : "rgba(255, 232, 170, 0.35)";
             ctx.lineWidth = 0.7;
             ctx.stroke();
-          } else if (it.kind === "linkseg") {
-            const pr0 = project3D(it.p0, w, h, camZ), pr1 = project3D(it.p1, w, h, camZ);
-            if (sMode === 0) {
-              const g = 0.30 + 0.65 * it.pulse;
-              ctx.strokeStyle = `rgba(${pal.fut1[0]}, ${pal.fut1[1]}, ${pal.fut1[2]}, ${g.toFixed(3)})`;
-              ctx.lineWidth = 2.0 + 3.2 * it.pulse * (0.4 + 0.6 * sVal);
-            } else {
-              // TRUE SPIN-1 DIPOLE: Amplitude = u_k . p(theta)!
-              // Positive projection -> Cyan/Mint outward traveling crest; Negative -> Coral inward crest!
-              const amp = it.dipoleProj;
-              const mag = Math.min(1.0, Math.abs(amp) * 1.25);
-              const wave = 0.55 + 0.45 * Math.cos(clock * 4.5 - Math.sign(amp || 1) * it.sMid * Math.PI * 3.5);
-              const col = amp >= 0 ? lerpRGB(pal.past1, [72, 202, 228], mag) : lerpRGB(pal.past1, pal.coral, mag);
-              ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(0.28 + 0.72 * mag * wave).toFixed(3)})`;
-              ctx.lineWidth = 2.0 + 4.4 * mag * wave * (0.55 + 0.55 * sVal);
-            }
-            ctx.beginPath(); ctx.moveTo(pr0.x, pr0.y); ctx.lineTo(pr1.x, pr1.y); ctx.stroke();
+          } else if (it.kind === "pointer") {
+            drawSpinPointer3D([0, 0, 0], polDir, breathR * 1.00, breathR * 1.78, pal.gold, w, h, camZ);
           } else if (it.kind === "anchor") {
             drawFuzzyQuantum2Sphere(it.pt, SPIN_TET_DIRS[it.k], 0.0, 0.22, pal.past1, 0.92, 4, w, h, pal, camZ, false, it.k * 1.7 + 3.0, `spin_anc_${it.k}`, null, true, 0.0);
           } else if (it.kind === "center") {
-            // REAL (2j+1)x(2j+1) SU(2) HUSIMI FUZZY QUANTUM 2-SPHERE rotated around compass +Z axis!
-            // Half-integer fermionic rank Nc=6 (j=2.5) for Spin 1/2; integer bosonic rank Nc=5 (j=2) for Spin 0 / Spin 1!
+            // REAL (2j+1)x(2j+1) SU(2) HUSIMI FUZZY QUANTUM 2-SPHERE locked to |j, +x> peak and rotated by exact theta!
             const coreRgb = sMode === 0 ? pal.fut1 : phaseRgb;
             const coreNc = sMode === 0.5 ? 6 : 5;
             const coreKey = sMode === 0.5 ? "spin_core_j25" : "spin_core_j20";
-            // Crisp 3D gold orientation / polarization tube arrow riding the real fuzzy 2-sphere (proper depth order!)
-            const ptrFront = rotate3D(polDir)[2] >= 0;
-            if (sMode !== 0 && !ptrFront) {
-              drawSpinPointer3D([0, 0, 0], polDir, breathR * 0.88, breathR * 1.68, pal.gold, w, h, camZ);
-            }
             drawFuzzyQuantum2Sphere([0, 0, 0], [0, 1, 0], 0.0, breathR, coreRgb, 1.0, coreNc, w, h, pal, camZ, true, 0.35, coreKey, null, false, sMode === 0 ? 0.0 : theta);
-            if (sMode !== 0 && ptrFront) {
-              drawSpinPointer3D([0, 0, 0], polDir, breathR * 0.88, breathR * 1.68, pal.gold, w, h, camZ);
-            }
           }
         }
       }
@@ -5781,50 +6192,50 @@
         pillBR.textContent = "Drag to orbit 3D | Freeze at 360\u00B0 to inspect the 4 twisted ribbons";
         pillTL.textContent = near360
           ? "SPIN \u00BD AT 360\u00B0: Sphere Faces Forward, 4 Ribbons Twisted (-1)!"
-          : (near720 ? "SPIN \u00BD (ELECTRON): Fuzzy 2-Sphere Wired by 4 Ribbons" : "SPIN \u00BD (ELECTRON): Turn 360\u00B0 \u2192 720\u00B0 to Untangle 4 Ribbons");
+          : (near720 ? "SPIN \u00BD MICROSCOPE: Fuzzy 2-Sphere Wired by 4 Ribbons" : "SPIN \u00BD MICROSCOPE: Turn 360\u00B0 \u2192 720\u00B0 to Untangle 4 Ribbons");
         pillTR.textContent = `s = \u00BD | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | exp(i\u03B8/2) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
-        setMath(infoHeading, String.raw`Spin $\tfrac{1}{2}$: Why Matter Needs Two Full Turns`);
-        setMath(infoBody, String.raw`An electron or quark is never a lonely point in empty space: it is a fuzzy quantum 2-sphere ($j = \tfrac{5}{2}$) wired to surrounding space by $4$ framed entanglement ribbons. One $360^\circ$ turn ($e^{-i\theta J_z}$) returns the sphere to its starting face, yet leaves those $4$ ribbons twisted (mint/gold flipped).`);
+        setMath(infoHeading, String.raw`Spin $\tfrac{1}{2}$ Microscope: Why Matter Needs Two Full Turns`);
+        setMath(infoBody, String.raw`This is the single-junction microscope view of Ribbon Space: one fuzzy quantum 2-sphere (shown at $j = \tfrac{5}{2}$ for crisp phase contrast; the fundamental area floor is $j = \tfrac{1}{2}$) wired to surrounding space by $4$ framed entanglement ribbons. Rotating the core $360^\circ$ returns the sphere to its starting face, yet locks all $4$ ribbons into an unremovable twist.`);
         setMath(infoCallout, near360
-          ? String.raw`STOP AT $360^\circ$: The sphere looks unchanged, yet its $4$ entanglement ribbons to the universe are locked in a twist and its phase flipped ($e^{-i\pi} = -1$, coral). No 3D wiggle can undo one turn; that $-1$ sign is why no two electrons can share the same state (Pauli exclusion). Keep turning to $720^\circ$.`
-          : String.raw`Drag Rotate to $360^\circ$: the sphere returns to its starting face, yet all $4$ entanglement ribbons lock into a twist (phase $-1$, the origin of Pauli exclusion). Continue to $720^\circ$ and watch the ribbons glide cleanly around the sphere and untangle back to $+1$.`);
-        setMath(infoSub, String.raw`Drag in 3D to orbit around the twisted ribbons at $360^\circ$ | Switch Spin $0 / \tfrac{1}{2} / 1 / 2$ above.`);
+          ? String.raw`At $360^\circ$, quantum phase flips to $e^{-i\pi} = -1$ (coral) because the $4$ anchored ribbons cannot untangle in 3D: that exact $-1$ sign is the geometric origin of Pauli exclusion. Keep turning to $720^\circ$ to watch all $4$ ribbons glide clean back to $+1$.`
+          : String.raw`Spinor phase winds at half the turn angle, $e^{i\theta/2}$: one full turn ($360^\circ$) flips phase to $-1$ (Pauli exclusion), and two full turns ($720^\circ$) unwind all $4$ ribbons smoothly back to $+1$.`);
+        setMath(infoSub, String.raw`Try this: pause at $360^\circ$ and orbit in 3D to inspect the twisted ribbons, or switch Spin $0 / \tfrac{1}{2} / 1 / 2$ above.`);
         setMath(k1, "Particle Spin"); m1.textContent = "s = \u00BD (Fermion)";
         setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, String.raw`Phase $e^{i\theta/2}$`); m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
         setMath(k4, "Full Return"); m4.textContent = "720\u00B0 (2 turns)";
       } else if (sMode === 0) {
         pillBR.textContent = "Drag to orbit 3D | Uniform ribbon breathing (+1 always)";
-        pillTL.textContent = "SPIN 0 (HIGGS / SCALAR): Uniform Breathing of All 4 Ribbons (+1)";
+        pillTL.textContent = "SPIN 0 MICROSCOPE (HIGGS): Uniform Breathing of All 4 Ribbons (+1)";
         pillTR.textContent = `s = 0 | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | Phase = +1.00`;
-        setMath(infoHeading, String.raw`Spin $0$: Uniform Breathing of All $4$ Ribbons`);
-        setMath(infoBody, String.raw`A spin-$0$ particle has no arrow and no twist. It simply swells and shrinks the entanglement strength equally across all $4$ ribbons at once, so turning the core by any angle $\theta$ changes nothing (phase $+1$ always).`);
-        setMath(infoCallout, String.raw`Because a uniform ribbon pulse picks no direction in space, it is the only kind of field that can settle to a nonzero vacuum everywhere without breaking rotational symmetry: that is why the Higgs can give particles mass across the entire universe.`);
-        setMath(infoSub, String.raw`Slide Wave Amp to exaggerate the breathing pulse, or switch to Spin $\tfrac{1}{2}$ to see the $720^\circ$ ribbon twist.`);
+        setMath(infoHeading, String.raw`Spin $0$ Microscope: Uniform Breathing of All $4$ Ribbons`);
+        setMath(infoBody, String.raw`Zoomed into one junction of Ribbon Space (shown at $j = 2$ for contrast; fundamental floor is $j = \tfrac{1}{2}$), a Spin-$0$ scalar has no arrow and no twist. It swells and shrinks entanglement strength equally across all $4$ ribbons at once, so turning the core by any angle leaves its phase fixed at $+1$.`);
+        setMath(infoCallout, String.raw`Because a uniform pulse ($e^{i \cdot 0 \cdot \theta} = +1$) picks no direction in space, a Spin-$0$ field like the Higgs can settle to a nonzero vacuum everywhere without breaking rotational symmetry.`);
+        setMath(infoSub, String.raw`Try this: slide Wave Amp to exaggerate the breathing pulse, or switch to Spin $\tfrac{1}{2}$ to see the $720^\circ$ ribbon twist.`);
         setMath(k1, "Particle Spin"); m1.textContent = "s = 0 (Scalar)";
         setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, "Phase Factor"); m3.textContent = "+1.00 (Fixed)";
         setMath(k4, "Full Return"); m4.textContent = "Any angle";
       } else if (sMode === 1) {
         pillBR.textContent = "Drag to orbit 3D | Cyan = outward current, Coral = inward current";
-        pillTL.textContent = "SPIN 1 (PHOTON / GAUGE): Directed Current Along Ribbons (360\u00B0 Return)";
+        pillTL.textContent = "SPIN 1 MICROSCOPE (PHOTON): Directed Current Along Ribbons (360\u00B0 Return)";
         pillTR.textContent = `s = 1 | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | exp(i\u03B8) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
-        setMath(infoHeading, String.raw`Spin $1$: Directed Current Along the Ribbons`);
-        setMath(infoBody, String.raw`Matter sits at the nodes; forces travel along the links between them. A photon, gluon, or $W/Z$ boson is a directed phase wave running through the entanglement ribbons themselves: pushing outward along links aligned with the gold arrow ($A_k = \hat{u}_k \cdot \hat{p}(\theta) > 0$, cyan) and pulling inward on opposite links ($< 0$, coral).`);
-        setMath(infoCallout, String.raw`A directed current reverses completely after half a turn ($180^\circ$, $e^{i\pi} = -1$) and returns identically after one full $360^\circ$ turn ($e^{2\pi i} = +1$). Unlike Spin $\tfrac{1}{2}$, the ribbons never twist around the core.`);
-        setMath(infoSub, String.raw`Scrub Rotate $0^\circ \to 720^\circ$ to see two full Spin-$1$ ribbon cycles per single Spin-$\tfrac{1}{2}$ twist return.`);
+        setMath(infoHeading, String.raw`Spin $1$ Microscope: Directed Current Along the Ribbons`);
+        setMath(infoBody, String.raw`Zoomed into one junction of Ribbon Space, forces travel along the ribbons rather than twisting the node. A Spin-$1$ gauge boson (photon, gluon, $W/Z$) pushes phase outward along ribbons aligned with the gold arrow (cyan) and pulls inward along opposite ribbons (coral).`);
+        setMath(infoCallout, String.raw`Link projection $A_k(\theta) = \hat{u}_k \cdot \hat{p}(\theta)$ reverses at $180^\circ$ ($e^{i\pi} = -1$) and returns identically after one full $360^\circ$ turn ($e^{2\pi i} = +1$) without twisting the ribbons.`);
+        setMath(infoSub, String.raw`Try this: scrub Rotate $0^\circ \to 720^\circ$ to count two full Spin-$1$ cycles for every single Spin-$\tfrac{1}{2}$ untangling.`);
         setMath(k1, "Particle Spin"); m1.textContent = "s = 1 (Gauge)";
         setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, String.raw`Phase $e^{i\theta}$`); m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
         setMath(k4, "Full Return"); m4.textContent = "360\u00B0 (1 turn)";
       } else {
-        pillBR.textContent = "Drag to orbit 3D | Mint = stretched link, Coral = squeezed link";
+        pillBR.textContent = "Drag to orbit 3D | Mint = stretched ribbon, Coral = squeezed ribbon";
         pillTL.textContent = "SPIN 2 (GRAVITON): Stretching the 3D Ribbon Web Itself (180\u00B0 Return)";
         pillTR.textContent = `s = 2 | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | exp(2i\u03B8) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
         setMath(infoHeading, String.raw`Spin $2$: Stretching the 3D Ribbon Web Itself`);
-        setMath(infoBody, String.raw`Matter sits at the nodes and forces travel along the links; gravity is the fabric of the links themselves. A passing gravitational wave ($h_+, h_\times$) ripples the lengths of this 3D entanglement web ($35$ nodes, $59$ links), stretching links along the gold axis ($\delta L / L_0 > 0$, mint) while squeezing perpendicular links ($\delta L / L_0 < 0$, coral).`);
-        setMath(infoCallout, String.raw`A stretch axis has no arrowhead, only two identical opposite ends, so turning by just half a circle ($180^\circ$) maps every stretched and squeezed link straight back onto itself ($e^{2i\pi} = +1$). Slide Polarization to rotate $+$ into $\times$ by $45^\circ$.`);
-        setMath(infoSub, String.raw`Drag in 3D to see how a passing gravitational wave leaves $z$-aligned links unstretched while shearing the $xy$-plane.`);
+        setMath(infoBody, String.raw`Zooming back out to the $35$-node, $59$-ribbon isotropic foam shows why gravity is Spin $2$: instead of twisting a node or pushing current along links, a gravitational wave ($h_+, h_\times$) stretches ribbon lengths along the gold axis (mint) while squeezing perpendicular ribbons (coral).`);
+        setMath(infoCallout, String.raw`Because a stretch axis has two identical opposite ends, turning by just half a circle ($180^\circ$) maps every stretched and squeezed ribbon straight back onto itself ($e^{2i\pi} = +1$).`);
+        setMath(infoSub, String.raw`Try this: slide Polarization to rotate $+$ into $\times$ by $45^\circ$, or orbit in 3D to see $z$-aligned ribbons stay unstretched.`);
         setMath(k1, "Particle Spin"); m1.textContent = "s = 2 (Graviton)";
         setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, String.raw`Phase $e^{2i\theta}$`); m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
@@ -5843,18 +6254,18 @@
         ]);
       } else if (sMode === 1) {
         setVisualKey("spin_1", [
-          ["var(--cyan)", String.raw`Outward gauge current along links aligned with arrow ($A_k > 0$)`],
-          ["var(--coral)", String.raw`Inward gauge current along opposite links ($A_k < 0$)`],
+          ["var(--cyan)", String.raw`Outward gauge current along ribbons aligned with arrow ($A_k > 0$)`],
+          ["var(--coral)", String.raw`Inward gauge current along opposite ribbons ($A_k < 0$)`],
           ["var(--gold)", String.raw`3D polarization arrow returning identically every $360^\circ$`]
         ]);
       } else {
         setVisualKey("spin_2", [
-          ["var(--mint)", String.raw`Stretched links ($\delta L / L_0 > 0$) along the gold stretch axis`],
-          ["var(--coral)", String.raw`Perpendicular squeezed links ($\delta L / L_0 < 0$)`],
+          ["var(--mint)", String.raw`Stretched ribbons ($\delta L / L_0 > 0$) along the gold stretch axis`],
+          ["var(--coral)", String.raw`Perpendicular squeezed ribbons ($\delta L / L_0 < 0$)`],
           ["var(--gold)", String.raw`Double-ended stretch axis (identical every $180^\circ$)`]
         ]);
       }
-      setMath(whyBody, String.raw`Textbooks call spin an abstract quantum number because a point in empty space cannot remember being turned. Here nothing sits in empty space: every particle is stitched to the universe by framed entanglement ribbons, and spin is literally how those ribbons respond to a turn ($0$ = uniform pulse, $\tfrac{1}{2}$ = $720^\circ$ ribbon twist, $1$ = $360^\circ$ current along ribbons, $2$ = $180^\circ$ web-length stretch).`);
+      setMath(whyBody, String.raw`Because every particle is stitched to surrounding space by framed entanglement ribbons, spin is directly geometric: $0$ pulses uniformly, $\tfrac{1}{2}$ twists and untangles at $720^\circ$, $1$ flows directionally ($360^\circ$), and $2$ stretches the web itself ($180^\circ$).`);
     }
 
     // =========================================================================
@@ -5868,9 +6279,9 @@
     // =========================================================================
     let bounceEosKey = "rad"; // "rad" (w=1/3, Paper 3) | "stiff" (w=1, Paper 1) | "dust" (w=0)
     const BOUNCE_EOS = {
-      rad:   { name: "SM Radiation", w: 1.0 / 3.0, tBounceStr: "4.01e18 GeV", desc: String.raw`Pure Standard Model radiation (Paper 3, $w = \tfrac{1}{3}$, $\rho \propto a^{-4}$): compresses this real 4-way entanglement network ($86$ nodes, $156$ links) to the discrete quantum area floor at $T_{\mathrm{bounce}} = {4.01 \times 10^{18}}\,\mathrm{GeV}$ and rebounds smoothly.` },
-      stiff: { name: "Scalar Clock", w: 1.0,       tBounceStr: "Planck Floor", desc: String.raw`Stiff relational clock condensate (Paper 1, $w = 1$, $\rho \propto a^{-6}$): compresses fastest and rebounds symmetrically off the discrete tetrahedral volume floor.` },
-      dust:  { name: "Matter",       w: 0.0,       tBounceStr: "Planck Floor", desc: String.raw`Pressureless matter ($w = 0$, $\rho \propto a^{-3}$): softer compression still hits the quantum density ceiling $\rho_c$ and reverses collapse smoothly into expansion at $t = 0$.` }
+      rad:   { name: "SM Radiation", w: 1.0 / 3.0, tBounceStr: "4.01e18 GeV", desc: String.raw`A $1$-bit entanglement ribbon cannot shrink below its minimum quantum area ($j_0 = \tfrac{1}{2}$), so compressing space hits a hard density ceiling $\rho_c$ and bounces smoothly instead of hitting a Big Bang singularity. Shown for Standard Model radiation ($w = \tfrac{1}{3}$, relativistic pressure $P = \tfrac{1}{3}\rho$), rebounding at $T_{\mathrm{bounce}} = 4.01 \times 10^{18}\,\mathrm{GeV}$.` },
+      stiff: { name: "Scalar Clock", w: 1.0,       tBounceStr: "Planck Floor", desc: String.raw`A $1$-bit entanglement ribbon cannot shrink below its minimum quantum area ($j_0 = \tfrac{1}{2}$), so compressing space hits a hard density ceiling $\rho_c$ and bounces smoothly instead of hitting a Big Bang singularity. Shown for a stiff relational clock ($w = 1$, maximal causal pressure $P = \rho$), which compresses fastest and rebounds symmetrically.` },
+      dust:  { name: "Matter",       w: 0.0,       tBounceStr: "Planck Floor", desc: String.raw`A $1$-bit entanglement ribbon cannot shrink below its minimum quantum area ($j_0 = \tfrac{1}{2}$), so compressing space hits a hard density ceiling $\rho_c$ and bounces smoothly instead of hitting a Big Bang singularity. Shown for cold pressureless matter ($w = 0$, zero pressure $P = 0$), which still rebounds cleanly at $t = 0$.` }
     };
 
     function bounceEval(t, w, delta0) {
@@ -5954,46 +6365,58 @@
         ctx.restore();
       }
 
-      // Project all 86 4-valent tetrahedral nodes scaled strictly by a(t)!
+      // Project all 86 4-way tetrahedral nodes scaled strictly by a(t)!
+      const worldNodes = new Array(foam.V);
       const projNodes = new Array(foam.V);
       for (let i = 0; i < foam.V; i++) {
         const bp = foam.basePos[i];
-        projNodes[i] = projBounce([bp[0] * foamScale, bp[1] * foamScale, bp[2] * foamScale]);
+        worldNodes[i] = [bp[0] * foamScale, bp[1] * foamScale, bp[2] * foamScale];
+        projNodes[i] = projBounce(worldNodes[i]);
       }
 
-      // Draw all 156 isotropic 4-valent entanglement flux tubes (ZERO Cartesian cube, crisp individual links!)
+      // Depth-sort & draw all 156 isotropic 4-way framed entanglement ribbons + 86 quantum 2-sphere nodes!
+      const bounceItems = [];
       if (foamScale > 0.008) {
-        ctx.save();
-        ctx.strokeStyle = `rgba(${nodeRgb[0]}, ${nodeRgb[1]}, ${nodeRgb[2]}, ${(0.34 + 0.50 * heat).toFixed(3)})`;
-        ctx.lineWidth = 1.15 + 1.05 * heat;
-        ctx.beginPath();
         for (let e = 0; e < foam.E; e++) {
-          const pu = projNodes[foam.edgeA[e]], pv = projNodes[foam.edgeB[e]];
-          ctx.moveTo(pu.x, pu.y); ctx.lineTo(pv.x, pv.y);
+          const a = foam.edgeA[e], b = foam.edgeB[e];
+          bounceItems.push({ kind: "rib", a, b, z: 0.5 * (projNodes[a].z + projNodes[b].z) });
         }
-        ctx.stroke();
-        ctx.restore();
       }
+      for (let i = 0; i < foam.V; i++) {
+        bounceItems.push({ kind: "node", i, z: projNodes[i].z });
+      }
+      bounceItems.sort((u, v) => u.z - v.z);
 
-      // Depth-sort & draw all 86 crisp 3D-shaded fuzzy 2-sphere condensate nodes (zero whiteout, collapses to 1 point at a_GR=0!)
-      const order = Array.from({ length: foam.V }, (_, i) => i).sort((a, b) => projNodes[a].z - projNodes[b].z);
       const minSphere3D = isClassicalLimit ? Math.max(0.009, 0.044 * aNorm) : (0.023 + 0.020 * Math.sqrt(sVal));
-      ctx.save();
-      for (const i of order) {
-        const pr = projNodes[i];
-        const depthFade = Math.max(0.45, Math.min(1.0, 0.72 + 0.14 * pr.z));
-        const rr = Math.max(2.2, minSphere3D * pr.s);
-        const g = ctx.createRadialGradient(pr.x - rr * 0.28, pr.y - rr * 0.28, rr * 0.10, pr.x, pr.y, rr * 1.08);
-        g.addColorStop(0.0, `rgba(255, 252, 245, ${(0.95 * depthFade).toFixed(2)})`);
-        g.addColorStop(0.45, `rgba(${nodeRgb[0]}, ${nodeRgb[1]}, ${nodeRgb[2]}, ${(0.92 * depthFade).toFixed(2)})`);
-        g.addColorStop(1.0, `rgba(${Math.round(nodeRgb[0] * 0.30)}, ${Math.round(nodeRgb[1] * 0.30)}, ${Math.round(nodeRgb[2] * 0.38)}, ${(0.88 * depthFade).toFixed(2)})`);
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(pr.x, pr.y, rr, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = `rgba(12, 10, 22, ${(0.55 * depthFade).toFixed(2)})`;
-        ctx.lineWidth = 0.7;
-        ctx.stroke();
+      const ribHalfW = Math.max(0.010, (0.022 + 0.012 * heat) * Math.min(1.0, foamScale * 1.35));
+      const ribAlpha = 0.44 + 0.44 * heat;
+      for (const it of bounceItems) {
+        if (it.kind === "rib") {
+          drawFramedRibbon3D(
+            worldNodes[it.a], worldNodes[it.b],
+            ribHalfW,
+            nodeRgb, pal.gold,
+            ribAlpha,
+            leftW, leftH, pal, camZ,
+            { nSeg: 3, rollStart: clock * 1.45, projFn: projBounce }
+          );
+        } else {
+          const pr = projNodes[it.i];
+          const depthFade = Math.max(0.45, Math.min(1.0, 0.72 + 0.14 * pr.z));
+          const rr = Math.max(2.2, minSphere3D * pr.s);
+          ctx.save();
+          const g = ctx.createRadialGradient(pr.x - rr * 0.28, pr.y - rr * 0.28, rr * 0.10, pr.x, pr.y, rr * 1.08);
+          g.addColorStop(0.0, `rgba(255, 252, 245, ${(0.95 * depthFade).toFixed(2)})`);
+          g.addColorStop(0.45, `rgba(${nodeRgb[0]}, ${nodeRgb[1]}, ${nodeRgb[2]}, ${(0.92 * depthFade).toFixed(2)})`);
+          g.addColorStop(1.0, `rgba(${Math.round(nodeRgb[0] * 0.30)}, ${Math.round(nodeRgb[1] * 0.30)}, ${Math.round(nodeRgb[2] * 0.38)}, ${(0.88 * depthFade).toFixed(2)})`);
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(pr.x, pr.y, rr, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = `rgba(12, 10, 22, ${(0.55 * depthFade).toFixed(2)})`;
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+          ctx.restore();
+        }
       }
-      ctx.restore();
 
       const stateTag = isSingCrash
         ? "CLASSICAL SINGULARITY: Volume = 0.000, Density \u2192 \u221E!"
@@ -6152,11 +6575,11 @@
       setMath(infoHeading, `Quantum Bounce on 4-Way Ribbon Web (${eos.name})`);
       setMath(infoBody, eos.desc);
       setMath(infoCallout, isClassicalLimit
-        ? String.raw`Area Floor $j_0 = 0$ (exact Classical GR): without a minimum quantum ribbon area, gravity stays attractive forever and crushes the web to $a(0) = 0$ and $\rho \to \infty$. Raise Area Floor above $0$ to restore the quantum bounce.`
+        ? String.raw`Area Floor $j_0 = 0$ (Classical GR limit): removing the minimum quantum ribbon area eliminates the ceiling $\rho_c$, so gravity stays attractive and crushes the web to $a(0) = 0$ and $\rho \to \infty$.`
         : (isRepulsive
-          ? String.raw`Inside the gold repulsive zone ($\rho > \rho_c/2$): the quantum-geometry factor $(1 - \rho/\rho_c)$ in $H^2 = \frac{8\pi G}{3}\rho\,(1 - \rho/\rho_c)$ turns cosmic acceleration positive ($\ddot{a} > 0$), bouncing collapse smoothly into expansion.`
-          : String.raw`Drag Area Floor left to $0.00$ to watch the smooth quantum bounce collapse straight back into the red dashed Classical GR Big Bang singularity ($a(0) = 0$).`));
-      setMath(infoSub, String.raw`Drag the 3D ribbon web to orbit | Scrub Cosmic Time $t$ through $t = 0$ | Drag Area Floor $j_0 \to 0$ to test the classical limit.`);
+          ? String.raw`Inside the gold bounce zone ($\rho > \rho_c/2$), the quantum-geometry factor $(1 - \rho/\rho_c)$ in $H^2 = \frac{8\pi G}{3}\rho\,(1 - \rho/\rho_c)$ turns gravity repulsive ($\ddot{a} > 0$), reversing contraction into smooth expansion.`
+          : String.raw`Modified Friedmann law $H^2 = \frac{8\pi G}{3}\rho\,(1 - \rho/\rho_c)$ caps energy density at $\rho_c$ across this $86$-node, $156$-ribbon 4-way web, smoothly linking contraction ($t < 0$) to expansion ($t > 0$).`));
+      setMath(infoSub, String.raw`Try this: drag Area Floor down to $0$ to watch the smooth bounce collapse straight back into the red dashed Classical GR singularity, or switch content ($w = \tfrac{1}{3}, 1, 0$) above.`);
       setMath(k1, String.raw`Cosmic Time $t$`); m1.textContent = `${tCur >= 0 ? "+" : ""}${tCur.toFixed(2)}`;
       setMath(k2, String.raw`Scale $a(t)$`); m2.textContent = isSingCrash ? "0.000 (Crash)" : (isClassicalLimit ? `${st.a.toFixed(3)} (GR)` : `${st.a.toFixed(3)} (min ${stBounce.a.toFixed(2)})`);
       setMath(k3, String.raw`Density $\rho/\rho_c$`); m3.textContent = isSingCrash ? "\u2192 \u221E" : (isClassicalLimit ? `\u03C1 = ${st.rho.toFixed(1)}` : `${(st.rhoFrac * 100).toFixed(1)}%`);
@@ -6166,7 +6589,7 @@
         ["var(--gold)", String.raw`Repulsive quantum-bounce zone ($\rho > \rho_c/2$, $\ddot{a} > 0$) near $t = 0$`],
         ["var(--coral)", String.raw`Classical GR dashed curve crashing to $a = 0$, $\rho \to \infty$ when $j_0 = 0$`]
       ]);
-      setMath(whyBody, String.raw`Because every minimal entanglement ribbon carries a hard $1$-bit quantum area floor ($j_0 = \tfrac{1}{2}$), energy density cannot compress past $\rho_c$ ($T_{\mathrm{bounce}} = {4.01 \times 10^{18}}\,\mathrm{GeV}$ for Standard Model radiation), replacing the Big Bang singularity with a smooth bounce.`);
+      setMath(whyBody, String.raw`The Big Bang singularity is an artifact of shrinking space to zero area; restoring the $1$-bit quantum area floor ($j_0 = \tfrac{1}{2}$) caps energy density at $\rho_c$ ($T_{\mathrm{bounce}} = 4.01 \times 10^{18}\,\mathrm{GeV}$) and turns collapse into a smooth bounce.`);
     }
 
     // =========================================================================
@@ -6360,10 +6783,12 @@
         ? "STEP 6 OF 6: Exact Klein-Gordon Majoron Pendulum & Horizon"
         : (frozen ? `FROZEN (u = ${st.u.toFixed(2)}): w = ${st.w.toFixed(2)}` : `OSCILLATING (u = ${st.u.toFixed(1)}): w = ${st.w >= 0 ? "+" : ""}${st.w.toFixed(2)} (\u27E8w\u27E9 \u2192 0 CDM)`);
       pillTR.textContent = `u = m t = ${st.u.toFixed(1)} | w = ${st.w.toFixed(2)} | \u03B8\u2080 = ${kgLastTheta0.toFixed(2)}`;
-      setMath(infoHeading, isGuided ? "Step 6: All Three Cosmic Slices, Zero New Fields" : "Exact RK4 Majoron Pendulum & Cosmic Horizon");
-      setMath(infoBody, String.raw`This live phase wavepacket solves Paper 3's exact Klein-Gordon pendulum equation, $\theta'' + \frac{3}{2u}\theta' + \sin\theta = 0$ ($u = m_\theta t$). Paper 2's complex scalar $\sigma$ locks its radial scale at $f_\sigma = {1.225 \times 10^{14}}\,\mathrm{GeV}$, stabilizing the Higgs ($m_H = 129.2\,\mathrm{GeV}$) and seeding $4.9\%$ ordinary matter via heavy neutrinos.`);
-      setMath(infoCallout, String.raw`At the Paper 3 benchmark ($\theta_0 = 1$), the Majoron phase starts frozen ($w = -1$) and wakes at $T = 361\,\mathrm{MeV}$ into pressureless $98\,\mathrm{kHz}$ dark-matter oscillations ($m_\theta = {4.05 \times 10^{-10}}\,\mathrm{eV}$, $26.5\%$ dark matter), inside the finite cosmic horizon shell (outer violet ring, $68.5\%$ dark energy).`);
-      setMath(infoSub, String.raw`Slide Init Angle near $\pi$ to watch hilltop delay live. Falsifiable test: detecting primordial gravitational waves at $r \ge 10^{-3}$ (CMB-S4 / LiteBIRD) rules out this Majoron ($r < {1.69 \times 10^{-10}}$) and selects the inert second Higgs doublet.`);
+      setMath(infoHeading, isGuided ? "Step 6: The Cosmic Pie From the Exact Same Ingredients" : "Cosmic Pie: Horizon Dark Energy & Majoron Dark Matter");
+      setMath(infoBody, String.raw`Zooming all the way out connects Steps 1 through 5 straight to all three cosmic energy slices with zero new fields. Our finite cosmic horizon holds a finite count of $1$-bit quantum 2-spheres ($68.5\%$ dark energy); the heavy-neutrino mass scale leaves behind one cosmic phase angle (the Majoron) that wakes like a pendulum into cold dark matter ($26.5\%$); and those exact same heavy right-handed neutrinos from Step 5's $16$ states decay asymmetrically in the early universe to leave $4.9\%$ ordinary matter.`);
+      setMath(infoCallout, String.raw`Outer violet ring: $N_{\mathrm{hor}} \approx 3.09 \times 10^{61}$ horizon pixels fix $\Lambda$ ($68.5\%$). Green pendulum solves $\theta'' + \frac{3}{2u}\theta' + \sin\theta = 0$ at locked $f_\sigma = 1.225 \times 10^{14}\,\mathrm{GeV}$, waking into $98\,\mathrm{kHz}$ cold dark matter ($m_\theta = 4.05 \times 10^{-10}\,\mathrm{eV}$, $26.5\%$).`);
+      setMath(infoSub, isGuided
+        ? String.raw`Try this: click Explore Ribbon Space above (or open Cosmic Pie to drag Init Angle $\theta_0$ near $\pi$ and watch hilltop delay). Falsifiable test: CMB-S4 / LiteBIRD detecting primordial gravity waves at $r \ge 10^{-3}$ rules out this Majoron ($r < 1.69 \times 10^{-10}$).`
+        : String.raw`Try this: slide Init Angle $\theta_0$ near $\pi$ to watch hilltop delay, or scrub ODE Time $u$ across wakeup ($w: -1 \to 0$). Falsifiable test: CMB-S4 / LiteBIRD seeing $r \ge 10^{-3}$ rules out this Majoron ($r < 1.69 \times 10^{-10}$).`);
       setMath(k1, String.raw`ODE Time $u$`); m1.textContent = st.u.toFixed(2);
       setMath(k2, String.raw`Eq. of State $w$`); m2.textContent = `${st.w >= 0 ? "+" : ""}${st.w.toFixed(3)}`;
       setMath(k3, String.raw`Mass ($\theta_0 = 1$)`); m3.textContent = "4.05e-10 eV";
@@ -6374,7 +6799,7 @@
         ["var(--gold)", String.raw`Exact RK4 pendulum phase $\theta(u)$ inside the locked valley $f_\sigma$`],
         ["var(--mint)", String.raw`Heavy-neutrino leptogenesis core ($4.9\%$ ordinary matter)`]
       ]);
-      setMath(whyBody, "Zero extra particle fields were added for dark energy, dark matter, or ordinary matter: all three cosmic slices live inside the exact same causal quantum 2-sphere and ribbon framework.");
+      setMath(whyBody, String.raw`Dark energy ($68.5\%$), cold dark matter ($26.5\%$), and ordinary matter ($4.9\%$) are not three separate mysteries: all three follow from the finite $1$-bit horizon plus the single neutrino-mass scale already inside Step 5's $16$-state generation.`);
     }
 
     // =========================================================================
@@ -6391,6 +6816,21 @@
       introRibbonWrap.style.display = introStep === 3 ? "inline-flex" : "none";
       introGeomWrap.style.display = (introStep === 1 || introStep === 2 || introStep === 4) ? "inline-flex" : "none";
       introPhaseWrap.style.display = introStep === 3 ? "none" : "inline-flex";
+      if (introStep === 3) {
+        if (!ribbonUserTouched) {
+          ribbonHasM1 = false;
+          ribbonHasM2 = false;
+          ribbonHasLight = false;
+          ribbonHasGravity = false;
+          ribbonSepFrac = 0.0;
+          ribbonExtraParticles.clear();
+        }
+        yaw = -0.24; pitch = 0.22; zoom = 0.96;
+        pillBR.textContent = "Click any 4-way node for Spin 1/2 | Drag to orbit | Scroll to zoom";
+        syncRibbonControls();
+      } else {
+        pillBR.textContent = "Drag to rotate 3D | Scroll to zoom";
+      }
       resize();
       draw();
     }
@@ -6403,7 +6843,6 @@
         sandboxToolbar.style.display = "none";
         toggleBar.style.display = "none";
         pillBR.style.display = "";
-        pillBR.textContent = "Drag to rotate 3D | Scroll to zoom";
         setIntroStep(introStep);
       } else {
         introToolbar.style.display = "none";
@@ -6436,7 +6875,6 @@
         lblDsAuto.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         ds2ParticleWrap.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         ribbonModeWrap.style.display = isRibbons ? "inline-flex" : "none";
-        lblRibbonLoops.style.display = isRibbons ? "inline-flex" : "none";
         spinModeWrap.style.display = isSpin ? "inline-flex" : "none";
         lblSpinDial.style.display = isSpin ? "inline-flex" : "none";
         bounceMatterWrap.style.display = isBounce ? "inline-flex" : "none";
@@ -6448,18 +6886,31 @@
         secondarySliderWrap.style.display = "flex";
         pillBR.textContent = isHairy
           ? "Drag any of the 5 spheres | Slide Anomaly dY to test Tr(Y)=0"
-          : (isSpin ? "Drag to orbit 3D | Freeze at 360\u00B0 to inspect the 4 twisted flux tubes" : "Drag to rotate 3D | Scroll to zoom");
+          : (isSpin
+            ? "Drag to orbit 3D | Freeze at 360\u00B0 to inspect the 4 twisted ribbons"
+            : (isRibbons
+              ? "Click any 4-way node for Spin 1/2 | Drag to orbit | Scroll to zoom"
+              : "Drag to rotate 3D | Scroll to zoom"));
         canvas.style.cursor = isHairy ? "default" : "";
         if (tab === "ribbons") {
-          primarySliderWrap.style.display = ribbonMode === "vacuum" ? "none" : "flex";
-          primaryLabel.textContent = ribbonMode === "spin12" ? "Turn 0-720" : "Wave Phase";
+          if (!ribbonUserTouched) {
+            ribbonHasM1 = true;
+            ribbonHasM2 = true;
+            ribbonM2Opposite = true;
+            ribbonTheta2 = -ribbonTheta1;
+            ribbonSepFrac = 0.0;
+            ribbonHasLight = false;
+            ribbonHasGravity = false;
+            ribbonExtraParticles.clear();
+          }
+          primarySliderWrap.style.display = "flex";
           secondarySliderWrap.style.display = "none";
           toggleBar.style.display = "flex";
           chkBones.parentElement.style.display = "none";
           chkEdges.parentElement.style.display = "none";
           lblPhase.style.display = "none";
-          yaw = 0.54; pitch = 0.30; zoom = 1.0;
-          pVal = 0.0; primarySlider.value = 0;
+          yaw = -0.24; pitch = 0.22; zoom = 0.96;
+          syncRibbonControls();
         } else if (tab === "flip") {
           primaryLabel.textContent = "Flip"; secondaryLabel.textContent = "Split";
           toggleBar.style.display = "flex";
@@ -6602,16 +7053,7 @@
         const isMajMotion = activeTab === "majoron" || (activeTab === "intro" && introStep === 5);
 
         if (isRibbonMotion) {
-          if (ribbonMode === "spin12") {
-            pVal = (pVal + dt * 0.085) % 1.0;
-            primarySlider.value = Math.round(pVal * 1000);
-          } else if (ribbonMode === "light") {
-            pVal = (pVal + dt * 0.42) % 1.0;
-            primarySlider.value = Math.round(pVal * 1000);
-          } else if (ribbonMode === "gravity") {
-            pVal = (pVal + dt * 0.30) % 1.0;
-            primarySlider.value = Math.round(pVal * 1000);
-          }
+          stepRibbonSim(dt);
         } else if (isFlipMotion) {
           const cyc = (stepClock * 0.40) % 2.8;
           if (cyc < 0.55) pVal = 0.0;
@@ -6650,7 +7092,9 @@
         // Keep Curvature Lab, Quantum Wave & Spin Belts rock-steady so rotations/drags are crystal clear!
         if ((activeTab === "network" && (netMode === "curv64" || netMode === "slit")) || activeTab === "spin") {
           // steady 3D frame
-        } else if (activeTab === "network" || activeTab === "bounce" || activeTab === "ribbons" || (activeTab === "intro" && introStep === 3)) {
+        } else if (activeTab === "ribbons" || (activeTab === "intro" && introStep === 3)) {
+          if (playing) yaw += dt * 0.08;
+        } else if (activeTab === "network" || activeTab === "bounce") {
           yaw += dt * 0.15;
         } else {
           yaw += dt * 0.22;
@@ -6667,10 +7111,34 @@
       ncBtns.forEach(b => b.classList.toggle("primary", Number(b.dataset.nc) === introRankNc));
       draw();
     }));
-    ribbonModeBtns.forEach(btn => btn.addEventListener("click", () => setRibbonMode(btn.dataset.rmode)));
-    introRibbonBtns.forEach(btn => btn.addEventListener("click", () => setRibbonMode(btn.dataset.rmode)));
-    chkRibbonLoops.addEventListener("change", () => setRibbonLoops(chkRibbonLoops.checked));
-    chkIntroRibbonLoops.addEventListener("change", () => setRibbonLoops(chkIntroRibbonLoops.checked));
+    const onToggleRibM1 = () => {
+      ribbonUserTouched = true;
+      ribbonHasM1 = !ribbonHasM1;
+      if (ribbonHasM1 && ribbonHasM2) ribbonTheta1 = ribbonM2Opposite ? -ribbonTheta2 : ribbonTheta2;
+      syncRibbonControls(); draw();
+    };
+    const onToggleRibM2 = () => {
+      ribbonUserTouched = true;
+      ribbonHasM2 = !ribbonHasM2;
+      if (ribbonHasM2 && ribbonHasM1) ribbonTheta2 = ribbonM2Opposite ? -ribbonTheta1 : ribbonTheta1;
+      syncRibbonControls(); draw();
+    };
+    const onToggleRibRel = () => {
+      ribbonUserTouched = true;
+      ribbonM2Opposite = !ribbonM2Opposite;
+      if (ribbonHasM1 && ribbonHasM2) ribbonTheta2 = ribbonM2Opposite ? -ribbonTheta1 : ribbonTheta1;
+      syncRibbonControls(); draw();
+    };
+    const onToggleRibLight = () => { ribbonUserTouched = true; ribbonHasLight = !ribbonHasLight; syncRibbonControls(); draw(); };
+    const onToggleRibGravity = () => { ribbonUserTouched = true; ribbonHasGravity = !ribbonHasGravity; syncRibbonControls(); draw(); };
+    const onToggleRibSpheres = () => { ribbonShowSpheres = !ribbonShowSpheres; syncRibbonControls(); draw(); };
+    [introRibM1, ribM1].forEach(b => b.addEventListener("click", onToggleRibM1));
+    [introRibM2, ribM2].forEach(b => b.addEventListener("click", onToggleRibM2));
+    [introRibRel, ribRel].forEach(b => b.addEventListener("click", onToggleRibRel));
+    [introRibLight, ribLight].forEach(b => b.addEventListener("click", onToggleRibLight));
+    [introRibGravity, ribGravity].forEach(b => b.addEventListener("click", onToggleRibGravity));
+    [introRibSpheres, ribSpheres].forEach(b => b.addEventListener("click", onToggleRibSpheres));
+    introRibSep.addEventListener("input", () => setRibbonSeparation(parseFloat(introRibSep.value) / 500.0));
     prevStepBtn.addEventListener("click", () => setIntroStep(introStep - 1));
     nextStepBtn.addEventListener("click", () => {
       if (introStep < 5) setIntroStep(introStep + 1);
@@ -6758,6 +7226,8 @@
       if (activeTab === "hairy") {
         hbInteracting = false;
         hbResetLayout();
+      } else if (activeTab === "ribbons") {
+        yaw = -0.24; pitch = 0.22; zoom = 0.96;
       } else if (activeTab === "spin") {
         yaw = spinModeVal === 2 ? 0.25 : 0.42; pitch = spinModeVal === 2 ? 0.72 : 0.34; zoom = 1.0;
       } else if (activeTab === "network" && (netMode === "curv64" || netMode === "slit")) {
@@ -6769,6 +7239,10 @@
       draw();
     });
     primarySlider.addEventListener("input", () => {
+      if (activeTab === "ribbons") {
+        setRibbonSeparation(Number(primarySlider.value) / 1000.0);
+        return;
+      }
       if (activeTab === "network" && netMode === "slit") {
         qwPlaying = false;
         qwPlayBtn.textContent = "Play";
@@ -6824,13 +7298,14 @@
     chkPhase.addEventListener("change", () => { chkIntroPhase.checked = chkPhase.checked; draw(); });
     chkIntroPhase.addEventListener("change", () => { chkPhase.checked = chkIntroPhase.checked; draw(); });
 
-    let downX = 0, downY = 0;
+    let downX = 0, downY = 0, pointerMovedPx = 0, clickedGizmo = false;
     canvas.addEventListener("pointerdown", (e) => {
       if (activeTab === "network" && netMode === "slit") return;
       const rect = canvas.getBoundingClientRect();
       const lx = e.clientX - rect.left, ly = e.clientY - rect.top;
       lastX = e.clientX; lastY = e.clientY;
       downX = e.clientX; downY = e.clientY;
+      pointerMovedPx = 0; clickedGizmo = false;
       yawVel = 0; pitchVel = 0;
       if (activeTab === "hairy") {
         const { cx, cy, sc } = hbGeomCache;
@@ -6851,7 +7326,9 @@
       }
       // Clicking the 3D Orientation Compass resets orientation cleanly!
       if (Math.hypot(lx - gizmoCenter.x, ly - gizmoCenter.y) <= gizmoCenter.r) {
-        if (activeTab === "network" && netMode === "curv64") { yaw = 0.24; pitch = 0.22; zoom = 1.0; }
+        clickedGizmo = true;
+        if (activeTab === "ribbons" || (activeTab === "intro" && introStep === 3)) { yaw = -0.24; pitch = 0.22; zoom = 0.96; }
+        else if (activeTab === "network" && netMode === "curv64") { yaw = 0.24; pitch = 0.22; zoom = 1.0; }
         else { yaw = 0.56; pitch = 0.34; zoom = 1.0; }
         draw();
         return;
@@ -6929,25 +7406,33 @@
         return;
       }
       if (!dragging) return;
-      const dYaw = (e.clientX - lastX) * 0.011;
-      const dPitch = (e.clientY - lastY) * 0.011;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      pointerMovedPx += Math.hypot(dx, dy);
+      const dYaw = dx * 0.011;
+      const dPitch = dy * 0.011;
       yaw += dYaw;
       pitch = Math.max(-1.25, Math.min(1.25, pitch + dPitch));
       yawVel = yawVel * 0.45 + dYaw * 0.55;
       pitchVel = pitchVel * 0.45 + dPitch * 0.55;
       lastX = e.clientX; lastY = e.clientY;
     });
-    const endPointer = () => {
+    const endPointer = (e, isUp) => {
+      const wasDragging = dragging;
       dragging = false; draggingMass = false;
       if (hbDragIdx >= 0) {
         hbDragIdx = -1;
         canvas.style.cursor = hbHoverIdx >= 0 ? "grab" : "default";
         hbLastSig = "";
         draw();
+        return;
+      }
+      if (isUp && wasDragging && !clickedGizmo && pointerMovedPx < 5 && (activeTab === "ribbons" || (activeTab === "intro" && introStep === 3))) {
+        const rect = canvas.getBoundingClientRect();
+        handleRibbonCanvasClick(e.clientX - rect.left, e.clientY - rect.top);
       }
     };
-    canvas.addEventListener("pointerup", endPointer);
-    canvas.addEventListener("pointercancel", endPointer);
+    canvas.addEventListener("pointerup", (e) => endPointer(e, true));
+    canvas.addEventListener("pointercancel", (e) => endPointer(e, false));
     canvas.addEventListener("wheel", (e) => {
       if ((activeTab === "network" && netMode === "slit") || activeTab === "hairy") return;
       e.preventDefault();
