@@ -896,9 +896,9 @@
     }
 
     class FuzzySphereSim {
-      constructor(Nc, seed = 1, lockX = false) {
+      constructor(Nc, seed = 1, lockDir = null) {
         this.Nc = Nc;
-        this.lockX = lockX;
+        this.lockDir = lockDir ? norm(lockDir) : null;
         this.ops = getSU2Ops(Nc);
         this.re = new Float64Array(Nc);
         this.im = new Float64Array(Nc);
@@ -921,8 +921,8 @@
 
         // Initialize with a single exact Livine-Speziale SU(2) coherent state |j, n>
         // Exact one-axis twisting H = omega Jz + (kappa/2j) Jx^2 + eps Jy stretches this single patch into a curved quantum streak!
-        const th1 = this.lockX ? (Math.PI * 0.5) : (0.55 + 1.45 * rng());
-        const ph1 = this.lockX ? 0.0 : (rng() * Math.PI * 2);
+        const th1 = this.lockDir ? Math.acos(Math.max(-1, Math.min(1, this.lockDir[2]))) : (0.55 + 1.45 * rng());
+        const ph1 = this.lockDir ? Math.atan2(this.lockDir[1], this.lockDir[0]) : (rng() * Math.PI * 2);
         const addCS = (th, ph, w, phase) => {
           const c = Math.cos(0.5 * th), s = Math.sin(0.5 * th);
           const twoJ = this.ops.twoJ;
@@ -945,19 +945,24 @@
         for (let k = 0; k < this.Nc; k++) { this.re[k] *= inv; this.im[k] *= inv; }
       }
 
-      // Compute rhs = -i H |v> where H = omega Jz + (kappa / (2j)) Jx^2 + eps Jy (or pure Jx precession when lockX)
+      // Compute rhs = -i H |v> where H = omega Jz + (kappa / (2j)) Jx^2 + eps Jy (or pure (lockDir . J) precession when locked)
       applyMinusIH(vRe, vIm, oRe, oIm) {
         const Nc = this.Nc;
-        if (this.lockX) {
+        const j = this.ops.j;
+        if (this.lockDir) {
+          const [dx, dy, dz] = this.lockDir;
           this.ops.applyJx(vRe, vIm, this.tmp1R, this.tmp1I);
-          const wX = 1.45;
+          this.ops.applyJy(vRe, vIm, this.tmp2R, this.tmp2I);
+          const wL = 1.45;
           for (let k = 0; k < Nc; k++) {
-            oRe[k] = wX * this.tmp1I[k];
-            oIm[k] = -wX * this.tmp1R[k];
+            const m = j - k;
+            const hRe = wL * (dx * this.tmp1R[k] + dy * this.tmp2R[k] + dz * m * vRe[k]);
+            const hIm = wL * (dx * this.tmp1I[k] + dy * this.tmp2I[k] + dz * m * vIm[k]);
+            oRe[k] = hIm;
+            oIm[k] = -hRe;
           }
           return;
         }
-        const j = this.ops.j;
         const kScale = this.kappa / Math.max(1.0, 2.0 * j);
         // tmp1 = Jx |v>, tmp2 = Jx^2 |v>
         this.ops.applyJx(vRe, vIm, this.tmp1R, this.tmp1I);
@@ -1092,7 +1097,18 @@
     let introRankNc = 2;
     function getFuzzySim(key, Nc, seed) {
       const fullKey = `${key}_${Nc}`;
-      if (!SIM_REGISTRY[fullKey]) SIM_REGISTRY[fullKey] = new FuzzySphereSim(Nc, seed, key.startsWith("spin_core_"));
+      if (!SIM_REGISTRY[fullKey]) {
+        let lockDir = null;
+        if (key.startsWith("spin_core_")) {
+          lockDir = [1, 0, 0];
+        } else if (key.startsWith("spin_anc_")) {
+          const idx = Number(key.slice(9));
+          if (idx >= 0 && idx < 4 && typeof SPIN_TET_DIRS !== "undefined") {
+            lockDir = mul(SPIN_TET_DIRS[idx], -1);
+          }
+        }
+        SIM_REGISTRY[fullKey] = new FuzzySphereSim(Nc, seed, lockDir);
+      }
       return SIM_REGISTRY[fullKey];
     }
 
@@ -1590,6 +1606,8 @@
 
       const quads = [];
       for (let i = 0; i < nSeg; i++) {
+        const sMid = (i + 0.5) / nSeg;
+        const endFade = 0.24 + 0.76 * smoothstep(0.0, 0.20, sMid) * smoothstep(1.0, 0.80, sMid);
         const v0 = ptsL[i], v1 = ptsR[i], v2 = ptsR[i + 1], v3 = ptsL[i + 1];
         const mid = mul(add(add(v0, v1), add(v2, v3)), 0.25);
         const nMid = norm(add(norms[i], norms[i + 1]));
@@ -1598,6 +1616,7 @@
           verts: [v0, v1, v2, v3],
           front: nCam[2] >= 0,
           shade: 0.46 + 0.54 * Math.abs(nCam[2]),
+          al: alpha * endFade,
           z: rotate3D(mid)[2]
         });
       }
@@ -1611,10 +1630,14 @@
         ctx.moveTo(pr[0].x, pr[0].y); ctx.lineTo(pr[1].x, pr[1].y);
         ctx.lineTo(pr[2].x, pr[2].y); ctx.lineTo(pr[3].x, pr[3].y);
         ctx.closePath();
-        ctx.fillStyle = `rgba(${Math.round(c0[0] * sh)},${Math.round(c0[1] * sh)},${Math.round(c0[2] * sh)},${alpha.toFixed(3)})`;
+        ctx.fillStyle = `rgba(${Math.round(c0[0] * sh)},${Math.round(c0[1] * sh)},${Math.round(c0[2] * sh)},${q.al.toFixed(3)})`;
         ctx.fill();
+        // Smooth outer side rails only (zero cross-rung quad seams!)
         ctx.strokeStyle = q.front ? edgeF : edgeB;
-        ctx.lineWidth = 0.5;
+        ctx.lineWidth = 0.55;
+        ctx.beginPath();
+        ctx.moveTo(pr[0].x, pr[0].y); ctx.lineTo(pr[3].x, pr[3].y);
+        ctx.moveTo(pr[1].x, pr[1].y); ctx.lineTo(pr[2].x, pr[2].y);
         ctx.stroke();
       }
       ctx.restore();
@@ -5490,6 +5513,8 @@
         }
 
         for (let i = 0; i < nSeg; i++) {
+          const sMid = (i + 0.5) / nSeg;
+          const endFade = 0.22 + 0.78 * smoothstep(0.0, 0.16, sMid) * smoothstep(1.0, 0.84, sMid);
           const v0 = ptsL[i], v1 = ptsR[i], v2 = ptsR[i + 1], v3 = ptsL[i + 1];
           const mid = mul(add(add(v0, v1), add(v2, v3)), 0.25);
           const nMid = norm(add(norms[i], norms[i + 1]));
@@ -5497,7 +5522,7 @@
           items.push({
             kind: "quad", verts: [v0, v1, v2, v3],
             front: nCam[2] >= 0, shade: 0.46 + 0.54 * Math.abs(nCam[2]),
-            colF, colB, alpha, z: rotate3D(mid)[2]
+            colF, colB, alpha: alpha * endFade, z: rotate3D(mid)[2]
           });
         }
       }
@@ -5598,7 +5623,10 @@
           ctx.fillStyle = `rgba(${Math.round(c0[0] * sh)},${Math.round(c0[1] * sh)},${Math.round(c0[2] * sh)},${it.alpha.toFixed(3)})`;
           ctx.fill();
           ctx.strokeStyle = it.front ? edgeF : edgeB;
-          ctx.lineWidth = 0.48;
+          ctx.lineWidth = 0.55;
+          ctx.beginPath();
+          ctx.moveTo(pr[0].x, pr[0].y); ctx.lineTo(pr[3].x, pr[3].y);
+          ctx.moveTo(pr[1].x, pr[1].y); ctx.lineTo(pr[2].x, pr[2].y);
           ctx.stroke();
         } else {
           const pr = project3D(it.p, w, h, camZ);
@@ -6007,16 +6035,17 @@
         }
 
         if (sMode === 0.5) {
-          // EXACT GLOBAL COHERENT S^3 DIRAC BELT RIBBONS (109.47 deg separation guaranteed at every s and theta!)
+          // EXACT GLOBAL COHERENT S^3 DIRAC BELT RIBBONS dissolving smoothly into both quantum 2-spheres!
+          const rOutRib = rOut - 0.14;
           for (let k = 0; k < 4; k++) {
             const { u, b, c } = SPIN_TET_BASIS[k];
             const ptsL = [], ptsR = [], norms = [];
             for (let i = 0; i <= nSeg; i++) {
               const s = i / nSeg;
               const q = spinBeltQuat(s, theta);
-              const r = rIn + (rOut - rIn) * s;
+              const r = rIn * 0.96 + (rOutRib - rIn * 0.96) * s;
               const P = spinQRot(q, mul(u, r));
-              const wScale = 0.72 + 0.28 * Math.sin(Math.PI * s);
+              const wScale = 0.62 + 0.38 * Math.sin(Math.PI * s);
               const W = spinQRot(q, mul(b, halfW * wScale));
               const N = spinQRot(q, c);
               ptsL.push(sub(P, W));
@@ -6024,10 +6053,14 @@
               norms.push(N);
             }
             for (let i = 0; i < nSeg; i++) {
+              const sMid = (i + 0.5) / nSeg;
+              const endFade = 0.08 + 0.92 * smoothstep(0.0, 0.16, sMid) * smoothstep(1.0, 0.84, sMid);
               const v0 = ptsL[i], v1 = ptsR[i], v2 = ptsR[i + 1], v3 = ptsL[i + 1];
               const mid = mul(add(add(v0, v1), add(v2, v3)), 0.25);
               const nMid = norm(add(norms[i], norms[i + 1]));
               const nCam = rotate3D(nMid);
+              const zMid = rotate3D(mid)[2];
+              const depthFade = Math.max(0.55, Math.min(1.0, 0.84 + 0.12 * zMid));
               drawItems.push({
                 kind: "quad",
                 verts: [v0, v1, v2, v3],
@@ -6035,8 +6068,8 @@
                 shade: 0.48 + 0.52 * Math.abs(nCam[2]),
                 colF: pal.fut1,
                 colB: pal.gold,
-                alpha: 0.88,
-                z: rotate3D(mid)[2]
+                alpha: 0.90 * endFade * depthFade,
+                z: zMid
               });
             }
           }
@@ -6045,6 +6078,7 @@
           const pulse = sMode === 0 ? (0.5 + 0.5 * Math.sin(clock * 2.8)) : 0.0;
           const nSegS = 18;
           const phiRoll = clock * 1.45;
+          const rOutRib = rOut - 0.14;
           for (let k = 0; k < 4; k++) {
             const { u, b, c } = SPIN_TET_BASIS[k];
             const dipoleProj = dot(u, polDir); // EXACT Spin-1 cos(angle) projection in [-0.82, +0.82]!
@@ -6052,15 +6086,15 @@
             const ptsL = [], ptsR = [], norms = [], waves = [];
             for (let i = 0; i <= nSegS; i++) {
               const s = i / nSegS;
-              const r = breathR + (rOut - breathR) * s;
+              const r = breathR * 0.96 + (rOutRib - breathR * 0.96) * s;
               const wave = sMode === 0
                 ? (0.72 + 0.28 * pulse)
                 : (0.52 + 0.48 * Math.cos(clock * 4.5 - Math.sign(dipoleProj || 1) * s * Math.PI * 3.5));
               waves.push(wave);
               const wBreath = sMode === 0
-                ? halfW * (0.68 + 0.56 * pulse * (0.45 + 0.55 * sVal))
-                : halfW * (0.66 + 0.42 * mag * wave * (0.55 + 0.45 * sVal));
-              const taper = 0.78 + 0.22 * Math.sin(Math.PI * s);
+                ? halfW * (0.64 + 0.56 * pulse * (0.45 + 0.55 * sVal))
+                : halfW * (0.62 + 0.42 * mag * wave * (0.55 + 0.45 * sVal));
+              const taper = 0.64 + 0.36 * Math.sin(Math.PI * s);
               const localRoll = phiRoll + (sMode === 1 ? dipoleProj * 2.2 * s : 0.0);
               const cr = Math.cos(localRoll), sr = Math.sin(localRoll);
               const bSpin = add(mul(b, cr), mul(c, sr));
@@ -6072,10 +6106,14 @@
               norms.push(nSpin);
             }
             for (let i = 0; i < nSegS; i++) {
+              const sMid = (i + 0.5) / nSegS;
+              const endFade = 0.08 + 0.92 * smoothstep(0.0, 0.16, sMid) * smoothstep(1.0, 0.84, sMid);
               const v0 = ptsL[i], v1 = ptsR[i], v2 = ptsR[i + 1], v3 = ptsL[i + 1];
               const mid = mul(add(add(v0, v1), add(v2, v3)), 0.25);
               const nMid = norm(add(norms[i], norms[i + 1]));
               const nCam = rotate3D(nMid);
+              const zMid = rotate3D(mid)[2];
+              const depthFade = Math.max(0.55, Math.min(1.0, 0.84 + 0.12 * zMid));
               const wMid = 0.5 * (waves[i] + waves[i + 1]);
               const colF = sMode === 0
                 ? lerpRGB(pal.fut1, [160, 245, 215], pulse * 0.45)
@@ -6083,16 +6121,14 @@
               const colB = sMode === 0
                 ? pal.gold
                 : lerpRGB(pal.gold, colF, mag * 0.42);
-              const al = sMode === 0
-                ? (0.56 + 0.36 * pulse)
-                : (0.44 + 0.50 * mag * wMid);
+              const al = (sMode === 0 ? (0.58 + 0.36 * pulse) : (0.46 + 0.50 * mag * wMid)) * endFade * depthFade;
               drawItems.push({
                 kind: "quad",
                 verts: [v0, v1, v2, v3],
                 front: nCam[2] >= 0,
                 shade: 0.48 + 0.52 * Math.abs(nCam[2]),
                 colF, colB, alpha: al,
-                z: rotate3D(mid)[2]
+                z: zMid
               });
             }
           }
@@ -6106,19 +6142,27 @@
             const baseCol = it.front ? (it.colF || pal.fut1) : (it.colB || pal.gold);
             const sh = it.shade;
             const rC = Math.round(baseCol[0] * sh), gC = Math.round(baseCol[1] * sh), bC = Math.round(baseCol[2] * sh);
+            const al = it.alpha !== undefined ? it.alpha : 0.88;
             ctx.beginPath();
             ctx.moveTo(pr[0].x, pr[0].y); ctx.lineTo(pr[1].x, pr[1].y);
             ctx.lineTo(pr[2].x, pr[2].y); ctx.lineTo(pr[3].x, pr[3].y);
             ctx.closePath();
-            ctx.fillStyle = `rgba(${rC}, ${gC}, ${bC}, ${(it.alpha || 0.88).toFixed(3)})`;
+            ctx.fillStyle = `rgba(${rC}, ${gC}, ${bC}, ${al.toFixed(3)})`;
             ctx.fill();
-            ctx.strokeStyle = it.front ? "rgba(220, 255, 245, 0.35)" : "rgba(255, 232, 170, 0.35)";
-            ctx.lineWidth = 0.7;
+            // Sleek outer rails only (zero cross-rung quad seams!)
+            ctx.strokeStyle = it.front
+              ? `rgba(220, 255, 245, ${(0.42 * al).toFixed(3)})`
+              : `rgba(255, 232, 170, ${(0.42 * al).toFixed(3)})`;
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+            ctx.moveTo(pr[0].x, pr[0].y); ctx.lineTo(pr[3].x, pr[3].y);
+            ctx.moveTo(pr[1].x, pr[1].y); ctx.lineTo(pr[2].x, pr[2].y);
             ctx.stroke();
           } else if (it.kind === "pointer") {
             drawSpinPointer3D([0, 0, 0], polDir, breathR * 1.00, breathR * 1.78, pal.gold, w, h, camZ);
           } else if (it.kind === "anchor") {
-            drawFuzzyQuantum2Sphere(it.pt, SPIN_TET_DIRS[it.k], 0.0, 0.22, pal.past1, 0.92, 4, w, h, pal, camZ, false, it.k * 1.7 + 3.0, `spin_anc_${it.k}`, null, true, 0.0);
+            // Crisp 52x52 outer anchor 2-sphere locked head-to-head (-u_k) directly onto the arriving ribbon!
+            drawFuzzyQuantum2Sphere(it.pt, SPIN_TET_DIRS[it.k], 0.0, 0.22, pal.past1, 0.94, 4, w, h, pal, camZ, false, it.k * 1.7 + 3.0, `spin_anc_${it.k}`, null, false, 0.0);
           } else if (it.kind === "center") {
             // REAL (2j+1)x(2j+1) SU(2) HUSIMI FUZZY QUANTUM 2-SPHERE locked to |j, +x> peak and rotated by exact theta!
             const coreRgb = sMode === 0 ? pal.fut1 : phaseRgb;
