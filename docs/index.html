@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Causal Pyramids &amp; Fuzzy Quantum 2-Spheres | Interactive Visual Guide</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="window.__onKatexReady && window.__onKatexReady()"></script>
   <style>
     :root {
       --bg: #080610;
@@ -338,6 +340,14 @@
       margin-top: 2px;
       color: var(--fg);
     }
+    .katex { font-size: 1.02em; color: var(--fg); }
+    .katex-display { margin: 0.4em 0; overflow-x: auto; overflow-y: hidden; }
+    .side-section h2 .katex { font-size: 0.98em; color: var(--mint); text-transform: none; letter-spacing: 0; }
+    .side-section p.muted .katex, .brand p .katex { color: #c7c0e2; }
+    .callout .katex { color: #f6f4ff; }
+    .metric .k .katex { font-size: 1.06em; color: var(--muted); text-transform: none; letter-spacing: 0; }
+    .metric .v .katex { font-size: 0.96em; color: var(--fg); }
+    .math-glue { white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -345,7 +355,7 @@
     <header>
       <div class="brand">
         <h1>Causal Pyramids &amp; Fuzzy Quantum 2-Spheres</h1>
-        <p>Mathematically faithful fuzzy coherent-state patches (Gaussian spread sigma = 1/sqrt(j)), exact area-weighted closure &amp; RK4 Majoron dynamics</p>
+        <p class="math-auto">Live quantum 2-spheres (angular blur $\sigma_\theta = 1/\sqrt{j}$), exact 3D area closure ($\sum_a A_a \hat{n}_a = 0$), 4-valent spin foams, and exact cosmic dynamics</p>
       </div>
       <nav class="header-links" aria-label="Papers, code, and author contact">
         <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/01_Causal_Quantum_Gravity.pdf" target="_blank" rel="noopener">Paper 1: Gravity (PDF)</a>
@@ -502,10 +512,10 @@
           <div class="side-section">
             <h2>Visual Key</h2>
             <div class="legend">
-              <div class="leg-row"><span class="swatch" style="background:var(--cyan)"></span>Single fuzzy 2-sphere with curved wavefunction patches (|psi(n)|^2 ~ exp(-j theta^2/2))</div>
-              <div class="leg-row"><span class="swatch" style="background:var(--violet)"></span>Past pyramids (2 weak cells, Y = +1/2)</div>
-              <div class="leg-row"><span class="swatch" style="background:var(--mint)"></span>Future pyramids (3 color wedges, Y = -1/3) &amp; N-S spine</div>
-              <div class="leg-row"><span class="swatch" style="background:var(--gold)"></span>Shared equator, kissing internal 2-spheres &amp; entanglement flux</div>
+              <div class="leg-row"><span class="swatch" style="background:var(--cyan)"></span><span class="math-auto">Single fuzzy 2-sphere showing directional quantum probability $Q(\hat{n}) = |\langle j, \hat{n} \mid \psi \rangle|^2$</span></div>
+              <div class="leg-row"><span class="swatch" style="background:var(--violet)"></span><span class="math-auto">Past tetrahedra: $2$ weak cells (hypercharge $Y = +\tfrac{1}{2}$ each)</span></div>
+              <div class="leg-row"><span class="swatch" style="background:var(--mint)"></span><span class="math-auto">Future tetrahedra: $3$ color wedges (hypercharge $Y = -\tfrac{1}{3}$ each) &amp; vertical spine</span></div>
+              <div class="leg-row"><span class="swatch" style="background:var(--gold)"></span><span class="math-auto">Shared equator, area-matched internal faces &amp; entanglement links</span></div>
             </div>
           </div>
         </div>
@@ -606,6 +616,89 @@
     const whyBody = document.getElementById("whyBody");
     const k1 = document.getElementById("k1"), k2 = document.getElementById("k2"), k3 = document.getElementById("k3"), k4 = document.getElementById("k4");
     const m1 = document.getElementById("m1"), m2 = document.getElementById("m2"), m3 = document.getElementById("m3"), m4 = document.getElementById("m4");
+
+    // Memoized KaTeX renderer (O(1) no-op at 60fps when text is unchanged; clean Unicode fallback offline)
+    const MATH_TRACKED = new Set();
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    function fallbackTex(tex) {
+      return escapeHtml(
+        tex
+          .replace(/\\(?:mathrm|text|mathfrak|mathbb|mathcal)\{([^}]*)\}/g, "$1")
+          .replace(/\\t?frac\{([^}]*)\}\{([^}]*)\}/g, "($1)/($2)")
+          .replace(/\\sqrt\{([^}]*)\}/g, "√($1)")
+          .replace(/\\hat\{([^}]*)\}/g, "$1̂")
+          .replace(/\\ddot\{([^}]*)\}/g, "$1̈")
+          .replace(/\\dot\{([^}]*)\}/g, "$1̇")
+          .replace(/\\partial/g, "∂").replace(/\\sum/g, "∑").replace(/\\times/g, "×").replace(/\\cdot/g, "·")
+          .replace(/\\theta/g, "θ").replace(/\\sigma/g, "σ").replace(/\\rho/g, "ρ").replace(/\\gamma/g, "γ")
+          .replace(/\\psi/g, "ψ").replace(/\\phi/g, "φ").replace(/\\Phi/g, "Φ").replace(/\\pi/g, "π")
+          .replace(/\\kappa/g, "κ").replace(/\\omega/g, "ω").replace(/\\epsilon/g, "ε").replace(/\\xi/g, "ξ")
+          .replace(/\\delta/g, "δ").replace(/\\Delta/g, "Δ").replace(/\\Gamma/g, "Γ").replace(/\\ell/g, "ℓ")
+          .replace(/\\langle/g, "⟨").replace(/\\rangle/g, "⟩").replace(/\\mid/g, "|").replace(/\\\|/g, "‖")
+          .replace(/\\propto/g, "∝").replace(/\\approx/g, "≈").replace(/\\neq/g, "≠").replace(/\\le/g, "≤")
+          .replace(/\\ge/g, "≥").replace(/\\to/g, "→").replace(/\\infty/g, "∞").replace(/\\circ/g, "°")
+          .replace(/\\,|\\;|\\:|\\!/g, " ").replace(/\\big|\\Big|\\left|\\right/g, "")
+          .replace(/\{([^{}]*)\}/g, "$1")
+      );
+    }
+    function renderMathMarkup(raw) {
+      const hasK = !!(window.katex && typeof window.katex.renderToString === "function");
+      const re = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g;
+      let out = "", last = 0, m;
+      while ((m = re.exec(raw)) !== null) {
+        let pre = m.index > last ? escapeHtml(raw.slice(last, m.index)) : "";
+        const isDisp = m[1] !== undefined;
+        const expr = isDisp ? m[1] : m[2];
+        const rendered = hasK
+          ? window.katex.renderToString(expr, { displayMode: isDisp, throwOnError: false, strict: false })
+          : (isDisp ? `<div style="margin:4px 0;font-family:ui-monospace,monospace;">${fallbackTex(expr)}</div>` : fallbackTex(expr));
+        if (!isDisp) {
+          let openP = "";
+          if (pre.endsWith("(")) { openP = "("; pre = pre.slice(0, -1); }
+          let closeP = "";
+          let nextPos = re.lastIndex;
+          while (nextPos < raw.length && /^[),.:;!?]/.test(raw[nextPos])) {
+            closeP += escapeHtml(raw[nextPos]);
+            nextPos++;
+          }
+          out += pre + ((openP || closeP) ? `<span class="math-glue">${openP}${rendered}${closeP}</span>` : rendered);
+          last = nextPos;
+          re.lastIndex = nextPos;
+        } else {
+          out += pre + rendered;
+          last = re.lastIndex;
+        }
+      }
+      if (last < raw.length) out += escapeHtml(raw.slice(last));
+      return out;
+    }
+    function setMath(el, raw) {
+      if (!el) return;
+      const mode = (window.katex && typeof window.katex.renderToString === "function") ? "k" : "f";
+      if (el.dataset.mathRaw === raw && el.dataset.mathMode === mode) return;
+      el.dataset.mathRaw = raw;
+      el.dataset.mathMode = mode;
+      MATH_TRACKED.add(el);
+      el.innerHTML = renderMathMarkup(raw);
+    }
+    function initStaticMath() {
+      document.querySelectorAll(".math-auto").forEach((el) => {
+        if (el.dataset.mathOrig === undefined) el.dataset.mathOrig = el.textContent;
+        setMath(el, el.dataset.mathOrig);
+      });
+    }
+    window.__onKatexReady = function () {
+      initStaticMath();
+      MATH_TRACKED.forEach((el) => {
+        if (el.dataset.mathRaw !== undefined) {
+          el.dataset.mathMode = "";
+          setMath(el, el.dataset.mathRaw);
+        }
+      });
+    };
+    initStaticMath();
 
     let activeTab = "intro";
     let introStep = 0;
@@ -1490,15 +1583,15 @@
 
       pillTL.textContent = `STEP 1 OF 5: Live ${Nc}x${Nc} Matrix Quantum 2-Sphere Simulation`;
       pillTR.textContent = `j = ${jEff.toFixed(1)} | <psi|psi> = ${sim.norm.toFixed(5)} | sigma = ${sigma.toFixed(2)}`;
-      infoHeading.textContent = "Step 1: Live SU(2) Matrix Quantum 2-Sphere";
-      infoBody.textContent = `This is a real ${Nc}-dimensional quantum simulation evolving i d|psi>/dt = H |psi> with exact noncommuting generators [Jx, Jy] = i Jz and nonlinear one-axis twisting H = w Jz + (k/2j) Jx^2 + e Jy.`;
-      infoCallout.textContent = "The bright textured regions are exact Hopf-spinor Husimi density Q(n, t) = |<j, n|psi(t)>|^2 with live finite-shot Born-rule measurement noise. Switch Rank (2, 4, 6, 10) above to watch quantum squeezing sharpen as 1/sqrt(j)!";
-      infoSub.textContent = "Patch shapes deform organically under unitary flow, while the minimum quantum cell area is fixed at 4 pi / (2j + 1).";
-      k1.textContent = "Hilbert Dim"; m1.textContent = `N_c = ${Nc} (j=${jEff.toFixed(1)})`;
-      k2.textContent = "dJx * dJy"; m2.textContent = `${sim.heisProd.toFixed(2)} >= ${sim.heisBound.toFixed(2)}`;
-      k3.textContent = "Capacity / Area"; m3.textContent = `${qubits.toFixed(2)} qb / ${areaBits.toFixed(2)} b`;
-      k4.textContent = "[Jx,Jy]-iJz"; m4.textContent = sim.ops.commErr.toExponential(1);
-      whyBody.textContent = "Every pixel computes the exact inner product |<j, n | psi(t)>|^2 in C^(2j+1). Matching Paper 1's Weyl horizon area A = 8 pi gamma l_P^2 (j + 1/2) to the 1-bit minimal shell (j = 1/2) fixes gamma = ln(2)/(2 pi).";
+      setMath(infoHeading, String.raw`Step 1: Live $\mathrm{SU}(2)$ Quantum 2-Sphere`);
+      setMath(infoBody, `A smooth classical ball can be zoomed forever; a quantum 2-sphere cannot. This live $${Nc}$-state simulation evolves $i\\,\\partial_t|\\psi\\rangle = H|\\psi\\rangle$ with noncommuting directions $[J_x, J_y] = iJ_z$ under $H = \\omega J_z + \\frac{\\kappa}{2j}J_x^2 + \\epsilon J_y$.`);
+      setMath(infoCallout, String.raw`Each bright patch plots the exact directional probability $Q(\hat{n}, t) = |\langle j, \hat{n} \mid \psi(t) \rangle|^2$ with live finite-shot measurement noise. Switch Rank ($N_c = 2, 4, 6, 10$) above to watch the fuzzy patches tighten as $\sigma_\theta = 1/\sqrt{j}$.`);
+      setMath(infoSub, String.raw`Patches deform smoothly under unitary flow, while the minimum quantum cell area stays fixed at $\frac{4\pi}{2j+1}$.`);
+      setMath(k1, "Hilbert Dim"); m1.textContent = `Nc = ${Nc} (j = ${jEff.toFixed(1)})`;
+      setMath(k2, String.raw`$\Delta J_x \Delta J_y$`); m2.textContent = `${sim.heisProd.toFixed(2)} >= ${sim.heisBound.toFixed(2)}`;
+      setMath(k3, "Qubits / Area"); m3.textContent = `${qubits.toFixed(2)} qb / ${areaBits.toFixed(2)} b`;
+      setMath(k4, String.raw`$\|[J_x,J_y]-iJ_z\|$`); m4.textContent = sim.ops.commErr.toExponential(1);
+      setMath(whyBody, String.raw`Every pixel evaluates the exact inner product $|\langle j, \hat{n} \mid \psi(t) \rangle|^2$ in $\mathbb{C}^{2j+1}$. Matching Paper 1's Weyl horizon area $A = 8\pi\gamma \ell_P^2 (j + \tfrac{1}{2})$ to $1$ bit on the minimal shell ($j = \tfrac{1}{2}$) locks $\gamma = \frac{\ln 2}{2\pi}$.`);
     }
 
     function renderIntroStep2SnapToPyramid(w, h, pal) {
@@ -1552,15 +1645,15 @@
 
       pillTL.textContent = snap > 0.7 ? "STEP 2 OF 5: Locked! 4 Fuzzy 2-Spheres = 1 Rigid Pyramid" : "STEP 2 OF 5: Four Fuzzy 2-Spheres Closing...";
       pillTR.textContent = `|sum A_a n_a| = ${tet.closureErr.toExponential(1)}`;
-      infoHeading.textContent = "Step 2: Four Fuzzy Spheres Lock Into a Pyramid";
-      infoBody.textContent = "Watch four separate fuzzy quantum 2-spheres pull together until their 4 area-weighted normal vectors cancel identically (sum A_a n_a = 0).";
-      infoCallout.textContent = "Each face carries one live quantum 2-sphere along its outward normal. Toggle Show Bones for the pure molecular spin-network view, or Show Edges for the emergent dual pyramid.";
-      infoSub.textContent = "Both edges and bones stay off by default so you see the pure quantum 2-spheres unobstructed.";
-      k1.textContent = "Inputs"; m1.textContent = "4 Fuzzy S2";
-      k2.textContent = "Result"; m2.textContent = "1 Pyramid";
-      k3.textContent = "Closure"; m3.textContent = tet.closureErr.toExponential(1);
-      k4.textContent = "Floppy"; m4.textContent = "0 Modes";
-      whyBody.textContent = "Every face normal's sphere radius scales with sqrt(Area), so Minkowski's theorem uniquely fixes the 3D pyramid shape from the 4 quantum spheres alone.";
+      setMath(infoHeading, "Step 2: Four Quantum Spheres Lock Into a Tetrahedron");
+      setMath(infoBody, String.raw`Four separate quantum 2-spheres pull together until their area-weighted outward directions balance to zero: $\sum_{a=1}^4 A_a \hat{n}_a = 0$. By Minkowski's theorem, that single balance law locks them into one rigid 3D tetrahedron.`);
+      setMath(infoCallout, String.raw`Each face carries one live quantum 2-sphere of radius proportional to $\sqrt{A_a}$ along its outward normal $\hat{n}_a$. Toggle Show Bones for the dual spin-network core, or Show Edges to draw the emergent 3D tetrahedron.`);
+      setMath(infoSub, "Both edges and bones stay off by default so you see the four pure quantum 2-spheres unobstructed.");
+      setMath(k1, "Inputs"); m1.textContent = "4 Fuzzy S^2";
+      setMath(k2, "Result"); m2.textContent = "1 Tetrahedron";
+      setMath(k3, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m3.textContent = tet.closureErr.toExponential(1);
+      setMath(k4, "Floppy Modes"); m4.textContent = "0 (Rigid)";
+      setMath(whyBody, String.raw`Space is not built from smooth triangles laid down in advance: 3D polyhedral geometry emerges once four quantum area vectors obey $\sum_{a=1}^4 A_a \hat{n}_a = 0$.`);
     }
 
     // =========================================================================
@@ -1858,53 +1951,53 @@
       if (isGuided) {
         pillTL.textContent = t < 0.5 ? "STEP 4 OF 5: 2 Past Pyramids Flipping..." : "STEP 4 OF 5: ...Into 3 Future Orange-Wedge Pyramids!";
         pillTR.textContent = `Tr(Y) = 3(-1/3) + 2(+1/2) = 0`;
-        infoHeading.textContent = "Step 4: The 2-to-3 Flip (Time = Hypercharge)";
-        infoBody.textContent = "Two past pyramids glued at the gold equator dissolve their flat middle wall and grow a mint North-South spine, slicing the exact same 5 corners into 3 future orange-wedge pyramids. Every fuzzy sphere radius scales cleanly with sqrt(face area).";
-        infoCallout.textContent = "Look at the traceless balance: 3 future cells (-1/3) + 2 past cells (+1/2) = 0. That exact 3-vs-2 imbalance of the arrow of time IS Standard Model hypercharge!";
-        infoSub.textContent = "Every single pyramid satisfies exact area-weighted Minkowski closure (sum A_a n_a = 0) throughout the entire flip.";
-        k1.textContent = "Past Slice"; m1.textContent = "2 (+1/2)";
-        k2.textContent = "Future Slice"; m2.textContent = "3 (-1/3)";
-        k3.textContent = "Closure Err"; m3.textContent = clStr;
-        k4.textContent = "Next"; m4.textContent = "Whole Cosmos";
-        whyBody.textContent = "Jump to 2-to-3 Flip anytime to scrub Flip and Split by hand, or toggle Show Bones to watch the 6 outer molecular arms smoothly unzip from P1/P2 and re-zip onto F1/F2/F3.";
+        setMath(infoHeading, String.raw`Step 4: The $2 \to 3$ Flip (Time = Hypercharge)`);
+        setMath(infoBody, String.raw`Two past tetrahedra glued across a flat gold equator dissolve that middle wall and grow a vertical mint spine, slicing the exact same $5$ outer corners into $3$ future wedge tetrahedra. Every sphere radius scales as $\sqrt{A_a}$.`);
+        setMath(infoCallout, String.raw`Count the causal imbalance across one step of time: $3$ future cells ($-\tfrac{1}{3}$) plus $2$ past cells ($+\tfrac{1}{2}$) obey $\mathrm{Tr}(Y) = 3(-\tfrac{1}{3}) + 2(+\tfrac{1}{2}) = 0$. In Paper 2, that exact $2 \to 3$ split is Standard Model hypercharge.`);
+        setMath(infoSub, String.raw`Every tetrahedron satisfies exact area-weighted closure $\sum_a A_a \hat{n}_a = 0$ across the entire transition (with unitary handoff $|c_2|^2 + |c_3|^2 = 1$).`);
+        setMath(k1, "Past Slice"); m1.textContent = "2 (+1/2)";
+        setMath(k2, "Future Slice"); m2.textContent = "3 (-1/3)";
+        setMath(k3, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m3.textContent = clStr;
+        setMath(k4, "Next Step"); m4.textContent = "Whole Cosmos";
+        setMath(whyBody, String.raw`Open the 2-to-3 Flip tab anytime to scrub Flip and Split by hand, or toggle Show Bones to watch the $6$ outer links unzip from $P_1, P_2$ and re-zip onto $F_1, F_2, F_3$.`);
         return;
       }
 
       if (t < 0.30) {
         pillTL.textContent = "PAST: 2 Pyramids (Weak Pair, Y = +1/2)";
         pillTR.textContent = `Closure |sum A n| = ${clStr}`;
-        infoHeading.textContent = "Past Slice: 2 Pyramids Glued at the Equator";
-        infoBody.textContent = "Two 3D pyramids sit glued base-to-base on the gold equatorial triangle. Each face carries a fuzzy Gaussian-patch Quantum 2-Sphere scaled by sqrt(face area).";
-        infoCallout.textContent = "Drag Split to 0% to verify the 5 outer corners never move, then pull apart to see entanglement threads stretching between kissing fuzzy spheres.";
-        infoSub.textContent = "Notice there are no solid billiard balls: each 2-sphere is a fluctuating cloud of discrete coherent-state patches.";
-        k1.textContent = "Pyramids"; m1.textContent = "2 (Past)";
-        k2.textContent = "Fuzzy S2"; m2.textContent = "8 Faces";
-        k3.textContent = "Closure Err"; m3.textContent = clStr;
-        k4.textContent = "Tr(Y)"; m4.textContent = "0 (Exact)";
+        setMath(infoHeading, String.raw`Past Slice: $2$ Tetrahedra Glued at the Equator`);
+        setMath(infoBody, String.raw`Two 3D tetrahedra ($P_1, P_2$) sit glued base-to-base across the gold equatorial triangle. Each face carries a live quantum 2-sphere scaled by $\sqrt{A_a}$.`);
+        setMath(infoCallout, String.raw`Drag Split to $0\%$ to verify the $5$ outer corners never move, then pull apart to inspect the vertical entanglement link joining the shared equatorial spheres.`);
+        setMath(infoSub, String.raw`Notice there are no solid classical balls: every face is a fluctuating quantum cloud of finite angular width $\sigma_\theta = 1/\sqrt{j}$.`);
+        setMath(k1, "Tetrahedra"); m1.textContent = "2 (Past)";
+        setMath(k2, String.raw`Quantum $S^2$`); m2.textContent = "8 Faces";
+        setMath(k3, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m3.textContent = clStr;
+        setMath(k4, String.raw`$\mathrm{Tr}(Y)$`); m4.textContent = "0 (Exact)";
       } else if (t < 0.70) {
         pillTL.textContent = "FLIP: Equator Dissolves -> Spine N-S Forms";
         pillTR.textContent = `Closure |sum A n| = ${clStr}`;
-        infoHeading.textContent = "The Quantum Tick: Re-Wiring Space";
-        infoBody.textContent = "The 5 outer corners stay fixed while the flat equatorial wall dissolves and one mint spine connects North tip straight to South tip.";
-        infoCallout.textContent = "Together, the 2 past pyramids + 3 future pyramids form the complete 5-cell boundary of one 4D causal 4-simplex.";
-        infoSub.textContent = "This 2-to-3 Pachner move is the smallest local quantum step of 4D spacetime.";
-        k1.textContent = "Transition"; m1.textContent = "2 -> 3";
-        k2.textContent = "Spine"; m2.textContent = "N <-> S";
-        k3.textContent = "Closure Err"; m3.textContent = clStr;
-        k4.textContent = "Charge"; m4.textContent = "+1/2 vs -1/3";
+        setMath(infoHeading, "The Quantum Tick: Re-Wiring Space");
+        setMath(infoBody, String.raw`All $5$ outer corners stay fixed while the flat equatorial wall dissolves and a vertical mint spine connects the North tip straight to the South tip.`);
+        setMath(infoCallout, String.raw`Together, the $2$ past tetrahedra and $3$ future tetrahedra form the complete $5$-cell boundary of one causal 4D 4-simplex (unitary handoff $|c_2|^2 + |c_3|^2 = 1$).`);
+        setMath(infoSub, String.raw`This $2 \to 3$ Pachner move is the smallest local quantum step of 4D spacetime.`);
+        setMath(k1, "Transition"); m1.textContent = "2 -> 3";
+        setMath(k2, "Spine"); m2.textContent = "N <-> S";
+        setMath(k3, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m3.textContent = clStr;
+        setMath(k4, "Hypercharge"); m4.textContent = "+1/2 vs -1/3";
       } else {
         pillTL.textContent = "FUTURE: 3 Pyramids (Color Triplet, Y = -1/3)";
         pillTR.textContent = `Closure |sum A n| = ${clStr}`;
-        infoHeading.textContent = "Future Slice: 3 Orange-Wedge Pyramids";
-        infoBody.textContent = "The exact same 5 corners are now sliced like an orange into 3 wedge pyramids hugging the mint spine, glued by 3 pairs of kissing fuzzy 2-spheres.";
-        infoCallout.textContent = "3 future color cells (-1/3) + 2 past weak cells (+1/2) = 0 breaks su(5) identically into (SU(3) x SU(2) x U(1)) / Z_6.";
-        infoSub.textContent = "Even on these irregular wedge pyramids, area-weighted normal closure sum A_a n_a = 0 holds to machine precision.";
-        k1.textContent = "Pyramids"; m1.textContent = "3 (Future)";
-        k2.textContent = "Fuzzy S2"; m2.textContent = "12 Faces";
-        k3.textContent = "Closure Err"; m3.textContent = clStr;
-        k4.textContent = "Symmetry"; m4.textContent = "SM / Z_6";
+        setMath(infoHeading, String.raw`Future Slice: $3$ Wedge Tetrahedra`);
+        setMath(infoBody, String.raw`The exact same $5$ outer corners are now sliced like an orange into $3$ wedge tetrahedra ($F_1, F_2, F_3$) hugging the vertical spine, linked across $3$ internal faces.`);
+        setMath(infoCallout, String.raw`The traceless causal balance $3(-\tfrac{1}{3}) + 2(+\tfrac{1}{2}) = 0$ breaks $\mathfrak{su}(5)$ directly into the Standard Model symmetry $\big(\mathrm{SU}(3)_c \times \mathrm{SU}(2)_L \times \mathrm{U}(1)_Y\big)/\mathbb{Z}_6$ with zero extra Higgs fields.`);
+        setMath(infoSub, String.raw`Even on these irregular wedge tetrahedra, area-weighted normal closure $\sum_a A_a \hat{n}_a = 0$ holds to machine precision.`);
+        setMath(k1, "Tetrahedra"); m1.textContent = "3 (Future)";
+        setMath(k2, String.raw`Quantum $S^2$`); m2.textContent = "12 Faces";
+        setMath(k3, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m3.textContent = clStr;
+        setMath(k4, "Gauge Group"); m4.textContent = "SM / Z6";
       }
-      whyBody.textContent = "One forward 2-to-3 flip is a single 4D spacetime event (4-simplex). Every fuzzy 2-sphere is a Gaussian coherent-state cloud, never a classical sharp sphere.";
+      setMath(whyBody, String.raw`One forward $2 \to 3$ flip is a single 4D spacetime event (one 4-simplex). The animation smoothly interpolates the discrete Pachner recoupling while preserving exact Minkowski closure.`);
     }
 
     function renderFlip2D(w, h, pal, t, split) {
@@ -1946,10 +2039,10 @@
 
       pillTL.textContent = "2D ANALOGY: Flipping a Diamond Crease";
       pillTR.textContent = "Horizontal -> Vertical";
-      infoHeading.textContent = "2D Analogy: Same Outer Diamond, New Cut";
-      infoBody.textContent = "In 2D, erasing a horizontal crease and drawing a vertical spine turns top/bottom triangles into left/right triangles without moving the 4 outer corners.";
-      infoCallout.textContent = "In 3D, erasing the equatorial triangle and drawing a vertical North-South spine turns 2 pyramids into 3.";
-      infoSub.textContent = "Uncheck 2D Diamond Analogy above to return to the 3D fuzzy quantum 2-spheres.";
+      setMath(infoHeading, "2D Analogy: Same Outer Diamond, New Cut");
+      setMath(infoBody, String.raw`In 2D, erasing a horizontal crease and drawing a vertical spine turns top/bottom triangles into left/right triangles without moving the $4$ outer corners.`);
+      setMath(infoCallout, String.raw`In 3D, erasing the equatorial triangle and drawing a vertical North-South spine turns $2$ tetrahedra into $3$.`);
+      setMath(infoSub, "Uncheck 2D Diamond Analogy above to return to the 3D quantum 2-spheres.");
     }
 
     // =========================================================================
@@ -2006,15 +2099,15 @@
 
       pillTL.textContent = `FUZZY PYRAMID ATOM: N_c = ${Nc} States (Blur 1/sqrt(j) = ${sigma.toFixed(2)} rad)`;
       pillTR.textContent = `j = ${jSpin.toFixed(1)} | ${qubits.toFixed(2)} qbits | ${areaBits.toFixed(2)} Weyl bits`;
-      infoHeading.textContent = "Watch Quantum Uncertainty Shrink as 1 / sqrt(j)";
-      infoBody.textContent = "Drag Rank N_c down to 2 (j = 1/2, minimal 1-qubit / 1.00 Weyl-area-bit horizon floor): each face is a huge, strongly fluctuating 2-state coherent cloud (1.41 rad angular uncertainty).";
-      infoCallout.textContent = "Now drag Rank N_c up to 12 (j = 5.5): the fuzzy patches shrink as 1/sqrt(j) and settle into a sharper semiclassical sphere with log2(12) = 3.58 qubits and j + 1/2 = 6.00 Weyl area bits per face.";
-      infoSub.textContent = "Area-weighted Minkowski closure |sum A_a n_a| holds identically to machine precision.";
-      k1.textContent = "Rank N_c"; m1.textContent = `${Nc} (j=${jSpin.toFixed(1)})`;
-      k2.textContent = "Gaussian Blur"; m2.textContent = `${sigma.toFixed(2)} rad`;
-      k3.textContent = "Area / Qubits"; m3.textContent = `${areaBits.toFixed(2)} b / ${qubits.toFixed(2)} qb`;
-      k4.textContent = "Closure Err"; m4.textContent = tet.closureErr.toExponential(1);
-      whyBody.textContent = "There is no classical sharp surface anywhere in the theory: smooth geometry only emerges in the large-j limit as 1/sqrt(j) -> 0.";
+      setMath(infoHeading, String.raw`Quantum Blur Shrinks as $\sigma_\theta = 1/\sqrt{j}$`);
+      setMath(infoBody, String.raw`Drag Rank $N_c = 2j + 1$ down to $2$ ($j = \tfrac{1}{2}$, the minimal $1$-qubit / $1$-bit horizon floor): each face is a broad, strongly fluctuating quantum cloud ($\sigma_\theta = 1.41\,\mathrm{rad}$).`);
+      setMath(infoCallout, String.raw`Drag Rank $N_c$ up to $12$ ($j = 5.5$): the fuzzy patches tighten as $1/\sqrt{j}$ into a sharper classical-looking sphere holding $\log_2(12) = 3.58$ qubits and $j + \tfrac{1}{2} = 6.00$ Weyl area bits per face.`);
+      setMath(infoSub, String.raw`Exact area-weighted Minkowski closure $|\sum_a A_a \hat{n}_a| = 0$ holds to machine precision at every rank.`);
+      setMath(k1, String.raw`Rank $N_c$`); m1.textContent = `${Nc} (j = ${jSpin.toFixed(1)})`;
+      setMath(k2, String.raw`Blur $\sigma_\theta$`); m2.textContent = `${sigma.toFixed(2)} rad`;
+      setMath(k3, "Area / Qubits"); m3.textContent = `${areaBits.toFixed(2)} b / ${qubits.toFixed(2)} qb`;
+      setMath(k4, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m4.textContent = tet.closureErr.toExponential(1);
+      setMath(whyBody, String.raw`There is no sharp classical surface anywhere at the fundamental level: smooth geometry emerges only in the large-spin limit as $1/\sqrt{j} \to 0$.`);
     }
 
     // =========================================================================
@@ -2098,17 +2191,17 @@
         ? `STEP 3 OF 5: Entanglement Glues Fuzzy Spheres (${gluedPct}% Locked)`
         : `ENTANGLEMENT GLUING WEB: 5 Pyramids (${gluedPct}% Locked)`;
       pillTR.textContent = "4 area-matched Bell bonds";
-      infoHeading.textContent = isGuided ? "Step 3: What Force Glues Pyramids Together?" : "Entanglement Gluing Web";
-      infoBody.textContent = "When two pyramids touch face-to-face, their opposing fuzzy Quantum 2-Spheres point head-to-head (n_A + n_B = 0) and lock into a maximally entangled area-matched state.";
-      infoCallout.textContent = "Just like neurons firing across a synapse, quantum entanglement between overlapping fuzzy 2-sphere patches IS the glue that weaves pyramids into rigid 3D space.";
-      infoSub.textContent = isGuided
-        ? "Click Next Step to see the 2-to-3 causal flip that ticks time forward and creates Standard Model hypercharge."
-        : "Drag Pull Apart to stretch the 4 glowing entanglement bridges connecting kissing fuzzy clouds.";
-      k1.textContent = "Cluster"; m1.textContent = "5 Pyramids";
-      k2.textContent = "Glue Force"; m2.textContent = "Entanglement";
-      k3.textContent = "Entropy"; m3.textContent = "Area Law";
-      k4.textContent = "Locked"; m4.textContent = `${gluedPct}%`;
-      whyBody.textContent = "Entanglement requires matching areas on both kissing fuzzy spheres, gluing space without frustration and naturally producing Bekenstein-Hawking area-law entropy.";
+      setMath(infoHeading, isGuided ? "Step 3: What Force Glues Tetrahedra Together?" : "Entanglement Gluing Web");
+      setMath(infoBody, String.raw`When two tetrahedra meet face-to-face, their touching quantum 2-spheres point head-to-head ($\hat{n}_A + \hat{n}_B = 0$) with equal area ($A_A = A_B$) and lock into a maximally entangled pair.`);
+      setMath(infoCallout, String.raw`Quantum entanglement across shared faces is the glue that stitches individual tetrahedra into rigid 3D space. Slicing across any region cuts a number of entangled links proportional to its boundary area.`);
+      setMath(infoSub, isGuided
+        ? String.raw`Click Next Step to see the $2 \to 3$ causal flip that ticks time forward and produces Standard Model hypercharge.`
+        : String.raw`Drag Pull Apart to stretch the $4$ entanglement bridges linking opposing quantum 2-spheres.`);
+      setMath(k1, "Cluster"); m1.textContent = "5 Tetrahedra";
+      setMath(k2, "Glue Force"); m2.textContent = "Entanglement";
+      setMath(k3, "Entropy"); m3.textContent = "Area Law";
+      setMath(k4, "Locked"); m4.textContent = `${gluedPct}%`;
+      setMath(whyBody, String.raw`Area-matched entanglement glues adjacent tetrahedra without geometric frustration and naturally produces the Bekenstein-Hawking area law, $S \propto A_{\partial}$.`);
     }
 
     // =========================================================================
@@ -2946,15 +3039,15 @@
         pillTL.textContent = "FLAT NETWORK: 11 Pyramids, 10 Flux Tubes (0 Closed Loops = Flat Space)";
         pillTR.textContent = `Signal A -> B: ${hops} hops | T = ${hops}.00 ticks`;
       }
-      infoHeading.textContent = "Static 10-Tube Entanglement Web + Signal A -> B";
-      infoBody.textContent = "This clean static cluster starts immediately with 11 pyramids and 10 entanglement flux tubes (44 live SU(2) quantum 2-spheres). Because it has 0 closed loops, space is strictly flat and every A -> B signal travels along one unique shortest path at constant speed c.";
-      infoCallout.textContent = "Switch to Curvature Lab above to sweep from 59 up to 4,225 flux tubes across exact 4-valent spin foams (27 to 2,126 Regge loops), drop in a movable mass M, and watch raw discrete sphere-to-sphere hops emerge into gravitational lensing!";
-      infoSub.textContent = "Click Send Signal A -> B to relaunch the pulse, or check Boundary Cut (Area Law) to highlight the 6 severed flux links.";
-      k1.textContent = "Flux Tubes"; m1.textContent = "10 (Flat Tree)";
-      k2.textContent = "Closed 6-Rings"; m2.textContent = "0 loops";
-      k3.textContent = "A -> B Time"; m3.textContent = `${hops}.00 ticks`;
-      k4.textContent = "Closure Err"; m4.textContent = maxClosure.toExponential(1);
-      whyBody.textContent = "A tree of flux tubes carries distance and area-law entanglement, but intrinsic Riemann curvature only turns on once flux tubes close into loops.";
+      setMath(infoHeading, String.raw`Static $10$-Tube Entanglement Web & Signal $A \to B$`);
+      setMath(infoBody, String.raw`This static cluster joins $11$ tetrahedra via $10$ entanglement flux tubes ($44$ live $\mathrm{SU}(2)$ quantum 2-spheres). Because it contains $0$ closed loops, space is strictly flat and every signal from $A \to B$ follows one unique shortest path at constant speed $c$.`);
+      setMath(infoCallout, String.raw`Switch to Curvature Lab above to scale from $59$ up to $4{,}225$ flux tubes across real 4-valent spin foams ($27$ to $2{,}126$ curvature loops), move Mass $M$, and watch discrete quantum hops converge into Einstein lensing.`);
+      setMath(infoSub, String.raw`Click Send Signal $A \to B$ to relaunch the pulse, or check Boundary Cut (Area Law) to highlight the $6$ severed entanglement links.`);
+      setMath(k1, "Flux Tubes"); m1.textContent = "10 (Flat Tree)";
+      setMath(k2, "Closed Loops"); m2.textContent = "0 loops";
+      setMath(k3, String.raw`$A \to B$ Time`); m3.textContent = `${hops}.00 ticks`;
+      setMath(k4, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m4.textContent = maxClosure.toExponential(1);
+      setMath(whyBody, String.raw`A tree of flux tubes already defines distance and area-law entanglement ($S \propto N_{\mathrm{cut}}$), but intrinsic Riemann curvature turns on only once flux tubes close into loops.`);
     }
 
     function renderCurv64Scene(w, h, pal) {
@@ -3295,20 +3388,20 @@
           ? `dPhi ${dPhiInterf.toFixed(2)} rad | I(B) ${Math.round(interfIntensity * 100)}% | ${hopsA1} Hops`
           : `Shapiro +${shapiroPct.toFixed(1)}% | Clock ${coreLapse.toFixed(2)}x | ${hopsA1} Hops`;
       }
-      infoHeading.textContent = pathsOnly
-        ? `Pure Discrete Lensing (${E} Tubes, ${hopsA1} Exact Hops)`
-        : `Discrete-to-Continuous Gravity (${E} Flux Tubes)`;
-      infoBody.textContent = `100% raw sphere-to-sphere shortest paths strictly along real 4-valent entanglement flux tubes (zero continuum smoothing, zero exiting the quanta). Slide Tubes from 59 up to 4,225 inside this fixed volume to watch jagged Planck hops emerge into continuous Einstein lensing!`;
-      infoCallout.textContent = showInterf && arc2
-        ? `Both cyan and violet paths hop strictly quantum-to-quantum across ${net.loops} Regge curvature loops (${hopsA1} hops on Arc 1, ${arc2.path.length - 1} hops on Arc 2). Proper time difference dT = ${Math.abs(arc2.totalTime - arc1.totalTime).toFixed(2)} sweeps Receiver B to ${Math.round(interfIntensity * 100)}% (${interfIntensity > 0.72 ? "Constructive" : (interfIntensity < 0.28 ? "Destructive" : "Partial")}).`
-        : `Exact sparse Regge Poisson potential slows core clocks to ${coreLapse.toFixed(2)}x and curves the ${hopsA1}-hop discrete flux-tube trajectory around Mass M (+${shapiroPct.toFixed(1)}% Shapiro delay vs. the dashed flat discrete path).`;
-      infoSub.textContent = "Check Mass + Paths Only and drag Tubes from 59 -> 4,225 to watch discrete quantum hops converge cleanly into smooth curved space.";
-      k1.textContent = showInterf && arc2 ? "Phase Shift" : "Shapiro Delay";
+      setMath(infoHeading, pathsOnly
+        ? `Pure Discrete Lensing ($${E}$ Tubes, $${hopsA1}$ Exact Hops)`
+        : `Discrete-to-Continuous Gravity ($${E}$ Flux Tubes)`);
+      setMath(infoBody, String.raw`Every ray hops strictly sphere-to-sphere along real 4-valent entanglement tubes (zero continuum smoothing, never leaving the discrete links). Slide Tubes from $59$ to $4{,}225$ inside this fixed volume to watch jagged Planck hops converge into smooth gravitational lensing.`);
+      setMath(infoCallout, showInterf && arc2
+        ? `Both cyan and violet rays hop strictly quantum-to-quantum across $${net.loops}$ curvature loops ($${hopsA1}$ hops on Arc 1, $${arc2.path.length - 1}$ hops on Arc 2). Their proper-time gap $\\Delta T = ${Math.abs(arc2.totalTime - arc1.totalTime).toFixed(2)}$ shifts the interference intensity at Receiver $B$ to $${Math.round(interfIntensity * 100)}\\%$ (${interfIntensity > 0.72 ? "Constructive" : (interfIntensity < 0.28 ? "Destructive" : "Partial")}).`
+        : `Solving the discrete Regge-Poisson equation on the foam slows clocks near Mass $M$ to $N = ${coreLapse.toFixed(2)}$ and bends the $${hopsA1}$-hop discrete ray around the mass ($+${shapiroPct.toFixed(1)}\\%$ Shapiro time delay vs. the dashed flat path).`);
+      setMath(infoSub, String.raw`Check Mass + Paths Only and drag Tubes from $59 \to 4{,}225$ to watch discrete quantum hops converge cleanly into smooth curved space.`);
+      setMath(k1, showInterf && arc2 ? String.raw`Phase $\Delta\phi$` : "Shapiro Delay");
       m1.textContent = showInterf && arc2 ? `${dPhiInterf.toFixed(2)} rad` : `+${shapiroPct.toFixed(1)}%`;
-      k2.textContent = "Core Clock"; m2.textContent = `${coreLapse.toFixed(2)}x rate`;
-      k3.textContent = "Discrete Hops"; m3.textContent = `${hopsA1} hops`;
-      k4.textContent = "Loops / Tubes"; m4.textContent = `${net.loops} / ${E}`;
-      whyBody.textContent = "Smooth General Relativity is not put in by hand: on an isotropic 4-valent spin foam, purely discrete sphere-to-sphere hops tighten into straight lines when M = 0 and into smooth Einstein lensing arcs as the number of quanta grows.";
+      setMath(k2, String.raw`Core Clock $N$`); m2.textContent = `${coreLapse.toFixed(2)}x rate`;
+      setMath(k3, "Discrete Hops"); m3.textContent = `${hopsA1} hops`;
+      setMath(k4, "Loops / Tubes"); m4.textContent = `${net.loops} / ${E}`;
+      setMath(whyBody, String.raw`Smooth General Relativity is not put in by hand: on an isotropic 4-valent spin foam, purely discrete node-to-node hops tighten into straight lines at $M = 0$ and into Einstein lensing arcs as the number of quanta grows.`);
     }
 
     // =========================================================================
@@ -3389,17 +3482,17 @@
       photon: {
         name: "Photon", shortUnit: "ph", kx: 0.78, sigX: 2.8, hopScale: 1.00, mGrav: 0.00,
         rgb: [72, 202, 228],
-        desc: "Zero-potential wavepacket (m_grav = 0): propagates across this disordered 2D Regge/DEC mesh with crisp double-slit diffraction and bends solely via metric lapse J_e = sqrt(1 + Phi_a + Phi_b)."
+        desc: String.raw`Massless wave ($m_{\mathrm{grav}} = 0$): crosses this disordered, grid-free 2D triangular mesh with crisp double-slit diffraction and bends solely via local clock slowing, $J_e = \sqrt{1 + \Phi_a + \Phi_b}$.`
       },
       electron: {
         name: "Electron", shortUnit: "e-", kx: 0.56, sigX: 3.3, hopScale: 1.00, mGrav: 0.55,
         rgb: [85, 188, 152],
-        desc: "Light matter wave (longer de Broglie wavelength): concentrates more weight into a broad central peak with mild Newtonian V = g*Phi gravitational phase shift."
+        desc: String.raw`Light matter wave (longer de Broglie wavelength): concentrates more weight into a broad central peak with a mild gravitational phase shift $V = m_{\mathrm{grav}}\Phi$.`
       },
       heavy: {
         name: "Heavy Mass", shortUnit: "M", kx: 0.78, sigX: 2.8, hopScale: 0.85, mGrav: 2.60,
         rgb: [184, 154, 248],
-        desc: "Heavy matter wave (strong gravitational coupling V = g*Phi): transits slower across this disordered 2D Regge/DEC mesh and deflects strongly upward toward Mass M (COW phase shift)."
+        desc: String.raw`Heavy matter wave (strong coupling $V = m_{\mathrm{grav}}\Phi$): moves slower across the disordered mesh and deflects strongly toward Mass $M$ (Colella-Overhauser-Werner phase shift).`
       }
     };
     let ds2ParticleKey = "photon";
@@ -4168,25 +4261,25 @@
       const xiDeg = Math.round((xiSlider * 180) / Math.PI);
       pillTL.textContent = stageTxt;
       pillTR.textContent = `${P.name} | t=${qwTime.toFixed(1)} | Prob=${rk4Norm.toFixed(5)} | ${contrastRatio.toFixed(1)}x`;
-      infoHeading.textContent = `2D Disordered Regge/DEC Double Slit (${P.name})`;
-      infoBody.textContent = `${P.desc} Bright mint spheres show positive crests (+Re psi), dimmed coral spheres show negative troughs (-Re psi), and dark lanes are where Slit 1 and Slit 2 cancel.`;
-      infoCallout.textContent = !useSlits
-        ? `Two Slits is OFF: all ${ds2ActiveCount.toLocaleString()} Regge links across ${DS2_V.toLocaleString()} disordered nodes are open, so the ${P.name.toLowerCase()} wave crosses with no barrier reflection.`
+      setMath(infoHeading, `2D Grid-Free Double Slit (${P.name})`);
+      setMath(infoBody, `${P.desc} Bright mint nodes show positive crests ($+\\mathrm{Re}\\,\\psi$), coral nodes show negative troughs ($-\\mathrm{Re}\\,\\psi$), and dark lanes mark where Slit 1 and Slit 2 cancel.`);
+      setMath(infoCallout, !useSlits
+        ? `Two Slits is OFF: all $${ds2ActiveCount.toLocaleString()}$ discrete links across $${DS2_V.toLocaleString()}$ disordered nodes are open, so the ${P.name.toLowerCase()} wave crosses with no barrier reflection.`
         : (obsOn
-          ? `Slit 1 Observer is ON: the exact Kraus density matrix rho = 0.5*(|psi(0)|^2 + |psi(pi)|^2) breaks phase lock between Slit 1 and Slit 2, smoothing the screen intensity.`
+          ? String.raw`Slit 1 Observer is ON: the exact Kraus density matrix $\rho = \tfrac{1}{2}\big(|\psi(0)\rangle\langle\psi(0)| + |\psi(\pi)\rangle\langle\psi(\pi)|\big)$ destroys phase lock between the two slits and washes out the fringes.`
           : (gravOn
             ? (ds2ParticleKey === "heavy"
-              ? `Heavy Mass + Gravity Near Slit 1: V = g*Phi pulls this wavepacket upward toward Mass M (COW shift, ${contrastRatio.toFixed(1)}x contrast).`
-              : `Gravity Near Slit 1 is ON: local link lapse J_e = sqrt(1 + Phi_a + Phi_b) slows clocks beside Slit 1, shifting the interference pattern (${contrastRatio.toFixed(1)}x contrast).`)
+              ? String.raw`Heavy Mass + Gravity Near Slit 1: gravitational potential $V = m_{\mathrm{grav}}\Phi$ pulls this wavepacket upward toward Mass $M$ and shifts the fringe phase.`
+              : String.raw`Gravity Near Slit 1 is ON: local link clock slowing $J_e = \sqrt{1 + \Phi_a + \Phi_b}$ delays the Slit 1 path and tilts the interference pattern.`)
             : (centerDark
-              ? `U(1) Twist xi = ${xiPi} pi rotated Slit 1 by ${xiDeg} deg: at center (y = 0.0), Slit 1 and Slit 2 interfere destructively (${centerDrop.toFixed(1)}x suppression vs side peaks).`
-              : `No Cartesian square grid anywhere: exact cotangent DEC Laplacian RK4 across ${DS2_V.toLocaleString()} disordered nodes produces a bright central peak at y = 0.0 and deepest side null near |y| = ${liveNullY}.`)));
-      infoSub.textContent = "Hover any bin along the Absorbing Screen to inspect live Slit 1 + Slit 2 phase arrows, scrub Time t, or slide U(1) Twist xi to 1.00 pi.";
-      k1.textContent = "Particle"; m1.textContent = P.name;
-      k2.textContent = "Total Prob"; m2.textContent = rk4Norm.toFixed(5);
-      k3.textContent = "U(1) Twist"; m3.textContent = `${xiPi} pi`;
-      k4.textContent = "Contrast"; m4.textContent = `${contrastRatio.toFixed(1)}x`;
-      whyBody.textContent = `Running exact cotangent DEC quantum wave mechanics on ${DS2_V.toLocaleString()} Lloyd-relaxed disordered nodes (${ds2ActiveCount.toLocaleString()} links) proves smooth double-slit interference needs zero background Cartesian grid.`;
+              ? `A $\\mathrm{U}(1)$ phase twist $\\xi = ${xiPi}\\pi$ (${xiDeg}^\\circ$) on Slit 1 flips center ($y = 0$) from bright to dark, suppressing the central bin by $${centerDrop.toFixed(1)}\\times$ versus the side peaks.`
+              : `Zero background square grid: solving $i\\,\\partial_t|\\psi\\rangle = (H_{\\mathrm{DEC}} - i\\Gamma_{\\mathrm{screen}})|\\psi\\rangle$ across $${DS2_V.toLocaleString()}$ disordered nodes yields a bright central peak at $y = 0$ and side nulls near $|y| = ${liveNullY}$.`))));
+      setMath(infoSub, String.raw`Hover any screen bin to inspect live Slit 1 + Slit 2 phase arrows, scrub Time $t$, or slide $\mathrm{U}(1)$ Twist $\xi$ to $\pi$.`);
+      setMath(k1, "Particle"); m1.textContent = P.name;
+      setMath(k2, "Total Prob"); m2.textContent = rk4Norm.toFixed(5);
+      setMath(k3, String.raw`$\mathrm{U}(1)$ Twist $\xi$`); m3.textContent = `${xiPi} pi`;
+      setMath(k4, "Contrast"); m4.textContent = `${contrastRatio.toFixed(1)}x`;
+      setMath(whyBody, `Running exact unitary wave mechanics on $${DS2_V.toLocaleString()}$ disordered nodes ($${ds2ActiveCount.toLocaleString()}$ links) shows that crisp double-slit interference and gravitational phase shifts need zero background Cartesian grid.`);
     }
     function renderNetworkScene(w, h, pal) {
       if (netMode === "curv64") renderCurv64Scene(w, h, pal);
@@ -4767,19 +4860,19 @@
         ? "HAIRY BALL FLOW: EXACT 2 -> 3 CLOSURE (Tr(Y) = 0)"
         : `HAIRY BALL FLOW: ANOMALY LEAKAGE (Tr(Y) = ${trY >= 0 ? "+" : ""}${trY.toFixed(3)})`;
       pillTR.textContent = `Closed ${hbCapturedPct}% | ${hbSaddles.length} Saddles (deg ${hbSaddleDeg}) | kappa=${kappa.toFixed(2)}`;
-      infoHeading.textContent = isClosed
-        ? "Interactive Hairy Ball Flow Field (Tr(Y) = 0)"
-        : "Gauge Anomaly Active: Uncancelled Flux Escaping!";
-      infoBody.textContent = "A 2D complex-plane harmonic analogy of a single 2 -> 3 flip: drag any of the 5 vortices to deform the chiral flux field live. Two violet past sources (Y = +1/2 each) emit swirling phase flux that terminates on three mint future sinks (Y = -1/3 each).";
-      infoCallout.textContent = isClosed
-        ? `Because 2(+1/2) + 3(-1/3) = 0, BOTH net flux and net vorticity vanish at infinity: ${hbCapturedPct}% of streamlines seal cleanly inside the 2 -> 3 transition, leaving exactly ${hbSaddles.length} algebraic cleavage saddles (gold stars). Drag Anomaly dY off zero to watch the cocoon rip open!`
-        : `Anomaly dY = ${deltaY >= 0 ? "+" : ""}${deltaY.toFixed(3)} breaks Tr(Y) = 0 (net charge ${trY >= 0 ? "+" : ""}${trY.toFixed(3)}). Coral flux lines now bleed to infinity (${100 - hbCapturedPct}% uncaptured) and the numerator jumps to degree ${hbSaddleDeg}. Click Snap Tr(Y)=0 to reseal the universe!`;
-      infoSub.textContent = "Drag any sphere directly | Slide Chiral Spin kappa to twist the Hairy-Ball vortices | Toggle Spin Singlet for butterfly vs. pinwheel chirality.";
-      k1.textContent = "Tr(Y) Charge"; m1.textContent = isClosed ? "0.000 (Closed)" : `${trY >= 0 ? "+" : ""}${trY.toFixed(3)} (Leak)`;
-      k2.textContent = "Captured Flux"; m2.textContent = `${hbCapturedPct}% Closed`;
-      k3.textContent = "Cleavage Saddles"; m3.textContent = `${hbSaddles.length} (deg ${hbSaddleDeg})`;
-      k4.textContent = "Chiral Spin"; m4.textContent = `kappa = ${kappa.toFixed(2)}`;
-      whyBody.textContent = "Standard Model hypercharge anomaly cancellation (Tr(Y) = 0) is literally a topological closure condition: only when 2(+1/2) + 3(-1/3) = 0 does every flux line born on the 2 past weak spheres terminate cleanly on the 3 future color spheres.";
+      setMath(infoHeading, isClosed
+        ? String.raw`Hairy Ball Flow Analogy ($\mathrm{Tr}(Y) = 0$)`
+        : String.raw`Gauge Anomaly Active ($\mathrm{Tr}(Y) \neq 0$)`);
+      setMath(infoBody, String.raw`A 2D complex-plane visual analogy of one $2 \to 3$ flip: drag any of the $5$ vortices to bend the flow. Two past weak sources ($Y = +\tfrac{1}{2}$ each) emit swirling phase flux that ends on three future color sinks ($Y = -\tfrac{1}{3}$ each).`);
+      setMath(infoCallout, isClosed
+        ? `Because $2(+\\tfrac{1}{2}) + 3(-\\tfrac{1}{3}) = 0$, net flux and net swirl both vanish far away: $${hbCapturedPct}\\%$ of streamlines seal cleanly inside the $2 \\to 3$ transition with $${hbSaddles.length}$ cleavage saddles (gold stars). Drag Anomaly $\\delta Y$ off zero to watch the seal break.`
+        : `Anomaly $\\delta Y = ${deltaY >= 0 ? "+" : ""}${deltaY.toFixed(3)}$ breaks $\\mathrm{Tr}(Y) = 0$ (net charge $${trY >= 0 ? "+" : ""}${trY.toFixed(3)}$): uncancelled coral flux lines now escape to infinity ($${100 - hbCapturedPct}\\%$ uncaptured). Click Snap $\\mathrm{Tr}(Y) = 0$ to reseal.`);
+      setMath(infoSub, String.raw`Drag any sphere directly | Slide Chiral Spin $\kappa$ to twist the vortices | Toggle Spin Singlet for opposing vs. aligned chirality.`);
+      setMath(k1, String.raw`Charge $\mathrm{Tr}(Y)$`); m1.textContent = isClosed ? "0.000 (Closed)" : `${trY >= 0 ? "+" : ""}${trY.toFixed(3)} (Leak)`;
+      setMath(k2, "Captured Flux"); m2.textContent = `${hbCapturedPct}% Closed`;
+      setMath(k3, "Saddles"); m3.textContent = `${hbSaddles.length} (deg ${hbSaddleDeg})`;
+      setMath(k4, String.raw`Chiral Spin $\kappa$`); m4.textContent = `${kappa.toFixed(2)}`;
+      setMath(whyBody, String.raw`Standard Model hypercharge anomaly cancellation ($\mathrm{Tr}(Y) = 0$) acts like a topological closure rule: only when $2(+\tfrac{1}{2}) + 3(-\tfrac{1}{3}) = 0$ does every flux line born on the $2$ past cells close cleanly onto the $3$ future cells.`);
     }
 
     // =========================================================================
@@ -5133,54 +5226,54 @@
           ? "SPIN 1/2 AT 360 DEG: Sphere Orientation Repeats, Phase = -1 & Belts Tangled!"
           : (near720 ? "SPIN 1/2 (DIRAC BELT): Real SU(2) Fuzzy Sphere & 4 Flat Flux Ribbons" : "SPIN 1/2 (DIRAC BELT): Turn Past 360 -> 720 deg to Untangle All 4 Belts");
         pillTR.textContent = `s = 1/2 | theta = ${Math.round(thetaDeg)} deg | e^(i theta/2) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
-        infoHeading.textContent = "Spin 1/2: Exact SU(2) Fuzzy Sphere & 720-Deg Belt";
-        infoBody.textContent = "A real (2j+1)x(2j+1) SU(2) Husimi fuzzy quantum 2-sphere (j = 2.5) rotated around the vertical Z axis by exp(-i theta J_z) and tethered to 4 fixed outer tetrahedral fuzzy 2-spheres via an exact S^3 quaternion belt homotopy (109.47 deg separation guaranteed, zero collisions).";
-        infoCallout.textContent = near360
-          ? "STOP AT 360 DEG: The fuzzy 2-sphere's Husimi density and gold pointer arrow returned to their exact starting orientation! Yet exp(-i 2*pi J_z) = -1 flipped the spinor phase to Coral and all 4 flux ribbons carry an un-untangleable 360-deg twist. Keep turning to 720 deg!"
-          : "Drag Rotate to 360 deg to see the real fuzzy 2-sphere repeat its orientation while its phase flips -1 and all 4 ribbons wrap tightly. Keep turning to 720 deg and watch the ribbons glide around the sphere and completely untangle back to +1!";
-        infoSub.textContent = "Drag in 3D to orbit around the tangled belts at 360 deg | Adjust Belt Width | Switch Spin 0 / 1 / 2 above.";
-        k1.textContent = "Particle Spin"; m1.textContent = "s = 1/2 (Fermion)";
-        k2.textContent = "Rotation"; m2.textContent = `${Math.round(thetaDeg)} deg`;
-        k3.textContent = "Spinor Phase"; m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
-        k4.textContent = "Full Return"; m4.textContent = "720 deg (2 turns)";
+        setMath(infoHeading, String.raw`Spin $\tfrac{1}{2}$: Live $\mathrm{SU}(2)$ Fuzzy Sphere & $720^\circ$ Belt`);
+        setMath(infoBody, String.raw`A live $(2j+1)\times(2j+1)$ $\mathrm{SU}(2)$ fuzzy 2-sphere ($j = 2.5$) rotated around the vertical $z$-axis by $e^{-i\theta J_z}$ and tethered to $4$ fixed outer tetrahedral spheres by four entanglement ribbons (kept $109.47^\circ$ apart with zero self-crossing).`);
+        setMath(infoCallout, near360
+          ? String.raw`STOP AT $360^\circ$: The fuzzy sphere and gold pointer arrow have returned to their exact starting direction, yet $e^{-i 2\pi J_z} = -1$ flipped the quantum phase to coral and all $4$ ribbons are locked in an untangleable twist. Keep turning to $720^\circ$.`
+          : String.raw`Drag Rotate to $360^\circ$ to see the sphere face the same way while its phase flips to $-1$ and all $4$ ribbons wrap tightly. Continue to $720^\circ$ to watch the ribbons glide around the sphere and untangle back to $+1$.`);
+        setMath(infoSub, String.raw`Drag in 3D to inspect the tangled ribbons at $360^\circ$ | Adjust Belt Width | Switch Spin $0 / \tfrac{1}{2} / 1 / 2$ above.`);
+        setMath(k1, "Particle Spin"); m1.textContent = "s = 1/2 (Fermion)";
+        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)} deg`;
+        setMath(k3, String.raw`Phase $e^{i\theta/2}$`); m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
+        setMath(k4, "Full Return"); m4.textContent = "720 deg (2 turns)";
       } else if (sMode === 0) {
         pillBR.textContent = "Drag to orbit 3D | Isotropic scalar stays invariant (+1)";
         pillTL.textContent = "SPIN 0 (HIGGS / SCALAR): Isotropic Monopole Breathing (Phase = +1 Always)";
         pillTR.textContent = `s = 0 | theta = ${Math.round(thetaDeg)} deg | Phase = +1.00`;
-        infoHeading.textContent = "Spin 0: Scalar Monopole (Higgs & Majoron)";
-        infoBody.textContent = "A spin-0 excitation modulates only the scalar coupling weight of the real fuzzy 2-sphere and its 4 tetrahedral links with zero directional preference. Rotating the system by any angle leaves its phase identically +1.";
-        infoCallout.textContent = "Winding number 0: in Paper 2, Connes' first-order condition bans color-triplet scalars and isolates this exact isotropic scalar breathing as the Higgs doublet.";
-        infoSub.textContent = "Slide Wave Amp to exaggerate scalar breathing, or switch to Spin 1/2 to see the 720-degree belt twist.";
-        k1.textContent = "Particle Spin"; m1.textContent = "s = 0 (Scalar)";
-        k2.textContent = "Rotation"; m2.textContent = `${Math.round(thetaDeg)} deg`;
-        k3.textContent = "Phase Factor"; m3.textContent = "+1.00 (Fixed)";
-        k4.textContent = "Full Return"; m4.textContent = "Any angle";
+        setMath(infoHeading, String.raw`Spin $0$: Uniform Scalar Breathing (Higgs & Majoron)`);
+        setMath(infoBody, String.raw`A spin-$0$ excitation changes only the overall coupling strength uniformly in every direction, with zero preferred axis. Turning the system by any angle $\theta$ leaves its phase identically $+1$.`);
+        setMath(infoCallout, String.raw`Winding number $0$: in Paper 2, Connes' first-order condition eliminates color-triplet scalars and leaves this exact uniform breathing mode as the Standard Model Higgs doublet.`);
+        setMath(infoSub, String.raw`Slide Wave Amp to exaggerate scalar breathing, or switch to Spin $\tfrac{1}{2}$ to see the $720^\circ$ ribbon twist.`);
+        setMath(k1, "Particle Spin"); m1.textContent = "s = 0 (Scalar)";
+        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)} deg`;
+        setMath(k3, "Phase Factor"); m3.textContent = "+1.00 (Fixed)";
+        setMath(k4, "Full Return"); m4.textContent = "Any angle";
       } else if (sMode === 1) {
         pillBR.textContent = "Drag to orbit 3D | Cyan = +dipole, Coral = -dipole";
         pillTL.textContent = "SPIN 1 (PHOTON / GAUGE LINK): Dipole Flux u_k . p(theta) Returns at 360 deg";
         pillTR.textContent = `s = 1 | theta = ${Math.round(thetaDeg)} deg | e^(i theta) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
-        infoHeading.textContent = "Spin 1: Vector Dipole Link Twist (Photon, W/Z, Gluons)";
-        infoBody.textContent = "Each tetrahedral flux link carries the exact dipole projection A_k(theta) = u_k . p(theta) along the rotating gold polarization arrow: links aligned with +p glow Cyan (outward phase), opposite links glow Coral (inward phase).";
-        infoCallout.textContent = "Watch opposite links flip color every 180 deg (phase -1) and return identically after one full 360-deg turn (phase +1, winding 1).";
-        infoSub.textContent = "Scrub Rotate 0 -> 720 deg to watch two full Spin-1 dipole cycles per single Spin-1/2 Dirac belt return.";
-        k1.textContent = "Particle Spin"; m1.textContent = "s = 1 (Gauge)";
-        k2.textContent = "Rotation"; m2.textContent = `${Math.round(thetaDeg)} deg`;
-        k3.textContent = "Vector Phase"; m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
-        k4.textContent = "Full Return"; m4.textContent = "360 deg (1 turn)";
+        setMath(infoHeading, String.raw`Spin $1$: Dipole Link Twist (Photon, $W/Z$, Gluons)`);
+        setMath(infoBody, String.raw`Each tetrahedral flux link carries the exact dipole projection $A_k(\theta) = \hat{u}_k \cdot \hat{p}(\theta)$ along the rotating gold polarization arrow: links aligned with $+\hat{p}$ glow cyan ($+$), opposite links glow coral ($-$).`);
+        setMath(infoCallout, String.raw`Watch opposite links flip sign every $180^\circ$ ($e^{i\pi} = -1$) and return identically after one full $360^\circ$ turn ($e^{2\pi i} = +1$, winding number $1$).`);
+        setMath(infoSub, String.raw`Scrub Rotate $0^\circ \to 720^\circ$ to see two full Spin-$1$ dipole cycles per single Spin-$\tfrac{1}{2}$ ribbon return.`);
+        setMath(k1, "Particle Spin"); m1.textContent = "s = 1 (Gauge)";
+        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)} deg`;
+        setMath(k3, String.raw`Phase $e^{i\theta}$`); m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
+        setMath(k4, "Full Return"); m4.textContent = "360 deg (1 turn)";
       } else {
         pillBR.textContent = "Drag to orbit 3D | Mint = stretch, Coral = squeeze (180-deg return)";
         pillTL.textContent = "SPIN 2 (GRAVITON): 3D 4-Valent Spin-Foam Quadrupole Strain (180-deg Return!)";
         pillTR.textContent = `s = 2 | theta = ${Math.round(thetaDeg)} deg | e^(2i theta) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
-        infoHeading.textContent = "Spin 2: 3D 4-Valent Spin-Foam Graviton Shear";
-        infoBody.textContent = "Our real 3D Lloyd-relaxed 4-valent spin foam (35 tetrahedral nodes, 59 flux tubes) deformed by an exact transverse-traceless graviton metric strain h_+(theta), h_x(theta). Every flux tube is colored live by its exact fractional length strain dL / L_0 (Mint = stretch, Coral = squeeze).";
-        infoCallout.textContent = "Watch the 3D 4-valent web and gold stretch axis: rotating by just 180 deg maps every stretched and squeezed flux tube identically back onto itself (winding 2 per 360 deg). Slide Polarization to rotate + mode into x mode by 45 deg!";
-        infoSub.textContent = "Drag in 3D to inspect how transverse-traceless strain spares Z-aligned flux tubes while shearing the transverse XY plane.";
-        k1.textContent = "Particle Spin"; m1.textContent = "s = 2 (Graviton)";
-        k2.textContent = "Rotation"; m2.textContent = `${Math.round(thetaDeg)} deg`;
-        k3.textContent = "Tensor Phase"; m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
-        k4.textContent = "Full Return"; m4.textContent = "180 deg (1/2 turn)";
+        setMath(infoHeading, String.raw`Spin $2$: 3D Spin-Foam Graviton Shear`);
+        setMath(infoBody, String.raw`Our live 3D 4-valent spin foam ($35$ tetrahedral nodes, $59$ flux tubes) sheared by a passing gravitational wave ($h_+, h_\times$). Every link is colored by its exact fractional length change $\delta L / L_0$ (mint = stretch, coral = squeeze).`);
+        setMath(infoCallout, String.raw`Watch the gold stretch axis: turning by just $180^\circ$ maps every stretched and squeezed link identically back onto itself ($e^{2i\pi} = +1$, winding number $2$). Slide Polarization to rotate $+$ into $\times$ by $45^\circ$.`);
+        setMath(infoSub, String.raw`Drag in 3D to see how a transverse gravitational wave leaves $z$-aligned flux tubes unstretched while shearing the $xy$-plane.`);
+        setMath(k1, "Particle Spin"); m1.textContent = "s = 2 (Graviton)";
+        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)} deg`;
+        setMath(k3, String.raw`Phase $e^{2i\theta}$`); m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
+        setMath(k4, "Full Return"); m4.textContent = "180 deg (1/2 turn)";
       }
-      whyBody.textContent = "There are no structureless spinning points here: spin is literally the rotational memory of real SU(2) fuzzy quantum 2-spheres and their 4-valent flux tubes (0 = scalar breathing, 1/2 = 720-deg ribbon, 1 = 360-deg dipole link twist, 2 = 180-deg 3D metric shear).";
+      setMath(whyBody, String.raw`Particles here are not structureless spinning points: spin is the exact rotational memory of fuzzy $\mathrm{SU}(2)$ quantum 2-spheres and their 4-valent links ($0$ = uniform breathing, $\tfrac{1}{2}$ = $720^\circ$ ribbon, $1$ = $360^\circ$ dipole, $2$ = $180^\circ$ 3D metric shear).`);
     }
 
     // =========================================================================
@@ -5194,9 +5287,9 @@
     // =========================================================================
     let bounceEosKey = "rad"; // "rad" (w=1/3, Paper 3) | "stiff" (w=1, Paper 1) | "dust" (w=0)
     const BOUNCE_EOS = {
-      rad:   { name: "SM Radiation", w: 1.0 / 3.0, tBounceStr: "4.01e18 GeV", desc: "Pure Standard Model radiation (Paper 3): w = 1/3 compresses this 4-valent tetrahedral spin foam (86 nodes, 156 flux tubes) to the discrete area floor at T_bounce = 4.01e18 GeV and rebounds cleanly." },
-      stiff: { name: "Scalar Clock", w: 1.0,       tBounceStr: "Planck Floor", desc: "Stiff relational clock condensate (Paper 1): w = 1 compresses fastest (rho ~ a^-6) and bounces symmetrically on the discrete pyramid volume floor." },
-      dust:  { name: "Matter",       w: 0.0,       tBounceStr: "Planck Floor", desc: "Pressureless matter / dust (w = 0): softer compression (rho ~ a^-3) still triggers exact repulsive quantum area pressure (a'' > 0) near t = 0." }
+      rad:   { name: "SM Radiation", w: 1.0 / 3.0, tBounceStr: "4.01e18 GeV", desc: String.raw`Pure Standard Model radiation (Paper 3, $w = \tfrac{1}{3}$, $\rho \propto a^{-4}$): compresses this real 4-valent spin foam ($86$ nodes, $156$ flux tubes) to the discrete quantum area floor at $T_{\mathrm{bounce}} = {4.01 \times 10^{18}}\,\mathrm{GeV}$ and rebounds smoothly.` },
+      stiff: { name: "Scalar Clock", w: 1.0,       tBounceStr: "Planck Floor", desc: String.raw`Stiff relational clock condensate (Paper 1, $w = 1$, $\rho \propto a^{-6}$): compresses fastest and rebounds symmetrically off the discrete tetrahedral volume floor.` },
+      dust:  { name: "Matter",       w: 0.0,       tBounceStr: "Planck Floor", desc: String.raw`Pressureless matter ($w = 0$, $\rho \propto a^{-3}$): softer compression still hits the quantum density ceiling $\rho_c$ and reverses collapse smoothly into expansion at $t = 0$.` }
     };
 
     function bounceEval(t, w, delta0) {
@@ -5475,19 +5568,19 @@
         ? `CLASSICAL GR LIMIT (Area Floor = 0): Big Bang Singularity (a = 0, rho = inf)`
         : `QUANTUM BOUNCE (${eos.name.toUpperCase()}): 4-Valent Spin Foam Rebounds on Area Floor`;
       pillTR.textContent = `t = ${tCur >= 0 ? "+" : ""}${tCur.toFixed(2)} | a = ${st.a.toFixed(3)} | rho/rho_c = ${isClassicalLimit ? "DIV" : (st.rhoFrac * 100).toFixed(0) + "%"}`;
-      infoHeading.textContent = `Quantum Bounce on 4-Valent Spin Foam (${eos.name})`;
-      infoBody.textContent = eos.desc;
-      infoCallout.textContent = isClassicalLimit
-        ? "Area Floor = 0 (exact Classical GR): with no minimum fuzzy 2-sphere area, gravity stays attractive forever, crushing the 4-valent spin foam to a(0) = 0.000 and infinite density. Slide Area Floor above 0 to restore quantum geometry!"
+      setMath(infoHeading, `Quantum Bounce on 4-Valent Spin Foam (${eos.name})`);
+      setMath(infoBody, eos.desc);
+      setMath(infoCallout, isClassicalLimit
+        ? String.raw`Area Floor $j_0 = 0$ (exact Classical GR): without a minimum quantum area, gravity stays attractive forever and crushes the spin foam to $a(0) = 0$ and $\rho \to \infty$. Raise Area Floor above $0$ to restore the quantum bounce.`
         : (isRepulsive
-          ? `Inside the gold repulsive zone (rho/rho_c = ${(st.rhoFrac * 100).toFixed(0)}%): the modified Friedmann term (1 - rho/rho_c) flips Raychaudhuri acceleration POSITIVE (a''/a = +${st.acc.toFixed(2)}), bouncing the 4-valent foam smoothly into expansion!`
-          : `Drag Area Floor all the way left to 0.00 to watch the smooth 4-valent quantum bounce collapse straight back into the red dashed Classical GR Big Bang singularity.`);
-      infoSub.textContent = "Drag the 3D 4-valent spin foam to orbit | Scrub Cosmic Time t through t = 0 | Drag Area Floor j0 -> 0 to test the classical limit.";
-      k1.textContent = "Cosmic Time"; m1.textContent = `t = ${tCur >= 0 ? "+" : ""}${tCur.toFixed(2)}`;
-      k2.textContent = "Scale a(t)"; m2.textContent = isSingCrash ? "0.000 (Crash)" : (isClassicalLimit ? `${st.a.toFixed(3)} (GR)` : `${st.a.toFixed(3)} (min ${stBounce.a.toFixed(2)})`);
-      k3.textContent = "Density Ratio"; m3.textContent = isSingCrash ? "-> Infinity" : (isClassicalLimit ? `rho = ${st.rho.toFixed(1)}` : `${(st.rhoFrac * 100).toFixed(1)}% rho_c`);
-      k4.textContent = "Gravity Sign"; m4.textContent = isSingCrash ? "SINGULARITY" : (isRepulsive ? "REPULSIVE (a''>0)" : "ATTRACTIVE (a''<0)");
-      whyBody.textContent = "Because each fuzzy 2-sphere face in this 4-valent tetrahedral condensate carries a discrete minimum area quantum (j_0), energy density cannot compress past rho_c (T_bounce = 4.01e18 GeV for SM radiation). The Big Bang singularity is replaced by a smooth bounce.";
+          ? String.raw`Inside the gold repulsive zone ($\rho > \rho_c/2$): the quantum-geometry factor $(1 - \rho/\rho_c)$ in $H^2 = \frac{8\pi G}{3}\rho\,(1 - \rho/\rho_c)$ turns cosmic acceleration positive ($\ddot{a} > 0$), bouncing collapse smoothly into expansion.`
+          : String.raw`Drag Area Floor left to $0.00$ to watch the smooth quantum bounce collapse straight back into the red dashed Classical GR Big Bang singularity ($a(0) = 0$).`));
+      setMath(infoSub, String.raw`Drag the 3D spin foam to orbit | Scrub Cosmic Time $t$ through $t = 0$ | Drag Area Floor $j_0 \to 0$ to test the classical limit.`);
+      setMath(k1, String.raw`Cosmic Time $t$`); m1.textContent = `${tCur >= 0 ? "+" : ""}${tCur.toFixed(2)}`;
+      setMath(k2, String.raw`Scale $a(t)$`); m2.textContent = isSingCrash ? "0.000 (Crash)" : (isClassicalLimit ? `${st.a.toFixed(3)} (GR)` : `${st.a.toFixed(3)} (min ${stBounce.a.toFixed(2)})`);
+      setMath(k3, String.raw`Density $\rho/\rho_c$`); m3.textContent = isSingCrash ? "-> Infinity" : (isClassicalLimit ? `rho = ${st.rho.toFixed(1)}` : `${(st.rhoFrac * 100).toFixed(1)}%`);
+      setMath(k4, "Gravity Sign"); m4.textContent = isSingCrash ? "SINGULARITY" : (isRepulsive ? "REPULSIVE (a''>0)" : "ATTRACTIVE (a''<0)");
+      setMath(whyBody, String.raw`Because every fuzzy 2-sphere face carries a minimum quantum area ($j_0$), energy density cannot compress past $\rho_c$ ($T_{\mathrm{bounce}} = {4.01 \times 10^{18}}\,\mathrm{GeV}$ for Standard Model radiation), replacing the Big Bang singularity with a smooth bounce.`);
     }
 
     // =========================================================================
@@ -5681,15 +5774,15 @@
         ? "STEP 5 OF 5: Exact Klein-Gordon Majoron Pendulum & Horizon"
         : (frozen ? `FROZEN (u=${st.u.toFixed(2)}): w_theta = ${st.w.toFixed(2)}` : `OSCILLATING (u=${st.u.toFixed(1)}): w_theta = ${st.w >= 0 ? "+" : ""}${st.w.toFixed(2)} (<w> -> 0 CDM)`);
       pillTR.textContent = `u = m t = ${st.u.toFixed(1)} | w = ${st.w.toFixed(2)} | theta0 = ${kgLastTheta0.toFixed(2)}`;
-      infoHeading.textContent = isGuided ? "Step 5: All Three Cosmic Slices, Zero New Fields" : "Exact RK4 Majoron Pendulum & Cosmic Horizon";
-      infoBody.textContent = "This quantum phase wavepacket is driven by the exact Klein-Gordon pendulum ODE (theta'' + (3/2u) theta' + sin theta = 0) from Paper 3. Paper 2's complex scalar sigma locks its radial VEV at 1.225e14 GeV (stabilizing the Higgs at 129.2 GeV and generating 4.9% ordinary matter via heavy neutrinos).";
-      infoCallout.textContent = "At the Paper 3 benchmark (theta0 = 1), the Majoron starts frozen (w = -1) and wakes at 361 MeV into pressureless 98 kHz dark-matter oscillations (26.5% DM), inside the finite cosmic horizon shell (outer violet ring, 68.5% DE).";
-      infoSub.textContent = "Slide Init Angle near pi to watch anharmonic hilltop delay live. Falsifiable fork: CMB-S4 / LiteBIRD r >= 1e-3 rules out this Majoron (r < 1.69e-10) and selects the inert second Higgs doublet.";
-      k1.textContent = "ODE Time u"; m1.textContent = st.u.toFixed(2);
-      k2.textContent = "Eq. of State"; m2.textContent = `${st.w >= 0 ? "+" : ""}${st.w.toFixed(3)}`;
-      k3.textContent = "Mass (th0=1)"; m3.textContent = "4.05e-10 eV";
-      k4.textContent = "GW Ceiling"; m4.textContent = "r < 1.7e-10";
-      whyBody.textContent = "Zero new particle fields were added to explain dark energy, dark matter, or ordinary matter: every cosmic slice lives inside the causal quantum 2-sphere framework.";
+      setMath(infoHeading, isGuided ? "Step 5: All Three Cosmic Slices, Zero New Fields" : "Exact RK4 Majoron Pendulum & Cosmic Horizon");
+      setMath(infoBody, String.raw`This live phase wavepacket solves Paper 3's exact Klein-Gordon pendulum equation, $\theta'' + \frac{3}{2u}\theta' + \sin\theta = 0$ ($u = m_\theta t$). Paper 2's complex scalar $\sigma$ locks its radial scale at $f_\sigma = {1.225 \times 10^{14}}\,\mathrm{GeV}$, stabilizing the Higgs ($m_H = 129.2\,\mathrm{GeV}$) and seeding $4.9\%$ ordinary matter via heavy neutrinos.`);
+      setMath(infoCallout, String.raw`At the Paper 3 benchmark ($\theta_0 = 1$), the Majoron phase starts frozen ($w = -1$) and wakes at $T = 361\,\mathrm{MeV}$ into pressureless $98\,\mathrm{kHz}$ dark-matter oscillations ($m_\theta = {4.05 \times 10^{-10}}\,\mathrm{eV}$, $26.5\%$ dark matter), inside the finite cosmic horizon shell (outer violet ring, $68.5\%$ dark energy).`);
+      setMath(infoSub, String.raw`Slide Init Angle near $\pi$ to watch hilltop delay live. Falsifiable test: detecting primordial gravitational waves at $r \ge 10^{-3}$ (CMB-S4 / LiteBIRD) rules out this Majoron ($r < {1.69 \times 10^{-10}}$) and selects the inert second Higgs doublet.`);
+      setMath(k1, String.raw`ODE Time $u$`); m1.textContent = st.u.toFixed(2);
+      setMath(k2, String.raw`Eq. of State $w$`); m2.textContent = `${st.w >= 0 ? "+" : ""}${st.w.toFixed(3)}`;
+      setMath(k3, String.raw`Mass ($\theta_0 = 1$)`); m3.textContent = "4.05e-10 eV";
+      setMath(k4, "GW Ceiling"); m4.textContent = "r < 1.7e-10";
+      setMath(whyBody, "Zero extra particle fields were added for dark energy, dark matter, or ordinary matter: every cosmic slice lives inside the causal quantum 2-sphere framework.");
     }
 
     // =========================================================================
