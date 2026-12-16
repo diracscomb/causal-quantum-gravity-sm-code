@@ -1095,16 +1095,18 @@
     // Persistent registry of live SU(2) quantum simulations (each sphere evolves its own real state vector!)
     const SIM_REGISTRY = {};
     let introRankNc = 2;
-    function getFuzzySim(key, Nc, seed) {
+    function getFuzzySim(key, Nc, seed, lockDirOverride = null) {
       const fullKey = `${key}_${Nc}`;
       if (!SIM_REGISTRY[fullKey]) {
-        let lockDir = null;
-        if (key.startsWith("spin_core_")) {
-          lockDir = [1, 0, 0];
-        } else if (key.startsWith("spin_anc_")) {
-          const idx = Number(key.slice(9));
-          if (idx >= 0 && idx < 4 && typeof SPIN_TET_DIRS !== "undefined") {
-            lockDir = mul(SPIN_TET_DIRS[idx], -1);
+        let lockDir = lockDirOverride;
+        if (!lockDir) {
+          if (key.startsWith("spin_core_")) {
+            lockDir = [1, 0, 0];
+          } else if (key.startsWith("spin_anc_")) {
+            const idx = Number(key.slice(9));
+            if (idx >= 0 && idx < 4 && typeof SPIN_TET_DIRS !== "undefined") {
+              lockDir = mul(SPIN_TET_DIRS[idx], -1);
+            }
           }
         }
         SIM_REGISTRY[fullKey] = new FuzzySphereSim(Nc, seed, lockDir);
@@ -1130,8 +1132,8 @@
       return { buf: c, ctx: cx, img: cx.createImageData(size, size) };
     }
     const SH_POOL_HI = Array.from({ length: 6 }, () => makeShaderSlot(128));
-    const SH_POOL_LO = Array.from({ length: 32 }, () => makeShaderSlot(52));
-    const SH_POOL_NET = Array.from({ length: 160 }, () => makeShaderSlot(24));
+    const SH_POOL_LO = Array.from({ length: 32 }, () => makeShaderSlot(64));
+    const SH_POOL_NET = Array.from({ length: 160 }, () => makeShaderSlot(36));
     let shHiCursor = 0, shLoCursor = 0, shNetCursor = 0;
 
     // =========================================================================
@@ -1360,7 +1362,7 @@
     // |<j, n | psi(t)>|^2 with live finite-M Born-rule quantum shot noise
     // sqrt(Q(1-Q)/M) so you see genuine quantum texture + real spin squeezing!
     // =========================================================================
-    function drawFuzzyQuantum2Sphere(basePt, normalDir, spikeLen, sphereR, rgb, alpha, Nc, w, h, pal, camZ = 5.6, detailed = false, seedOffset = 0.0, simKey = "default", boneOrigin = null, compact = false, localRotY = 0.0) {
+    function drawFuzzyQuantum2Sphere(basePt, normalDir, spikeLen, sphereR, rgb, alpha, Nc, w, h, pal, camZ = 5.6, detailed = false, seedOffset = 0.0, simKey = "default", boneOrigin = null, compact = false, localRotY = 0.0, lockToNormal = false) {
       if (alpha < 0.02) return;
       const NcInt = Math.max(2, Math.min(12, Math.round(Nc)));
       const jSpin = 0.5 * (NcInt - 1);
@@ -1373,7 +1375,7 @@
       const hiG = pal.light ? Math.max(0, g - 35) : Math.min(255, g + 115);
       const hiB = pal.light ? Math.max(0, b - 35) : Math.min(255, b + 115);
 
-      const sim = getFuzzySim(simKey, NcInt, seedOffset + 1.0);
+      const sim = getFuzzySim(simKey, NcInt, seedOffset + 1.0, lockToNormal ? normalDir : null);
 
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -1592,7 +1594,7 @@
       const ptsL = [], ptsR = [], norms = [];
       for (let i = 0; i <= nSeg; i++) {
         const s = i / nSeg;
-        const taper = 0.78 + 0.22 * Math.sin(Math.PI * s);
+        const taper = 0.62 + 0.38 * Math.sin(Math.PI * s);
         const roll = rollStart + twist * s;
         const cr = Math.cos(roll), sr = Math.sin(roll);
         const bSpin = add(mul(binorm, cr), mul(normal, sr));
@@ -1607,17 +1609,19 @@
       const quads = [];
       for (let i = 0; i < nSeg; i++) {
         const sMid = (i + 0.5) / nSeg;
-        const endFade = 0.24 + 0.76 * smoothstep(0.0, 0.20, sMid) * smoothstep(1.0, 0.80, sMid);
+        const endFade = 0.08 + 0.92 * smoothstep(0.0, 0.22, sMid) * smoothstep(1.0, 0.78, sMid);
         const v0 = ptsL[i], v1 = ptsR[i], v2 = ptsR[i + 1], v3 = ptsL[i + 1];
         const mid = mul(add(add(v0, v1), add(v2, v3)), 0.25);
         const nMid = norm(add(norms[i], norms[i + 1]));
         const nCam = rotate3D(nMid);
+        const zMid = rotate3D(mid)[2];
+        const depthFade = Math.max(0.50, Math.min(1.0, 0.84 + 0.12 * zMid));
         quads.push({
           verts: [v0, v1, v2, v3],
           front: nCam[2] >= 0,
           shade: 0.46 + 0.54 * Math.abs(nCam[2]),
-          al: alpha * endFade,
-          z: rotate3D(mid)[2]
+          al: alpha * endFade * depthFade,
+          z: zMid
         });
       }
       quads.sort((a, b) => a.z - b.z);
@@ -1632,9 +1636,12 @@
         ctx.closePath();
         ctx.fillStyle = `rgba(${Math.round(c0[0] * sh)},${Math.round(c0[1] * sh)},${Math.round(c0[2] * sh)},${q.al.toFixed(3)})`;
         ctx.fill();
-        // Smooth outer side rails only (zero cross-rung quad seams!)
-        ctx.strokeStyle = q.front ? edgeF : edgeB;
-        ctx.lineWidth = 0.55;
+        // Smooth outer side rails faded proportionally to q.al (zero cross-rung seams, zero end whiskers!)
+        const railA = (pal.light ? 0.55 : 0.42) * q.al;
+        ctx.strokeStyle = q.front
+          ? (pal.light ? `rgba(255,255,255,${railA.toFixed(3)})` : `rgba(215,255,242,${railA.toFixed(3)})`)
+          : (pal.light ? `rgba(255,244,210,${railA.toFixed(3)})` : `rgba(255,232,168,${railA.toFixed(3)})`);
+        ctx.lineWidth = 0.65;
         ctx.beginPath();
         ctx.moveTo(pr[0].x, pr[0].y); ctx.lineTo(pr[3].x, pr[3].y);
         ctx.moveTo(pr[1].x, pr[1].y); ctx.lineTo(pr[2].x, pr[2].y);
@@ -1656,25 +1663,15 @@
       const colF = mode === "cut" ? pal.coral : (mode === "new" ? pal.fut2 : pal.fut1);
       const colB = pal.gold;
       const halfW = mode === "cut" ? 0.068 : (mode === "new" ? 0.064 : 0.056);
-      drawFramedRibbon3D(pA, pB, halfW, colF, colB, Math.min(0.95, alpha * 0.92), w, h, pal, camZ, {
-        nSeg: 8,
+      drawFramedRibbon3D(pA, pB, halfW, colF, colB, Math.min(0.94, alpha * 0.92), w, h, pal, camZ, {
+        nSeg: 10,
         rollStart: clock * 1.45,
         twist: mode === "cut" ? 0.65 : 0.0
       });
 
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      if (!pal.light) ctx.globalCompositeOperation = "lighter";
-      const [gr, gg, gb] = mode === "cut" ? pal.coral : pal.gold;
-      // Subtle anchor flares where the framed ribbon locks head-to-head into each quantum 2-sphere
-      for (const end of [a, b]) {
-        const eGrad = ctx.createRadialGradient(end.x, end.y, 0, end.x, end.y, 7.5);
-        eGrad.addColorStop(0.0, "rgba(255, 240, 195, 0.72)");
-        eGrad.addColorStop(1.0, `rgba(${gr}, ${gg}, ${gb}, 0.0)`);
-        ctx.fillStyle = eGrad;
-        ctx.beginPath(); ctx.arc(end.x, end.y, 7.5, 0, Math.PI * 2); ctx.fill();
-      }
       if (mode === "cut") {
+        ctx.save();
+        ctx.globalAlpha = alpha;
         const cutSpan = Math.min(18, Math.max(10, dist * 0.28));
         ctx.strokeStyle = "rgba(255, 232, 185, 0.96)";
         ctx.lineWidth = 2.1;
@@ -1688,8 +1685,8 @@
         ctx.beginPath();
         ctx.arc(mx, my, 6.2, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.restore();
       }
-      ctx.restore();
     }
 
     // Dual spin-network 4-valent intertwiner core node (the "atom" center in Molecular / Show Bones view)
@@ -2088,7 +2085,7 @@
         } else if (it.kind === "bond") {
           drawEntanglementBond(it.pA, it.pB, it.alpha, w, h, pal, flipCamZ);
         } else {
-          drawFuzzyQuantum2Sphere(it.base, it.normal, it.len, it.rad, it.rgb, it.alpha, it.Nc, w, h, pal, flipCamZ, false, it.seed || 0.0, it.simKey || `fl_${Math.round((it.seed || 0) * 10)}`, it.boneOrigin);
+          drawFuzzyQuantum2Sphere(it.base, it.normal, it.len, it.rad, it.rgb, it.alpha, it.Nc, w, h, pal, flipCamZ, false, it.seed || 0.0, it.simKey || `fl_${Math.round((it.seed || 0) * 10)}`, it.boneOrigin, false, 0.0, true);
         }
       }
 
@@ -2393,7 +2390,7 @@
         } else if (it.kind === "bond") {
           drawEntanglementBond(it.pA, it.pB, it.alpha, w, h, pal, webCamZ);
         } else {
-          drawFuzzyQuantum2Sphere(it.base, it.normal, it.len, it.rad, it.rgb, it.alpha, it.Nc, w, h, pal, webCamZ, false, it.seed || 0.0, `wb_${Math.round((it.seed || 0) * 10)}`, it.boneOrigin);
+          drawFuzzyQuantum2Sphere(it.base, it.normal, it.len, it.rad, it.rgb, it.alpha, it.Nc, w, h, pal, webCamZ, false, it.seed || 0.0, `wb_${Math.round((it.seed || 0) * 10)}`, it.boneOrigin, false, 0.0, true);
         }
       }
 
@@ -3194,8 +3191,8 @@
         const pairSeed = e.idx * 1.73 + 0.4;
         const rgbA = crossesCut ? pal.coral : (onPath ? pal.fut2 : ba.rgb);
         const rgbB = crossesCut ? pal.gold  : (onPath ? pal.gold : bb.rgb);
-        items.push({ kind: "sphere", z: project3D(pA, w, h, camZ).z + 0.02, base: fA.center, normal: fA.normal, len: spikeL, rad: sphRad, rgb: rgbA, alpha: showCut && !crossesCut ? 0.65 : 1.0, Nc: 4, seed: pairSeed, simKey: pairKey, boneOrigin: showBones ? ba.tet.centroid : null });
-        items.push({ kind: "sphere", z: project3D(pB, w, h, camZ).z + 0.02, base: fB.center, normal: fB.normal, len: spikeL, rad: sphRad, rgb: rgbB, alpha: showCut && !crossesCut ? 0.65 : 1.0, Nc: 4, seed: pairSeed, simKey: pairKey, boneOrigin: showBones ? bb.tet.centroid : null });
+        items.push({ kind: "sphere", z: project3D(pA, w, h, camZ).z + 0.02, base: fA.center, normal: fA.normal, len: spikeL, rad: sphRad, rgb: rgbA, alpha: showCut && !crossesCut ? 0.65 : 1.0, Nc: 4, seed: pairSeed, simKey: `${pairKey}_A`, boneOrigin: showBones ? ba.tet.centroid : null, lockN: true });
+        items.push({ kind: "sphere", z: project3D(pB, w, h, camZ).z + 0.02, base: fB.center, normal: fB.normal, len: spikeL, rad: sphRad, rgb: rgbB, alpha: showCut && !crossesCut ? 0.65 : 1.0, Nc: 4, seed: pairSeed, simKey: `${pairKey}_B`, boneOrigin: showBones ? bb.tet.centroid : null, lockN: true });
       }
 
       for (const b of built) {
@@ -3212,7 +3209,7 @@
         if (it.kind === "edge") drawWireEdge(it.edge, w, h, camZ, 1.25);
         else if (it.kind === "node") drawMolecularNode(it.pos, it.rgb, it.alpha, w, h, pal, camZ);
         else if (it.kind === "bond") drawEntanglementBond(it.pA, it.pB, it.alpha, w, h, pal, camZ, it.mode);
-        else drawFuzzyQuantum2Sphere(it.base, it.normal, it.len, it.rad, it.rgb, it.alpha, it.Nc, w, h, pal, camZ, false, it.seed, it.simKey, it.boneOrigin, true);
+        else drawFuzzyQuantum2Sphere(it.base, it.normal, it.len, it.rad, it.rgb, it.alpha, it.Nc, w, h, pal, camZ, false, it.seed, it.simKey, it.boneOrigin, true, 0.0, !!it.lockN);
       }
 
       // Draw live causal signal pulse A -> B along the 4 highlighted entanglement flux tubes!
@@ -5514,15 +5511,17 @@
 
         for (let i = 0; i < nSeg; i++) {
           const sMid = (i + 0.5) / nSeg;
-          const endFade = 0.22 + 0.78 * smoothstep(0.0, 0.16, sMid) * smoothstep(1.0, 0.84, sMid);
+          const endFade = 0.10 + 0.90 * smoothstep(0.0, 0.18, sMid) * smoothstep(1.0, 0.82, sMid);
           const v0 = ptsL[i], v1 = ptsR[i], v2 = ptsR[i + 1], v3 = ptsL[i + 1];
           const mid = mul(add(add(v0, v1), add(v2, v3)), 0.25);
           const nMid = norm(add(norms[i], norms[i + 1]));
           const nCam = rotate3D(nMid);
+          const zMid = rotate3D(mid)[2];
+          const depthFade = Math.max(0.52, Math.min(1.0, 0.84 + 0.12 * zMid));
           items.push({
             kind: "quad", verts: [v0, v1, v2, v3],
             front: nCam[2] >= 0, shade: 0.46 + 0.54 * Math.abs(nCam[2]),
-            colF, colB, alpha: alpha * endFade, z: rotate3D(mid)[2]
+            colF, colB, alpha: alpha * endFade * depthFade, z: zMid
           });
         }
       }
@@ -5622,20 +5621,24 @@
           ctx.closePath();
           ctx.fillStyle = `rgba(${Math.round(c0[0] * sh)},${Math.round(c0[1] * sh)},${Math.round(c0[2] * sh)},${it.alpha.toFixed(3)})`;
           ctx.fill();
-          ctx.strokeStyle = it.front ? edgeF : edgeB;
-          ctx.lineWidth = 0.55;
+          const railA = (pal.light ? 0.56 : 0.42) * it.alpha;
+          ctx.strokeStyle = it.front
+            ? (pal.light ? `rgba(255,255,255,${railA.toFixed(3)})` : `rgba(215,255,242,${railA.toFixed(3)})`)
+            : (pal.light ? `rgba(255,244,210,${railA.toFixed(3)})` : `rgba(255,232,168,${railA.toFixed(3)})`);
+          ctx.lineWidth = 0.65;
           ctx.beginPath();
           ctx.moveTo(pr[0].x, pr[0].y); ctx.lineTo(pr[3].x, pr[3].y);
           ctx.moveTo(pr[1].x, pr[1].y); ctx.lineTo(pr[2].x, pr[2].y);
           ctx.stroke();
         } else {
           const pr = project3D(it.p, w, h, camZ);
+          const depthNode = Math.max(0.54, Math.min(1.0, 0.84 + 0.12 * it.z));
           if (ribbonShowSpheres) {
             drawRibbonQuantumSphereShell(
               pr,
               it.sphereRad * pr.s,
               it.sphereCol,
-              it.activeSpin ? 0.96 : (it.deg === 4 ? 0.72 : 0.42),
+              (it.activeSpin ? 0.96 : (it.deg === 4 ? 0.72 : 0.42)) * depthNode,
               it.spherePhase,
               it.activeSpin,
               pal
@@ -5643,8 +5646,8 @@
           }
           const rr = Math.max(2.0, it.rad * pr.s);
           const g = ctx.createRadialGradient(pr.x, pr.y, 0, pr.x, pr.y, rr * 1.75);
-          g.addColorStop(0.0, `rgba(${nodeCoreRgb[0]},${nodeCoreRgb[1]},${nodeCoreRgb[2]},${(it.alpha * 0.90).toFixed(3)})`);
-          g.addColorStop(0.35, `rgba(${it.col[0]},${it.col[1]},${it.col[2]},${(it.alpha * 0.64).toFixed(3)})`);
+          g.addColorStop(0.0, `rgba(${nodeCoreRgb[0]},${nodeCoreRgb[1]},${nodeCoreRgb[2]},${(it.alpha * depthNode * 0.90).toFixed(3)})`);
+          g.addColorStop(0.35, `rgba(${it.col[0]},${it.col[1]},${it.col[2]},${(it.alpha * depthNode * 0.64).toFixed(3)})`);
           g.addColorStop(1.0, `rgba(${it.col[0]},${it.col[1]},${it.col[2]},0)`);
           ctx.fillStyle = g;
           ctx.beginPath(); ctx.arc(pr.x, pr.y, rr * 1.75, 0, Math.PI * 2); ctx.fill();
