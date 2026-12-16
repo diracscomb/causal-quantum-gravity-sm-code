@@ -11,3 +11,11 @@ flagship2_standard_model/figures/*.png
 paper3_cosmic_history/anc/*.json
 paper3_cosmic_history/figures/*.pdf
 paper3_cosmic_history/figures/*.png
+paper4_strong_cp/anc/*.json
+paper4_strong_cp/figures/*.pdf
+paper4_strong_cp/figures/*.png
+paper5_minimal_ribbon_continuum/anc/*.json
+paper5_minimal_ribbon_continuum/anc/*.so
+paper5_minimal_ribbon_continuum/anc/*.dylib
+paper5_minimal_ribbon_continuum/figures/*.pdf
+paper5_minimal_ribbon_continuum/figures/*.png

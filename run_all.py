@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""End-to-end verification and figure runner for the three companion papers.
+"""End-to-end verification and figure runner for all five companion papers.
 
 Usage:
-    python3 run_all.py --flagship1   # Run pure-gravity suite + figures
-    python3 run_all.py --flagship2   # Run Standard Model suite + figures
-    python3 run_all.py --cosmic      # Run Cosmic History suite + figures
-    python3 run_all.py --all         # Run all three suites + all figures
+    python3 run_all.py --flagship1   # Run Paper 1 (Gravity) suite + figures
+    python3 run_all.py --flagship2   # Run Paper 2 (Standard Model) suite + figures
+    python3 run_all.py --cosmic      # Run Paper 3 (Cosmic History) suite + figures
+    python3 run_all.py --paper4      # Run Paper 4 (Strong CP Protection) suite + figures
+    python3 run_all.py --paper5      # Run Paper 5 (Minimal Ribbon 4D Continuum) suite + figures
+    python3 run_all.py --all         # Run all five suites + all figures
 """
 
 import argparse
@@ -44,6 +46,23 @@ COSMIC_SCRIPTS = [
     "make_figures.py",
 ]
 
+PAPER4_SCRIPTS = [
+    "01_core_theorems_strong_cp.py",
+    "02_dynamical_lr_bimodule_separation.py",
+    "03_leptogenesis_phase_leakage_2loop.py",
+    "make_figures.py",
+]
+
+PAPER5_SCRIPTS = [
+    "01_minimal_jhalf_entropy_and_cdt.py",
+    "02_jhalf_simplex_to_sm32_and_k5.py",
+    "03_n_ribbon_bundling_crossover.py",
+    "04_graviton_masslessness_and_pachner.py",
+    "05_nonlinear_4d_gr_and_diffeos.py",
+    "06_frg_fixed_point_spectral_and_k0_audit.py",
+    "make_figures.py",
+]
+
 
 def run_suite(name, subdir, scripts):
     anc_dir = os.path.join(ROOT, subdir, "anc")
@@ -66,13 +85,15 @@ def main():
     parser = argparse.ArgumentParser(
         description="Reproduce all numerical benchmarks and figures under Python -W error."
     )
-    parser.add_argument("--flagship1", action="store_true", help="Run Causal Quantum Gravity suite")
-    parser.add_argument("--flagship2", action="store_true", help="Run Standard Model suite")
-    parser.add_argument("--cosmic", action="store_true", help="Run Cosmic History suite")
-    parser.add_argument("--all", action="store_true", help="Run all three suites")
+    parser.add_argument("--flagship1", action="store_true", help="Run Paper 1 (Causal Quantum Gravity) suite")
+    parser.add_argument("--flagship2", action="store_true", help="Run Paper 2 (Standard Model) suite")
+    parser.add_argument("--cosmic", action="store_true", help="Run Paper 3 (Cosmic History) suite")
+    parser.add_argument("--paper4", action="store_true", help="Run Paper 4 (Strong CP Protection) suite")
+    parser.add_argument("--paper5", action="store_true", help="Run Paper 5 (Minimal Ribbon 4D Continuum) suite")
+    parser.add_argument("--all", action="store_true", help="Run all five suites")
     args = parser.parse_args()
 
-    if not (args.flagship1 or args.flagship2 or args.cosmic or args.all):
+    if not (args.flagship1 or args.flagship2 or args.cosmic or args.paper4 or args.paper5 or args.all):
         args.all = True
 
     if args.all or args.flagship1:
@@ -81,6 +102,10 @@ def main():
         run_suite("Paper 2 (SM): Standard Model from Causal Spacetime Geometry", "flagship2_standard_model", FLAGSHIP2_SCRIPTS)
     if args.all or args.cosmic:
         run_suite("Paper 3 (Cosmology): Cosmic History from Causal Quantum Gravity", "paper3_cosmic_history", COSMIC_SCRIPTS)
+    if args.all or args.paper4:
+        run_suite("Paper 4 (Strong CP): Strong Charge-Parity Protection Without an Axion", "paper4_strong_cp", PAPER4_SCRIPTS)
+    if args.all or args.paper5:
+        run_suite("Paper 5 (Continuum): Emergent 4D GR & Chiral Matter from Minimal Ribbons", "paper5_minimal_ribbon_continuum", PAPER5_SCRIPTS)
 
 
 if __name__ == "__main__":
