@@ -5,7 +5,7 @@ Standalone Python and C verification scripts and figure generators for five comp
 1. **Causal Quantum Gravity from Quantum 2-Spheres** ([Direct PDF](https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/01_Causal_Quantum_Gravity.pdf) | [Zenodo v2 DOI: 10.5281/zenodo.25296940](https://zenodo.org/records/25296940) | submitted to *Phys. Rev. D*, `DZ14400`)
 2. **The Standard Model from Causal Spacetime Geometry** ([Direct PDF](https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/02_Standard_Model_Geometry.pdf) | [Zenodo v2 DOI: 10.5281/zenodo.25297128](https://zenodo.org/records/25297128) | submitted to *Phys. Rev. D*, `DZ14406`)
 3. **Cosmic History from Causal Quantum Gravity** ([Direct PDF](https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/03_Cosmic_History.pdf) | [Zenodo v4 DOI: 10.5281/zenodo.25297171](https://zenodo.org/records/25297171) | submitted to *Phys. Rev. D*, `es2026dec16_921`)
-4. **Strong Charge-Parity Protection Without an Axion from Fuzzy 2-Sphere Spectral Geometry** ([Direct PDF](https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/04_Strong_CP_Protection.pdf) | [Zenodo v2 DOI: 10.5281/zenodo.25309816](https://zenodo.org/records/25309816))
+4. **Strong Charge-Parity Protection Without an Axion from Fuzzy 2-Sphere Spectral Geometry** ([Direct PDF](https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/04_Strong_CP_Protection.pdf) | [Zenodo v3 DOI: 10.5281/zenodo.25337530](https://zenodo.org/records/25337530))
 5. **Emergent Four-Dimensional General Relativity and Chiral Matter from Minimal $j = 1/2$ Causal Entanglement Ribbons** ([Direct PDF](https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/05_Minimal_Ribbon_4D_Continuum.pdf) | [Zenodo v2 DOI: 10.5281/zenodo.25310401](https://zenodo.org/records/25310401))
 - **Master Overview:** [Space as Entanglement & Causal Quantum Gravity Cheat Sheet (PDF)](https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/00_Trilogy_Cheat_Sheet.pdf)
 
@@ -26,7 +26,7 @@ Built on the operational clock foundation of *Fundamental Limits and Calibration
 | **Quantum Gravity & Bounce** | $\gamma = \ln(2)/(2\pi)$ from the 1-bit Weyl horizon bijection; exact $10 \times 10$ single-simplex 4D graviton propagator; proper-vertex causal projector removing folded spacetime interference; pure SM radiation bounce at $T_{\mathrm{bounce}} = 4.01 \times 10^{18}\,\mathrm{GeV}$. | Full non-perturbative 4D continuum limit at $N_4 \gg 10^5$ simplices and multi-loop radiative graviton renormalization. |
 | **Standard Model & Flavor** | $(\mathrm{SU}(3)_c \times \mathrm{SU}(2)_L \times \mathrm{U}(1)_Y)/\mathbb{Z}_6$ from the $2 \to 3$ causal split with zero GUT Higgs; exact $16$-state chiral generation and anomaly cancellation; Connes KO-dim 6 spectral triple with first-order color-triplet exclusion; Higgs vacuum stability window $m_H \approx 129$ to $144\,\mathrm{GeV}$; $q = 3$ Dirac index for three generations. | First-principles derivation of all fermion Yukawa mass ratios, CKM/PMNS mixing angles, and the electroweak hierarchy ($v / M_P$). |
 | **Cosmology & Observations** | Finite-horizon $\Omega_\Lambda = 0.6847$ ($N_{\mathrm{hor}} = 3.09 \times 10^{61}$); locked $f_\sigma = 1.225 \times 10^{14}\,\mathrm{GeV}$; Majoron cold dark matter ($m_\theta = 4.05 \times 10^{-10}\,\mathrm{eV}$, `98 kHz`, $\Delta N_{\mathrm{eff}} = 0.0268$); falsifiable CMB-S4 / LiteBIRD ceiling $r < 1.69 \times 10^{-10}$; 2-flavor thermal leptogenesis for $\Omega_b$. | Full post-bounce reheating dynamics and nonlinear small-scale structure for ultralight Majoron dark matter. |
-| **Strong Charge-Parity (Paper 4)** | Parity-even 32D spectral action + vector-like 16D color trace ($\theta_{\mathrm{bare}} = 0$); all-orders $J$-symmetric 2HDM $\mathrm{U}(1)_{\mathrm{PQ}}$ no-go; Noncommutative Perron-Frobenius positivity (Evans-Høegh-Krohn + symmetrized-root Lieb concavity); Order-One Left-only Realization A fitting all 10 quark observables at $j_L = 400$ ($\bar{\theta}_q(M_Z) = -2.87 \times 10^{-17}\,\mathrm{rad}$); exact coupled 2-loop RGE stability under leptogenesis and Majoron DM (conservative 3-loop ceiling $\le 5.53 \times 10^{-12}\,\mathrm{rad}$, 4-loop $\le 6.95 \times 10^{-15}\,\mathrm{rad}$). | Non-perturbative discrete spinfoam proof of $\theta_{\mathrm{bare}} = 0$, dynamical origin of single-face boost locality vs. $25^\circ$ to $55^\circ$ Wigner loops, and UV origin of $\arg(y_{0u}y_{0d}^*) = 0$. |
+| **Strong Charge-Parity (Paper 4)** | Parity-even 32D spectral action + vector-like 16D color trace; exact $2 \to 3$ shared-spine lock ($\theta_{\mathrm{bare}} = 0$ across 50 deformed simplices) with 2-simplex instanton survival and real heavy $X, Y$ decoupling; all-orders $J$-symmetric 2HDM $\mathrm{U}(1)_{\mathrm{PQ}}$ no-go; Noncommutative Perron-Frobenius positivity (Evans-Høegh-Krohn + symmetrized-root Lieb concavity); Order-One Left-only Realization A fitting all 10 quark observables at $j_L = 400$ ($\bar{\theta}_q(M_Z) = -2.87 \times 10^{-17}\,\mathrm{rad}$); exact coupled 2-loop RGE stability under leptogenesis and Majoron DM (3-loop ceiling $\le 5.53 \times 10^{-12}\,\mathrm{rad}$, 4-loop $\le 6.95 \times 10^{-15}\,\mathrm{rad}$). | Dynamical origin of single-face boost locality vs. $25^\circ$ to $55^\circ$ Wigner loops, UV origin of $\arg(y_{0u}y_{0d}^*) = 0$ in Realization A, and non-local multi-simplex spinfoam phases beyond bosonic $X, Y$ decoupling. |
 | **4D Continuum & Minimal Ribbons (Paper 5)** | Minimal $j_0 = 1/2$ Bekenstein-Hawking tiling ($S_{\mathrm{EE}}/S_{\mathrm{BH}} = 1.000000$) and 4D $S^3 \times S^1$ CDT Phase C placement ($N_4 = 115{,}845$); 10-face $K_5$ Bravyi-Kitaev link-local bosonization ($2^{10-6} = 16_{\mathrm{even}}$, link-local $\mathfrak{su}(5)/\mathfrak{so}(10)$); coherent $N$-ribbon bundling ($K_c = 2.0$, $N_* = 119$); exact $4 \to 2$ and $5 \to 1$ dynamic-intertwiner graviton masslessness ($2.57 \times 10^{13}\times$ suppression, $4+1+5$ split); Area-Angle Regge equivalence, 4D Schwarzschild 1PN/2PN/perihelion, Kuhn $T^4$ cubic 3-graviton vertex, and $O(a^2 R^2)$ curved diffeomorphisms; exact $2N_D - 4N_V = 0$ FRG UV fixed point ($m_H = 125.20\,\mathrm{GeV}$ at $\rho = 1.423$). | Dynamical origin of ferromagnetic alignment ($K > K_c = 2$), flat $\mathbb{Z}_2$ holonomy / discrete spin structure, overall bare gauge stiffness $K_0 \approx 6.80$ ($0/39$ pre-registered candidates within $\pm 5\%$), and cluster-scale $10^5$-sweep 4D CDT de Sitter droplet thermalization ($N_4 \ge 160\mathrm{k}$). |
 
 ## Interactive 3D Browser Simulation
@@ -67,11 +67,11 @@ python3 run_all.py --flagship2
 # Run the Causal Quantum Gravity verification suite + figures
 python3 run_all.py --flagship1
 
-# Run all five suites end-to-end under strict -W error
+# Run all five suites end-to-end under -W error
 python3 run_all.py --all
 ```
 
-Every script executes cleanly under `python3 -W error` and reproduces the exact numerical residuals, tables, and vector PDF figures reported in the three manuscripts.
+Every script executes under `python3 -W error` and reproduces the numerical residuals, tables, and vector PDF figures reported in the five manuscripts.
 
 ## Repository Layout
 
@@ -112,7 +112,7 @@ Every script executes cleanly under `python3 -W error` and reproduces the exact 
 | `fuzzy_s2_common.py` | Self-contained $\mathrm{SU}(2)$ irreps, 32D KO-dimension 6 triple, SM generators, Autonne-Takagi diagonalization, and unit-tested exact 2-loop SM beta functions |
 | `01_core_theorems_strong_cp.py` | Theorem 1 (32D supertrace vs. 16D vector-like QCD, all-orders $J$-sym 2HDM $\mathrm{U}(1)_{\mathrm{PQ}}$ no-go, canonical 32D normalization & twisted custodial $\mathrm{SU}(2)_V'$), Theorem 2 (Noncommutative Perron-Frobenius + symmetrized-root Lieb concavity across 200 non-normal trials), Realization A ($j_L = 400$, 9 params / 10 obs) & Realization B ($j_L = 40$, $y_0 = 1.000$) 2-loop RGEs, and Theorem 4 (exact $2 \to 3$ 4-simplex Wigner-rotation obstruction & $\mathrm{SL}(2,\mathbb{C})$ spin lift) |
 | `02_dynamical_lr_bimodule_separation.py` | Exhaustive Connes Order-Zero/Order-One classification ($15$-decade gap), $s$-wave inner fluctuations, $\mathrm{SU}(3)_c$ / $J_{S^2_F}$ Realization B obstruction, coupled $L \otimes R$ Perron-Frobenius ground states, and adversarial bleed / magnetic twist scaling laws |
-| `03_leptogenesis_phase_leakage_2loop.py` | Exact 96-component coupled 2-loop SM + Type-I seesaw + complex-$\sigma$ matrix RGEs across all 3 Paper 3 leptogenesis benchmarks, exact 1/2-loop threshold & Heeck-Patel Majoron cancellations, adversarial complex 2HDM-$\sigma$ counterexample, and strictly $\mathrm{U}(3)_{N_R}$ basis-invariant higher-loop bounds ($\mathcal{I}_4^{\mathrm{inv}}$, $\mathcal{I}_4^{\mathrm{poly}}$, $\mathcal{I}_6$) |
+| `03_leptogenesis_phase_leakage_2loop.py` | Exact 96-component coupled 2-loop SM + Type-I seesaw + complex-$\sigma$ matrix RGEs across all 3 Paper 3 leptogenesis benchmarks, exact 1/2-loop threshold & Heeck-Patel Majoron cancellations, complex 2HDM-$\sigma$ counterexample, and $\mathrm{U}(3)_{N_R}$ basis-invariant higher-loop bounds ($\mathcal{I}_4^{\mathrm{inv}}$, $\mathcal{I}_4^{\mathrm{poly}}$, $\mathcal{I}_6$) |
 | `04_simplex_theta_and_bridge_protection.py` | Exact $2 \to 3$ 4-simplex shared-spine obstruction ($B_{ff} \wedge B_{ff'} = B^*_{ff} \wedge B^*_{ff'} = 0$ across 50 deformed simplices, zero adjoint opposite-bridge trace), 2-simplex macroscopic instanton survival ($0.547$, rank $3/6 \to 5/6$), and all-orders real bosonic heavy $X, Y$ bridge decoupling ($|\mathrm{Im}\ln\det\Delta| = 4.31 \times 10^{-20}$, parity $9.09 \times 10^{-13}$) |
 | `make_figures.py` | Generates all 4 vector PDF figures (`fig1` to `fig4`) in `paper4_strong_cp/figures/` |
 
@@ -129,11 +129,11 @@ Every script executes cleanly under `python3 -W error` and reproduces the exact 
 | `06_frg_fixed_point_spectral_and_k0_audit.py` | Exact $2N_D - 4N_V = 0$ FRG UV fixed points, verified 2-loop Higgs trajectory ($m_H = 125.20\,\mathrm{GeV}$ at $\rho = 1.423$) with Paper 3 UV-boundary reconciliation, $S^4$/$S^2 \times S^2$ spectral action & Starobinsky exclusion, and 39-candidate pre-registered $K_0 = 6.80$ audit + exact $\{15j\}$ sum $7/18$ |
 | `make_figures.py` | Generates all 6 vector PDF figures (`fig1` to `fig6`) in `paper5_minimal_ribbon_continuum/figures/` |
 
-## Contact & Critique
+## Contact
 
 - **Author:** Dillon Berger (New York, NY, USA; Ph.D., University of California, Irvine)
 - **Email:** [dillonberger9@gmail.com](mailto:dillonberger9@gmail.com)
-- **Feedback:** Questions, adversarial pushback, and bug reports are welcome by email or via [GitHub Issues](https://github.com/diracscomb/causal-quantum-gravity-sm-code/issues).
+- **Feedback:** Questions, feedback, and bug reports are welcome by email or via [GitHub Issues](https://github.com/diracscomb/causal-quantum-gravity-sm-code/issues).
 
 ## License
 
