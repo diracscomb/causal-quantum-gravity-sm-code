@@ -370,16 +370,12 @@
     </header>
 
     <div class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="intro" type="button">Start Here (6 Steps)</button>
+      <button class="tab-btn active" data-tab="intro" type="button">Start Here</button>
       <button class="tab-btn" data-tab="ribbons" type="button">Ribbon Space</button>
-      <button class="tab-btn" data-tab="spin" type="button">Spin &amp; Matter</button>
-      <button class="tab-btn" data-tab="flip" type="button">2-to-3 Time Flip</button>
+      <button class="tab-btn" data-tab="gluing" type="button">4D: SM &rarr; Einstein</button>
+      <button class="tab-btn" data-tab="spin" type="button">Spin &amp; Charges</button>
       <button class="tab-btn" data-tab="network" type="button">Gravity &amp; Double Slit</button>
-      <button class="tab-btn" data-tab="atom" type="button">One Pyramid</button>
-      <button class="tab-btn" data-tab="web" type="button">Face Gluing</button>
-      <button class="tab-btn" data-tab="hairy" type="button">Hairy Ball (Charges)</button>
-      <button class="tab-btn" data-tab="bounce" type="button">Quantum Bounce</button>
-      <button class="tab-btn" data-tab="majoron" type="button">Cosmic Pie</button>
+      <button class="tab-btn" data-tab="cosmos" type="button">Cosmic History</button>
     </div>
 
     <div class="main-grid">
@@ -479,11 +475,16 @@
             <button id="ribSpheres" class="ctrl primary" type="button" style="padding:3px 8px; font-size:0.74rem;">2-Spheres</button>
           </div>
           <div id="spinModeWrap" class="btn-row" style="display:none; gap:4px; margin-right:6px;">
-            <span style="color:var(--muted); font-size:0.74rem; font-weight:600;">Spin Mode:</span>
+            <span style="color:var(--muted); font-size:0.74rem; font-weight:600;">Mode:</span>
             <button class="ctrl spin-mode-btn" data-spin="0" type="button" style="padding:3px 8px; font-size:0.74rem;">Spin 0 (Higgs)</button>
             <button class="ctrl spin-mode-btn primary" data-spin="0.5" type="button" style="padding:3px 8px; font-size:0.74rem;">Spin 1/2 (Electron)</button>
             <button class="ctrl spin-mode-btn" data-spin="1" type="button" style="padding:3px 8px; font-size:0.74rem;">Spin 1 (Photon)</button>
             <button class="ctrl spin-mode-btn" data-spin="2" type="button" style="padding:3px 8px; font-size:0.74rem;">Spin 2 (Graviton)</button>
+            <button class="ctrl spin-mode-btn" data-spin="hairy" type="button" style="padding:3px 8px; font-size:0.74rem;">Hairy Ball (Charges)</button>
+          </div>
+          <div id="cosmosModeWrap" class="btn-row" style="display:none; gap:4px; margin-right:6px;">
+            <button id="cosmosBounceBtn" class="ctrl primary" type="button" style="padding:3px 8px; font-size:0.74rem;">1. Quantum Bounce</button>
+            <button id="cosmosPieBtn" class="ctrl" type="button" style="padding:3px 8px; font-size:0.74rem;">2. Cosmic Pie (68.5 / 26.5 / 4.9%)</button>
           </div>
           <div id="bounceMatterWrap" class="btn-row" style="display:none; gap:4px; margin-right:6px;">
             <span style="color:var(--muted); font-size:0.74rem; font-weight:600;">Content:</span>
@@ -491,8 +492,25 @@
             <button class="ctrl bounce-eos-btn" data-eos="stiff" type="button" style="padding:3px 8px; font-size:0.74rem;">Scalar Clock (w=1)</button>
             <button class="ctrl bounce-eos-btn" data-eos="dust" type="button" style="padding:3px 8px; font-size:0.74rem;">Matter (w=0)</button>
           </div>
+          <div id="gluingCtrlWrap" class="btn-row" style="display:none; gap:4px; margin-right:6px;">
+            <button id="glueStep1Btn" class="ctrl primary" type="button" style="padding:3px 8px; font-size:0.74rem;">1. Standard Model</button>
+            <button id="glueStep2Btn" class="ctrl" type="button" style="padding:3px 8px; font-size:0.74rem;">2. Causal Gluing</button>
+            <button id="glueStep3Btn" class="ctrl" type="button" style="padding:3px 8px; font-size:0.74rem;">3. Einstein's Eq (EFE)</button>
+            <button id="glueCausalBtn" class="ctrl primary" type="button" style="display:none; padding:3px 8px; font-size:0.74rem;">Forward (+1)</button>
+            <button id="glueFoldBtn" class="ctrl" type="button" style="display:none; padding:3px 8px; font-size:0.74rem;">Naive Folded (-1)</button>
+            <button id="glueBoostBtn" class="ctrl" type="button" style="padding:3px 8px; font-size:0.74rem;">Strong CP (0&deg; Boost)</button>
+            <button id="glueDynBtn" class="ctrl primary" type="button" style="display:none; padding:3px 8px; font-size:0.74rem;">Dynamic Shapes (C=0)</button>
+            <button id="glueFrozBtn" class="ctrl" type="button" style="display:none; padding:3px 8px; font-size:0.74rem;">Frozen Normals</button>
+            <button id="glueWaveBtn" class="ctrl" type="button" style="padding:3px 8px; font-size:0.74rem;" title="Toggle between smooth 128px j=1/2 moons and clean equatorial rings">Wave: Smooth 128px</button>
+            <button id="glueReplayBtn" class="ctrl" type="button" style="padding:3px 8px; font-size:0.74rem;">Replay</button>
+            <button id="glueSpeedBtn" class="ctrl" type="button" style="padding:3px 8px; font-size:0.74rem;">1x Slow</button>
+          </div>
           <label><input id="chkBones" type="checkbox" /> Show Bones</label>
           <label><input id="chkEdges" type="checkbox" /> Show Edges</label>
+          <label id="lblGlueVortex" style="display:none;"><input id="chkGlueVortex" type="checkbox" /> Hairy Ball</label>
+          <label id="lblGlueKiss" style="display:none;"><input id="chkGlueKiss" type="checkbox" /> Equators</label>
+          <label id="lblGlueFaces" style="display:none;"><input id="chkGlueFaces" type="checkbox" /> Show Faces</label>
+          <label id="lblGlueLabels" style="display:none;"><input id="chkGlueLabels" type="checkbox" checked /> Labels</label>
           <label id="lblDsAuto" style="display:none;"><input id="chkDsAuto" type="checkbox" checked /> Auto-Send</label>
           <label id="lblPhase"><input id="chkPhase" type="checkbox" checked /> Phase Flow</label>
           <label id="lblSpinDial" style="display:none;"><input id="chkSpinDial" type="checkbox" checked /> Phase Dial</label>
@@ -639,10 +657,33 @@
     const spinModeBtns = Array.from(document.querySelectorAll(".spin-mode-btn"));
     const chkSpinDial = document.getElementById("chkSpinDial");
     const lblSpinDial = document.getElementById("lblSpinDial");
+    const cosmosModeWrap = document.getElementById("cosmosModeWrap");
+    const cosmosBounceBtn = document.getElementById("cosmosBounceBtn");
+    const cosmosPieBtn = document.getElementById("cosmosPieBtn");
     const bounceMatterWrap = document.getElementById("bounceMatterWrap");
     const bounceEosBtns = Array.from(document.querySelectorAll(".bounce-eos-btn"));
     const chkBounceGR = document.getElementById("chkBounceGR");
     const lblBounceGR = document.getElementById("lblBounceGR");
+    const gluingCtrlWrap = document.getElementById("gluingCtrlWrap");
+    const glueStep1Btn = document.getElementById("glueStep1Btn");
+    const glueStep2Btn = document.getElementById("glueStep2Btn");
+    const glueStep3Btn = document.getElementById("glueStep3Btn");
+    const glueCausalBtn = document.getElementById("glueCausalBtn");
+    const glueFoldBtn = document.getElementById("glueFoldBtn");
+    const glueBoostBtn = document.getElementById("glueBoostBtn");
+    const glueDynBtn = document.getElementById("glueDynBtn");
+    const glueFrozBtn = document.getElementById("glueFrozBtn");
+    const glueWaveBtn = document.getElementById("glueWaveBtn");
+    const glueReplayBtn = document.getElementById("glueReplayBtn");
+    const glueSpeedBtn = document.getElementById("glueSpeedBtn");
+    const chkGlueVortex = document.getElementById("chkGlueVortex");
+    const lblGlueVortex = document.getElementById("lblGlueVortex");
+    const chkGlueKiss = document.getElementById("chkGlueKiss");
+    const lblGlueKiss = document.getElementById("lblGlueKiss");
+    const chkGlueFaces = document.getElementById("chkGlueFaces");
+    const lblGlueFaces = document.getElementById("lblGlueFaces");
+    const chkGlueLabels = document.getElementById("chkGlueLabels");
+    const lblGlueLabels = document.getElementById("lblGlueLabels");
 
     const pillTL = document.getElementById("pillTL");
     const pillTR = document.getElementById("pillTR");
@@ -757,6 +798,11 @@
     initStaticMath();
 
     let activeTab = "intro";
+    let spinSubMode = "belts"; // "belts" (Spin 0/1/2/1/2) | "hairy" (Hairy Ball Charges)
+    let cosmosMode = "bounce"; // "bounce" (Quantum Bounce) | "pie" (Cosmic Pie)
+    const isHairyView = () => activeTab === "spin" && spinSubMode === "hairy";
+    const isBounceView = () => activeTab === "cosmos" && cosmosMode === "bounce";
+    const isPieView = () => activeTab === "cosmos" && cosmosMode === "pie";
     let introStep = 0;
     let stepClock = 0.0;
     let playing = true;
@@ -1134,9 +1180,10 @@
       return { buf: c, ctx: cx, img: cx.createImageData(size, size) };
     }
     const SH_POOL_HI = Array.from({ length: 6 }, () => makeShaderSlot(128));
+    const SH_POOL_GLUE = Array.from({ length: 24 }, () => makeShaderSlot(128));
     const SH_POOL_LO = Array.from({ length: 32 }, () => makeShaderSlot(64));
     const SH_POOL_NET = Array.from({ length: 160 }, () => makeShaderSlot(36));
-    let shHiCursor = 0, shLoCursor = 0, shNetCursor = 0;
+    let shHiCursor = 0, shGlueCursor = 0, shLoCursor = 0, shNetCursor = 0;
 
     // =========================================================================
     // EXACT RK4 KLEIN-GORDON PENDULUM ODE FOR SCENE 4 (PAPER 3 EQ. 11)
@@ -1594,9 +1641,10 @@
       const edgeB = pal.light ? "rgba(255,244,210,0.52)" : "rgba(255,232,168,0.34)";
 
       const ptsL = [], ptsR = [], norms = [];
+      const surfAttach = !!opts.surfaceAttach;
       for (let i = 0; i <= nSeg; i++) {
         const s = i / nSeg;
-        const taper = 0.62 + 0.38 * Math.sin(Math.PI * s);
+        const taper = surfAttach ? 1.0 : (0.62 + 0.38 * Math.sin(Math.PI * s));
         const roll = rollStart + twist * s;
         const cr = Math.cos(roll), sr = Math.sin(roll);
         const bSpin = add(mul(binorm, cr), mul(normal, sr));
@@ -1611,7 +1659,9 @@
       const quads = [];
       for (let i = 0; i < nSeg; i++) {
         const sMid = (i + 0.5) / nSeg;
-        const endFade = 0.08 + 0.92 * smoothstep(0.0, 0.22, sMid) * smoothstep(1.0, 0.78, sMid);
+        const endFade = surfAttach
+          ? (0.76 + 0.24 * Math.sin(Math.PI * sMid))
+          : (0.08 + 0.92 * smoothstep(0.0, 0.22, sMid) * smoothstep(1.0, 0.78, sMid));
         const v0 = ptsL[i], v1 = ptsR[i], v2 = ptsR[i + 1], v3 = ptsL[i + 1];
         const mid = mul(add(add(v0, v1), add(v2, v3)), 0.25);
         const nMid = norm(add(norms[i], norms[i + 1]));
@@ -1638,38 +1688,50 @@
         ctx.closePath();
         ctx.fillStyle = `rgba(${Math.round(c0[0] * sh)},${Math.round(c0[1] * sh)},${Math.round(c0[2] * sh)},${q.al.toFixed(3)})`;
         ctx.fill();
-        // Smooth outer side rails faded proportionally to q.al (zero cross-rung seams, zero end whiskers!)
+        // Smooth outer side rails: when surface-attached, highlight the +bSpin (gold phase-crest) rail so it visibly links 1:1 with both moons' single gold meridian!
         const railA = (pal.light ? 0.55 : 0.42) * q.al;
-        ctx.strokeStyle = q.front
-          ? (pal.light ? `rgba(255,255,255,${railA.toFixed(3)})` : `rgba(215,255,242,${railA.toFixed(3)})`)
-          : (pal.light ? `rgba(255,244,210,${railA.toFixed(3)})` : `rgba(255,232,168,${railA.toFixed(3)})`);
-        ctx.lineWidth = 0.65;
-        ctx.beginPath();
-        ctx.moveTo(pr[0].x, pr[0].y); ctx.lineTo(pr[3].x, pr[3].y);
-        ctx.moveTo(pr[1].x, pr[1].y); ctx.lineTo(pr[2].x, pr[2].y);
-        ctx.stroke();
+        if (surfAttach) {
+          // -bSpin rail (pr[0]->pr[3], subtle mint/front tint)
+          ctx.strokeStyle = `rgba(175,245,222,${(0.45 * q.al).toFixed(3)})`;
+          ctx.lineWidth = 0.70;
+          ctx.beginPath(); ctx.moveTo(pr[0].x, pr[0].y); ctx.lineTo(pr[3].x, pr[3].y); ctx.stroke();
+          // +bSpin rail (pr[1]->pr[2], exact phase-crest gold rail aligned 1:1 with Moon A & Moon B!)
+          ctx.strokeStyle = `rgba(255,226,142,${Math.min(1.0, 0.92 * q.al).toFixed(3)})`;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath(); ctx.moveTo(pr[1].x, pr[1].y); ctx.lineTo(pr[2].x, pr[2].y); ctx.stroke();
+        } else {
+          ctx.strokeStyle = q.front
+            ? (pal.light ? `rgba(255,255,255,${railA.toFixed(3)})` : `rgba(215,255,242,${railA.toFixed(3)})`)
+            : (pal.light ? `rgba(255,244,210,${railA.toFixed(3)})` : `rgba(255,232,168,${railA.toFixed(3)})`);
+          ctx.lineWidth = 0.65;
+          ctx.beginPath();
+          ctx.moveTo(pr[0].x, pr[0].y); ctx.lineTo(pr[3].x, pr[3].y);
+          ctx.moveTo(pr[1].x, pr[1].y); ctx.lineTo(pr[2].x, pr[2].y);
+          ctx.stroke();
+        }
       }
       ctx.restore();
     }
 
-    function drawEntanglementBond(pA, pB, alpha, w, h, pal, camZ = 5.6, mode = "normal") {
+    function drawEntanglementBond(pA, pB, alpha, w, h, pal, camZ = 5.6, mode = "normal", halfWOverride = null, extraOpts = null) {
       if (alpha < 0.03) return;
       const a = project3D(pA, w, h, camZ);
       const b = project3D(pB, w, h, camZ);
       const dx = b.x - a.x, dy = b.y - a.y;
       const dist = Math.hypot(dx, dy);
-      if (dist < 4) return;
+      const minPx = (extraOpts && extraOpts.surfaceAttach) ? 1.5 : 4;
+      if (dist < minPx) return;
       const nx = -dy / dist, ny = dx / dist;
       const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
 
       const colF = mode === "cut" ? pal.coral : (mode === "new" ? pal.fut2 : pal.fut1);
       const colB = pal.gold;
-      const halfW = mode === "cut" ? 0.068 : (mode === "new" ? 0.064 : 0.056);
-      drawFramedRibbon3D(pA, pB, halfW, colF, colB, Math.min(0.94, alpha * 0.92), w, h, pal, camZ, {
+      const halfW = halfWOverride !== null ? halfWOverride : (mode === "cut" ? 0.068 : (mode === "new" ? 0.064 : 0.056));
+      drawFramedRibbon3D(pA, pB, halfW, colF, colB, Math.min(0.94, alpha * 0.92), w, h, pal, camZ, Object.assign({
         nSeg: 10,
         rollStart: clock * 1.45,
         twist: mode === "cut" ? 0.65 : 0.0
-      });
+      }, extraOpts || {}));
 
       if (mode === "cut") {
         ctx.save();
@@ -2156,7 +2218,7 @@
         pillTL.textContent = t < 0.5 ? "STEP 5 OF 6: 2 Past Pyramids Flipping..." : "STEP 5 OF 6: ...Into 3 Future Color-Wedge Pyramids!";
         pillTR.textContent = `Tr(Y) = 2(+1/2) + 3(-1/3) = 0`;
         setMath(infoHeading, String.raw`Step 5: One Tick of Time ($2 \to 3$ Flip = Standard Model)`);
-        setMath(infoBody, String.raw`One tick of time swaps $2$ past pyramids (joined by $1$ vertical ribbon) for $3$ future pyramids (joined by $3$ radial ribbons) inside the exact same $6$ outer faces. The $3$ future cells give the $3$ color charges ($\mathrm{SU}(3)_c$), the $2$ past cells give the $2$ weak states ($\mathrm{SU}(2)_L$), and the balanced past-minus-future split breaks $\mathrm{SU}(5)$ purely from the arrow of time with zero extra GUT Higgs.`);
+        setMath(infoBody, String.raw`One forward tick of time consumes $2$ past pyramids (joined by $1$ vertical ribbon) and builds $3$ brand-new future pyramids (joined by $3$ radial ribbons) inside the exact same $6$ outer faces. The $3$ newly built future cells carry the $3$ color charges ($\mathrm{SU}(3)_c$), the $2$ past cells carry the $2$ weak states ($\mathrm{SU}(2)_L$), and this one-way past-to-future split breaks $\mathrm{SU}(5)$ purely from the arrow of time with zero extra GUT Higgs.`);
         setMath(infoCallout, String.raw`Balanced hypercharge $2(+\tfrac{1}{2}) + 3(-\tfrac{1}{3}) = 0$ follows identically from the $2$-to-$3$ cell count. Five minimal 2-state pyramids span $2^5 = 32$ states, and one-way time removes the $16$ backward mirrors, leaving one exact chiral generation of $16$ Standard Model fermions.`);
         setMath(infoSub, String.raw`Try this: toggle Show Bones above to watch $1$ vertical ribbon split cleanly into $3$ radial ribbons, then click Next Step for the Cosmic Pie.`);
         setMath(k1, "Past Slice"); m1.textContent = "2 (+1/2)";
@@ -2193,15 +2255,1251 @@
         pillTL.textContent = "FUTURE: 3 Wedge Pyramids (Color Triplet, Y = -\u2153)";
         pillTR.textContent = `Closure |\u2211 A n\u0302| = ${clStr}`;
         setMath(infoHeading, String.raw`Future Slice: $3$ Color-Wedge Pyramids`);
-        setMath(infoBody, String.raw`The exact same $6$ outer faces now enclose $3$ wedge pyramids ($F_1, F_2, F_3$) wired by $3$ internal framed ribbons around the vertical spine. The $3$ future cells give $\mathrm{SU}(3)_c$ color, the $2$ past cells give $\mathrm{SU}(2)_L$ weak spin, and their balanced split breaks $\mathrm{SU}(5)$ with zero extra GUT Higgs.`);
+        setMath(infoBody, String.raw`The exact same $6$ outer faces now hold $3$ newly built wedge pyramids ($F_1, F_2, F_3$) wired by $3$ internal framed ribbons around the vertical spine. Future tetrahedra do not pre-exist: each forward causal tick creates them, giving $\mathrm{SU}(3)_c$ color in the future against $\mathrm{SU}(2)_L$ weak spin in the past and breaking $\mathrm{SU}(5)$ with zero extra GUT Higgs.`);
         setMath(infoCallout, String.raw`Exact balance $2(+\tfrac{1}{2}) + 3(-\tfrac{1}{3}) = 0$ selects $\big(\mathrm{SU}(3)_c \times \mathrm{SU}(2)_L \times \mathrm{U}(1)_Y\big)/\mathbb{Z}_6$, while one-way time cuts $2^5 = 32$ states down to $16$ chiral fermions.`);
-        setMath(infoSub, String.raw`Try this: check Show Edges to verify the vertical North-South spine, or open Hairy Ball (Charges) to test breaking $\mathrm{Tr}(Y) = 0$.`);
+        setMath(infoSub, String.raw`Try this: check Show Edges to verify the vertical North-South spine, or open 4D: SM &rarr; Einstein to trace this 4-simplex into causal gluing and Einstein's equations.`);
         setMath(k1, "Pyramids"); m1.textContent = "3 (Future)";
         setMath(k2, String.raw`Quantum $S^2$`); m2.textContent = "12 Faces";
         setMath(k3, String.raw`Closure $|\sum A_a \hat{n}_a|$`); m3.textContent = clStr;
         setMath(k4, "Gauge Group"); m4.textContent = "SM / \u2124\u2086";
       }
       setMath(whyBody, String.raw`One forward $2 \to 3$ flip is the smallest local tick of 4D time, and its exact $2$-past vs. $3$-future geometry fixes both the Standard Model gauge group and the $16$-state chiral generation.`);
+    }
+
+    // =========================================================================
+    // TAB: 4D CAUSAL GLUING (FAITHFUL QUANTUM 2-SPHERES + GROWING 4D FRONTIER)
+    // Dimensional ladder:
+    //   2-simplex = 2D triangle (1 fuzzy quantum 2-sphere)
+    //   3-simplex = 3D tetrahedron / pyramid (4 touching quantum 2-spheres)
+    //   4-simplex = 4D causal event (2 incoming pyramids dock -> build 3 future pyramids)
+    // =========================================================================
+    let glueStep = 1;          // 1 = Exact SM (1 Four-Simplex); 2 = Causal Gluing (2 Events); 3 = Einstein's Eq (EFE)
+    let glueCausalOn = true;   // Act 2: true = +1 Forward Causal only; false = Naive Spin Foam (Folded -1)
+    let glueShowBoost = false; // Act 1: Single-face pure SL(2,C) boost overlay (0.00 deg -> Strong CP)
+    let glueDynShapes = true;  // Act 3: true = Dynamic Intertwiners (C=0, massless graviton); false = Frozen Normals (fake mass)
+    let glueCleanWave = false; // false = smooth 128px j=1/2 moons; true = clean equatorial rings
+    let glueSpeedIdx = 1;      // 0 = 0.5x Ultra, 1 = 1x Slow (default), 2 = 2x Fast
+    const GLUE_SPEEDS = [[0.5, "0.5x Ultra"], [1.0, "1x Slow"], [2.0, "2x Fast"]];
+    let glueHold = 0.75;
+    let glueCycleEnd = false;
+    let draggingGlue4D = false;
+    let glue4DBounds = { xSplit: 480, yBot: 480, yTop: 64 };
+
+    // Real-time 4D Schlafli Identity verifier on a genuine 4-simplex in R^4:
+    //   sum_{f in sigma} A_f * d(theta_f) === 0  (exact discrete counterpart of Stokes's theorem in continuum GR!)
+    function evalSchlafli4D(defAmp) {
+      const solve4 = (M, b) => {
+        const A = M.map((r, i) => r.concat([b[i]]));
+        for (let col = 0; col < 4; col++) {
+          let piv = col;
+          for (let r = col + 1; r < 4; r++) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+          if (piv !== col) { const tmp = A[col]; A[col] = A[piv]; A[piv] = tmp; }
+          const d = A[col][col] || 1e-12;
+          for (let c = col; c <= 4; c++) A[col][c] /= d;
+          for (let r = 0; r < 4; r++) {
+            if (r === col) continue;
+            const f = A[r][col];
+            for (let c = col; c <= 4; c++) A[r][c] -= f * A[col][c];
+          }
+        }
+        return [A[0][4], A[1][4], A[2][4], A[3][4]];
+      };
+      const dot4 = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3];
+      const sub4 = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2], a[3]-b[3]];
+      const norm4 = (a) => { const l = Math.hypot(a[0], a[1], a[2], a[3]) || 1; return [a[0]/l, a[1]/l, a[2]/l, a[3]/l]; };
+      const simplexData = (amp) => {
+        const V = [
+          [0, 0, 0, 0],
+          [1.0 + 0.22 * amp, 0, 0, 0],
+          [0.5, 0.8660254, 0, 0],
+          [0.5, 0.2886751, 0.8164966 + 0.14 * amp, 0],
+          [0.5, 0.2886751, 0.2041241, 0.7905694 - 0.16 * amp],
+        ];
+        // Rows of E are edge vectors (v_i - v_0); columns of E^{-1} give inward normals of faces 1..4!
+        const E = [1, 2, 3, 4].map(i => sub4(V[i], V[0]));
+        const Nraw = [];
+        for (let k = 0; k < 4; k++) {
+          const rhs = [0, 0, 0, 0]; rhs[k] = 1;
+          Nraw.push(solve4(E, rhs)); // inward normal to face opposite V[k+1]
+        }
+        const n0 = [0, 0, 0, 0];
+        for (let k = 0; k < 4; k++) for (let c = 0; c < 4; c++) n0[c] -= Nraw[k][c];
+        // Outward unit normals N[a] for tetrahedron opposite vertex a = 0..4
+        const N = [norm4(n0.map(v => -v))].concat(Nraw.map(v => norm4(v.map(x => -x))));
+        const areas = [], thetas = [];
+        for (let a = 0; a < 5; a++) {
+          for (let b = a + 1; b < 5; b++) {
+            const tri = [];
+            for (let k = 0; k < 5; k++) if (k !== a && k !== b) tri.push(V[k]);
+            const u = sub4(tri[1], tri[0]), w = sub4(tri[2], tri[0]);
+            const uu = dot4(u, u), ww = dot4(w, w), uw = dot4(u, w);
+            areas.push(0.5 * Math.sqrt(Math.max(0, uu * ww - uw * uw)));
+            thetas.push(Math.acos(Math.max(-1, Math.min(1, -dot4(N[a], N[b])))));
+          }
+        }
+        return { areas, thetas };
+      };
+      const h = 1e-6;
+      const s0 = simplexData(defAmp);
+      const sp = simplexData(defAmp + h);
+      const sm = simplexData(defAmp - h);
+      let schlafliSum = 0, areaSum = 0;
+      for (let i = 0; i < 10; i++) {
+        schlafliSum += s0.areas[i] * ((sp.thetas[i] - sm.thetas[i]) / (2 * h));
+        areaSum += s0.areas[i];
+      }
+      return { residual: Math.abs(schlafliSum), totalArea: areaSum };
+    }
+
+    const GLUE_GEO = (() => {
+      const Rad = 1.06, H = 1.12;
+      const E1 = [0, +Rad, 0];
+      const E2 = [0, -0.5 * Rad, +0.5 * Math.sqrt(3) * Rad];
+      const E3 = [0, -0.5 * Rad, -0.5 * Math.sqrt(3) * Rad];
+      const L  = [-H, 0, 0];
+      const R  = [+H, 0, 0];
+      const M1 = mul(add(add(R, E1), E2), 1 / 3);
+      const W  = add(M1, mul(sub(M1, L), 0.92));
+      const dockDirN1 = norm(sub(W, L));
+      let nF3N1 = norm(cross(sub(E1, R), sub(E2, R)));
+      if (dot(nF3N1, dockDirN1) < 0) nF3N1 = mul(nF3N1, -1);
+      const T = {
+        P1: [E1, E2, E3, L],
+        P2: [E1, E2, E3, R],
+        F1: [L, R, E2, E3],
+        F2: [L, R, E3, E1],
+        F3: [L, R, E1, E2],
+        N1: [R, E1, E2, W],
+        G1: [L, W, R, E1],
+        G2: [L, W, E1, E2],
+        G3: [L, W, E2, R],
+      };
+      const tetVol3 = (a, b, c, d) => Math.abs(dot(sub(b, a), cross(sub(c, a), sub(d, a)))) / 6;
+      const vol1 = tetVol3(...T.P1) + tetVol3(...T.P2);
+      const vol2 = vol1 + tetVol3(...T.N1);
+      return { E1, E2, E3, L, R, W, dockDirN1, nF3N1, T, vol1, vol2 };
+    })();
+
+    function setGlueAct(act) {
+      glueStep = act;
+      if (act === 3) {
+        primaryLabel.textContent = "Matter Twist"; secondaryLabel.textContent = "Bundle N";
+        pVal = 0.50; sVal = 0.78; // T_uv = 0.50, N = 100 classical crossover!
+        primarySlider.value = 500; secondarySlider.value = 78;
+        yaw = 0.20; pitch = 0.58; zoom = 1.00;
+        playing = true; playBtn.textContent = "Pause";
+      } else {
+        primaryLabel.textContent = "Causal Time"; secondaryLabel.textContent = "Explode Fit";
+        pVal = 0.0; sVal = 0.0; glueHold = 0.65; glueCycleEnd = false;
+        primarySlider.value = 0; secondarySlider.value = 0;
+        yaw = 0.22; pitch = 0.22; zoom = 1.00;
+        playing = true; playBtn.textContent = "Pause";
+      }
+      syncGlueButtons();
+    }
+
+    function syncGlueButtons() {
+      glueStep1Btn.classList.toggle("primary", glueStep === 1);
+      glueStep2Btn.classList.toggle("primary", glueStep === 2);
+      glueStep3Btn.classList.toggle("primary", glueStep === 3);
+      glueBoostBtn.style.display = glueStep === 1 ? "inline-flex" : "none";
+      glueCausalBtn.style.display = glueStep === 2 ? "inline-flex" : "none";
+      glueFoldBtn.style.display = glueStep === 2 ? "inline-flex" : "none";
+      glueDynBtn.style.display = glueStep === 3 ? "inline-flex" : "none";
+      glueFrozBtn.style.display = glueStep === 3 ? "inline-flex" : "none";
+      glueReplayBtn.style.display = glueStep === 3 ? "none" : "inline-flex";
+      glueSpeedBtn.style.display = glueStep === 3 ? "none" : "inline-flex";
+      glueCausalBtn.classList.toggle("primary", glueCausalOn);
+      glueFoldBtn.classList.toggle("primary", !glueCausalOn);
+      glueBoostBtn.classList.toggle("primary", glueShowBoost);
+      glueDynBtn.classList.toggle("primary", glueDynShapes);
+      glueFrozBtn.classList.toggle("primary", !glueDynShapes);
+      glueWaveBtn.classList.toggle("primary", glueCleanWave);
+      glueWaveBtn.textContent = glueCleanWave ? "Wave: Clean Rings" : "Wave: Smooth 128px";
+      glueSpeedBtn.textContent = GLUE_SPEEDS[glueSpeedIdx][1];
+    }
+
+    // Canonical undirected link axis + exact transverse basis (e1, e2) IDENTICAL to drawFramedRibbon3D's (binorm, normal)!
+    // Guarantees 0.000000 rad phase error between Sphere A, Shared Equator Ring, Framed Ribbon edge, and Sphere B!
+    function canonicalLockSign(n) {
+      if (Math.abs(n[0]) > 0.05) return n[0] > 0 ? 1 : -1;
+      if (Math.abs(n[1]) > 0.05) return n[1] > 0 ? 1 : -1;
+      return n[2] >= 0 ? 1 : -1;
+    }
+    function canonicalPhaseFrame(n) {
+      const nUnit = norm(n);
+      const sgn = canonicalLockSign(nUnit);
+      const axis = mul(nUnit, sgn); // invariant under n -> -n!
+      const ref = Math.abs(axis[1]) < 0.88 ? [0, 1, 0] : [1, 0, 0];
+      const e1 = norm(cross(axis, ref));
+      const e2 = norm(cross(e1, axis)); // exact match with drawFramedRibbon3D!
+      return { nUnit, sgn, axis, e1, e2 };
+    }
+
+    // Smooth 128x128 high-resolution minimal j = 1/2 coherent-state quantum moon renderer:
+    //   Exact Husimi density: Q(u) = (1 + u . n) / 2  (lit moon pole at +n, exact Majorana zero at -n, ZERO artificial noise!)
+    //   Exact gauge-invariant azimuthal phase: Phi(u, t) = atan2(u . e2, u . e1) - phaseAng
+    //   Matches the exact rotating (e1, e2) plane of the framed ribbon to machine precision!
+    function drawHiResPhaseMoon(tip, normalDir, rad, rgb, alpha, phaseAng, isKiss, wView, h, camZ, pal, boneOrigin) {
+      if (alpha < 0.02) return;
+      const pTip = project3D(tip, wView, h, camZ);
+      const radPx = Math.max(7.0, rad * pTip.s);
+      const [r, g, b] = rgb;
+      const hiR = Math.min(255, r + 115), hiG = Math.min(255, g + 115), hiB = Math.min(255, b + 115);
+      const { nUnit, e1, e2 } = canonicalPhaseFrame(normalDir);
+      const usePhase = chkPhase.checked;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      if (boneOrigin) {
+        const pOrig = project3D(boneOrigin, wView, h, camZ);
+        const bg = ctx.createLinearGradient(pOrig.x, pOrig.y, pTip.x, pTip.y);
+        bg.addColorStop(0.0, `rgba(${hiR},${hiG},${hiB},0.90)`);
+        bg.addColorStop(0.7, `rgba(${r},${g},${b},0.65)`);
+        bg.addColorStop(1.0, `rgba(${r},${g},${b},0.20)`);
+        ctx.strokeStyle = bg; ctx.lineWidth = 1.85; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(pOrig.x, pOrig.y); ctx.lineTo(pTip.x, pTip.y); ctx.stroke();
+      }
+
+      // 128x128 smooth analytical shader (4x pixels vs 64x64, zero salt-and-pepper static!)
+      const slot = SH_POOL_GLUE[(shGlueCursor++) % SH_POOL_GLUE.length];
+      const buf = slot.buf, bCtx = slot.ctx, img = slot.img;
+      const N = buf.width, data = img.data;
+      const cy = Math.cos(-yaw), sy = Math.sin(-yaw);
+      const cp = Math.cos(-pitch), sp = Math.sin(-pitch);
+      const cosP = Math.cos(phaseAng), sinP = Math.sin(phaseAng);
+      // Pre-rotated phase-crest direction & perpendicular in 3D world space:
+      // crestDir = cos(phase)*e1 + sin(phase)*e2  (matches ribbon's exact bSpin!)
+      const cX = cosP * e1[0] + sinP * e2[0], cY = cosP * e1[1] + sinP * e2[1], cZ = cosP * e1[2] + sinP * e2[2];
+      const pX = -sinP * e1[0] + cosP * e2[0], pY = -sinP * e1[1] + cosP * e2[1], pZ = -sinP * e1[2] + cosP * e2[2];
+      const nX = nUnit[0], nY = nUnit[1], nZ = nUnit[2];
+
+      const invHalf = 2.0 / (N - 1);
+      let idx = 0;
+      for (let py = 0; py < N; py++) {
+        const ny = 1.0 - py * invHalf;
+        const ny2 = ny * ny;
+        for (let px = 0; px < N; px++) {
+          const nx = px * invHalf - 1.0;
+          const r2 = nx * nx + ny2;
+          if (r2 >= 1.0) {
+            data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; data[idx + 3] = 0;
+            idx += 4;
+            continue;
+          }
+          const nz = Math.sqrt(1.0 - r2);
+          // Front hemisphere point in world space
+          const fy1 = ny * cp - nz * sp, fz1 = ny * sp + nz * cp;
+          const fx = nx * cy - fz1 * sy, fz = nx * sy + fz1 * cy;
+          // Back hemisphere point in world space
+          const by1 = ny * cp + nz * sp, bz1 = ny * sp - nz * cp;
+          const bx = nx * cy - bz1 * sy, bz = nx * sy + bz1 * cy;
+
+          // Exact j = 1/2 coherent-state Husimi probability Q(u) = (1 + u . n) / 2 (clean lit moon!)
+          const dotF = fx * nX + fy1 * nY + fz * nZ;
+          const dotB = bx * nX + by1 * nY + bz * nZ;
+          const qF = Math.max(0.0, 0.5 * (1.0 + dotF));
+          const qB = Math.max(0.0, 0.5 * (1.0 + dotB));
+
+          const edgeAA = smoothstep(1.0, 0.94, r2);
+          const backC = 0.24 * qB;
+          const density = Math.min(1.0, qF + backC * (1.0 - 0.65 * qF));
+          if (density < 0.004) {
+            data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; data[idx + 3] = 0;
+            idx += 4;
+            continue;
+          }
+          const frontFrac = qF / Math.max(1e-5, qF + backC);
+          const depthTint = 0.62 + 0.38 * frontFrac;
+          const hot = Math.min(1.0, qF * 1.12);
+
+          let outR = (r + (hiR - r) * hot) * depthTint + 36 * qF * qF;
+          let outG = (g + (hiG - g) * hot) * depthTint + 36 * qF * qF;
+          let outB = (b + (hiB - b) * hot) * depthTint + 36 * qF * qF;
+          let outA = Math.min(246, 248 * edgeAA * density);
+
+          // Exact j = 1/2 Penrose spinor phase flag (winding number 2j = 1 -> ONE single smooth golden meridian at arg(psi)=0!)
+          // Zero artificial equatorial rings, zero competing second stripe, silky anti-aliased lobe aligned 1:1 with ribbon's gold +bSpin rail!
+          if (usePhase && qF > 0.08) {
+            const uC = fx * cX + fy1 * cY + fz * cZ;
+            const uP = fx * pX + fy1 * pY + fz * pZ;
+            const perpLen = Math.hypot(uC, uP);
+            if (perpLen > 0.06) {
+              const cosPhi = uC / perpLen;
+              const visW = smoothstep(0.08, 0.34, qF) * smoothstep(0.06, 0.28, perpLen);
+              const crestStrength = isKiss ? 0.85 : 0.42;
+              const crestGold = Math.pow(Math.max(0.0, cosPhi), 6.0) * visW * crestStrength;
+              if (crestGold > 0.008) {
+                outR = outR * (1 - crestGold) + pal.gold[0] * crestGold;
+                outG = outG * (1 - crestGold) + pal.gold[1] * crestGold;
+                outB = outB * (1 - crestGold) + pal.gold[2] * crestGold;
+                outA = Math.min(255, outA + 95 * crestGold * edgeAA);
+              }
+            }
+          }
+
+          data[idx]     = Math.min(255, Math.max(0, outR));
+          data[idx + 1] = Math.min(255, Math.max(0, outG));
+          data[idx + 2] = Math.min(255, Math.max(0, outB));
+          data[idx + 3] = outA;
+          idx += 4;
+        }
+      }
+      bCtx.putImageData(img, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(buf, pTip.x - radPx, pTip.y - radPx, radPx * 2, radPx * 2);
+      ctx.restore();
+    }
+
+    // Simplified clean phase-locked quantum 2-sphere renderer (equatorial ring + lit cap + locked orbiting gold/mint phase beads)
+    function drawCleanPhaseSphere(tip, normalDir, rad, rgb, alpha, phaseAng, isKiss, wView, h, camZ, boneOrigin) {
+      if (alpha < 0.02) return;
+      const pC = project3D(tip, wView, h, camZ);
+      const radPx = Math.max(5.5, rad * pC.s);
+      const [r, g, b] = rgb;
+      const { nUnit: n, e1: u, e2: v } = canonicalPhaseFrame(normalDir);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      if (boneOrigin) {
+        const pO = project3D(boneOrigin, wView, h, camZ);
+        ctx.strokeStyle = `rgba(${r},${g},${b},0.65)`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(pO.x, pO.y); ctx.lineTo(pC.x, pC.y); ctx.stroke();
+      }
+      const litPt = project3D(add(tip, mul(n, rad * 0.55)), wView, h, camZ);
+      const grad = ctx.createRadialGradient(litPt.x, litPt.y, radPx * 0.08, pC.x, pC.y, radPx);
+      grad.addColorStop(0, `rgba(${Math.min(255, r + 90)},${Math.min(255, g + 90)},${Math.min(255, b + 90)},0.48)`);
+      grad.addColorStop(0.55, `rgba(${r},${g},${b},0.16)`);
+      grad.addColorStop(1, `rgba(${r},${g},${b},0.03)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(pC.x, pC.y, radPx, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = `rgba(${r},${g},${b},${isKiss ? 0.65 : 0.40})`;
+      ctx.lineWidth = isKiss ? 1.3 : 0.9;
+      ctx.stroke();
+
+      // Exact equatorial phase ring in canonical (e1, e2) plane perpendicular to n
+      const NSEG = 28;
+      ctx.beginPath();
+      for (let i = 0; i <= NSEG; i++) {
+        const a = (i / NSEG) * Math.PI * 2;
+        const pt = add(tip, mul(add(mul(u, Math.cos(a)), mul(v, Math.sin(a))), rad * 0.96));
+        const pr = project3D(pt, wView, h, camZ);
+        if (i === 0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y);
+      }
+      ctx.strokeStyle = isKiss ? "rgba(245,184,65,0.92)" : `rgba(${Math.min(255,r+55)},${Math.min(255,g+55)},${Math.min(255,b+55)},0.78)`;
+      ctx.lineWidth = isKiss ? 1.85 : 1.25;
+      ctx.stroke();
+
+      // Single spin-1/2 phase marker (winding 2j = 1 -> ONE gold bead locked 1:1 with the ribbon's gold +bSpin rail!)
+      if (chkPhase.checked) {
+        const bDir = add(mul(u, Math.cos(phaseAng)), mul(v, Math.sin(phaseAng)));
+        const pGold = project3D(add(tip, mul(bDir, rad * 0.96)), wView, h, camZ);
+        const bRad = Math.max(2.3, radPx * 0.13);
+        ctx.fillStyle = "#fff5d6"; ctx.strokeStyle = "#f5b841"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(pGold.x, pGold.y, bRad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      const pLit = project3D(add(tip, mul(n, rad * 0.94)), wView, h, camZ);
+      ctx.fillStyle = isKiss ? "#f5b841" : `rgb(${Math.min(255,r+70)},${Math.min(255,g+70)},${Math.min(255,b+70)})`;
+      ctx.beginPath(); ctx.arc(pLit.x, pLit.y, Math.max(2.0, radPx * 0.09), 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Clean equatorial phase ring drawn directly ON a sphere's true equator (dot(u, n) = 0), with ONE locked gold phase marker (2j = 1)!
+    function drawSharedEquatorRing(sphereCenter, axisDir, rad, phaseAng, alpha, isCut, wView, h, camZ) {
+      if (alpha < 0.03) return;
+      const { e1, e2 } = canonicalPhaseFrame(axisDir);
+      const NSEG = 32;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      for (let i = 0; i <= NSEG; i++) {
+        const a = (i / NSEG) * Math.PI * 2;
+        const pt = add(sphereCenter, mul(add(mul(e1, Math.cos(a)), mul(e2, Math.sin(a))), rad));
+        const pr = project3D(pt, wView, h, camZ);
+        if (i === 0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y);
+      }
+      ctx.strokeStyle = isCut ? "rgba(240,113,103,0.82)" : "rgba(245,184,65,0.72)";
+      ctx.lineWidth = 1.35;
+      ctx.stroke();
+
+      // Single spin-1/2 locked phase marker right on the sphere's equator (aligns 1:1 with ribbon's gold +bSpin rail!)
+      const pVec = add(mul(e1, Math.cos(phaseAng)), mul(e2, Math.sin(phaseAng)));
+      const pPos = project3D(add(sphereCenter, mul(pVec, rad)), wView, h, camZ);
+      ctx.fillStyle = isCut ? "#f07167" : "#fff5d6";
+      ctx.strokeStyle = isCut ? "#f07167" : "#f5b841";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(pPos.x, pPos.y, 3.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Single clean set of familiar orange Hairy-Ball tangent probability-current vectors on S^2:
+    // Exact minimal j = 1/2 Berry-covariant current J(u) = (1/4) sin(theta) e_phi, co-rotating at exact ribbon phase rate!
+    // Drawn ONLY here (never duplicated inside drawHiResPhaseMoon), using the same sparse orange aesthetic as FLOW_DIRS_LO.
+    function drawHairyBallField(tip, normalDir, rad, rgb, alpha, phaseSign, isKiss, wView, h, camZ, pal) {
+      if (alpha < 0.03) return;
+      const { nUnit: n, axis, e1: u, e2: v } = canonicalPhaseFrame(normalDir);
+      const pC = project3D(tip, wView, h, camZ);
+      const radPx = rad * pC.s;
+      if (radPx < 8.0) return;
+
+      const [gr, gg, gb] = pal.gold;
+      // Rotate sampling grid smoothly with the exact universal ribbon phase so arrows glide along S^2 with the wavefront!
+      const swirlShift = phaseSign * clock * 1.45;
+      const cs = Math.cos(swirlShift), ss = Math.sin(swirlShift);
+      const uRot = add(mul(u, cs), mul(v, ss));
+      const vRot = add(mul(u, -ss), mul(v, cs));
+
+      ctx.save();
+      ctx.lineCap = "round";
+      for (const dLoc of FLOW_DIRS_LO) {
+        // Map Fibonacci sample direction from local frame into canonical (uRot, vRot, axis) frame
+        const d = add(add(mul(uRot, dLoc[0]), mul(vRot, dLoc[1])), mul(axis, dLoc[2]));
+        const vDir = rotate3D(d);
+        if (vDir[2] < 0.14) continue; // front hemisphere only (clean & uncluttered)
+        const q0 = 0.5 * (1.0 + dot(d, n));
+        if (q0 < 0.16) continue; // bright hemisphere only (vanishes cleanly toward dark Majorana zero -n)
+
+        // Exact gauge-invariant tangent vector J(u) ~ axis x d (zero at poles -> exact chi(S^2) = +2 Hairy Ball!)
+        const rawTan = mul(cross(axis, d), phaseSign);
+        const sinTh = len(rawTan);
+        if (sinTh < 0.16) continue;
+        const tanDir = mul(rawTan, 1.0 / sinTh);
+
+        const stepWorld = rad * (0.18 + 0.18 * sinTh) * (0.62 + 0.38 * q0);
+        const pA = project3D(add(tip, mul(d, rad * 1.01)), wView, h, camZ);
+        const pB = project3D(add(tip, mul(norm(add(mul(d, rad), mul(tanDir, stepWorld))), rad * 1.01)), wView, h, camZ);
+        const dx = pB.x - pA.x, dy = pB.y - pA.y;
+        const segLen = Math.hypot(dx, dy);
+        if (segLen < 2.2) continue;
+
+        const aArr = Math.min(0.95, alpha * (0.42 + 0.58 * q0) * smoothstep(0.14, 0.42, vDir[2]));
+        ctx.strokeStyle = `rgba(${gr},${gg},${gb},${aArr.toFixed(3)})`;
+        ctx.fillStyle = `rgba(${gr},${gg},${gb},${aArr.toFixed(3)})`;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+
+        const ang = Math.atan2(dy, dx);
+        const head = Math.min(4.6, segLen * 0.48);
+        ctx.beginPath();
+        ctx.moveTo(pB.x, pB.y);
+        ctx.lineTo(pB.x - head * Math.cos(ang - 0.48), pB.y - head * Math.sin(ang - 0.48));
+        ctx.lineTo(pB.x - head * Math.cos(ang + 0.48), pB.y - head * Math.sin(ang + 0.48));
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawGlassTri3D(pts, rgb, alpha, wView, h, camZ) {
+      if (alpha < 0.01) return;
+      const pr = pts.map(p => project3D(p, wView, h, camZ));
+      const [r, g, b] = rgb;
+      ctx.save();
+      ctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(pr[0].x, pr[0].y); ctx.lineTo(pr[1].x, pr[1].y); ctx.lineTo(pr[2].x, pr[2].y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderCausalGluingScene(w, h, pal) {
+      const wLeft = Math.round(w * 0.60);
+      const xSplit = wLeft;
+      const wRight = w - wLeft;
+      const showBones = chkBones.checked;
+      const showEdges = chkEdges.checked && !showBones;
+      const showFaces = chkGlueFaces.checked && !showBones;
+      const showLabels = chkGlueLabels.checked;
+      const showVortex = chkGlueVortex.checked;
+      const showSharedEq = chkGlueKiss.checked;
+      const gluePhase = clock * 1.45; // Exact universal vacuum phase locked 1:1 with framed ribbon roll!
+      const maxT = glueStep === 2 ? 2.0 : 1.0;
+      const tCur = Math.max(0, Math.min(maxT, pVal * maxT));
+      const splitExp = glueStep === 3 ? 0.0 : (sVal * 0.42); // Acts 1-2: explode fit; Act 3: sVal = Bundle N!
+      const camZ = glueStep === 2 ? 6.45 : (glueStep === 3 ? 6.45 : 5.65);
+      const shiftX = glueStep === 2 ? [-0.26, -0.02, -0.06] : [0, 0, 0];
+
+      const { E1, E2, E3, L, R, W: vW, dockDirN1, nF3N1, T, vol1, vol2 } = GLUE_GEO;
+      const items = [];
+      const badges = [];
+      let maxClosure = 0;
+
+      // Helper: push all 4 high-resolution phase-locked quantum 2-spheres (minimal j = 1/2 coherent moons!)
+      // Kissing moons sit cleanly INSIDE their own pyramid with exact interior clearance so their LIT BRIGHT SURFACES (+n)
+      // face each other across the shared kissing face and ribbons weld strictly surface-to-surface (never into sphere centers!).
+      function pushFaithfulTet(id, verts, offset, rgb, alpha, simPrefix, kissFaceCheck, boneOriginOverride = null, phaseSignOverride = 1) {
+        if (alpha < 0.02) return null;
+        const expDir = (() => {
+          if (splitExp < 1e-4) return [0, 0, 0];
+          const c0 = mul(verts.reduce((a, b) => add(a, b), [0, 0, 0]), 0.25);
+          return len(c0) > 1e-4 ? mul(norm(c0), splitExp) : [0, 0, 0];
+        })();
+        const totOff = add(add(offset, expDir), shiftX);
+        const tet = buildTetra(verts, totOff, rgb, 0.14 * alpha, 0.55 * alpha);
+        maxClosure = Math.max(maxClosure, tet.closureErr);
+
+        if (showFaces) {
+          for (const f of tet.faces) {
+            const isK = kissFaceCheck && kissFaceCheck(f);
+            items.push({ kind: "tri", z: project3D(f.center, wLeft, h, camZ).z - 0.02, pts: f.pts, rgb: isK ? pal.gold : rgb, alpha: (isK ? 0.20 : 0.10) * alpha });
+          }
+        }
+        if (showEdges) {
+          for (const ed of tet.edges) {
+            items.push({ kind: "edge", z: project3D(ed.mid, wLeft, h, camZ).z, edge: ed, lw: 1.15 });
+          }
+        }
+        const corePos = boneOriginOverride || tet.centroid;
+        if (showBones) {
+          items.push({ kind: "node", z: project3D(corePos, wLeft, h, camZ).z, pos: corePos, rgb, alpha });
+        }
+        const faceTips = [];
+        tet.faces.forEach((f, fi) => {
+          const isKiss = kissFaceCheck ? kissFaceCheck(f) : false;
+          const hFace = Math.max(0.08, dot(sub(f.center, tet.centroid), f.normal));
+          const sRad = Math.min(hFace * 0.34, 0.066 * Math.sqrt(f.area / 1.15)) * (0.72 + 0.28 * alpha);
+          const sLen = isKiss ? -Math.min(hFace * 0.78, sRad + 0.135) : 0.055;
+          const tip = add(f.center, mul(f.normal, sLen));
+          // Canonical shared-frame phase: identical on (+n) and (-n) so Moon A, Ribbon, Shared Equator & Moon B match to 1e-16!
+          const lockAng = phaseSignOverride * gluePhase;
+
+          faceTips.push({ f, tip, rad: sRad, isKiss, lockAng });
+          items.push({
+            kind: "sphere",
+            z: project3D(tip, wLeft, h, camZ).z + 0.02,
+            base: f.center,
+            tip,
+            normal: f.normal,
+            len: sLen,
+            rad: sRad,
+            rgb: isKiss ? pal.gold : rgb,
+            alpha,
+            lockAng,
+            isKiss,
+            boneOrigin: showBones ? corePos : null,
+          });
+          if (showVortex) {
+            items.push({
+              kind: "vortex",
+              z: project3D(tip, wLeft, h, camZ).z + 0.035,
+              tip,
+              normal: f.normal,
+              rad: sRad,
+              rgb: isKiss ? pal.gold : rgb,
+              alpha,
+              phaseSign: phaseSignOverride,
+              isKiss,
+            });
+          }
+        });
+        return { tet, faceTips, corePos };
+      }
+
+      // Helper: connect kissing moons STRICTLY SURFACE-TO-SURFACE along the kissing face (never piercing sphere centers!)
+      // Both outer ribbon edges sit on the curved sphere skin at exact radius r: |surf +/- halfW*bSpin - tip| === r!
+      function linkKissingPair(objA, objB, alpha, mode = "normal") {
+        if (!objA || !objB || alpha < 0.025) return;
+        const dAB = norm(sub(objB.tet.centroid, objA.tet.centroid));
+        const dBA = mul(dAB, -1);
+        const bestA = objA.faceTips.slice().sort((a, b) => dot(b.f.normal, dAB) - dot(a.f.normal, dAB))[0];
+        const bestB = objB.faceTips.slice().sort((a, b) => dot(b.f.normal, dBA) - dot(a.f.normal, dBA))[0];
+        if (!bestA || !bestB) return;
+
+        const halfW = Math.min(mode === "cut" ? 0.024 : 0.019, 0.34 * Math.min(bestA.rad, bestB.rad));
+        const zA = Math.sqrt(Math.max(0, bestA.rad * bestA.rad - halfW * halfW));
+        const zB = Math.sqrt(Math.max(0, bestB.rad * bestB.rad - halfW * halfW));
+        const surfA = add(bestA.tip, mul(bestA.f.normal, zA));
+        const surfB = add(bestB.tip, mul(bestB.f.normal, zB));
+        const spanVec = sub(surfB, surfA);
+        const spanLen = dot(spanVec, bestA.f.normal);
+        if (spanLen > 0.012) {
+          const rawDir = norm(spanVec);
+          // Canonical endpoint order so drawFramedRibbon3D's (binorm, normal) === canonicalPhaseFrame's (e1, e2) EXACTLY!
+          const flipOrder = canonicalLockSign(rawDir) < 0;
+          const pStart = flipOrder ? surfB : surfA;
+          const pEnd   = flipOrder ? surfA : surfB;
+          const mid = mul(add(pStart, pEnd), 0.5);
+          items.push({ kind: "bond", z: project3D(mid, wLeft, h, camZ).z + 0.015, pA: pStart, pB: pEnd, halfW, alpha, mode });
+          if (showSharedEq) {
+            const eqAxis = norm(sub(pEnd, pStart));
+            const eqAng = (mode === "cut" ? -1 : 1) * gluePhase;
+            items.push({ kind: "eqring", z: project3D(bestA.tip, wLeft, h, camZ).z + 0.03, pos: bestA.tip, axis: eqAxis, rad: bestA.rad * 1.01, phaseAng: eqAng, alpha, isCut: mode === "cut" });
+            items.push({ kind: "eqring", z: project3D(bestB.tip, wLeft, h, camZ).z + 0.03, pos: bestB.tip, axis: eqAxis, rad: bestB.rad * 1.01, phaseAng: eqAng, alpha, isCut: mode === "cut" });
+          }
+        }
+      }
+
+      // Left-Right Event 1 builder (tLocal in [0, 1]):
+      //   0.00 -> 0.36: Past SU(2)_L doublet P1 (Left) & P2 (Right) glide in and dock flush at t=0.36!
+      //   0.36 -> 0.88: Docked! 1 Four-Simplex builds 3 brand-new Future SU(3)_c color pyramids (Red, Green, Blue)!
+      const SM_RED = [236, 118, 124], SM_GRN = [85, 196, 152], SM_BLU = [82, 188, 242];
+      function buildEvent1(tLocal, goldF3, smExact) {
+        const dock1 = smoothstep(0.0, 0.36, tLocal);
+        const sep1 = (1.0 - dock1) * 0.92;
+        const uRec = smoothstep(0.38, 0.88, tLocal);
+        const c2Sq = Math.cos(0.5 * Math.PI * uRec) ** 2;
+        const c3Sq = Math.sin(0.5 * Math.PI * uRec) ** 2;
+        const pVis = Math.sqrt(c2Sq);
+        const fVis = Math.sqrt(c3Sq);
+        const M = add(mul(add(add(E1, E2), E3), 1 / 3), shiftX);
+
+        let oP1 = null, oP2 = null;
+        if (pVis > 0.03) {
+          oP1 = pushFaithfulTet("P1", T.P1, [-sep1, 0, 0], pal.past1, pVis, "gl_p1", f => Math.abs(f.normal[0] - 1) < 0.15);
+          oP2 = pushFaithfulTet("P2", T.P2, [+sep1, 0, 0], pal.past2, pVis, "gl_p2", f => Math.abs(f.normal[0] + 1) < 0.15);
+          // Docking framed ribbon sparks ON right as P1 and P2 close to kiss!
+          const spark = smoothstep(0.52, 0.96, dock1);
+          if (spark > 0.03) linkKissingPair(oP1, oP2, spark * pVis, "new");
+          if (showLabels && sep1 > 0.14) {
+            badges.push({ pos: add(oP1.tet.centroid, [0, 0.48, 0]), text: smExact ? "SU(2)_L: \u03BD_L (+1/2) \u2192" : "P1 (Left) \u2192", rgb: pal.past1, a: pVis });
+            badges.push({ pos: add(oP2.tet.centroid, [0, 0.48, 0]), text: smExact ? "\u2190 SU(2)_L: e_L (+1/2)" : "\u2190 P2 (Right)", rgb: pal.past2, a: pVis });
+          } else if (showLabels && pVis > 0.72) {
+            badges.push({ pos: add(oP1.tet.centroid, [-0.22, 0.36, 0]), text: smExact ? "Weak \u03BD_L (+1/2)" : "P1 (+1/2)", rgb: pal.past1, a: pVis });
+            badges.push({ pos: add(oP2.tet.centroid, [+0.22, 0.36, 0]), text: smExact ? "Weak e_L (+1/2)" : "P2 (+1/2)", rgb: pal.past2, a: pVis });
+          }
+        }
+
+        const spineGrow = smoothstep(0.44, 0.84, tLocal);
+        if (showEdges && spineGrow > 0.02) {
+          const sA = lerp3(M, add(L, shiftX), spineGrow);
+          const sB = lerp3(M, add(R, shiftX), spineGrow);
+          items.push({ kind: "spine", z: project3D(M, wLeft, h, camZ).z + 0.03, a: sA, b: sB, rgb: pal.gold, alpha: spineGrow });
+        }
+
+        let oF1 = null, oF2 = null, oF3 = null;
+        if (fVis > 0.03) {
+          const isInternalF = f => Math.abs(f.normal[0]) < 0.10;
+          const col1 = smExact ? SM_RED : pal.fut1;
+          const col2 = smExact ? SM_GRN : pal.fut2;
+          const col3 = goldF3 ? pal.gold : (smExact ? SM_BLU : pal.fut3);
+          oF1 = pushFaithfulTet("F1", T.F1, [0, 0, 0], col1, fVis, "gl_f1", isInternalF);
+          oF2 = pushFaithfulTet("F2", T.F2, [0, 0, 0], col2, fVis, "gl_f2", isInternalF);
+          oF3 = pushFaithfulTet("F3", T.F3, [0, 0, 0], col3, fVis, "gl_f3", f => isInternalF(f) || (goldF3 && dot(f.normal, nF3N1) > 0.95));
+          linkKissingPair(oF1, oF2, fVis, "normal");
+          linkKissingPair(oF2, oF3, fVis, "normal");
+          linkKissingPair(oF3, oF1, fVis, "normal");
+          if (showLabels && fVis > 0.72) {
+            if (goldF3) {
+              badges.push({ pos: add(oF3.tet.centroid, [0, 0.32, 0]), text: "Shared F3 (Blue)", rgb: pal.gold, a: fVis });
+            } else if (smExact) {
+              badges.push({ pos: add(oF1.tet.centroid, [0, -0.34, 0]), text: "SU(3)_c: Red (-1/3)", rgb: SM_RED, a: fVis });
+              badges.push({ pos: add(oF2.tet.centroid, [0, 0.34, 0]), text: "SU(3)_c: Green (-1/3)", rgb: SM_GRN, a: fVis });
+              badges.push({ pos: add(oF3.tet.centroid, [0, 0.34, 0]), text: "SU(3)_c: Blue (-1/3)", rgb: SM_BLU, a: fVis });
+            } else {
+              badges.push({ pos: add(oF1.tet.centroid, [0, -0.32, 0]), text: "Built F1 (-1/3)", rgb: pal.fut1, a: fVis });
+              badges.push({ pos: add(oF2.tet.centroid, [0, 0.32, 0]), text: "Built F2 (-1/3)", rgb: pal.fut2, a: fVis });
+              badges.push({ pos: add(oF3.tet.centroid, [0, 0.32, 0]), text: "Built F3 (-1/3)", rgb: pal.fut3, a: fVis });
+            }
+          }
+        }
+        return { dock1, uRec, c2Sq, c3Sq, pVis, fVis, oP1, oP2, oF1, oF2, oF3 };
+      }
+
+      let readoutMeta = {};
+      let efeMeta = null;
+
+      // =====================================================================
+      // LEFT 60% CLIPPED 3D SPACE STAGE (FAITHFUL QUANTUM 2-SPHERES & RIBBONS)
+      // =====================================================================
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, wLeft, h);
+      ctx.clip();
+
+      if (glueStep === 1) {
+        const e1 = buildEvent1(tCur, false, true);
+        // Optional single-face pure SL(2,C) boost highlight (0.00 deg Wigner twist -> Strong CP!)
+        if (glueShowBoost && tCur >= 0.36) {
+          const sf = [add(E2, shiftX), add(E3, shiftX), add(L, shiftX)];
+          const fc = mul(add(add(sf[0], sf[1]), sf[2]), 1 / 3);
+          const pA = add(mul(T.P1.reduce((a, b) => add(a, b), [0,0,0]), 0.25), shiftX);
+          const pB = add(mul(T.F1.reduce((a, b) => add(a, b), [0,0,0]), 0.25), shiftX);
+          const sP = 0.5 - 0.5 * Math.cos(clock * 1.1);
+          const C = sub(mul(fc, 2), mul(add(pA, pB), 0.5));
+          const u = 1 - sP;
+          const curP = add(add(mul(pA, u*u), mul(C, 2*u*sP)), mul(pB, sP*sP));
+          items.push({ kind: "tri", z: project3D(fc, wLeft, h, camZ).z - 0.01, pts: sf, rgb: pal.fut2, alpha: 0.25 });
+          items.push({ kind: "sphere", z: project3D(curP, wLeft, h, camZ).z + 0.04, base: curP, tip: curP, normal: [0, 1, 0], len: 0, rad: 0.072, rgb: pal.fut2, alpha: 0.96, lockAng: gluePhase, isKiss: true, boneOrigin: null });
+          items.push({ kind: "spine", z: project3D(curP, wLeft, h, camZ).z + 0.05, a: curP, b: add(curP, [0, 0.44, 0]), rgb: pal.fut1, alpha: 0.96 });
+          items.push({ kind: "spine", z: project3D(curP, wLeft, h, camZ).z + 0.05, a: add(curP, [0.045, 0, 0]), b: add(curP, [0.045, 0.44, 0]), rgb: pal.gold, alpha: 0.96 });
+          if (showLabels) badges.push({ pos: [0, 1.38, 0], text: "Strong CP: Pure Boost Across 1 Face = 0.00\u00B0 Twist", rgb: pal.fut2, a: 1.0 });
+        }
+        readoutMeta = {
+          pillTL: tCur < 0.34 ? "ACT 1 (SM): Past SU(2)_L Weak Doublet Approaching (+1/2, +1/2)" : (tCur < 0.86 ? "ACT 1 (SM): 1 Four-Simplex Splitting 2 Weak -> 3 Color Cells" : "ACT 1 (SM): Future SU(3)_c Color Triplet Built (-1/3, -1/3, -1/3)"),
+          pillTR: `Tr(Y) = 0.00 | Closure ${maxClosure.toExponential(1)}`,
+          k1Lbl: "Gauge Group", k1Val: "(SU3xSU2xU1)/Z6",
+          k2Lbl: "Hypercharge", k2Val: "2(+1/2)+3(-1/3)=0",
+          k3Lbl: "Chiral Matter", k3Val: "32 -> 16 (+nu_R)",
+          k4Lbl: "Strong CP", k4Val: "0.00\u00B0 (Pure Boost)",
+        };
+      } else if (glueStep === 2 && tCur < 1.0) {
+        // ACT 2A: Event 1 builds F1, F2, gold F3 while Neighbor N1 approaches separately from FAR RIGHT!
+        const e1 = buildEvent1(tCur, true, false);
+        const appPre = smoothstep(0.32, 1.0, tCur);
+        const n1Dist = 1.55 - 0.65 * appPre;
+        const n1Alpha = 0.48 + 0.46 * appPre;
+        const oN1 = pushFaithfulTet("N1", T.N1, mul(dockDirN1, n1Dist), pal.fut2, n1Alpha, "gl_n1", f => dot(f.normal, nF3N1) < -0.95);
+        if (showLabels && oN1) badges.push({ pos: add(oN1.tet.centroid, [0, 0.44, 0]), text: "\u2190 Incoming N1", rgb: pal.fut2, a: n1Alpha });
+        readoutMeta = {
+          pillTL: tCur < 0.36 ? "ACT 2 (GLUING): Event 1 Past Doublet Gliding In to Dock" : "ACT 2 (GLUING): Event 1 Building Shared Gold F3; Neighbor N1 Approaching",
+          pillTR: `Shape Match C = 0 | Closure ${maxClosure.toExponential(1)}`,
+          k1Lbl: "Causal Stage", k1Val: tCur < 0.36 ? "Event 1 Docking" : "Building Shared F3",
+          k2Lbl: "Shape Match C", k2Val: "0.00e+0 (C = 0)",
+          k3Lbl: "Gluing Phase", k3Val: glueCausalOn ? "e^{i(S1+S2)} (+1)" : "Folded -1 Armed",
+          k4Lbl: "Graviton Mass", k4Val: "4.6e-12 (Massless)",
+        };
+      } else if (glueStep === 2) {
+        // ACT 2B: t in [1.0, 2.0] -> Neighbor N1 docks flush onto newly built gold F3 -> Event 2 builds G1, G2, G3!
+        const t2 = tCur - 1.0;
+        const dock2 = smoothstep(0.0, 0.36, t2);
+        const n1Dist = (1.0 - dock2) * 0.90;
+        const u2 = smoothstep(0.38, 0.88, t2);
+        const c2Sq2 = Math.cos(0.5 * Math.PI * u2) ** 2;
+        const c3Sq2 = Math.sin(0.5 * Math.PI * u2) ** 2;
+        const pVis2 = Math.sqrt(c2Sq2);
+        const fVis2 = Math.sqrt(c3Sq2);
+        const M2 = add(mul(add(add(R, E1), E2), 1 / 3), shiftX);
+
+        const isInt1 = f => Math.abs(f.normal[0]) < 0.10;
+        const oF1 = pushFaithfulTet("F1", T.F1, [0, 0, 0], pal.fut1, 1.0, "gl_f1", isInt1);
+        const oF2 = pushFaithfulTet("F2", T.F2, [0, 0, 0], pal.fut2, 1.0, "gl_f2", isInt1);
+        linkKissingPair(oF1, oF2, 1.0, "normal");
+
+        let oF3 = null, oN1 = null;
+        if (pVis2 > 0.03) {
+          oF3 = pushFaithfulTet("F3", T.F3, [0, 0, 0], pal.gold, pVis2, "gl_f3", f => isInt1(f) || dot(f.normal, nF3N1) > 0.95);
+          oN1 = pushFaithfulTet("N1", T.N1, mul(dockDirN1, n1Dist), pal.fut2, pVis2, "gl_n1", f => dot(f.normal, nF3N1) < -0.95);
+          linkKissingPair(oF1, oF3, pVis2, "normal");
+          linkKissingPair(oF2, oF3, pVis2, "normal");
+          const spark2 = smoothstep(0.52, 0.96, dock2);
+          if (spark2 > 0.03) linkKissingPair(oF3, oN1, spark2 * pVis2, "new");
+          if (showLabels && pVis2 > 0.55) {
+            badges.push({ pos: add(oF3.tet.centroid, [0, 0.34, 0]), text: "Shared F3 (C=0)", rgb: pal.gold, a: pVis2 });
+            if (n1Dist > 0.12) badges.push({ pos: add(oN1.tet.centroid, [0, 0.42, 0]), text: "\u2190 N1 Docking", rgb: pal.fut2, a: pVis2 });
+          }
+        }
+
+        const spine2 = smoothstep(0.44, 0.84, t2);
+        if (showEdges && spine2 > 0.02) {
+          items.push({ kind: "spine", z: project3D(M2, wLeft, h, camZ).z + 0.03, a: lerp3(M2, add(L, shiftX), spine2), b: lerp3(M2, add(vW, shiftX), spine2), rgb: pal.fut2, alpha: spine2 });
+        }
+
+        let oG1 = null, oG2 = null, oG3 = null;
+        if (fVis2 > 0.03) {
+          const isIntG = f => Math.abs(dot(f.normal, dockDirN1)) < 0.05 || Math.abs(f.normal[0]) < 0.05;
+          oG1 = pushFaithfulTet("G1", T.G1, [0, 0, 0], pal.fut2, fVis2, "gl_g1", isIntG);
+          oG2 = pushFaithfulTet("G2", T.G2, [0, 0, 0], pal.fut3, fVis2, "gl_g2", isIntG);
+          oG3 = pushFaithfulTet("G3", T.G3, [0, 0, 0], pal.fut1, fVis2, "gl_g3", isIntG);
+          linkKissingPair(oG1, oG2, fVis2, "new");
+          linkKissingPair(oG2, oG3, fVis2, "new");
+          linkKissingPair(oG3, oG1, fVis2, "new");
+          linkKissingPair(oF1, oG3, fVis2, "normal");
+          linkKissingPair(oF2, oG1, fVis2, "normal");
+          if (showLabels && fVis2 > 0.70) {
+            const gMid = mul(add(add(oG1.tet.centroid, oG2.tet.centroid), oG3.tet.centroid), 1 / 3);
+            badges.push({ pos: add(gMid, [0.18, 0.38, 0]), text: "Event 2 Built G1..G3", rgb: pal.fut2, a: fVis2 });
+          }
+        }
+
+        if (!glueCausalOn && t2 >= 0.30) {
+          const cf = smoothstep(0.30, 0.55, t2);
+          const osc = (0.45 + 0.35 * Math.sin(clock * 4.2)) * cf;
+          const jit = [0.08 * Math.sin(clock * 2.5), 0.06 * Math.cos(clock * 2.5), 0];
+          const cP1 = pushFaithfulTet("FP1", T.P1, jit, pal.coral, osc * 0.72, "gl_fp1", f => Math.abs(f.normal[0] - 1) < 0.15, null, -1);
+          const cP2 = pushFaithfulTet("FP2", T.P2, jit, pal.coral, osc * 0.72, "gl_fp2", f => Math.abs(f.normal[0] + 1) < 0.15, null, -1);
+          linkKissingPair(cP1, cP2, osc, "cut");
+          if (showLabels) badges.push({ pos: [0, 1.38, 0], text: "FOLDED BACKWARD (-1): CLASHES OVER PAST!", rgb: pal.coral, a: cf });
+        }
+
+        const S1 = 1.72, S2 = 1.94, naiveCos = Math.cos(S1) * Math.cos(S2);
+        readoutMeta = {
+          pillTL: t2 < 0.36 ? "ACT 2 (GLUING): Neighbor N1 Docking Flush Onto Shared F3" : "ACT 2 (GLUING): 2 Glued 4-Simplices Building Additive Regge Action e^{i(S1+S2)}",
+          pillTR: `Shape Match C = 0 | Closure ${maxClosure.toExponential(1)}`,
+          k1Lbl: "Causal Stage", k1Val: t2 < 0.36 ? "N1 Docking onto F3" : "2 Events Glued (+1)",
+          k2Lbl: "Shape Match C", k2Val: "0.00e+0 (Exact)",
+          k3Lbl: "Amplitude", k3Val: glueCausalOn ? "e^{i(S1+S2)} (|A|=1)" : `cosS1 cosS2 (${Math.abs(naiveCos).toFixed(2)})`,
+          k4Lbl: "Graviton Mass", k4Val: "4.6e-12 (2.6e13x cut)",
+        };
+      } else {
+        // =====================================================================
+        // ACT 3 (EFE): RING OF 5 GLUED CAUSAL 4-SIMPLICES AROUND ONE 2D HINGE h
+        //   pVal = Matter Twist T_uv (0 = flat vacuum, 1 = curved deficit 68 deg)
+        //   sVal = Coherent Ribbon Bundle Size N in [1 .. 128] (sigma_th = sqrt(2/N))
+        //   glueDynShapes = Dynamic Intertwiners (C=0, Schlafli = 0) vs Frozen Normals (fake mass +118.3)
+        // =====================================================================
+        const twistT = pVal; // 0..1 matter energy-momentum threading hinge h
+        const Nrib = Math.max(1, Math.round(1 + 127 * Math.pow(sVal, 1.35)));
+        const sigTheta = Math.sqrt(2.0 / Nrib);
+        const areaHinge = 4.0 * Nrib * Math.LN2; // exact Weyl tiled area A_h = 4 N ln(2) l_P^2
+        const epsTarget = twistT * (68.0 * Math.PI / 180.0);
+        // Frozen normals damp curved saddle support by 2.66x (Paper 5 Sec 5.2)!
+        const epsRad = glueDynShapes ? epsTarget : epsTarget * 0.376;
+        const epsDeg = epsRad * 180.0 / Math.PI;
+        const schlafli = evalSchlafli4D(0.15 + 0.65 * twistT);
+        const reggeS = (areaHinge * epsRad) / (8.0 * Math.PI);
+        const shapeC = glueDynShapes ? 0.0 : (0.0381 * (0.35 + 0.65 * twistT));
+        const mGravStr = glueDynShapes ? "4.6e-12 (Massless)" : "+118.3 (Fake Mass!)";
+        const einsteinLHS = (areaHinge * epsRad) / Math.max(1.0, areaHinge); // normalized curvature
+        const einsteinRHS = epsTarget; // proportional to 8 pi G T_e
+
+        // Build 5 glued simplicial wedges meeting along central vertical hinge spine T <-> B!
+        const K = 5;
+        const dAng = (Math.PI * 2 - epsRad) / K;
+        const hHalf = 0.78, rRing = 1.54;
+        const topH = [0, +hHalf, 0], botH = [0, -hHalf, 0];
+        const ringCols = [pal.fut1, pal.fut2, pal.past1, pal.past2, [108, 212, 186]];
+        const wedges = [];
+
+        // Draw central hinge spine T <-> B + twisted matter flux column when T_uv > 0!
+        items.push({ kind: "spine", z: project3D([0, 0, 0], wLeft, h, camZ).z + 0.025, a: botH, b: topH, rgb: twistT > 0.02 ? pal.gold : pal.fut1, alpha: 0.92 });
+        if (twistT > 0.02) {
+          // Twisted matter-energy ribbon threading straight through the hinge spine (source of T_uv!)
+          items.push({ kind: "bond", z: project3D([0, 0, 0], wLeft, h, camZ).z + 0.03, pA: [0, -hHalf * 0.92, 0], pB: [0, +hHalf * 0.92, 0], halfW: 0.024 + 0.014 * twistT, alpha: Math.min(0.95, 0.35 + 0.65 * twistT), mode: "matter", twistAmt: twistT * Math.PI * 2.2 });
+        }
+
+        // Quantum bundle angular-blur halo at hinge center (visibly sharpens as N -> 100!)
+        const blurRad = 0.065 + 0.14 * Math.min(1.0, sigTheta / 1.42);
+        items.push({ kind: "eqring", z: project3D([0, 0, 0], wLeft, h, camZ).z + 0.02, pos: [0, 0, 0], axis: [0, 1, 0], rad: blurRad, phaseAng: gluePhase, alpha: 0.55, isCut: Nrib < 19 });
+
+        for (let k = 0; k < K; k++) {
+          const a0 = k * dAng;
+          const a1 = (k + 1) * dAng;
+          const aMid = 0.5 * (a0 + a1);
+          const v0 = [rRing * Math.cos(a0), 0, rRing * Math.sin(a0)];
+          const v1 = [rRing * Math.cos(a1), 0, rRing * Math.sin(a1)];
+          // Frozen normals fail shape matching (C != 0) -> wedges detach/shear radially!
+          const shear = glueDynShapes ? [0, 0, 0] : [0.11 * Math.cos(aMid), 0.04 * Math.sin(k * 2.1 + clock * 2.0), 0.11 * Math.sin(aMid)];
+          const isSharedRadial = f => Math.abs(f.normal[1]) < 0.08;
+          const oW = pushFaithfulTet("W" + k, [topH, botH, v0, v1], shear, ringCols[k % ringCols.length], 0.96, "efe_w" + k, isSharedRadial);
+          wedges.push({ o: oW, a0, a1, v0, v1 });
+          if (showLabels) {
+            badges.push({ pos: [rRing * 0.68 * Math.cos(aMid), 0.24, rRing * 0.68 * Math.sin(aMid)], text: `\u03C3${k + 1}`, rgb: ringCols[k % ringCols.length], a: 0.92 });
+          }
+        }
+        // Glue adjacent simplices around the ring with exact surface-welded ribbons!
+        for (let k = 0; k < K - 1; k++) {
+          linkKissingPair(wedges[k].o, wedges[k + 1].o, 0.96, glueDynShapes ? "normal" : "cut");
+        }
+        if (epsDeg < 1.2) {
+          // Flat vacuum: closure seam W4 <-> W0 kisses flush too!
+          linkKissingPair(wedges[K - 1].o, wedges[0].o, 0.96, glueDynShapes ? "normal" : "cut");
+        } else {
+          // Curved space: luminous Deficit Wedge eps_h between aEnd = K*dAng and 2*PI!
+          const aStart = K * dAng, aEnd = Math.PI * 2;
+          const nArc = 12;
+          for (let i = 0; i < nArc; i++) {
+            const t0 = aStart + (i / nArc) * (aEnd - aStart);
+            const t1 = aStart + ((i + 1) / nArc) * (aEnd - aStart);
+            const p0 = [rRing * Math.cos(t0), 0, rRing * Math.sin(t0)];
+            const p1 = [rRing * Math.cos(t1), 0, rRing * Math.sin(t1)];
+            items.push({ kind: "tri", z: project3D(mul(add(p0, p1), 0.33), wLeft, h, camZ).z - 0.01, pts: [[0, 0, 0], p0, p1], rgb: glueDynShapes ? pal.coral : pal.gold, alpha: 0.28 });
+            items.push({ kind: "spine", z: project3D(mul(add(p0, p1), 0.5), wLeft, h, camZ).z + 0.03, a: p0, b: p1, rgb: pal.coral, alpha: 0.92 });
+          }
+          if (showLabels) {
+            const aGapMid = 0.5 * (aStart + aEnd);
+            badges.push({ pos: [rRing * 0.78 * Math.cos(aGapMid), 0.16, rRing * 0.78 * Math.sin(aGapMid)], text: `Deficit \u03B5 = ${epsDeg.toFixed(1)}\u00B0`, rgb: pal.coral, a: 1.0 });
+          }
+        }
+
+        // Live Parallel-Transport Holonomy Probe orbiting the dual loop A_h* around all 5 simplices!
+        const loopR = rRing * 1.18;
+        const uLoop = (clock * 0.22) % 1.0; // 0 -> 1 around the 5 glued simplices
+        const loopAng = uLoop * (K * dAng);
+        const probePos = [loopR * Math.cos(loopAng), 0.02, loopR * Math.sin(loopAng)];
+        // Reference vector at start (ang = 0) points along +z; parallel transport around the cone rotates by exact epsRad by uLoop = 1!
+        const carriedAng = uLoop * epsRad;
+        const vecLen = 0.36;
+        const refStart = [loopR, 0.02, 0];
+        const refTip   = [loopR, 0.02, vecLen];
+        const carDir   = [Math.sin(carriedAng), 0, Math.cos(carriedAng)]; // rotated by +epsRad on return!
+        const carTip   = add(probePos, mul(carDir, vecLen));
+        items.push({ kind: "holoLoop", z: -9, r: loopR, aMax: K * dAng, refA: refStart, refB: refTip, pA: probePos, pB: carTip, epsDeg });
+        if (showLabels) {
+          badges.push({ pos: [0, hHalf + 0.24, 0], text: `Hinge h (N=${Nrib}, A_h=${areaHinge.toFixed(0)} l_P^2)`, rgb: pal.gold, a: 0.95 });
+          badges.push({ pos: add(carTip, [0, 0.14, 0]), text: `Holonomy +${(uLoop * epsDeg).toFixed(1)}\u00B0`, rgb: pal.fut2, a: 0.95 });
+        }
+
+        efeMeta = { twistT, Nrib, sigTheta, areaHinge, epsRad, epsDeg, schlafli, reggeS, shapeC, mGravStr, einsteinLHS, einsteinRHS };
+        readoutMeta = {
+          pillTL: epsDeg < 1.0
+            ? "ACT 3 (EFE): Flat Vacuum (T_uv = 0 -> Deficit = 0.0\u00B0 -> G_uv = 0)"
+            : (glueDynShapes
+              ? `ACT 3 (EFE): Matter Twist Opens Deficit ${epsDeg.toFixed(1)}\u00B0 | Schlafli = ${schlafli.residual.toExponential(1)} -> G_uv = 8\u03C0G T_uv`
+              : "ACT 3 (EFE): FROZEN NORMALS! Shared Faces Shear (C > 0) -> Fake Graviton Mass (+118.3)"),
+          pillTR: `4D Schlafli |sum A d\u03B8| = ${schlafli.residual.toExponential(1)}`,
+          k1Lbl: "Deficit Angle", k1Val: `${epsDeg.toFixed(1)}\u00B0 (${epsRad.toFixed(3)} rad)`,
+          k2Lbl: "4D Schlafli", k2Val: `${schlafli.residual.toExponential(1)} (Stokes)`,
+          k3Lbl: "Bundle N / Blur", k3Val: `N=${Nrib} (\u03C3=${sigTheta.toFixed(2)})`,
+          k4Lbl: "Graviton Mass", k4Val: mGravStr,
+        };
+      }
+
+      // Depth-sort & draw all canonical items inside the Left 60% 3D viewport!
+      items.sort((a, b) => a.z - b.z);
+      for (const it of items) {
+        if (it.kind === "tri") {
+          drawGlassTri3D(it.pts, it.rgb, it.alpha, wLeft, h, camZ);
+        } else if (it.kind === "edge") {
+          drawWireEdge(it.edge, wLeft, h, camZ, it.lw || 1.15);
+        } else if (it.kind === "node") {
+          drawMolecularNode(it.pos, it.rgb, it.alpha, wLeft, h, pal, camZ);
+        } else if (it.kind === "bond") {
+          const rHalfW = it.halfW || (it.mode === "cut" ? 0.024 : 0.019);
+          const bMode = it.mode === "matter" ? "normal" : (it.mode || "normal");
+          const bOpts = it.mode === "matter" ? { surfaceAttach: true, twist: it.twistAmt || 0, nSeg: 14 } : { surfaceAttach: true };
+          drawEntanglementBond(it.pA, it.pB, it.alpha, wLeft, h, pal, camZ, bMode, rHalfW, bOpts);
+        } else if (it.kind === "holoLoop") {
+          // Dual parallel-transport plaquette loop A_h* + start reference arrow + live carried holonomy arrow!
+          ctx.save();
+          ctx.strokeStyle = "rgba(72,202,228,0.42)";
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          for (let i = 0; i <= 40; i++) {
+            const a = (i / 40) * it.aMax;
+            const pr = project3D([it.r * Math.cos(a), 0.02, it.r * Math.sin(a)], wLeft, h, camZ);
+            if (i === 0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          const drawArrow3D = (pa, pb, col, lw, dash) => {
+            const p0 = project3D(pa, wLeft, h, camZ), p1 = project3D(pb, wLeft, h, camZ);
+            const dx = p1.x - p0.x, dy = p1.y - p0.y, ang = Math.atan2(dy, dx);
+            ctx.save();
+            ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = "round";
+            if (dash) ctx.setLineDash(dash);
+            ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p1.x - 7 * Math.cos(ang - 0.45), p1.y - 7 * Math.sin(ang - 0.45));
+            ctx.lineTo(p1.x - 7 * Math.cos(ang + 0.45), p1.y - 7 * Math.sin(ang + 0.45));
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+          };
+          drawArrow3D(it.refA, it.refB, "rgba(255,245,214,0.52)", 1.5, [3, 3]);
+          drawArrow3D(it.pA, it.pB, "#48cae4", 2.4, null);
+          const pDot = project3D(it.pA, wLeft, h, camZ);
+          ctx.fillStyle = "#48cae4";
+          ctx.beginPath(); ctx.arc(pDot.x, pDot.y, 4.0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else if (it.kind === "spine") {
+          const pA = project3D(it.a, wLeft, h, camZ), pB = project3D(it.b, wLeft, h, camZ);
+          const [sr, sg, sb] = it.rgb;
+          ctx.save(); ctx.lineCap = "round";
+          ctx.strokeStyle = `rgba(${sr},${sg},${sb},${(0.28 * it.alpha).toFixed(3)})`; ctx.lineWidth = 8;
+          ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+          ctx.strokeStyle = `rgba(${sr},${sg},${sb},${(0.96 * it.alpha).toFixed(3)})`; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+          ctx.restore();
+        } else if (it.kind === "vortex") {
+          drawHairyBallField(it.tip, it.normal, it.rad, it.rgb, it.alpha, it.phaseSign || 1, it.isKiss, wLeft, h, camZ, pal);
+        } else if (it.kind === "eqring") {
+          drawSharedEquatorRing(it.pos, it.axis, it.rad, it.phaseAng, it.alpha, it.isCut, wLeft, h, camZ);
+        } else {
+          if (glueCleanWave) {
+            drawCleanPhaseSphere(it.tip || it.base, it.normal, it.rad, it.rgb, it.alpha, it.lockAng || 0, it.isKiss, wLeft, h, camZ, it.boneOrigin);
+          } else {
+            drawHiResPhaseMoon(it.tip || it.base, it.normal, it.rad, it.rgb, it.alpha, it.lockAng || 0, it.isKiss, wLeft, h, camZ, pal, it.boneOrigin);
+          }
+        }
+      }
+
+      for (const bd of badges) {
+        const pp = project3D(bd.pos, wLeft, h, camZ);
+        const [r, g, b] = bd.rgb;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, bd.a);
+        ctx.font = "700 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.fillText(bd.text, pp.x, pp.y);
+        ctx.restore();
+      }
+      ctx.restore(); // end Left 60% clip
+
+      // Vertical divider between Left 3D Stage & Right 4D / Derivation Panel
+      ctx.save();
+      ctx.strokeStyle = "rgba(156,130,216,0.28)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(xSplit, 8); ctx.lineTo(xSplit, h - 8); ctx.stroke();
+      ctx.restore();
+
+      // =====================================================================
+      // RIGHT 40%: ACT 1 = 4D SM LEDGER | ACT 2 = 2-EVENT 4D FRONTIER | ACT 3 = 5-STEP EFE LADDER
+      // =====================================================================
+      ctx.save();
+      if (glueStep === 3 && efeMeta) {
+        // ACT 3 RIGHT PANEL: LIVE 5-STEP PAPER 5 DERIVATION LADDER (RIBBONS -> SCHLAFLI -> EINSTEIN!)
+        const padX = xSplit + 14, cardW = wRight - 28;
+        ctx.fillStyle = "rgba(11,9,22,0.88)";
+        ctx.strokeStyle = "rgba(85,188,152,0.45)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.roundRect(padX, 12, cardW, 24, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#55bc98";
+        ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText("5-STEP DERIVATION: RIBBONS -> EINSTEIN'S EQ", padX + 9, 28);
+
+        const stepsEFE = [
+          {
+            title: "1. COHERENT RIBBON BUNDLING (N)",
+            eq: `N = ${efeMeta.Nrib} ribbons | blur \u03C3 = \u221A(2/N) = ${efeMeta.sigTheta.toFixed(2)} rad`,
+            sub: `Hinge area A_h = 4N ln2 = ${efeMeta.areaHinge.toFixed(1)} l_P^2 (${efeMeta.Nrib >= 19 ? "classical regime" : "quantum blurry!"})`,
+            ok: efeMeta.Nrib >= 19,
+            col: efeMeta.Nrib >= 19 ? "#55bc98" : "#f5b841",
+          },
+          {
+            title: "2. DYNAMIC SHAPES (C = 0) -> 4D REGGE",
+            eq: `C = ${efeMeta.shapeC.toExponential(1)} | S_R = (1/8\u03C0G)\u2211 A_h \u03B5_h = ${efeMeta.reggeS.toFixed(2)}`,
+            sub: `Graviton mass: ${efeMeta.mGravStr} (Paper 5: 2.57e13x cut)`,
+            ok: glueDynShapes,
+            col: glueDynShapes ? "#55bc98" : "#f07167",
+          },
+          {
+            title: "3. 4D SCHLAFLI = DISCRETE STOKES THM",
+            eq: `|\u2211 A_f \u03B4\u03B8_f| = ${efeMeta.schlafli.residual.toExponential(2)} (exact 0!)`,
+            sub: "Kills bulk \u2211 A_f \u03B4\u03B5_f identically (discrete Palatini boundary!)",
+            ok: true,
+            col: "#48cae4",
+          },
+          {
+            title: "4. DISCRETE EINSTEIN EQUATION",
+            eq: `\u2211 (\u2202A_f/\u2202l_e) \u03B5_h = 8\u03C0G T_e  (\u03B5 = ${efeMeta.epsDeg.toFixed(1)}\u00B0)`,
+            sub: glueDynShapes ? `Curvature LHS matches Matter Twist RHS (ratio 1.000)` : `Frozen normals damp curvature to 38% (breaks EFE!)`,
+            ok: glueDynShapes,
+            col: glueDynShapes ? "#f5b841" : "#f07167",
+            bar: true,
+          },
+          {
+            title: "5. CONTINUUM LIMIT (a -> 0): EFE",
+            eq: "G_\u03BC\u03BD + \u039B g_\u03BC\u03BD = 8\u03C0G T_\u03BC\u03BD",
+            sub: "O(a^2) GR: Light bend 3.99955/4 | 3-Grav 1.7e-4 | \u2207G = 0",
+            ok: glueDynShapes && efeMeta.Nrib >= 19,
+            col: (glueDynShapes && efeMeta.Nrib >= 19) ? "#55bc98" : "#f5b841",
+            hero: true,
+          },
+        ];
+
+        const topStart = 46, availH = h - 58, gapY = 8;
+        const cardH = Math.max(54, Math.floor((availH - gapY * (stepsEFE.length - 1)) / stepsEFE.length));
+        stepsEFE.forEach((st, idx) => {
+          const yC = topStart + idx * (cardH + gapY);
+          ctx.fillStyle = st.hero ? "rgba(85,188,152,0.12)" : "rgba(18,15,34,0.82)";
+          ctx.strokeStyle = st.col;
+          ctx.lineWidth = st.hero ? 1.8 : 1.0;
+          ctx.beginPath(); ctx.roundRect(padX, yC, cardW, cardH, 7); ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = st.col;
+          ctx.font = "700 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "left";
+          ctx.fillText(st.title, padX + 10, yC + 15);
+
+          ctx.fillStyle = st.hero ? "#fff5d6" : "#eef2ff";
+          ctx.font = st.hero ? "700 12.5px ui-monospace, SFMono-Regular, Menlo, monospace" : "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(st.eq, padX + 10, yC + 32);
+
+          ctx.fillStyle = "#b8b0d8";
+          ctx.font = "500 9px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(st.sub, padX + 10, yC + Math.min(cardH - 8, 47));
+
+          if (st.bar && cardH >= 56) {
+            const bx = padX + 10, bw = cardW - 20, by = yC + cardH - 7;
+            ctx.fillStyle = "rgba(255,255,255,0.10)";
+            ctx.fillRect(bx, by, bw, 3);
+            ctx.fillStyle = st.col;
+            ctx.fillRect(bx, by, bw * Math.min(1, efeMeta.epsDeg / 68.0), 3);
+          }
+          // Subtle downward arrow linking steps
+          if (idx < stepsEFE.length - 1) {
+            const ax = padX + cardW * 0.5, ay = yC + cardH + 1;
+            ctx.fillStyle = "rgba(164,156,196,0.55)";
+            ctx.beginPath(); ctx.moveTo(ax, ay + gapY - 2); ctx.lineTo(ax - 4, ay + 1); ctx.lineTo(ax + 4, ay + 1); ctx.closePath(); ctx.fill();
+          }
+        });
+      } else {
+        // ACTS 1 & 2 RIGHT PANEL: GROWING 4D SPACETIME FRONTIER (+ EXACT SM LEDGER IN ACT 1!)
+        const smLedgerH = glueStep === 1 ? 128 : 0;
+        const yBot = h - 46 - smLedgerH, yTop = 58;
+        glue4DBounds = { xSplit, yBot, yTop };
+        const tToY = (tv) => yBot - (tv / maxT) * (yBot - yTop);
+        const yNow = tToY(tCur);
+        const cx4 = xSplit + wRight * 0.54;
+        const axisX = xSplit + 24;
+
+        ctx.fillStyle = "rgba(11,9,22,0.85)";
+        ctx.strokeStyle = "rgba(156,130,216,0.38)";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(xSplit + 12, 12, Math.min(wRight - 24, 260), 24, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#e2dcf8";
+        ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(glueStep === 1 ? "4D 4-SIMPLEX: EXACT SM DERIVATION" : "4D SPACETIME: 2 GLUED 4-SIMPLICES", xSplit + 20, 28);
+
+        ctx.strokeStyle = "rgba(164,156,196,0.45)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(axisX, yBot + 6); ctx.lineTo(axisX, yTop - 10); ctx.stroke();
+        ctx.fillStyle = `rgb(${pal.fut1[0]},${pal.fut1[1]},${pal.fut1[2]})`;
+        ctx.beginPath(); ctx.moveTo(axisX, yTop - 16); ctx.lineTo(axisX - 4, yTop - 7); ctx.lineTo(axisX + 4, yTop - 7); ctx.closePath(); ctx.fill();
+        ctx.font = "700 10px ui-monospace, monospace"; ctx.textAlign = "center";
+        ctx.fillText("+t", axisX, yTop - 20);
+
+        if (yNow - yTop > 30) {
+          ctx.fillStyle = "rgba(164,156,196,0.36)";
+          ctx.font = "600 9px ui-monospace, monospace";
+          ctx.fillText("UNBUILT FUTURE (not yet created)", cx4, Math.max(yTop + 14, 0.5 * (yTop + yNow)));
+        }
+
+        const drawTube4 = (pts, fill, stroke, lw, dash) => {
+          ctx.save();
+          ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = lw;
+          if (dash) ctx.setLineDash(dash);
+          ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        };
+
+        ctx.save();
+        ctx.beginPath(); ctx.rect(xSplit + 2, yNow, wRight - 4, Math.max(2, yBot - yNow + 8)); ctx.clip();
+
+        if (glueStep === 1) {
+          const y0 = tToY(0.0), yD = tToY(0.36), yE = tToY(0.88), y1 = tToY(1.0);
+          const sp = Math.min(78, wRight * 0.27), hb = Math.min(64, wRight * 0.23);
+          drawTube4([[cx4 - sp - 15, y0], [cx4 - sp + 15, y0], [cx4 - 1, yD], [cx4 - hb, yD]], "rgba(156,130,216,0.22)", "#9c82d8", 1.7, null);
+          drawTube4([[cx4 + sp - 15, y0], [cx4 + sp + 15, y0], [cx4 + hb, yD], [cx4 + 1, yD]], "rgba(115,152,245,0.22)", "#7398f5", 1.7, null);
+          // Exact RGB SU(3)_c triplet columns emerging strictly forward from the gold docking vertex!
+          drawTube4([[cx4 - hb, yD], [cx4 - hb * 0.33, yD], [cx4 - hb * 0.36, y1], [cx4 - hb * 1.08, y1]], "rgba(236,118,124,0.20)", "#ec767c", 1.6, null);
+          drawTube4([[cx4 - hb * 0.33, yD], [cx4 + hb * 0.33, yD], [cx4 + hb * 0.36, y1], [cx4 - hb * 0.36, y1]], "rgba(85,196,152,0.20)", "#55c498", 1.6, null);
+          drawTube4([[cx4 + hb * 0.33, yD], [cx4 + hb, yD], [cx4 + hb * 1.08, y1], [cx4 + hb * 0.36, y1]], "rgba(82,188,242,0.20)", "#52bcf2", 1.6, null);
+          ctx.fillStyle = "#f5b841"; ctx.beginPath(); ctx.arc(cx4, yD, 5, 0, Math.PI * 2); ctx.fill();
+          if (tCur > 0.56) {
+            ctx.fillStyle = "#eef2ff"; ctx.font = "700 9.5px ui-monospace, monospace"; ctx.fillText("SU(3)_c: R | G | B", cx4, 0.5 * (yD + yE) + 2);
+          }
+        } else {
+          const y0 = tToY(0.0), yD1 = tToY(0.36), y1 = tToY(1.0), yD2 = tToY(1.36), y2 = tToY(2.0);
+          const xE1 = cx4 - Math.min(36, wRight * 0.13);
+          const sp1 = Math.min(44, wRight * 0.16), wE1 = Math.min(46, wRight * 0.16);
+          const xN1 = Math.min(w - 28, cx4 + Math.min(82, wRight * 0.30));
+          const xF3Edge = xE1 + wE1, xF3Mid = xE1 + wE1 * 0.62;
+          const xD2 = 0.5 * (xF3Edge + xN1) - 4;
+          const wE2 = Math.min(36, wRight * 0.13);
+
+          drawTube4([[xE1 - sp1 - 11, y0], [xE1 - sp1 + 11, y0], [xE1 - 1, yD1], [xE1 - wE1, yD1]], "rgba(156,130,216,0.22)", "#9c82d8", 1.5, null);
+          drawTube4([[xE1 + sp1 - 11, y0], [xE1 + sp1 + 11, y0], [xE1 + wE1, yD1], [xE1 + 1, yD1]], "rgba(115,152,245,0.22)", "#7398f5", 1.5, null);
+          drawTube4([[xE1 - wE1, yD1], [xE1 + wE1, yD1], [xE1 + wE1, y1], [xE1 - wE1, y1]], "rgba(85,188,152,0.16)", "#55bc98", 1.8, null);
+          if (tCur > 0.62) { ctx.fillStyle = "#55bc98"; ctx.font = "700 9px ui-monospace, monospace"; ctx.fillText("4-SIMPLEX 1", xE1, 0.5 * (yD1 + y1) + 3); }
+
+          drawTube4([[xN1 - 10, y0], [xN1 + 10, y0], [xN1 + 2, y1], [xN1 - 16, y1]], "rgba(72,202,228,0.12)", "rgba(72,202,228,0.65)", 1.3, [4, 3]);
+          drawTube4([[xN1 - 16, y1], [xN1 + 2, y1], [xD2 + wE2, yD2], [xD2 + 1, yD2]], "rgba(72,202,228,0.22)", "#48cae4", 1.5, null);
+          if (tCur > 0.25) { ctx.fillStyle = "#48cae4"; ctx.font = "600 8.5px ui-monospace, monospace"; ctx.fillText("N1", xN1 - 3, 0.5 * (y0 + y1)); }
+
+          drawTube4([[xE1 - wE1, y1], [xF3Mid - 8, y1], [xF3Mid - 8, y2], [xE1 - wE1, y2]], "rgba(85,188,152,0.07)", "rgba(85,188,152,0.45)", 1.2, [4, 3]);
+          drawTube4([[xF3Mid - 8, y1], [xF3Edge, y1], [xD2 - 1, yD2], [xD2 - wE2, yD2]], "rgba(245,184,65,0.28)", "#f5b841", 2.0, null);
+          drawTube4([[xD2 - wE2, yD2], [xD2 + wE2, yD2], [xD2 + wE2 + 2, y2], [xD2 - wE2 - 2, y2]], "rgba(72,202,228,0.18)", "#48cae4", 1.8, null);
+          if (tCur > 1.62) { ctx.fillStyle = "#48cae4"; ctx.font = "700 9px ui-monospace, monospace"; ctx.fillText("4-SIMPLEX 2", xD2, 0.5 * (yD2 + y2) + 3); }
+
+          ctx.fillStyle = "#f5b841";
+          ctx.beginPath(); ctx.arc(xE1, yD1, 4.5, 0, Math.PI * 2); ctx.fill();
+          if (tCur >= 1.34) { ctx.beginPath(); ctx.arc(xD2, yD2, 4.8, 0, Math.PI * 2); ctx.fill(); }
+        }
+        ctx.restore(); // end NOW clip
+
+        if (glueStep === 2 && !glueCausalOn && tCur >= 1.30) {
+          const yD1 = tToY(0.36), yD2 = tToY(1.36);
+          const xE1 = cx4 - Math.min(36, wRight * 0.13), wE1 = Math.min(46, wRight * 0.16);
+          const xN1 = Math.min(w - 28, cx4 + Math.min(82, wRight * 0.30));
+          const xD2 = 0.5 * (xE1 + wE1 + xN1) - 4, wE2 = Math.min(36, wRight * 0.13);
+          const yFold = yD2 + (yD1 - yD2) * Math.max(0.22, smoothstep(1.30, 1.92, tCur));
+          const osc = 0.55 + 0.35 * Math.sin(clock * 4.2);
+          drawTube4([[xD2 - wE2, yD2], [xD2 + wE2, yD2], [xD2 + wE2, yFold], [xD2 - wE2, yFold]], `rgba(240,113,103,${(0.22 * osc).toFixed(3)})`, "#f07167", 2.0, [5, 3]);
+          ctx.fillStyle = "#f07167"; ctx.font = "700 8.5px ui-monospace, monospace"; ctx.fillText("FOLDED -1!", xD2, Math.min(yD1 - 5, yFold - 7));
+        }
+
+        // NOW frontier bar
+        ctx.strokeStyle = "#f5b841"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(axisX + 6, yNow); ctx.lineTo(w - 10, yNow); ctx.stroke();
+        ctx.fillStyle = "#f5b841"; ctx.beginPath(); ctx.roundRect(w - 68, yNow - 9, 58, 18, 4); ctx.fill();
+        ctx.fillStyle = "#0b0916"; ctx.font = "700 9.5px ui-monospace, monospace"; ctx.textAlign = "center";
+        ctx.fillText(`NOW ${tCur.toFixed(2)}`, w - 39, yNow + 3);
+
+        ctx.fillStyle = "#a49cc4"; ctx.font = "600 8.8px ui-monospace, monospace"; ctx.textAlign = "center";
+        ctx.fillText(glueStep === 1 ? "Drag vertically above to scrub 4-simplex" : "Drag vertically above to scrub NOW", cx4, yBot + 16);
+
+        // ACT 1: EXACT STANDARD MODEL DERIVATION LEDGER BELOW THE 4-SIMPLEX!
+        if (glueStep === 1) {
+          const lx = xSplit + 12, lw = wRight - 24, ly = yBot + 24, lh = h - ly - 10;
+          ctx.fillStyle = "rgba(18,15,34,0.88)";
+          ctx.strokeStyle = "rgba(245,184,65,0.45)";
+          ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, 7); ctx.fill(); ctx.stroke();
+          ctx.textAlign = "left";
+          ctx.fillStyle = "#f5b841"; ctx.font = "700 9.5px ui-monospace, monospace";
+          ctx.fillText("EXACT SM LEDGER FROM THIS 4-SIMPLEX", lx + 10, ly + 16);
+          const smRows = [
+            { a: true,          c: "#9c82d8", t: "Past (2):   SU(2)_L doublet  Y = +1/2  (sum +1)" },
+            { a: tCur > 0.36,   c: "#55c498", t: "Future (3): SU(3)_c R,G,B    Y = -1/3  (sum -1)" },
+            { a: tCur > 0.45,   c: "#f5b841", t: "Balance:    Tr(Y)=0 -> (SU3xSU2xU1)/Z6 (12 bosons)" },
+            { a: tCur > 0.55,   c: "#48cae4", t: "Chirality:  2^5=32 -> 16 chiral (+nu_R) | 0 mirrors" },
+            { a: tCur > 0.65,   c: "#e2dcf8", t: "Strong CP:  12 X,Y @ M_P | 1-face boost = 0.00 deg" },
+          ];
+          const rowStep = Math.max(15, Math.floor((lh - 26) / 5));
+          smRows.forEach((r, idx) => {
+            ctx.fillStyle = r.a ? r.c : "rgba(164,156,196,0.35)";
+            ctx.font = "600 8.8px ui-monospace, SFMono-Regular, Menlo, monospace";
+            ctx.fillText(r.t, lx + 10, ly + 34 + idx * rowStep);
+          });
+        }
+      }
+      ctx.restore();
+
+      // Sidebar & pills (native KaTeX math!)
+      pillTL.textContent = readoutMeta.pillTL;
+      pillTR.textContent = readoutMeta.pillTR;
+      setVisualKey("gluing_" + glueStep, glueStep === 1 ? [
+        ["var(--violet)", String.raw`Past doublet ($P_1, P_2$): $\mathrm{SU}(2)_L$ weak isospin ($Y = +\tfrac{1}{2}$ each)`],
+        ["rgb(236,118,124)", String.raw`Future triplet ($F_1, F_2, F_3$): $\mathrm{SU}(3)_c$ Red, Green, Blue ($Y = -\tfrac{1}{3}$ each)`],
+        ["var(--gold)", String.raw`Kissing docking 2-sphere ($2 \to 3$ vertex) &amp; pure $0.00^\circ$ boost face`],
+        ["var(--mint)", String.raw`Surface-welded framed ribbons locking spin-$1/2$ phases across shared faces`]
+      ] : (glueStep === 2 ? [
+        ["var(--violet)", String.raw`Incoming Event 1 past doublet ($P_1, P_2$) &amp; approaching neighbor $N_1$`],
+        ["var(--gold)", String.raw`Shared 3-simplex $F_3$ handing off Event 1 $\to$ Event 2 with $C = 0$`],
+        ["var(--mint)", String.raw`Forward-glued future cells ($G_1..G_3$) adding purely as $e^{i(S_1+S_2)}$`],
+        ["var(--coral)", String.raw`Backward-folded $-1$ clash (removed by Engle's causal projector)`]
+      ] : [
+        ["var(--mint)", String.raw`5 glued causal 4-simplices around central 2D triangle hinge $h$`],
+        ["var(--gold)", String.raw`Twisted matter flux $T_{\mu\nu}$ threading hinge $h$ &amp; bundle blur $\sigma_\theta = \sqrt{2/N}$`],
+        ["var(--coral)", String.raw`Curvature deficit wedge $\varepsilon_h = 2\pi - \sum \theta_{h,\sigma}$ (or frozen-normal shear)`],
+        ["rgb(72,202,228)", String.raw`Parallel-transport holonomy probe rotating by exact $\varepsilon_h = K_\perp A_h^*$`]
+      ]));
+      setMath(infoHeading, glueStep === 1
+        ? String.raw`Act 1: Exact Standard Model From One Causal 4-Simplex`
+        : (glueStep === 2
+          ? String.raw`Act 2: Forward Causal Gluing &amp; Dynamic Shape Matching ($C = 0$)`
+          : String.raw`Act 3: 4D Schl&auml;fli (Discrete Stokes) $\to$ Einstein's Field Equations`));
+      setMath(infoBody, glueStep === 1
+        ? String.raw`One causal 4-simplex splits $5$ boundary pyramids into **$2$ incoming past** ($\mathrm{SU}(2)_L$ weak doublet, $Y = +\tfrac{1}{2}$) and **$3$ newly built future** ($\mathrm{SU}(3)_c$ Red, Green, Blue triplet, $Y = -\tfrac{1}{3}$). Time's forward arrow turns $\mathfrak{su}(5)$ directly into the exact Standard Model gauge group with zero extra GUT Higgs.`
+        : (glueStep === 2
+          ? String.raw`Gluing two SM 4-simplices across shared pyramid $F_3$ requires two physical locks: **Engle's $+1$ causal projector** removes backward $-1$ folding so Regge phases add cleanly as $e^{i(S_1+S_2)}$, and **dynamic internal face normals** enforce shape matching ($C = 0$), crushing the fake graviton mass by $2.57 \times 10^{13}\times$.`
+          : String.raw`Five glued causal 4-simplices meet around one central 2D triangle hinge $h$ (tiled by $N$ aligned spin-$1/2$ ribbons). Threading matter twist $T_{\mu\nu}$ through $h$ opens an exact curvature deficit wedge $\varepsilon_h$, rotating the parallel-transported holonomy vector by $\varepsilon_h = K_\perp A_h^*$.`));
+      setMath(infoCallout, glueStep === 1
+        ? String.raw`Exact anomaly closure $\mathrm{Tr}(Y) = 2(+\tfrac{1}{2}) + 3(-\tfrac{1}{3}) = 0$ selects $\big(\mathrm{SU}(3)_c \times \mathrm{SU}(2)_L \times \mathrm{U}(1)_Y\big)/\mathbb{Z}_6$, one-way causality cuts $2^5 = 32 \to 16$ chiral fermions ($+\nu_R$), $12$ proton-decay $X,Y$ modes sit at $M_P$, and single-face pure boosts fix $\bar{\theta}_{\mathrm{QCD}} = 0.00^\circ$.`
+        : (glueStep === 2
+          ? String.raw`Toggle **Naive Folded (-1)** to watch unprojected gluing fold backward into Event 1 ($\cos S_1 \cos S_2$ beating). With $+1$ causal gluing + dynamic shape matching $C = 0$, the glued complex enters Act 3's 4D Regge action directly.`
+          : String.raw`Varying $S_R = \frac{1}{8\pi G}\sum_h A_h \varepsilon_h$ yields $\sum (\partial A_h/\partial \ell_e)\varepsilon_h + \sum A_h \delta\varepsilon_h = 0$. The live **4D Schl&auml;fli identity** $\sum_{f\subset\sigma} A_f \delta\theta_{f,\sigma} \equiv 0$ (discrete **Stokes's theorem**) kills the second sum identically, leaving $G_{\mu\nu} + \Lambda g_{\mu\nu} = 8\pi G T_{\mu\nu}$ as $a \to 0$.`));
+      setMath(infoSub, glueStep === 3
+        ? "Try this: slide Matter Twist from 0 (flat vacuum) to 1 to watch the deficit wedge and holonomy twist open, sweep Bundle N down to 1 to see quantum blur, or click Frozen Normals to see why freezing internal shapes breaks EFE with fake graviton mass."
+        : "Try this: scroll up to 6x deep zoom into the surface-welded ribbons, toggle Hairy Ball / Equators, or click Act 3 (Einstein's Eq) to glue 5 events into G_uv = 8 pi G T_uv.");
+      setMath(k1, readoutMeta.k1Lbl); m1.textContent = readoutMeta.k1Val;
+      setMath(k2, readoutMeta.k2Lbl); m2.textContent = readoutMeta.k2Val;
+      setMath(k3, readoutMeta.k3Lbl); m3.textContent = readoutMeta.k3Val;
+      setMath(k4, readoutMeta.k4Lbl); m4.textContent = readoutMeta.k4Val;
+      setMath(whyBody, glueStep === 1
+        ? String.raw`The Standard Model gauge group, hypercharge quantization, 16-state chiral generation, proton stability, and Strong CP protection all emerge from the geometry of one single forward 4-simplex.`
+        : (glueStep === 2
+          ? String.raw`Forward $+1$ causal gluing and dynamic shape matching ($C = 0$) stitch microscopic SM events into additive, massless 4D Regge geometry.`
+          : String.raw`Einstein's field equations are not put in by hand: they emerge when $N \gtrsim 100$ aligned 1-bit ribbons, dynamic shape matching ($C = 0$), and the 4D Schl&auml;fli / Stokes identity govern glued causal 4-simplices.`));
     }
 
     function renderFlip2D(w, h, pal, t, split) {
@@ -2921,7 +4219,7 @@
     // Live 3D Orientation Compass Gizmo (Right-handed Z-up: X x Y = Z, XY horizontal plane + click-to-reset!)
     function drawOrientationGizmo(w, h, pal) {
       // Avoid bottom-left collision on Step 1 & Flip (footer text) & Majoron (RK4 plot)
-      const useTopRight = (activeTab === "majoron") || (activeTab === "flip") || (activeTab === "spin") || (activeTab === "ribbons") || (activeTab === "intro" && (introStep === 0 || introStep === 3 || introStep === 4 || introStep === 5));
+      const useTopRight = isPieView() || (activeTab === "spin" && !isHairyView()) || (activeTab === "ribbons") || (activeTab === "intro" && (introStep === 0 || introStep === 3 || introStep === 4 || introStep === 5));
       const cx = useTopRight ? w - 58 : 56;
       const cy = useTopRight ? 92 : h - 58;
       const R = 29;
@@ -4539,7 +5837,7 @@
       hbHiResTimer = setTimeout(() => {
         hbInteracting = false;
         hbLastSig = "";
-        if (activeTab === "hairy") draw();
+        if (isHairyView()) draw();
       }, 130);
     }
 
@@ -6884,7 +8182,61 @@
       draw();
     }
 
+    function syncSpinControls() {
+      const hairy = isHairyView();
+      spinModeBtns.forEach(b => b.classList.toggle("primary", hairy ? (b.dataset.spin === "hairy") : (b.dataset.spin !== "hairy" && Number(b.dataset.spin) === spinModeVal)));
+      lblSpinDial.style.display = (activeTab === "spin" && !hairy) ? "inline-flex" : "none";
+      hbSnapZeroBtn.style.display = hairy ? "inline-flex" : "none";
+      lblHbSym.style.display = hairy ? "inline-flex" : "none";
+      lblHbWaves.style.display = hairy ? "inline-flex" : "none";
+      lblHbSaddles.style.display = hairy ? "inline-flex" : "none";
+      resetCamBtn.textContent = hairy ? "Reset Layout" : "Reset View";
+      canvas.style.cursor = hairy ? "default" : "";
+      if (activeTab === "spin") {
+        if (hairy) {
+          primaryLabel.textContent = "Chiral Spin"; secondaryLabel.textContent = "Anomaly dY";
+          secondarySliderWrap.style.display = "flex";
+          lblPhase.style.display = "inline-flex";
+          pillBR.textContent = "Drag any of the 5 spheres | Slide Anomaly dY to test Tr(Y)=0";
+        } else {
+          primaryLabel.textContent = "Rotate 0-720";
+          secondarySliderWrap.style.display = spinModeVal === 0.5 ? "none" : "flex";
+          secondaryLabel.textContent = spinModeVal === 2 ? "Polarization" : "Wave Amp";
+          lblPhase.style.display = spinModeVal === 2 ? "none" : "inline-flex";
+          pillBR.textContent = "Drag to orbit 3D | Freeze at 360\u00B0 to inspect the 4 twisted ribbons";
+        }
+      }
+    }
+
+    function syncCosmosControls() {
+      const isB = isBounceView();
+      const isP = isPieView();
+      cosmosBounceBtn.classList.toggle("primary", cosmosMode === "bounce");
+      cosmosPieBtn.classList.toggle("primary", cosmosMode === "pie");
+      bounceMatterWrap.style.display = isB ? "inline-flex" : "none";
+      lblBounceGR.style.display = isB ? "inline-flex" : "none";
+      if (activeTab === "cosmos") {
+        pillBR.style.display = isB ? "none" : "";
+        if (isB) {
+          primaryLabel.textContent = "Cosmic Time t"; secondaryLabel.textContent = "Area Floor";
+          lblPhase.style.display = "none";
+          yaw = 0.52; pitch = 0.32; zoom = 1.0;
+          pVal = 0.15; sVal = 0.50;
+          primarySlider.value = 150; secondarySlider.value = 50;
+        } else if (isP) {
+          primaryLabel.textContent = "ODE Time u"; secondaryLabel.textContent = "Init Angle";
+          lblPhase.style.display = "inline-flex";
+          pVal = 0.0; sVal = 0.75 / 2.70;
+          primarySlider.value = 0; secondarySlider.value = 28;
+        }
+      }
+    }
+
     function configureTab(tab) {
+      if (tab === "hairy") { tab = "spin"; spinSubMode = "hairy"; }
+      else if (tab === "bounce") { tab = "cosmos"; cosmosMode = "bounce"; }
+      else if (tab === "majoron") { tab = "cosmos"; cosmosMode = "pie"; }
+      else if (tab === "flip") { tab = "gluing"; glueStep = 1; }
       activeTab = tab;
       tabBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       if (tab === "intro") {
@@ -6897,24 +8249,24 @@
         introToolbar.style.display = "none";
         sandboxToolbar.style.display = "flex";
         const isNet = (tab === "network");
-        const isHairy = (tab === "hairy");
         const isRibbons = (tab === "ribbons");
         const isSpin = (tab === "spin");
-        const isBounce = (tab === "bounce");
-        pillBR.style.display = ((isNet && netMode === "slit") || isBounce) ? "none" : "";
+        const isCosmos = (tab === "cosmos");
+        const isGluing = (tab === "gluing");
+        pillBR.style.display = ((isNet && netMode === "slit") || isBounceView() || isGluing) ? "none" : "";
         playBtn.style.display = isNet ? "none" : "inline-flex";
         netFlatBtn.style.display = isNet ? "inline-flex" : "none";
         netCurvBtn.style.display = isNet ? "inline-flex" : "none";
         netSlitBtn.style.display = isNet ? "inline-flex" : "none";
         netSignalBtn.style.display = (isNet && netMode !== "slit") ? "inline-flex" : "none";
-        hbSnapZeroBtn.style.display = isHairy ? "inline-flex" : "none";
+        hbSnapZeroBtn.style.display = "none";
         curvTubesSliderWrap.style.display = (isNet && netMode === "curv64") ? "flex" : "none";
         qwPlayBtn.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         qwSpeedBtn.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         dsFire1Btn.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         dsClearBtn.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         resetCamBtn.style.display = (isNet && netMode === "slit") ? "none" : "inline-flex";
-        resetCamBtn.textContent = isHairy ? "Reset Layout" : "Reset View";
+        resetCamBtn.textContent = "Reset View";
         lblNetCut.style.display = (isNet && netMode !== "slit") ? "inline-flex" : "none";
         lblNetInterf.style.display = (isNet && netMode === "curv64") ? "inline-flex" : "none";
         lblNetPathsOnly.style.display = (isNet && netMode === "curv64") ? "inline-flex" : "none";
@@ -6925,22 +8277,24 @@
         ds2ParticleWrap.style.display = (isNet && netMode === "slit") ? "inline-flex" : "none";
         ribbonModeWrap.style.display = isRibbons ? "inline-flex" : "none";
         spinModeWrap.style.display = isSpin ? "inline-flex" : "none";
-        lblSpinDial.style.display = isSpin ? "inline-flex" : "none";
-        bounceMatterWrap.style.display = isBounce ? "inline-flex" : "none";
-        lblBounceGR.style.display = isBounce ? "inline-flex" : "none";
-        lblHbSym.style.display = isHairy ? "inline-flex" : "none";
-        lblHbWaves.style.display = isHairy ? "inline-flex" : "none";
-        lblHbSaddles.style.display = isHairy ? "inline-flex" : "none";
+        lblSpinDial.style.display = "none";
+        cosmosModeWrap.style.display = isCosmos ? "inline-flex" : "none";
+        bounceMatterWrap.style.display = "none";
+        lblBounceGR.style.display = "none";
+        gluingCtrlWrap.style.display = isGluing ? "inline-flex" : "none";
+        lblGlueVortex.style.display = isGluing ? "inline-flex" : "none";
+        lblGlueKiss.style.display = isGluing ? "inline-flex" : "none";
+        lblGlueFaces.style.display = isGluing ? "inline-flex" : "none";
+        lblGlueLabels.style.display = isGluing ? "inline-flex" : "none";
+        lblHbSym.style.display = "none";
+        lblHbWaves.style.display = "none";
+        lblHbSaddles.style.display = "none";
         primarySliderWrap.style.display = "flex";
         secondarySliderWrap.style.display = "flex";
-        pillBR.textContent = isHairy
-          ? "Drag any of the 5 spheres | Slide Anomaly dY to test Tr(Y)=0"
-          : (isSpin
-            ? "Drag to orbit 3D | Freeze at 360\u00B0 to inspect the 4 twisted ribbons"
-            : (isRibbons
-              ? "Click any 4-way node for Spin 1/2 | Drag to orbit | Scroll to zoom"
-              : "Drag to rotate 3D | Scroll to zoom"));
-        canvas.style.cursor = isHairy ? "default" : "";
+        pillBR.textContent = isRibbons
+          ? "Click any 4-way node for Spin 1/2 | Drag to orbit | Scroll to zoom"
+          : "Drag to rotate 3D | Scroll to zoom";
+        canvas.style.cursor = "";
         if (tab === "ribbons") {
           if (!ribbonUserTouched) {
             ribbonHasM1 = true;
@@ -6960,65 +8314,35 @@
           lblPhase.style.display = "none";
           yaw = -0.24; pitch = 0.22; zoom = 0.96;
           syncRibbonControls();
-        } else if (tab === "flip") {
-          primaryLabel.textContent = "Flip"; secondaryLabel.textContent = "Split";
+        } else if (tab === "gluing") {
           toggleBar.style.display = "flex";
           lblPhase.style.display = "inline-flex";
-          primarySlider.value = Math.round(pVal * 1000); secondarySlider.value = Math.round(sVal * 100);
-        } else if (tab === "atom") {
-          primaryLabel.textContent = "Rank N_c"; secondaryLabel.textContent = "Spike";
-          toggleBar.style.display = "flex";
-          lblPhase.style.display = "inline-flex";
-          pVal = 0.20; sVal = 0.55;
-          primarySlider.value = 200; secondarySlider.value = 55;
-        } else if (tab === "web") {
-          primaryLabel.textContent = "Pull Apart"; secondaryLabel.textContent = "Outer S2";
-          toggleBar.style.display = "flex";
-          lblPhase.style.display = "inline-flex";
-          pVal = 0.62; sVal = 0.65;
-          primarySlider.value = 620; secondarySlider.value = 65;
+          chkEdges.checked = true;
+          setGlueAct(glueStep);
         } else if (tab === "network") {
           toggleBar.style.display = "flex";
           lblPhase.style.display = "inline-flex";
           yaw = 0.26; pitch = 0.24; zoom = 1.0;
           setNetMode(netMode);
-        } else if (tab === "hairy") {
-          primaryLabel.textContent = "Chiral Spin"; secondaryLabel.textContent = "Anomaly dY";
-          toggleBar.style.display = "flex";
-          chkBones.parentElement.style.display = "none";
-          chkEdges.parentElement.style.display = "none";
-          lblPhase.style.display = "inline-flex";
-          hbResetLayout();
         } else if (tab === "spin") {
-          primaryLabel.textContent = "Rotate 0-720";
-          secondarySliderWrap.style.display = spinModeVal === 0.5 ? "none" : "flex";
-          secondaryLabel.textContent = spinModeVal === 2 ? "Polarization" : "Wave Amp";
           toggleBar.style.display = "flex";
           chkBones.parentElement.style.display = "none";
           chkEdges.parentElement.style.display = "none";
-          lblPhase.style.display = spinModeVal === 2 ? "none" : "inline-flex";
-          yaw = spinModeVal === 2 ? 0.25 : 0.62; pitch = spinModeVal === 2 ? 0.72 : 0.28; zoom = 1.0;
-          pVal = 0.0; sVal = 0.55;
-          primarySlider.value = 0; secondarySlider.value = 55;
-        } else if (tab === "bounce") {
-          primaryLabel.textContent = "Cosmic Time t"; secondaryLabel.textContent = "Area Floor";
+          if (spinSubMode === "hairy") {
+            hbResetLayout();
+          } else {
+            yaw = spinModeVal === 2 ? 0.25 : 0.62; pitch = spinModeVal === 2 ? 0.72 : 0.28; zoom = 1.0;
+            pVal = 0.0; sVal = 0.55;
+            primarySlider.value = 0; secondarySlider.value = 55;
+          }
+          syncSpinControls();
+        } else if (tab === "cosmos") {
           toggleBar.style.display = "flex";
           chkBones.parentElement.style.display = "none";
           chkEdges.parentElement.style.display = "none";
-          lblPhase.style.display = "none";
-          yaw = 0.52; pitch = 0.32; zoom = 1.0;
-          pVal = 0.15; sVal = 0.50;
-          primarySlider.value = 150; secondarySlider.value = 50;
-        } else if (tab === "majoron") {
-          primaryLabel.textContent = "ODE Time u"; secondaryLabel.textContent = "Init Angle";
-          toggleBar.style.display = "flex";
-          chkBones.parentElement.style.display = "none";
-          chkEdges.parentElement.style.display = "none";
-          lblPhase.style.display = "inline-flex";
-          pVal = 0.0; sVal = 0.75 / 2.70; // exact theta0 = 1.00 rad default
-          primarySlider.value = 0; secondarySlider.value = 28;
+          syncCosmosControls();
         }
-        if (tab !== "majoron" && tab !== "hairy" && tab !== "spin" && tab !== "ribbons" && tab !== "bounce" && !(tab === "network" && netMode === "slit")) {
+        if (tab !== "cosmos" && tab !== "spin" && tab !== "ribbons" && !(tab === "network" && netMode === "slit")) {
           chkBones.parentElement.style.display = (tab === "network" && netMode === "curv64" && CURV64_NET.E > 220) ? "none" : "inline-flex";
           chkEdges.parentElement.style.display = (tab === "network" && netMode === "curv64") ? "none" : "inline-flex";
         }
@@ -7029,6 +8353,7 @@
 
     function draw() {
       shHiCursor = 0;
+      shGlueCursor = 0;
       shLoCursor = 0;
       shNetCursor = 0;
       const rect = canvas.getBoundingClientRect();
@@ -7046,17 +8371,18 @@
         else if (introStep === 4) renderFlipScene(w, h, pal, true);
         else renderMajoronScene(w, h, pal, true);
       } else if (activeTab === "ribbons") renderRibbonSpaceScene(w, h, pal, false);
-      else if (activeTab === "flip") renderFlipScene(w, h, pal, false);
-      else if (activeTab === "atom") renderAtomScene(w, h, pal);
-      else if (activeTab === "web") renderWebScene(w, h, pal, false);
+      else if (activeTab === "gluing") renderCausalGluingScene(w, h, pal);
       else if (activeTab === "network") renderNetworkScene(w, h, pal);
-      else if (activeTab === "hairy") renderHairyBallScene(w, h, pal);
-      else if (activeTab === "spin") renderSpinBeltsScene(w, h, pal);
-      else if (activeTab === "bounce") renderBounceScene(w, h, pal);
-      else renderMajoronScene(w, h, pal, false);
+      else if (activeTab === "spin") {
+        if (spinSubMode === "hairy") renderHairyBallScene(w, h, pal);
+        else renderSpinBeltsScene(w, h, pal);
+      } else if (activeTab === "cosmos") {
+        if (cosmosMode === "bounce") renderBounceScene(w, h, pal);
+        else renderMajoronScene(w, h, pal, false);
+      }
 
-      // Live 3D Orientation Compass (hidden in pure 2D views & split Bounce panel so zero badges collide)
-      if (!(activeTab === "network" && netMode === "slit") && activeTab !== "hairy" && activeTab !== "bounce") {
+      // Live 3D Orientation Compass (hidden in pure 2D views & split panels so zero badges collide)
+      if (!(activeTab === "network" && netMode === "slit") && !isHairyView() && !isBounceView() && activeTab !== "gluing") {
         drawOrientationGizmo(w, h, pal);
       }
     }
@@ -7067,10 +8393,9 @@
       lastFrameDt = dt;
       lastTs = ts;
       clock += dt;
-      if (playing || activeTab === "network") {
-        if (playing) stepClock += dt;
-        // Advance every active (2j+1)D SU(2) Schrodinger state vector via exact RK4!
-        // In Curvature Lab, deeper lapse bins (curv_l0..curv_l4) tick visibly slower (gravitational time dilation!)
+      if (playing) stepClock += dt;
+      // Keep live RK4 quantum 2-spheres & rotating ribbons alive even when causal scrubber is frozen!
+      if (playing || activeTab === "network" || activeTab === "gluing") {
         for (const k in SIM_REGISTRY) {
           let rate = 1.15;
           if (k.startsWith("curv_l")) {
@@ -7097,19 +8422,44 @@
 
       if (playing && activeTab !== "network") {
         const isRibbonMotion = activeTab === "ribbons" || (activeTab === "intro" && introStep === 3);
-        const isFlipMotion = activeTab === "flip" || (activeTab === "intro" && introStep === 4);
-        const isWebMotion = activeTab === "web" || (activeTab === "intro" && introStep === 2);
-        const isMajMotion = activeTab === "majoron" || (activeTab === "intro" && introStep === 5);
+        const isFlipMotion = (activeTab === "intro" && introStep === 4);
+        const isWebMotion = (activeTab === "intro" && introStep === 2);
+        const isMajMotion = isPieView() || (activeTab === "intro" && introStep === 5);
 
         if (isRibbonMotion) {
           stepRibbonSim(dt);
         } else if (isFlipMotion) {
-          const cyc = (stepClock * 0.40) % 2.8;
+          // Strictly forward causal construction: 2 past pyramids -> smooth forward 2->3 build -> hold on newly built 3 future wedges!
+          const cyc = (stepClock * 0.36) % 2.60;
           if (cyc < 0.55) pVal = 0.0;
-          else if (cyc < 1.40) pVal = smoothstep(0.55, 1.40, cyc);
-          else if (cyc < 1.95) pVal = 1.0;
-          else pVal = 1.0 - smoothstep(1.95, 2.80, cyc);
+          else if (cyc < 1.55) pVal = smoothstep(0.55, 1.55, cyc);
+          else pVal = 1.0;
           primarySlider.value = Math.round(pVal * 1000);
+        } else if (activeTab === "gluing") {
+          if (glueStep === 3) {
+            // Act 3 (EFE): keep Matter Twist slider stable while holonomy probe & ribbons continuously animate!
+          } else {
+            // Strictly forward calm slow build (~9s per unit event, pauses cleanly on F3 handoff & completed frontier)
+            const spMul = GLUE_SPEEDS[glueSpeedIdx][0];
+            const maxT = glueStep === 1 ? 1.0 : 2.0;
+            if (glueHold > 0) {
+              glueHold = Math.max(0, glueHold - dt);
+              if (glueHold === 0 && glueCycleEnd) {
+                pVal = 0.0; glueCycleEnd = false; glueHold = 0.85;
+              }
+            } else {
+              const prevT = pVal * maxT;
+              const nextT = prevT + dt * 0.11 * spMul;
+              if (glueStep === 2 && prevT < 1.0 && nextT >= 1.0) {
+                pVal = 0.5; glueHold = 1.45;
+              } else if (nextT >= maxT) {
+                pVal = 1.0; glueCycleEnd = true; glueHold = 2.10;
+              } else {
+                pVal = nextT / maxT;
+              }
+            }
+            primarySlider.value = Math.round(pVal * 1000);
+          }
         } else if (isWebMotion) {
           // Breathe smoothly between 28% and 92% separation so entanglement flux bridges ALWAYS have room to breathe!
           pVal = 0.60 - 0.32 * Math.cos(stepClock * 0.62);
@@ -7117,10 +8467,10 @@
         } else if (isMajMotion) {
           pVal = (pVal + dt * 0.095) % 1.0;
           primarySlider.value = Math.round(pVal * 1000);
-        } else if (activeTab === "spin") {
+        } else if (activeTab === "spin" && !isHairyView()) {
           pVal = (pVal + dt * 0.09) % 1.0;
           primarySlider.value = Math.round(pVal * 1000);
-        } else if (activeTab === "bounce") {
+        } else if (isBounceView()) {
           // Gentle slow-down right near the bounce (pVal ~ 0.5) so the quantum rebound pops vividly!
           const distBounce = Math.abs(pVal - 0.5);
           const rate = 0.075 + 0.085 * Math.min(1.0, distBounce * 3.5);
@@ -7138,12 +8488,12 @@
           yawVel *= decay;
           pitchVel *= decay;
         }
-        // Keep Curvature Lab, Quantum Wave & Spin Belts rock-steady so rotations/drags are crystal clear!
-        if ((activeTab === "network" && (netMode === "curv64" || netMode === "slit")) || activeTab === "spin") {
+        // Keep Curvature Lab, Quantum Wave, Spin & 4D SM->EFE rock-steady so deep zoom & docking stay crisp!
+        if ((activeTab === "network" && (netMode === "curv64" || netMode === "slit")) || activeTab === "spin" || activeTab === "gluing") {
           // steady 3D frame
         } else if (activeTab === "ribbons" || (activeTab === "intro" && introStep === 3)) {
           if (playing) yaw += dt * 0.08;
-        } else if (activeTab === "network" || activeTab === "bounce") {
+        } else if (activeTab === "network" || isBounceView()) {
           yaw += dt * 0.15;
         } else {
           yaw += dt * 0.22;
@@ -7224,15 +8574,30 @@
     dsClearBtn.addEventListener("click", () => { qwReset(); draw(); });
     dsPartBtns.forEach(btn => btn.addEventListener("click", () => ds2SetParticle(btn.dataset.part)));
     spinModeBtns.forEach(btn => btn.addEventListener("click", () => {
-      spinModeVal = Number(btn.dataset.spin);
-      spinModeBtns.forEach(b => b.classList.toggle("primary", Number(b.dataset.spin) === spinModeVal));
-      secondarySliderWrap.style.display = spinModeVal === 0.5 ? "none" : "flex";
-      secondaryLabel.textContent = spinModeVal === 2 ? "Polarization" : "Wave Amp";
-      lblPhase.style.display = spinModeVal === 2 ? "none" : "inline-flex";
-      if (spinModeVal === 2) { yaw = 0.25; pitch = 0.72; } else { yaw = 0.42; pitch = 0.34; }
+      if (btn.dataset.spin === "hairy") {
+        spinSubMode = "hairy";
+        hbResetLayout();
+      } else {
+        spinSubMode = "belts";
+        spinModeVal = Number(btn.dataset.spin);
+        if (spinModeVal === 2) { yaw = 0.25; pitch = 0.72; } else { yaw = 0.42; pitch = 0.34; }
+        pVal = 0.0; sVal = 0.55;
+        primarySlider.value = 0; secondarySlider.value = 55;
+      }
+      syncSpinControls();
       draw();
     }));
     chkSpinDial.addEventListener("change", () => draw());
+    cosmosBounceBtn.addEventListener("click", () => {
+      cosmosMode = "bounce";
+      syncCosmosControls();
+      draw();
+    });
+    cosmosPieBtn.addEventListener("click", () => {
+      cosmosMode = "pie";
+      syncCosmosControls();
+      draw();
+    });
     bounceEosBtns.forEach(btn => btn.addEventListener("click", () => {
       bounceEosKey = btn.dataset.eos;
       bounceEosBtns.forEach(b => b.classList.toggle("primary", b.dataset.eos === bounceEosKey));
@@ -7272,13 +8637,15 @@
       draw();
     });
     resetCamBtn.addEventListener("click", () => {
-      if (activeTab === "hairy") {
+      if (isHairyView()) {
         hbInteracting = false;
         hbResetLayout();
       } else if (activeTab === "ribbons") {
         yaw = -0.24; pitch = 0.22; zoom = 0.96;
       } else if (activeTab === "spin") {
         yaw = spinModeVal === 2 ? 0.25 : 0.42; pitch = spinModeVal === 2 ? 0.72 : 0.34; zoom = 1.0;
+      } else if (activeTab === "gluing") {
+        yaw = glueStep === 3 ? 0.18 : 0.22; pitch = glueStep === 3 ? 0.58 : 0.22; zoom = 1.0;
       } else if (activeTab === "network" && (netMode === "curv64" || netMode === "slit")) {
         yaw = 0.24; pitch = 0.22; zoom = 1.0;
         if (netMode === "curv64") { curvMassPos = CURV64_NET.midAB.slice(); sVal = 0.50; secondarySlider.value = 50; curvGeoSig = ""; }
@@ -7300,9 +8667,9 @@
         draw();
         return;
       }
-      if (activeTab !== "network" && activeTab !== "hairy") { playing = false; playBtn.textContent = "Play"; introPlayBtn.textContent = "Resume Motion"; }
+      if (activeTab !== "network" && !isHairyView() && !(activeTab === "gluing" && glueStep === 3)) { playing = false; playBtn.textContent = "Play"; introPlayBtn.textContent = "Resume Motion"; }
       pVal = Number(primarySlider.value) / 1000;
-      if (activeTab === "hairy") { hbMarkInteractive(); hbLastSig = ""; draw(); }
+      if (isHairyView()) { hbMarkInteractive(); hbLastSig = ""; draw(); }
       else if (activeTab === "network" && netMode === "curv64") { curvGeoSig = ""; draw(); }
       else draw();
     });
@@ -7319,14 +8686,36 @@
         qwLastSig = "";
         qwBuildTrajectory();
         draw();
-      } else if (activeTab === "hairy") {
+      } else if (isHairyView()) {
         hbMarkInteractive();
         hbLastSig = "";
         draw();
-      } else if (activeTab === "majoron" || activeTab === "spin" || activeTab === "bounce") {
+      } else if (activeTab === "cosmos" || activeTab === "spin" || activeTab === "gluing") {
         draw();
       }
     });
+    glueStep1Btn.addEventListener("click", () => { setGlueAct(1); draw(); });
+    glueStep2Btn.addEventListener("click", () => { setGlueAct(2); draw(); });
+    glueStep3Btn.addEventListener("click", () => { setGlueAct(3); draw(); });
+    glueCausalBtn.addEventListener("click", () => { glueCausalOn = true; syncGlueButtons(); draw(); });
+    glueFoldBtn.addEventListener("click", () => { glueCausalOn = false; syncGlueButtons(); draw(); });
+    glueBoostBtn.addEventListener("click", () => { glueShowBoost = !glueShowBoost; syncGlueButtons(); draw(); });
+    glueDynBtn.addEventListener("click", () => { glueDynShapes = true; syncGlueButtons(); draw(); });
+    glueFrozBtn.addEventListener("click", () => { glueDynShapes = false; syncGlueButtons(); draw(); });
+    glueWaveBtn.addEventListener("click", () => { glueCleanWave = !glueCleanWave; syncGlueButtons(); draw(); });
+    glueReplayBtn.addEventListener("click", () => {
+      if (glueStep === 3) { pVal = 0.48; primarySlider.value = 480; draw(); return; }
+      pVal = 0.0; glueHold = 0.50; glueCycleEnd = false; playing = true;
+      playBtn.textContent = "Pause"; primarySlider.value = 0; draw();
+    });
+    glueSpeedBtn.addEventListener("click", () => {
+      glueSpeedIdx = (glueSpeedIdx + 1) % GLUE_SPEEDS.length;
+      syncGlueButtons();
+    });
+    chkGlueVortex.addEventListener("change", () => draw());
+    chkGlueKiss.addEventListener("change", () => draw());
+    chkGlueFaces.addEventListener("change", () => draw());
+    chkGlueLabels.addEventListener("change", () => draw());
     const syncBones = (on) => {
       chkBones.checked = on; chkIntroBones.checked = on;
       if (on) { chkEdges.checked = false; chkIntroEdges.checked = false; }
@@ -7356,7 +8745,7 @@
       downX = e.clientX; downY = e.clientY;
       pointerMovedPx = 0; clickedGizmo = false;
       yawVel = 0; pitchVel = 0;
-      if (activeTab === "hairy") {
+      if (isHairyView()) {
         const { cx, cy, sc } = hbGeomCache;
         let hit = -1, bestD = 36;
         for (let i = 0; i < 5; i++) {
@@ -7373,8 +8762,18 @@
         }
         return;
       }
+      // Clicking the right 40% 4D spacetime panel in Acts 1-2 directly scrubs NOW (t)!
+      if (activeTab === "gluing" && glueStep !== 3 && lx >= glue4DBounds.xSplit) {
+        draggingGlue4D = true;
+        canvas.setPointerCapture(e.pointerId);
+        const frac = Math.max(0, Math.min(1, (glue4DBounds.yBot - ly) / Math.max(10, glue4DBounds.yBot - glue4DBounds.yTop)));
+        pVal = frac; playing = false; glueCycleEnd = false; playBtn.textContent = "Play";
+        primarySlider.value = Math.round(pVal * 1000);
+        draw();
+        return;
+      }
       // Clicking the 3D Orientation Compass resets orientation cleanly!
-      if (Math.hypot(lx - gizmoCenter.x, ly - gizmoCenter.y) <= gizmoCenter.r) {
+      if (activeTab !== "gluing" && Math.hypot(lx - gizmoCenter.x, ly - gizmoCenter.y) <= gizmoCenter.r) {
         clickedGizmo = true;
         if (activeTab === "ribbons" || (activeTab === "intro" && introStep === 3)) { yaw = -0.24; pitch = 0.22; zoom = 0.96; }
         else if (activeTab === "network" && netMode === "curv64") { yaw = 0.24; pitch = 0.22; zoom = 1.0; }
@@ -7395,7 +8794,7 @@
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener("pointermove", (e) => {
-      if (activeTab === "hairy") {
+      if (isHairyView()) {
         const rect = canvas.getBoundingClientRect();
         const lx = e.clientX - rect.left, ly = e.clientY - rect.top;
         const { cx, cy, sc } = hbGeomCache;
@@ -7441,6 +8840,15 @@
         }
         return;
       }
+      if (draggingGlue4D) {
+        const rect = canvas.getBoundingClientRect();
+        const ly = e.clientY - rect.top;
+        const frac = Math.max(0, Math.min(1, (glue4DBounds.yBot - ly) / Math.max(10, glue4DBounds.yBot - glue4DBounds.yTop)));
+        pVal = frac; playing = false; glueCycleEnd = false; playBtn.textContent = "Play";
+        primarySlider.value = Math.round(pVal * 1000);
+        draw();
+        return;
+      }
       if (draggingMass) {
         const dx = e.clientX - lastX, dy = e.clientY - lastY;
         lastX = e.clientX; lastY = e.clientY;
@@ -7467,7 +8875,7 @@
     });
     const endPointer = (e, isUp) => {
       const wasDragging = dragging;
-      dragging = false; draggingMass = false;
+      dragging = false; draggingMass = false; draggingGlue4D = false;
       if (hbDragIdx >= 0) {
         hbDragIdx = -1;
         canvas.style.cursor = hbHoverIdx >= 0 ? "grab" : "default";
@@ -7483,9 +8891,9 @@
     canvas.addEventListener("pointerup", (e) => endPointer(e, true));
     canvas.addEventListener("pointercancel", (e) => endPointer(e, false));
     canvas.addEventListener("wheel", (e) => {
-      if ((activeTab === "network" && netMode === "slit") || activeTab === "hairy") return;
+      if ((activeTab === "network" && netMode === "slit") || isHairyView()) return;
       e.preventDefault();
-      zoom = Math.max(0.55, Math.min(1.85, zoom * (e.deltaY > 0 ? 0.94 : 1.06)));
+      zoom = Math.max(0.40, Math.min(6.0, zoom * (e.deltaY > 0 ? 0.91 : 1.10)));
     }, { passive: false });
     window.addEventListener("resize", () => { resize(); draw(); });
 
