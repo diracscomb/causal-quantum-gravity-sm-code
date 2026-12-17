@@ -50,6 +50,7 @@ PAPER4_SCRIPTS = [
     "01_core_theorems_strong_cp.py",
     "02_dynamical_lr_bimodule_separation.py",
     "03_leptogenesis_phase_leakage_2loop.py",
+    "04_simplex_theta_and_bridge_protection.py",
     "make_figures.py",
 ]
 
