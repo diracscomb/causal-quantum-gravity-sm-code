@@ -474,13 +474,13 @@
             <button id="ribGravity" class="ctrl" type="button" style="padding:3px 8px; font-size:0.74rem;">+ Gravity</button>
             <button id="ribSpheres" class="ctrl primary" type="button" style="padding:3px 8px; font-size:0.74rem;">2-Spheres</button>
           </div>
-          <div id="spinModeWrap" class="btn-row" style="display:none; gap:4px; margin-right:6px;">
+          <div id="spinModeWrap" class="btn-row" style="display:none; gap:4px; margin-right:2px;">
             <span style="color:var(--muted); font-size:0.74rem; font-weight:600;">Mode:</span>
-            <button class="ctrl spin-mode-btn" data-spin="0" type="button" style="padding:3px 8px; font-size:0.74rem;">Spin 0 (Higgs)</button>
-            <button class="ctrl spin-mode-btn primary" data-spin="0.5" type="button" style="padding:3px 8px; font-size:0.74rem;">Spin 1/2 (Electron)</button>
-            <button class="ctrl spin-mode-btn" data-spin="1" type="button" style="padding:3px 8px; font-size:0.74rem;">Spin 1 (Photon)</button>
-            <button class="ctrl spin-mode-btn" data-spin="2" type="button" style="padding:3px 8px; font-size:0.74rem;">Spin 2 (Graviton)</button>
-            <button class="ctrl spin-mode-btn" data-spin="hairy" type="button" style="padding:3px 8px; font-size:0.74rem;">Hairy Ball (Charges)</button>
+            <button class="ctrl spin-mode-btn" data-spin="0" type="button" style="padding:3px 7px; font-size:0.73rem;">Spin 0 (Higgs)</button>
+            <button class="ctrl spin-mode-btn primary" data-spin="0.5" type="button" style="padding:3px 7px; font-size:0.73rem;">Spin 1/2 (Electron)</button>
+            <button class="ctrl spin-mode-btn" data-spin="1" type="button" style="padding:3px 7px; font-size:0.73rem;">Spin 1 (Photon)</button>
+            <button class="ctrl spin-mode-btn" data-spin="2" type="button" style="padding:3px 7px; font-size:0.73rem;">Spin 2 (Graviton)</button>
+            <button class="ctrl spin-mode-btn" data-spin="hairy" type="button" style="padding:3px 7px; font-size:0.73rem;">Hairy Ball (Charges)</button>
           </div>
           <div id="cosmosModeWrap" class="btn-row" style="display:none; gap:4px; margin-right:6px;">
             <button id="cosmosBounceBtn" class="ctrl primary" type="button" style="padding:3px 8px; font-size:0.74rem;">1. Quantum Bounce</button>
@@ -514,6 +514,7 @@
           <label id="lblDsAuto" style="display:none;"><input id="chkDsAuto" type="checkbox" checked /> Auto-Send</label>
           <label id="lblPhase"><input id="chkPhase" type="checkbox" checked /> Phase Flow</label>
           <label id="lblSpinDial" style="display:none;"><input id="chkSpinDial" type="checkbox" checked /> Phase Dial</label>
+          <label id="lblSpinUpFrame" style="display:none;" title="Co-rotating particle rest frame: keep the gold arrow locked pointing up while surrounding space rotates around it by -theta"><input id="chkSpinUpFrame" type="checkbox" /> Up Always</label>
           <label id="lblBounceGR" style="display:none;"><input id="chkBounceGR" type="checkbox" checked /> Classical GR Ghost</label>
           <label id="lblNetInterf" style="display:none;"><input id="chkNetInterf" type="checkbox" checked /> 2-Arc Phase</label>
           <label id="lblNetPathsOnly" style="display:none;"><input id="chkNetPathsOnly" type="checkbox" /> Mass + Paths Only</label>
@@ -657,6 +658,8 @@
     const spinModeBtns = Array.from(document.querySelectorAll(".spin-mode-btn"));
     const chkSpinDial = document.getElementById("chkSpinDial");
     const lblSpinDial = document.getElementById("lblSpinDial");
+    const chkSpinUpFrame = document.getElementById("chkSpinUpFrame");
+    const lblSpinUpFrame = document.getElementById("lblSpinUpFrame");
     const cosmosModeWrap = document.getElementById("cosmosModeWrap");
     const cosmosBounceBtn = document.getElementById("cosmosBounceBtn");
     const cosmosPieBtn = document.getElementById("cosmosPieBtn");
@@ -2502,7 +2505,9 @@
       const hiR = pal.light ? Math.max(0, r - 35) : Math.min(255, r + 115);
       const hiG = pal.light ? Math.max(0, g - 35) : Math.min(255, g + 115);
       const hiB = pal.light ? Math.max(0, b - 35) : Math.min(255, b + 115);
-      const { nUnit, e1, e2 } = canonicalPhaseFrame(normalDir || [0, 0, 1]);
+      const { nUnit, e1, e2 } = (opts && opts.basis)
+        ? { nUnit: norm(normalDir || [0, 0, 1]), e1: opts.basis.e1, e2: opts.basis.e2 }
+        : canonicalPhaseFrame(normalDir || [0, 0, 1]);
       const usePhase = (opts && opts.forcePhase !== undefined) ? opts.forcePhase : chkPhase.checked;
 
       ctx.save();
@@ -7521,6 +7526,7 @@
     //      deformed by exact 3D transverse-traceless metric strain h_+(theta), h_x(theta) (returns 180 deg!).
     // =========================================================================
     let spinModeVal = 0.5; // 0 | 0.5 | 1 | 2
+    let spinUpFrame = false; // false = Lab Frame (space fixed, arrow turns +theta); true = Up Always Frame (arrow fixed UP, space turns -theta)
     const SPIN_TET_DIRS = [
       norm([ 1.0,  1.0 / Math.SQRT2,  0.0]),
       norm([-1.0,  1.0 / Math.SQRT2,  0.0]),
@@ -7560,6 +7566,17 @@
       const ny = Math.cos(Math.PI * s);
       return spinQMul([c, sn * nx, sn * ny, 0.0], [c, 0.0, sn, 0.0]);
     }
+    // Exact proper SO(3) passive co-rotating frame M_up * R_y(-ang) (det = +1):
+    // Maps the active rotating pointer [cos(ang), 0, -sin(ang)] -> [0, 1, 0] (straight UP always!)
+    // and maps the rotation axis +Y -> +Z (face-on screen plane) so surrounding space orbits clockwise by -ang.
+    function toSpinFrame(v, ang, upFrame) {
+      if (!upFrame) return v;
+      const c = Math.cos(ang), s = Math.sin(ang);
+      const x1 = v[0] * c - v[2] * s;
+      const y1 = v[1];
+      const z1 = v[0] * s + v[2] * c;
+      return [z1, x1, y1];
+    }
 
     function drawSpinPointer3D(center3D, dir3D, rStart, rEnd, rgb, w, h, camZ) {
       const pStart = add(center3D, mul(dir3D, rStart));
@@ -7588,18 +7605,19 @@
         const scaleF = 0.56;
         const deformed = new Array(foam.V);
         const projDef = new Array(foam.V);
+        const axAng = theta + polAngle;
         for (let i = 0; i < foam.V; i++) {
           const bp = foam.basePos[i];
           // Map world coords to compass right-handed (X, Y, Z) = (world x, -world z, world y)
           const xc = bp[0] * scaleF, yc = -bp[2] * scaleF, zc = bp[1] * scaleF;
-          // Exact linearized transverse-traceless metric strain in compass XY plane (strictly spares compass Z!)
+          // Exact linearized transverse-traceless metric strain in compass XY plane (spares compass Z!)
           const xcD = xc + 0.5 * (hPlus * xc + hCross * yc);
           const ycD = yc + 0.5 * (hCross * xc - hPlus * yc);
-          deformed[i] = [xcD, zc, -ycD];
+          deformed[i] = toSpinFrame([xcD, zc, -ycD], axAng, spinUpFrame);
           projDef[i] = project3D(deformed[i], w, h, camZ);
         }
 
-        // Draw subtle unstrained transverse reference circle in compass XY plane (world y = 0)
+        // Draw subtle unstrained transverse reference circle in the quadrupole plane
         ctx.save();
         ctx.setLineDash([4, 5]);
         ctx.strokeStyle = "rgba(164, 156, 196, 0.24)";
@@ -7607,17 +7625,29 @@
         ctx.beginPath();
         for (let i = 0; i <= 48; i++) {
           const a = (i / 48) * Math.PI * 2;
-          const pp = project3D([1.68 * Math.cos(a), 0, -1.68 * Math.sin(a)], w, h, camZ);
+          const pp = project3D(toSpinFrame([1.68 * Math.cos(a), 0, -1.68 * Math.sin(a)], axAng, spinUpFrame), w, h, camZ);
           if (i === 0) ctx.moveTo(pp.x, pp.y); else ctx.lineTo(pp.x, pp.y);
         }
         ctx.stroke();
+        if (spinUpFrame) {
+          ctx.setLineDash([]);
+          const pL0 = project3D(toSpinFrame([1.68, 0, 0], axAng, true), w, h, camZ);
+          const pL1 = project3D(toSpinFrame([1.82, 0, 0], axAng, true), w, h, camZ);
+          const pLT = project3D(toSpinFrame([2.02, 0, 0], axAng, true), w, h, camZ);
+          ctx.strokeStyle = "rgba(164, 156, 196, 0.58)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(pL0.x, pL0.y); ctx.lineTo(pL1.x, pL1.y); ctx.stroke();
+          ctx.fillStyle = "rgba(164, 156, 196, 0.78)";
+          ctx.font = "600 9px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("LAB 0\u00B0", pLT.x, pLT.y);
+        }
         ctx.restore();
 
-        // Draw exact principal stretch axis in compass XY plane (gold bar rotating by +theta around compass +Z -> 180-deg return!)
+        // Draw exact principal stretch axis (gold bar: rotates by +theta in Lab Frame, locked vertical UP-DOWN in Up Always Frame!)
         const pCenter = project3D([0, 0, 0], w, h, camZ);
-        const axAng = theta + polAngle;
         for (const sgn of [-1, 1]) {
-          const pr = project3D([sgn * 1.82 * Math.cos(axAng), 0, -sgn * 1.82 * Math.sin(axAng)], w, h, camZ);
+          const pr = project3D(toSpinFrame([sgn * 1.82 * Math.cos(axAng), 0, -sgn * 1.82 * Math.sin(axAng)], axAng, spinUpFrame), w, h, camZ);
           ctx.save();
           ctx.strokeStyle = `rgba(${pal.gold[0]}, ${pal.gold[1]}, ${pal.gold[2]}, 0.78)`;
           ctx.lineWidth = 1.8;
@@ -7681,17 +7711,46 @@
         const drawItems = [];
         const breathR = sMode === 0 ? rIn * (1.0 + (0.08 + 0.14 * sVal) * Math.sin(clock * 2.8)) : rIn;
 
-        // Exact rotating spatial polarization vector p(theta) = (cos theta, 0, -sin theta) matching Y-rotation!
+        // Exact rotating spatial polarization vector in lab coords, and transformed into active frame ([0, 1, 0] UP in Up Always Frame!)
         const polDir = [Math.cos(theta), 0.0, -Math.sin(theta)];
+        const polDirFrame = toSpinFrame(polDir, theta, spinUpFrame);
+
+        if (spinUpFrame) {
+          // Subtle co-rotating reference reticle cleanly between the gold arrow tip (0.95) and all 4 orbiting anchors (>= 1.21)
+          const rRef = 1.14;
+          ctx.save();
+          ctx.setLineDash([3, 4]);
+          ctx.strokeStyle = "rgba(164, 156, 196, 0.24)";
+          ctx.lineWidth = 1.05;
+          ctx.beginPath();
+          for (let i = 0; i <= 48; i++) {
+            const a = (i / 48) * Math.PI * 2;
+            const pp = project3D([rRef * Math.cos(a), rRef * Math.sin(a), 0], w, h, camZ);
+            if (i === 0) ctx.moveTo(pp.x, pp.y); else ctx.lineTo(pp.x, pp.y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          const pL0 = project3D(toSpinFrame([rRef, 0, 0], theta, true), w, h, camZ);
+          const pL1 = project3D(toSpinFrame([rRef + 0.09, 0, 0], theta, true), w, h, camZ);
+          const pLT = project3D(toSpinFrame([rRef + 0.24, 0, 0], theta, true), w, h, camZ);
+          ctx.strokeStyle = "rgba(164, 156, 196, 0.62)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(pL0.x, pL0.y); ctx.lineTo(pL1.x, pL1.y); ctx.stroke();
+          ctx.fillStyle = "rgba(164, 156, 196, 0.82)";
+          ctx.font = "600 9px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("LAB 0\u00B0", pLT.x, pLT.y);
+          ctx.restore();
+        }
 
         drawItems.push({ kind: "center", z: rotate3D([0, 0, 0])[2] });
         if (sMode !== 0) {
-          // Properly depth-sorted surface gold arrow starting cleanly at 1.00 * breathR (right on the bright +X peak!)
-          const pMidArr = mul(polDir, breathR * 1.38);
+          // Properly depth-sorted surface gold arrow starting at 1.00 * breathR (right on the bright pole!)
+          const pMidArr = mul(polDirFrame, breathR * 1.38);
           drawItems.push({ kind: "pointer", z: rotate3D(pMidArr)[2] });
         }
         for (let k = 0; k < 4; k++) {
-          const pOut = mul(SPIN_TET_DIRS[k], rOut);
+          const pOut = toSpinFrame(mul(SPIN_TET_DIRS[k], rOut), theta, spinUpFrame);
           drawItems.push({ kind: "anchor", k, pt: pOut, z: rotate3D(pOut)[2] });
         }
 
@@ -7706,10 +7765,10 @@
               const s = i / nSeg;
               const q = spinBeltQuat(s, theta);
               const r = rStart + (rOutRib - rStart) * s;
-              const P = spinQRot(q, mul(u, r));
+              const P = toSpinFrame(spinQRot(q, mul(u, r)), theta, spinUpFrame);
               const wScale = 0.40 + 0.60 * Math.sin(Math.PI * s);
-              const W = spinQRot(q, mul(b, halfW * wScale));
-              const N = spinQRot(q, c);
+              const W = toSpinFrame(spinQRot(q, mul(b, halfW * wScale)), theta, spinUpFrame);
+              const N = toSpinFrame(spinQRot(q, c), theta, spinUpFrame);
               ptsL.push(sub(P, W));
               ptsR.push(add(P, W));
               norms.push(N);
@@ -7762,11 +7821,11 @@
               const cr = Math.cos(localRoll), sr = Math.sin(localRoll);
               const bSpin = add(mul(b, cr), mul(c, sr));
               const nSpin = sub(mul(c, cr), mul(b, sr));
-              const P = mul(u, r);
-              const W = mul(bSpin, wBreath * taper);
+              const P = toSpinFrame(mul(u, r), theta, spinUpFrame);
+              const W = toSpinFrame(mul(bSpin, wBreath * taper), theta, spinUpFrame);
               ptsL.push(sub(P, W));
               ptsR.push(add(P, W));
-              norms.push(nSpin);
+              norms.push(toSpinFrame(nSpin, theta, spinUpFrame));
             }
             for (let i = 0; i < nSegS; i++) {
               const sMid = (i + 0.5) / nSegS;
@@ -7826,21 +7885,30 @@
             ctx.lineWidth = 1.15 * zScale;
             ctx.beginPath(); ctx.moveTo(pr[1].x, pr[1].y); ctx.lineTo(pr[2].x, pr[2].y); ctx.stroke();
           } else if (it.kind === "pointer") {
-            drawSpinPointer3D([0, 0, 0], polDir, breathR * 0.98, breathR * 1.76, pal.gold, w, h, camZ);
+            drawSpinPointer3D([0, 0, 0], polDirFrame, breathR * 0.98, breathR * 1.76, pal.gold, w, h, camZ);
           } else if (it.kind === "anchor") {
             // Crisp 256x256-capable outer anchor quantum 2-sphere facing INWARD (-u_k) onto the arriving ribbon!
-            const ancDir = mul(SPIN_TET_DIRS[it.k], -1);
-            drawHiResPhaseMoon(it.pt, ancDir, ancRad, pal.past1, 0.96, clock * 1.45, true, w, h, camZ, pal, null, { forcePhase: true });
+            const ancDir = toSpinFrame(mul(SPIN_TET_DIRS[it.k], -1), theta, spinUpFrame);
+            const ancOpts = spinUpFrame
+              ? {
+                  forcePhase: true,
+                  basis: {
+                    e1: toSpinFrame(SPIN_TET_BASIS[it.k].b, theta, true),
+                    e2: toSpinFrame(SPIN_TET_BASIS[it.k].c, theta, true),
+                  }
+                }
+              : { forcePhase: true };
+            drawHiResPhaseMoon(it.pt, ancDir, ancRad, pal.past1, 0.96, clock * 1.45, true, w, h, camZ, pal, null, ancOpts);
           } else if (it.kind === "center") {
             // Exact high-res raytraced quantum 2-sphere (Spin 0 isotropic scalar | Spin 1/2 true j=1/2 moon | Spin 1 dipole)
             const coreRgb = sMode === 0 ? pal.fut1 : phaseRgb;
             if (sMode === 0) {
-              drawHiResPhaseMoon([0, 0, 0], [0, 1, 0], breathR, coreRgb, 0.98, clock * 2.8, true, w, h, camZ, pal, null, { isotropic: true, forcePhase: true });
+              drawHiResPhaseMoon([0, 0, 0], toSpinFrame([0, 1, 0], theta, spinUpFrame), breathR, coreRgb, 0.98, clock * 2.8, true, w, h, camZ, pal, null, { isotropic: true, forcePhase: true });
             } else {
               const corePhase = sMode === 0.5 ? (0.5 * theta) : (clock * 1.45);
-              drawHiResPhaseMoon([0, 0, 0], polDir, breathR, coreRgb, 0.98, corePhase, true, w, h, camZ, pal, null, { forcePhase: true });
+              drawHiResPhaseMoon([0, 0, 0], polDirFrame, breathR, coreRgb, 0.98, corePhase, true, w, h, camZ, pal, null, { forcePhase: true });
               if (chkPhase.checked) {
-                drawHairyBallField([0, 0, 0], polDir, breathR, coreRgb, 0.85, 1, true, w, h, camZ, pal);
+                drawHairyBallField([0, 0, 0], polDirFrame, breathR, coreRgb, 0.85, 1, true, w, h, camZ, pal);
               }
             }
           }
@@ -7893,7 +7961,7 @@
         ctx.fillText(`PHASE: ${signStr}`, tx, dy0 + 22);
         ctx.font = compact ? "500 9.5px -apple-system, BlinkMacSystemFont, sans-serif" : "500 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
         ctx.fillStyle = pal.fg;
-        ctx.fillText(`Turn: ${Math.round(thetaDeg)}\u00B0`, tx, dy0 + 42);
+        ctx.fillText(spinUpFrame ? `Space: -${Math.round(thetaDeg)}\u00B0` : `Turn: ${Math.round(thetaDeg)}\u00B0`, tx, dy0 + 42);
         ctx.fillStyle = pal.muted;
         const beltHint = sMode === 0.5
           ? (Math.abs(thetaDeg - 360) < 35 ? "Ribbons twisted (360\u00B0)" : (thetaDeg > 685 || thetaDeg < 35 ? "Ribbons untangled" : "Untangling \u2192 720\u00B0"))
@@ -7907,55 +7975,89 @@
       const near360 = Math.abs(thetaDeg - 360) < 28;
       const near720 = thetaDeg > 690 || thetaDeg < 25;
       if (sMode === 0.5) {
-        pillBR.textContent = "Drag to orbit 3D | Freeze at 360\u00B0 to inspect the 4 twisted ribbons";
-        pillTL.textContent = near360
-          ? "SPIN \u00BD AT 360\u00B0: Sphere Faces Forward, 4 Ribbons Twisted (-1)!"
-          : (near720 ? "SPIN \u00BD MICROSCOPE: Fuzzy 2-Sphere Wired by 4 Ribbons" : "SPIN \u00BD MICROSCOPE: Turn 360\u00B0 \u2192 720\u00B0 to Untangle 4 Ribbons");
-        pillTR.textContent = `s = \u00BD | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | exp(i\u03B8/2) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
+        pillBR.textContent = spinUpFrame
+          ? "Up Always Frame: arrow locked up, space orbits -\u03B8 | Drag to orbit 3D"
+          : "Drag to orbit 3D | Freeze at 360\u00B0 to inspect the 4 twisted ribbons";
+        pillTL.textContent = spinUpFrame
+          ? (near360
+              ? "SPIN \u00BD (UP ALWAYS, -360\u00B0): Core Up, 4 Ribbons Twisted (-1)"
+              : "SPIN \u00BD (UP ALWAYS): Core Locked Up, Space Orbits -\u03B8 (720\u00B0)")
+          : (near360
+              ? "SPIN \u00BD AT 360\u00B0: Sphere Faces Forward, 4 Ribbons Twisted (-1)!"
+              : (near720 ? "SPIN \u00BD MICROSCOPE: Fuzzy 2-Sphere Wired by 4 Ribbons" : "SPIN \u00BD MICROSCOPE: Turn 360\u00B0 \u2192 720\u00B0 to Untangle 4 Ribbons"));
+        pillTR.textContent = spinUpFrame
+          ? `s = \u00BD | Space -\u03B8 = -${Math.round(thetaDeg)}\u00B0 | exp(i\u03B8/2) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`
+          : `s = \u00BD | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | exp(i\u03B8/2) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
         setMath(infoHeading, String.raw`Spin $\tfrac{1}{2}$ Microscope: Why Matter Needs Two Full Turns`);
         setMath(infoBody, String.raw`This is the single-junction microscope view of Ribbon Space: one fundamental minimal quantum 2-sphere ($j = \tfrac{1}{2}$, $1$ bit of area) wired to surrounding space by $4$ framed entanglement ribbons. Rotating the core $360^\circ$ returns the sphere to its starting face, yet locks all $4$ ribbons into an unremovable twist.`);
-        setMath(infoCallout, near360
-          ? String.raw`At $360^\circ$, quantum phase flips to $e^{-i\pi} = -1$ (coral) because the $4$ anchored ribbons cannot untangle in 3D: that exact $-1$ sign is the geometric origin of Pauli exclusion. Keep turning to $720^\circ$ to watch all $4$ ribbons glide clean back to $+1$.`
-          : String.raw`Spinor phase winds at half the turn angle, $e^{i\theta/2}$: one full turn ($360^\circ$) flips phase to $-1$ (Pauli exclusion), and two full turns ($720^\circ$) unwind all $4$ ribbons smoothly back to $+1$.`);
-        setMath(infoSub, String.raw`Try this: pause at $360^\circ$ and orbit in 3D to inspect the twisted ribbons, or switch Spin $0 / \tfrac{1}{2} / 1 / 2$ above.`);
+        setMath(infoCallout, spinUpFrame
+          ? String.raw`In the Up Always co-rotating frame, the particle's gold arrow stays locked upright while the surrounding $4$ anchors rotate by $-\theta$. A full $-360^\circ$ orbit of space still twists all $4$ ribbons to $-1$, and $-720^\circ$ untangles them back to $+1$: active and passive rotations are identical.`
+          : (near360
+              ? String.raw`At $360^\circ$, quantum phase flips to $e^{-i\pi} = -1$ (coral) because the $4$ anchored ribbons cannot untangle in 3D: that exact $-1$ sign is the geometric origin of Pauli exclusion. Keep turning to $720^\circ$ to watch all $4$ ribbons glide back to $+1$.`
+              : String.raw`Spinor phase winds at half the turn angle, $e^{i\theta/2}$: one full turn ($360^\circ$) flips phase to $-1$ (Pauli exclusion), and two full turns ($720^\circ$) unwind all $4$ ribbons smoothly back to $+1$.`));
+        setMath(infoSub, String.raw`Try this: pause at $360^\circ$ and orbit in 3D, or check Up Always to lock the arrow upright while space orbits around it.`);
         setMath(k1, "Particle Spin"); m1.textContent = "s = \u00BD (Fermion)";
-        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
+        setMath(k2, spinUpFrame ? String.raw`Space Angle $-\theta$` : String.raw`Angle $\theta$`); m2.textContent = `${spinUpFrame ? "-" : ""}${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, String.raw`Phase $e^{i\theta/2}$`); m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
         setMath(k4, "Full Return"); m4.textContent = "720\u00B0 (2 turns)";
       } else if (sMode === 0) {
-        pillBR.textContent = "Drag to orbit 3D | Uniform ribbon breathing (+1 always)";
-        pillTL.textContent = "SPIN 0 MICROSCOPE (HIGGS): Uniform Breathing of All 4 Ribbons (+1)";
-        pillTR.textContent = `s = 0 | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | Phase = +1.00`;
+        pillBR.textContent = spinUpFrame
+          ? "Up Always Frame: breathing core fixed, space orbits -\u03B8 (+1 always)"
+          : "Drag to orbit 3D | Uniform ribbon breathing (+1 always)";
+        pillTL.textContent = spinUpFrame
+          ? "SPIN 0 (UP ALWAYS): Core Fixed, 4 Anchors Orbit -\u03B8 (+1)"
+          : "SPIN 0 MICROSCOPE (HIGGS): Uniform Breathing of All 4 Ribbons (+1)";
+        pillTR.textContent = spinUpFrame
+          ? `s = 0 | Space -\u03B8 = -${Math.round(thetaDeg)}\u00B0 | Phase = +1.00`
+          : `s = 0 | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | Phase = +1.00`;
         setMath(infoHeading, String.raw`Spin $0$ Microscope: Uniform Breathing of All $4$ Ribbons`);
         setMath(infoBody, String.raw`Zoomed into one junction of Ribbon Space (shown at $j = 2$ for contrast; fundamental floor is $j = \tfrac{1}{2}$), a Spin-$0$ scalar has no arrow and no twist. It swells and shrinks entanglement strength equally across all $4$ ribbons at once, so turning the core by any angle leaves its phase fixed at $+1$.`);
-        setMath(infoCallout, String.raw`Because a uniform pulse ($e^{i \cdot 0 \cdot \theta} = +1$) picks no direction in space, a Spin-$0$ field like the Higgs can settle to a nonzero vacuum everywhere without breaking rotational symmetry.`);
-        setMath(infoSub, String.raw`Try this: slide Wave Amp to exaggerate the breathing pulse, or switch to Spin $\tfrac{1}{2}$ to see the $720^\circ$ ribbon twist.`);
+        setMath(infoCallout, spinUpFrame
+          ? String.raw`In the Up Always frame, orbiting the surrounding $4$ anchors by $-\theta$ around the core changes nothing: all $4$ ribbons breathe identically at every angle ($e^{i \cdot 0 \cdot \theta} = +1$).`
+          : String.raw`Because a uniform pulse ($e^{i \cdot 0 \cdot \theta} = +1$) picks no direction in space, a Spin-$0$ field like the Higgs can settle to a nonzero vacuum everywhere without breaking rotational symmetry.`);
+        setMath(infoSub, String.raw`Try this: slide Wave Amp to exaggerate the breathing pulse, or check Up Always to rotate surrounding space around the isotropic core.`);
         setMath(k1, "Particle Spin"); m1.textContent = "s = 0 (Scalar)";
-        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
+        setMath(k2, spinUpFrame ? String.raw`Space Angle $-\theta$` : String.raw`Angle $\theta$`); m2.textContent = `${spinUpFrame ? "-" : ""}${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, "Phase Factor"); m3.textContent = "+1.00 (Fixed)";
         setMath(k4, "Full Return"); m4.textContent = "Any angle";
       } else if (sMode === 1) {
-        pillBR.textContent = "Drag to orbit 3D | Cyan = outward current, Coral = inward current";
-        pillTL.textContent = "SPIN 1 MICROSCOPE (PHOTON): Directed Current Along Ribbons (360\u00B0 Return)";
-        pillTR.textContent = `s = 1 | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | exp(i\u03B8) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
+        pillBR.textContent = spinUpFrame
+          ? "Up Always Frame: arrow locked up, space orbits -\u03B8 | Cyan = up, Coral = down"
+          : "Drag to orbit 3D | Cyan = outward current, Coral = inward current";
+        pillTL.textContent = spinUpFrame
+          ? "SPIN 1 (UP ALWAYS): Arrow Locked Up, Space Orbits -\u03B8 (360\u00B0)"
+          : "SPIN 1 MICROSCOPE (PHOTON): Directed Current Along Ribbons (360\u00B0 Return)";
+        pillTR.textContent = spinUpFrame
+          ? `s = 1 | Space -\u03B8 = -${Math.round(thetaDeg)}\u00B0 | exp(i\u03B8) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`
+          : `s = 1 | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | exp(i\u03B8) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
         setMath(infoHeading, String.raw`Spin $1$ Microscope: Directed Current Along the Ribbons`);
         setMath(infoBody, String.raw`Zoomed into one junction of Ribbon Space, forces travel along the ribbons rather than twisting the node. A Spin-$1$ gauge boson (photon, gluon, $W/Z$) pushes phase outward along ribbons aligned with the gold arrow (cyan) and pulls inward along opposite ribbons (coral).`);
-        setMath(infoCallout, String.raw`Link projection $A_k(\theta) = \hat{u}_k \cdot \hat{p}(\theta)$ reverses at $180^\circ$ ($e^{i\pi} = -1$) and returns identically after one full $360^\circ$ turn ($e^{2\pi i} = +1$) without twisting the ribbons.`);
-        setMath(infoSub, String.raw`Try this: scrub Rotate $0^\circ \to 720^\circ$ to count two full Spin-$1$ cycles for every single Spin-$\tfrac{1}{2}$ untangling.`);
+        setMath(infoCallout, spinUpFrame
+          ? String.raw`In the Up Always frame, the gold polarization arrow stays fixed straight up while the $4$ surrounding ribbons sweep past it by $-\theta$: links turn cyan as they pass the top ($A_k > 0$) and coral as they pass the bottom ($A_k < 0$), repeating every $360^\circ$.`
+          : String.raw`Link projection $A_k(\theta) = \hat{u}_k \cdot \hat{p}(\theta)$ reverses at $180^\circ$ ($e^{i\pi} = -1$) and returns after one full $360^\circ$ turn ($e^{2\pi i} = +1$) without twisting the ribbons.`);
+        setMath(infoSub, String.raw`Try this: scrub Rotate $0^\circ \to 720^\circ$ or check Up Always to hold the polarization arrow upright while the $4$ links sweep past it.`);
         setMath(k1, "Particle Spin"); m1.textContent = "s = 1 (Gauge)";
-        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
+        setMath(k2, spinUpFrame ? String.raw`Space Angle $-\theta$` : String.raw`Angle $\theta$`); m2.textContent = `${spinUpFrame ? "-" : ""}${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, String.raw`Phase $e^{i\theta}$`); m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
         setMath(k4, "Full Return"); m4.textContent = "360\u00B0 (1 turn)";
       } else {
-        pillBR.textContent = "Drag to orbit 3D | Mint = stretched ribbon, Coral = squeezed ribbon";
-        pillTL.textContent = "SPIN 2 (GRAVITON): Stretching the 3D Ribbon Web Itself (180\u00B0 Return)";
-        pillTR.textContent = `s = 2 | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | exp(2i\u03B8) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
+        pillBR.textContent = spinUpFrame
+          ? "Up Always Frame: stretch axis locked vertical, web orbits -\u03B8 | Mint = stretch, Coral = squeeze"
+          : "Drag to orbit 3D | Mint = stretched ribbon, Coral = squeezed ribbon";
+        pillTL.textContent = spinUpFrame
+          ? "SPIN 2 (UP ALWAYS): Stretch Axis Up, Web Orbits -\u03B8 (180\u00B0)"
+          : "SPIN 2 (GRAVITON): Stretching the 3D Ribbon Web Itself (180\u00B0 Return)";
+        pillTR.textContent = spinUpFrame
+          ? `s = 2 | Space -\u03B8 = -${Math.round(thetaDeg)}\u00B0 | exp(2i\u03B8) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`
+          : `s = 2 | \u03B8 = ${Math.round(thetaDeg)}\u00B0 | exp(2i\u03B8) = ${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
         setMath(infoHeading, String.raw`Spin $2$: Stretching the 3D Ribbon Web Itself`);
         setMath(infoBody, String.raw`Zooming back out to the $35$-node, $59$-ribbon isotropic foam shows why gravity is Spin $2$: instead of twisting a node or pushing current along links, a gravitational wave ($h_+, h_\times$) stretches ribbon lengths along the gold axis (mint) while squeezing perpendicular ribbons (coral).`);
-        setMath(infoCallout, String.raw`Because a stretch axis has two identical opposite ends, turning by just half a circle ($180^\circ$) maps every stretched and squeezed ribbon straight back onto itself ($e^{2i\pi} = +1$).`);
-        setMath(infoSub, String.raw`Try this: slide Polarization to rotate $+$ into $\times$ by $45^\circ$, or orbit in 3D to see $z$-aligned ribbons stay unstretched.`);
+        setMath(infoCallout, spinUpFrame
+          ? String.raw`In the Up Always frame, the gold quadrupole stretch axis stays locked vertical while the $35$-node ribbon web rotates through it by $-\theta$: ribbons passing vertically stretch (mint), horizontal ones squeeze (coral), and the pattern repeats every $180^\circ$.`
+          : String.raw`Because a stretch axis has two identical opposite ends, turning by just half a circle ($180^\circ$) maps every stretched and squeezed ribbon straight back onto itself ($e^{2i\pi} = +1$).`);
+        setMath(infoSub, String.raw`Try this: check Up Always to lock the stretch axis vertical while the web rotates through it, or slide Polarization from $+$ to $\times$.`);
         setMath(k1, "Particle Spin"); m1.textContent = "s = 2 (Graviton)";
-        setMath(k2, String.raw`Angle $\theta$`); m2.textContent = `${Math.round(thetaDeg)}\u00B0`;
+        setMath(k2, spinUpFrame ? String.raw`Space Angle $-\theta$` : String.raw`Angle $\theta$`); m2.textContent = `${spinUpFrame ? "-" : ""}${Math.round(thetaDeg)}\u00B0`;
         setMath(k3, String.raw`Phase $e^{2i\theta}$`); m3.textContent = `${cosPh >= 0 ? "+" : ""}${cosPh.toFixed(2)}`;
         setMath(k4, "Full Return"); m4.textContent = "180\u00B0 (\u00BD turn)";
       }
@@ -8562,6 +8664,7 @@
       const hairy = isHairyView();
       spinModeBtns.forEach(b => b.classList.toggle("primary", hairy ? (b.dataset.spin === "hairy") : (b.dataset.spin !== "hairy" && Number(b.dataset.spin) === spinModeVal)));
       lblSpinDial.style.display = (activeTab === "spin" && !hairy) ? "inline-flex" : "none";
+      lblSpinUpFrame.style.display = (activeTab === "spin" && !hairy) ? "inline-flex" : "none";
       hbSnapZeroBtn.style.display = hairy ? "inline-flex" : "none";
       lblHbSym.style.display = hairy ? "inline-flex" : "none";
       lblHbWaves.style.display = hairy ? "inline-flex" : "none";
@@ -8654,6 +8757,7 @@
         ribbonModeWrap.style.display = isRibbons ? "inline-flex" : "none";
         spinModeWrap.style.display = isSpin ? "inline-flex" : "none";
         lblSpinDial.style.display = "none";
+        lblSpinUpFrame.style.display = "none";
         cosmosModeWrap.style.display = isCosmos ? "inline-flex" : "none";
         bounceMatterWrap.style.display = "none";
         lblBounceGR.style.display = "none";
@@ -8707,7 +8811,8 @@
           if (spinSubMode === "hairy") {
             hbResetLayout();
           } else {
-            yaw = spinModeVal === 2 ? 0.25 : 0.62; pitch = spinModeVal === 2 ? 0.72 : 0.28; zoom = 1.0;
+            if (spinUpFrame) { yaw = 0.14; pitch = 0.10; zoom = 1.0; }
+            else { yaw = spinModeVal === 2 ? 0.25 : 0.62; pitch = spinModeVal === 2 ? 0.72 : 0.28; zoom = 1.0; }
             pVal = 0.0; sVal = 0.55;
             primarySlider.value = 0; secondarySlider.value = 55;
           }
@@ -8959,7 +9064,9 @@
       } else {
         spinSubMode = "belts";
         spinModeVal = Number(btn.dataset.spin);
-        if (spinModeVal === 2) { yaw = 0.25; pitch = 0.72; } else { yaw = 0.42; pitch = 0.34; }
+        if (spinUpFrame) { yaw = 0.14; pitch = 0.10; }
+        else if (spinModeVal === 2) { yaw = 0.25; pitch = 0.72; }
+        else { yaw = 0.42; pitch = 0.34; }
         pVal = 0.0; sVal = 0.55;
         primarySlider.value = 0; secondarySlider.value = 55;
       }
@@ -8967,6 +9074,14 @@
       draw();
     }));
     chkSpinDial.addEventListener("change", () => draw());
+    chkSpinUpFrame.addEventListener("change", () => {
+      spinUpFrame = chkSpinUpFrame.checked;
+      if (spinUpFrame) { yaw = 0.14; pitch = 0.10; }
+      else if (spinModeVal === 2) { yaw = 0.25; pitch = 0.72; }
+      else { yaw = 0.42; pitch = 0.34; }
+      yawVel = 0; pitchVel = 0;
+      draw();
+    });
     cosmosBounceBtn.addEventListener("click", () => {
       cosmosMode = "bounce";
       syncCosmosControls();
@@ -9022,7 +9137,8 @@
       } else if (activeTab === "ribbons") {
         yaw = -0.24; pitch = 0.22; zoom = 0.96;
       } else if (activeTab === "spin") {
-        yaw = spinModeVal === 2 ? 0.25 : 0.42; pitch = spinModeVal === 2 ? 0.72 : 0.34; zoom = 1.0;
+        if (spinUpFrame) { yaw = 0.14; pitch = 0.10; zoom = 1.0; }
+        else { yaw = spinModeVal === 2 ? 0.25 : 0.42; pitch = spinModeVal === 2 ? 0.72 : 0.34; zoom = 1.0; }
       } else if (activeTab === "gluing") {
         yaw = glueStep === 3 ? 0.18 : 0.22; pitch = glueStep === 3 ? 0.58 : 0.22; zoom = 1.0;
       } else if (activeTab === "network" && (netMode === "curv64" || netMode === "slit")) {
@@ -9158,6 +9274,10 @@
       if (activeTab !== "gluing" && Math.hypot(lx - gizmoCenter.x, ly - gizmoCenter.y) <= gizmoCenter.r) {
         clickedGizmo = true;
         if (activeTab === "ribbons" || (activeTab === "intro" && introStep === 3)) { yaw = -0.24; pitch = 0.22; zoom = 0.96; }
+        else if (activeTab === "spin") {
+          if (spinUpFrame) { yaw = 0.14; pitch = 0.10; zoom = 1.0; }
+          else { yaw = spinModeVal === 2 ? 0.25 : 0.42; pitch = spinModeVal === 2 ? 0.72 : 0.34; zoom = 1.0; }
+        }
         else if (activeTab === "network" && netMode === "curv64") { yaw = 0.24; pitch = 0.22; zoom = 1.0; }
         else { yaw = 0.56; pitch = 0.34; zoom = 1.0; }
         draw();
