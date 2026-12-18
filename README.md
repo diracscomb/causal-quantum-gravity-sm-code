@@ -3,7 +3,8 @@
 Finite energy limits how sharply any physical clock or observer can resolve directions on the sky, turning the smallest patch of area into a 1-bit quantum 2-sphere. Four spheres snap into a rigid 3D pyramid, touching faces lock into framed entanglement ribbons, and closed ribbon loops bend paths into Einstein gravity while the 1-bit area floor bounces the Big Bang. One forward tick of time splits two past pyramids into three future pyramids, producing the Standard Model forces, three fermion generations, Strong CP protection without an axion, and the full cosmic energy budget.
 
 - **Interactive 3D Simulator:** [Launch in Browser](https://diracscomb.github.io/causal-quantum-gravity-sm-code/) (runs locally in your browser, no install; source in [`docs/index.html`](docs/index.html))
-- **Master Overview:** [4-Page Cheat Sheet (PDF)](https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/00_Trilogy_Cheat_Sheet.pdf)
+- **Start Reading (Plain-English):** [6-Page Visual Intuition Guide (PDF)](https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/00_Visual_Intuition_Guide.pdf)
+- **Technical Reference:** [4-Page Technical Cheat Sheet (PDF)](https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/00_Trilogy_Cheat_Sheet.pdf)
 
 ---
 
