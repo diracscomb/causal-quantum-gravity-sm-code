@@ -223,7 +223,8 @@ def make_fig2():
 
     # --- (a) Full Stiff Coupled Nardi Boltzmann Evolution (Zero vs Thermal Initial N_1) ---
     ax = axes[0, 0]
-    b1 = lep["bench_N1_j220_eta18"]
+    b1 = lep["bench_casimir_8p_dcp270"]
+    b2 = lep["bench_casimir_9p_dcp195"]
     tr = b1["boltzmann"]["traj"]
     z = np.array(tr["z"])
     ax.loglog(z, tr["N1_eq"], color=C_GRAY, ls=":", lw=1.3, label=r"Equilibrium $N_{N_1}^{\mathrm{eq}}(z)$")
@@ -231,61 +232,63 @@ def make_fig2():
     ax.loglog(z, np.maximum(tr["N1_thermal"], 1e-14), color=C_BLUE, ls="--", lw=1.4, label=r"$N_{N_1}(z)$ (thermal init)")
     ax.loglog(z, np.maximum(tr["etaB_2f_zero"], 1e-14), color=C_TEAL, lw=2.2, label=r"$|\eta_B(z)|$ (2-fl Nardi, zero)")
     ax.loglog(z, np.maximum(tr["etaB_2f_thermal"], 1e-14), color=C_AMBER, ls="--", lw=1.6, label=r"$|\eta_B(z)|$ (2-fl Nardi, therm)")
-    ax.loglog(z, np.maximum(tr["etaB_1f_zero"], 1e-14), color=C_PURPLE, ls=":", lw=1.5, label=r"$|\eta_B(z)|$ (1-fl, $0.0\%$ spread)")
+    ax.loglog(z, np.maximum(tr["etaB_1f_zero"], 1e-14), color=C_PURPLE, ls=":", lw=1.5, label=r"$|\eta_B(z)|$ (1-fl)")
     ax.axhline(6.12e-10, color=C_RED, ls="-.", lw=1.4, label=r"Planck 2018 ($6.12\!\times\!10^{-10}$)")
-    ax.set_xlim(0.05, 45.0)
+    ax.set_xlim(0.05, 50.0)
     ax.set_ylim(1e-12, 3.0)
     ax.set_xlabel(r"Inverse temperature $z = M_1 / T$")
     ax.set_ylabel(r"Abundance $N_{N_1}$ and $|\eta_B|$")
-    ax.set_title(rf"(a) Coupled Nardi Boltzmann ($j_L=220$, $K_1={b1['boltzmann']['K1']:.1f}$)")
+    ax.set_title(rf"(a) Coupled Nardi Boltzmann ($j_L=400$, $K_1={b1['boltzmann']['K1']:.1f}$)")
     ax.legend(loc="center left", bbox_to_anchor=(0.01, 0.50), fontsize=6.3, frameon=True, framealpha=0.94)
     ax.grid(alpha=0.22, which="major", lw=0.6)
 
-    # --- (b) Semi-Quantitative Simultaneous Fuzzy S^2 + Complex-Sigma Scorecard ---
+    # --- (b) Simultaneous Casimir Fuzzy-S^2 + Complex-Sigma Scorecard ---
     ax = axes[0, 1]
     mH_c = maj["mH_GeV"]
+    o1, o2 = b1["obs"], b2["obs"]
+    ye_cas = lep["casimir_ye_ratios_MP"]
+    ye_obs = lep["casimir_ye_ratios_obs_MP"]
     labels = [
         r"$m_H / 125.2$ ($\sigma \in \mathbb{C}$)",
-        r"$m_{\nu 3} / 0.050$",
-        r"$m_{\nu 2} / 0.0086$",
-        r"$|U_{e2}| / 0.548$",
-        r"$|U_{\mu 3}| / 0.730$",
-        r"$|U_{e3}| / 0.148$",
+        r"$(y_\mu / y_\tau)_{M_P}$ ($T_{q\ell}$)",
+        r"$\Delta m_{21}^2 / 7.49\!\times\!10^{-5}$",
+        r"$\Delta m_{31}^2 / 2.513\!\times\!10^{-3}$",
+        r"$\sin^2\theta_{12} / 0.308$",
+        r"$\sin^2\theta_{13} / 0.0222$",
         r"$\eta_B^{(2\mathrm{f})} / 6.12\!\times\!10^{-10}$",
     ]
-    vals_18 = [
+    vals_270 = [
         mH_c / 125.2,
-        b1["m_nu_eV"][2] / 0.050,
-        b1["m_nu_eV"][1] / 0.0086,
-        b1["PMNS"]["Ue2"] / 0.548,
-        b1["PMNS"]["Umu3"] / 0.730,
-        b1["PMNS"]["Ue3"] / 0.148,
+        ye_cas[1] / ye_obs[1],
+        o1["dm21_sq_eV2"] / 7.49e-5,
+        o1["dm31_sq_eV2"] / 2.513e-3,
+        o1["s12_2"] / 0.308,
+        o1["s13_2"] / 0.0222,
         b1["boltzmann"]["eta_2f_zero"] / 6.12e-10,
     ]
-    b35 = lep["bench_N1_j220_eta35"]
-    vals_35 = [
+    vals_195 = [
         mH_c / 125.2,
-        b35["m_nu_eV"][2] / 0.050,
-        b35["m_nu_eV"][1] / 0.0086,
-        b35["PMNS"]["Ue2"] / 0.548,
-        b35["PMNS"]["Umu3"] / 0.730,
-        b35["PMNS"]["Ue3"] / 0.148,
-        b35["boltzmann"]["eta_2f_zero"] / 6.12e-10,
+        ye_cas[1] / ye_obs[1],
+        o2["dm21_sq_eV2"] / 7.49e-5,
+        o2["dm31_sq_eV2"] / 2.513e-3,
+        o2["s12_2"] / 0.308,
+        o2["s13_2"] / 0.0222,
+        b2["boltzmann"]["eta_2f_zero"] / 6.12e-10,
     ]
     y_pos = np.arange(len(labels))
-    ax.axvline(1.0, color=C_RED, ls="--", lw=1.4, label="PDG / Planck target (1.0)")
-    ax.axvspan(0.8, 1.2, color=C_TEAL, alpha=0.10, label=r"$\pm 20\%$ band")
-    ax.barh(y_pos - 0.18, vals_18, height=0.34, color=C_NAVY, alpha=0.90,
-            label=rf"$\eta_u = 18$ ($K_1={b1['boltzmann']['K1']:.1f}$)")
-    ax.barh(y_pos + 0.18, vals_35, height=0.34, color=C_TEAL, alpha=0.85,
-            label=rf"$\eta_u = 35$ ($K_1={b35['boltzmann']['K1']:.1f}$)")
+    ax.axvline(1.0, color=C_RED, ls="--", lw=1.4, label="NuFIT 6.0 / Planck target (1.0)")
+    ax.axvspan(0.95, 1.05, color=C_TEAL, alpha=0.12, label=r"$\pm 5\%$ band")
+    ax.barh(y_pos - 0.18, vals_270, height=0.34, color=C_NAVY, alpha=0.90,
+            label=r"8p coplanar ($\delta_{\mathrm{CP}}\!=\!270^\circ,\;\Sigma m_\nu\!=\!0.059\,\mathrm{eV}$)")
+    ax.barh(y_pos + 0.18, vals_195, height=0.34, color=C_TEAL, alpha=0.85,
+            label=r"9p non-copl. ($\delta_{\mathrm{CP}}\!=\!195^\circ,\;\Sigma m_\nu\!=\!0.100\,\mathrm{eV}$)")
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(labels, fontsize=7.3)
+    ax.set_yticklabels(labels, fontsize=7.2)
     ax.invert_yaxis()
-    ax.set_xlim(0.0, 2.25)
-    ax.set_xlabel(r"Model / Observed Ratio (Locked $y_{\nu 3}=0.445$, $M_3=10^{14}\,\mathrm{GeV}$)")
-    ax.set_title(r"(b) Simultaneous Fuzzy-$S^2$ Scorecard ($j_L=220$)")
-    ax.legend(loc="upper right", fontsize=6.5, frameon=True, framealpha=0.94)
+    ax.set_xlim(0.0, 2.18)
+    ax.set_xlabel(r"Model / Observed Ratio (Locked $y_{\nu 3}=0.443$, $M_3=f_\sigma$)")
+    ax.set_title(r"(b) Casimir Fuzzy-$S^2$ Scorecard ($j_L=400$)")
+    ax.legend(loc="center right", fontsize=5.9, frameon=True, framealpha=0.96)
     ax.grid(axis="x", alpha=0.22, lw=0.6)
 
     # --- (c) Unified Cosmic Energy Scale Ladder (61 Orders of Magnitude) ---
@@ -576,7 +579,7 @@ def make_fig0_cosmic_overview():
     stops = [
         (0.55, r"Bounce", r"$4\!\times\!10^{18}\,\mathrm{GeV}$", "#D97706"),
         (1.62, r"Seesaw $f_\sigma$", r"$1.2\!\times\!10^{14}$", "#6D28D9"),
-        (2.74, r"Lepto. $M_1$", r"$1.9\!\times\!10^{10}$", "#0D9488"),
+        (2.74, r"Lepto. $M_1$", r"$7.9\!\times\!10^{10}$", "#0D9488"),
         (3.88, r"DM Wakeup", r"$361\,\mathrm{MeV}$", "#0284C7"),
         (4.88, r"Today", r"$H_0$", "#1D3557"),
     ]
@@ -585,7 +588,7 @@ def make_fig0_cosmic_overview():
         ax.text(sx, ty + 0.28, top_l, color=scol, fontsize=7.0, ha="center", va="bottom")
         ax.text(sx, ty - 0.28, bot_l, color="#334155", fontsize=6.7, ha="center", va="top")
 
-    ax.text(2.75, 0.28, r"Margin: $T_{\mathrm{rest}} = 5.9\,T_{\mathrm{RH}}^{\max}$ (0 strings) and $T_{\mathrm{RH}}^{\max} = 2{,}561\,M_1$",
+    ax.text(2.75, 0.28, r"Margin: $T_{\mathrm{rest}} = 5.9\,T_{\mathrm{RH}}^{\max}$ (0 strings) and $T_{\mathrm{RH}}^{\max} = 604\,M_1$",
             color="#475569", fontsize=6.9, ha="center", va="center")
 
     # Right half (x in [5.74, 9.75]): Decisive 10-Year Experimental Fork Card
@@ -600,10 +603,10 @@ def make_fig0_cosmic_overview():
             color="#B91C1C", fontsize=7.4, ha="left", va="center")
     ax.text(rx + 0.16, 1.84, r"Falsifies Majoron; selects $n_H\!=\!2$ inert Higgs",
             color="#1E293B", fontsize=7.1, ha="left", va="center")
-    ax.text(rx, 1.32, r"$\bullet$  DESI + Euclid + CMB-S4 neutrino mass:",
+    ax.text(rx, 1.32, r"$\bullet$  DUNE + DESI + Euclid + LEGEND:",
             color="#1D3557", fontsize=7.4, ha="left", va="center")
-    ax.text(rx + 0.16, 0.98, r"Tests normal hierarchy $\sum m_\nu \approx 0.063\,\mathrm{eV}$",
-            color="#1E293B", fontsize=7.1, ha="left", va="center")
+    ax.text(rx + 0.16, 0.98, r"NO: $\sum m_\nu = 0.059\,\mathrm{eV}$ ($270^\circ$) vs $0.100\,\mathrm{eV}$ ($195^\circ$)",
+            color="#1E293B", fontsize=7.0, ha="left", va="center")
 
     ax.text(rx, 0.40,
             r"1 added scale ($m_\theta$): clears Lyman-$\alpha$ & BH SR",
