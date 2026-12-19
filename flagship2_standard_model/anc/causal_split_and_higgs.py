@@ -190,14 +190,48 @@ def part2_causal_arrow_equals_hypercharge():
                              + 2.0 * math.pi * np.real(np.diag(Y_32))))
     z6_err = float(np.max(np.abs(z6_phases - 1.0)))
 
+    # Glued-cell K_5 Z_2 pp-edge flip check: flipping the single past-past edge (3,4)
+    # puts Z_2 flux W = -1 through the 3 ppf triangles while keeping fff and ffp flat.
+    # Gauge-aligning SU(2)_L via U_3 = exp(i pi T_3^L) = diag(1, 1, 1, +i, -i) leaves all
+    # 12 G_SM generators invariant and gaps all 12 X,Y generators degenerately at M^2 = 2.
+    U3 = np.diag([1.0, 1.0, 1.0, 1.0j, -1.0j])
+    M2_z2 = np.zeros((24, 24), dtype=float)
+    deltas = []
+    for A in range(24):
+        Mf = su5[A].copy()
+        Mf[3, 4] *= -1.0
+        Mf[4, 3] *= -1.0
+        deltas.append(su5[A] - U3 @ Mf @ U3.conj().T)
+    for A in range(24):
+        for B in range(24):
+            M2_z2[A, B] = float(np.real(2.0 * np.trace(deltas[A].conj().T @ deltas[B])))
+    eigs_z2 = np.linalg.eigvalsh(M2_z2)
+    n_z2_zero = int(np.sum(np.abs(eigs_z2) < 1e-12))
+    n_z2_heavy = int(np.sum(np.abs(eigs_z2 - 2.0) < 1e-12))
+    assert n_z2_zero == 12 and n_z2_heavy == 12
+
+    # Regular 4-simplex bare Weinberg angle = exact half-dihedral angle (1/2) arccos(1/4):
+    # Outward normals satisfy n_a . n_b = -1/4 (a != b); unit equatorial normal
+    # u = (n_3 + n_4)/sqrt(3/2) gives n_3 . u = (1 - 1/4)/sqrt(3/2) = sqrt(3/8).
+    theta_w_deg = math.degrees(math.asin(math.sqrt(3.0 / 8.0)))
+    half_dihed_deg = 0.5 * math.degrees(math.acos(0.25))
+    theta_w_dihed_err = abs(theta_w_deg - half_dihed_deg)
+    assert theta_w_dihed_err < 1e-14
+
     print(f"  E_traceless == -(12/5) Y_SM max err = {exact_err:.2e}")
     print(f"  Adjoint [E, X_A]^2: {n_massless} massless (M^2=0), {n_heavy} heavy (M^2=4)")
+    print(f"  K_5 Z_2 pp-edge flip across glued cells: {n_z2_zero} massless (M^2=0), {n_z2_heavy} degenerate heavy (M^2=2)")
+    print(f"  Bare Weinberg angle = (1/2) arccos(1/4) = {theta_w_deg:.6f} deg (err = {theta_w_dihed_err:.2e})")
     print(f"  Global Z_6 quotient on all 32 states of Lambda*(C^5): max err = {z6_err:.2e}")
 
     return {
         "E_equals_minus_12_5_Y_err": exact_err,
         "n_massless_sm_bosons": n_massless,
         "n_heavy_xy_bosons": n_heavy,
+        "k5_z2_pp_flip_massless": n_z2_zero,
+        "k5_z2_pp_flip_heavy_m2_2": n_z2_heavy,
+        "bare_thetaW_half_dihedral_deg": theta_w_deg,
+        "bare_thetaW_half_dihedral_err": theta_w_dihed_err,
         "z6_charge_quantization_err": z6_err,
     }
 

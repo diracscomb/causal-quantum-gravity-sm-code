@@ -1,11 +1,11 @@
 """
-Generate the two publication-grade 4-panel figures for:
+Generate the three publication-grade figures for:
   "The Standard Model from Causal Spacetime Geometry" (Dillon Berger)
 
 Usage:
   python3 -W error anc/make_figures.py
 
-Reads verified JSON outputs from the companion scripts in anc/
+Reads JSON outputs from the companion scripts in anc/
 (running any missing script automatically so clean-room builds work out of the box).
 Outputs vector PDFs to ../figures/.
 """
@@ -230,9 +230,9 @@ def make_fig2(res_rg, res_hodge, res_connes, res_spec):
     ax.grid(True)
     ax.legend(loc="lower left", frameon=True, framealpha=0.92)
     ax.text(0.97, 0.06,
-            r"SM+8:7:5: $\sin^2\theta_W=0.219,\;\alpha_s=0.100$" + "\n"
-            + r"2HDM+8:7:5: $\sin^2\theta_W=0.220,\;\alpha_s=0.113$",
-            transform=ax.transAxes, fontsize=6.2, ha="right", va="bottom",
+            r"SM+8:7:5 ($n_H\!=\!1$): $\sin^2\theta_W=0.219,\;\alpha_s=0.100$" + "\n"
+            + r"Inert $n_H\!=\!2$+8:7:5: $\sin^2\theta_W=0.220,\;\alpha_s=0.113$",
+            transform=ax.transAxes, fontsize=6.0, ha="right", va="bottom",
             bbox=dict(boxstyle="round,pad=0.24", fc=LIGHT_BG, ec=SLATE, lw=0.5))
     ax.set_title(r"(a) Two-loop gauge running and causal $8:7:5$ split")
 
@@ -346,7 +346,7 @@ def make_fig2(res_rg, res_hodge, res_connes, res_spec):
     w2h = res_connes["part2_thresholds_and_higgs"]["2HDM_MP_weights"]
     ax.scatter([w2h["c_ff"] / w2h["c_pp"]], [w2h["c_pf"] / w2h["c_pp"]], marker="^", s=46,
                color=VIOLET, edgecolor="white", linewidth=0.5, zorder=6,
-               label=r"2-loop 2HDM target ($0.930,\,0.453$)")
+               label=r"Inert $n_H\!=\!2$ target ($0.930,\,0.453$)")
     ax.text(0.50, 1.56, r"DEC Hodge $\geq 3/2$", fontsize=6.2, color=TEAL, ha="left", va="bottom",
             bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.88))
     ax.set_xlabel(r"Spatial face-weight ratio $c_{ff} / c_{pp}$")
@@ -787,9 +787,7 @@ def make_fig0_2to3_geometry():
             ax.text(0.0, y2, cap2, color="#9A3412", fontsize=7.4, ha="center", va="center")
 
     pdf_path = os.path.join(OUT_DIR, "fig0_2to3_flip_geometry.pdf")
-    png_path = os.path.join(OUT_DIR, "fig0_2to3_flip_geometry.png")
     fig.savefig(pdf_path, dpi=600)
-    fig.savefig(png_path, dpi=600)
     plt.close(fig)
     print("Wrote", pdf_path)
 

@@ -77,10 +77,43 @@ def sm_2loop_rg_to_MP():
         abs(face_kinetic(lam3, c_ff, c_pp, c_pf) - a3_inv_P),
     )
 
+    c_pf_over_c_ff = c_pf / c_ff
+    c_pp_over_c_ff = c_pp / c_ff
+
+    # 1-sigma PDG alpha_s(M_Z) = 0.1180 +- 0.0009 band for minimal n_H = 1 inversion:
+    def invert_at_alpha_s(a3_val):
+        g3_init = math.sqrt(4.0 * math.pi * a3_val)
+        s = solve_ivp(rhs, (0.0, t_P), [g1_0, g2_0, g3_init, yt_0], method="DOP853", rtol=1e-11, atol=1e-13)
+        g1p, g2p, g3p, _ = s.y[:, -1]
+        a1p, a2p, a3p = 4.0 * math.pi / g1p ** 2, 4.0 * math.pi / g2p ** 2, 4.0 * math.pi / g3p ** 2
+        cpf = a1p / 2.5
+        cpp = a2p - 1.5 * cpf
+        cff = (a3p - cpf) / 1.5
+        return cpf / cff, cpp / cff
+
+    cpf_cff_lo, cpp_cff_lo = invert_at_alpha_s(0.1171)
+    cpf_cff_hi, cpp_cff_hi = invert_at_alpha_s(0.1189)
+    assert cpf_cff_lo < 0.5 < cpf_cff_hi
+
+    # Causal triangle parity P_Delta = (-1)^{n_P} on K_5:
+    # Both ff and pf edges border (1 even-n_P, 2 odd-n_P) triangles, while the pp edge
+    # borders (3 even-n_P, 0 odd-n_P) triangles, preserving c_pf/c_ff = 1/2 under any w_+/w_-.
+    past_set = {3, 4}
+    tris = [(i, j, k) for i in range(5) for j in range(i + 1, 5) for k in range(j + 1, 5)]
+    def tri_parity_counts(edge):
+        inc = [t for t in tris if edge[0] in t and edge[1] in t]
+        n_even = sum(1 for t in inc if sum(1 for v in t if v in past_set) % 2 == 0)
+        return n_even, len(inc) - n_even
+    assert tri_parity_counts((0, 1)) == (1, 2)
+    assert tri_parity_counts((0, 3)) == (1, 2)
+    assert tri_parity_counts((3, 4)) == (3, 0)
+
     print(f"  2-loop SM at M_P: a1^-1 = {a1_inv_P:.2f}, a2^-1 = {a2_inv_P:.2f}, a3^-1 = {a3_inv_P:.2f} (y_t={yt_P:.3f})")
     print(f"  Face-kinetic theorem err = {err_th:.2e}")
     print(f"  Required M_P weights: c_ff = {c_ff:.3f}, c_pp = {c_pp:.3f}, c_pf = {c_pf:.3f} "
           f"(c_ff/c_pp={c_ff/c_pp:.4f}, c_pf/c_pp={c_pf/c_pp:.4f}, c_pf/thick={c_pf/(0.5*(c_ff+c_pp)):.4f})")
+    print(f"  Minimal n_H=1 PDG inversion: c_pf/c_ff = {c_pf_over_c_ff:.5f} ({100*(c_pf_over_c_ff-0.5)/0.5:+.2f}% vs 1/2; "
+          f"1-sigma alpha_s band [{cpf_cff_lo:.4f}, {cpf_cff_hi:.4f}]), c_pp/c_ff = {c_pp_over_c_ff:.4f} ({100*(c_pp_over_c_ff-1.0):+.1f}%)")
 
     def predict_at_MZ(r3, r2, r1, label):
         def run_down(K0):
@@ -106,6 +139,7 @@ def sm_2loop_rg_to_MP():
 
     p_eq = predict_at_MZ(2.5, 2.5, 2.5, "Standard SU(5) equal (c_pf=1.0)")
     p_half = predict_at_MZ(2.0, 1.75, 1.25, "Causal 2->3 half-weight (8:7:5)")
+    p_109 = predict_at_MZ(2.0, 10.0 / 9.0 + 0.75, 1.25, "Parity-shifted 10/9 (72:67:45)")
     p_047 = predict_at_MZ(1.5 + 0.47, 1.0 + 1.5 * 0.47, 2.5 * 0.47, "2->3 thin-wedge (c_pf=0.47)")
 
     return {
@@ -114,9 +148,11 @@ def sm_2loop_rg_to_MP():
         "exact_face_weights_MP": {
             "c_ff": float(c_ff), "c_pp": float(c_pp), "c_pf": float(c_pf),
             "c_ff_over_c_pp": float(c_ff / c_pp), "c_pf_over_c_pp": float(c_pf / c_pp),
+            "c_pf_over_c_ff": float(c_pf_over_c_ff), "c_pp_over_c_ff": float(c_pp_over_c_ff),
+            "c_pf_over_c_ff_1sigma_band": [float(cpf_cff_lo), float(cpf_cff_hi)],
             "c_pf_over_thick": float(c_pf / (0.5 * (c_ff + c_pp))),
         },
-        "MZ_predictions": [p_eq, p_half, p_047],
+        "MZ_predictions": [p_eq, p_half, p_109, p_047],
     }
 
 
