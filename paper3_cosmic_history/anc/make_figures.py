@@ -63,7 +63,7 @@ def make_fig1():
     rad = cov["part1"]["rad_bounce"]
     H_dS = tr["H_dS_exact"]
     ax.plot(rad["t"], rad["H"], color=C_NAVY, lw=2.0,
-            label=r"Pure SM radiation bounce ($T_b = 0.33\,M_P$)")
+            label=r"Pure SM radiation (Meissner ref., $\rho_c=0.41$)")
     ax.plot(tr["t"], tr["H"], color=C_BLUE, ls="--", lw=1.45, alpha=0.85,
             label=r"Stiff-clock bounce ($Q = 50$ to $500$)")
     ax.axhline(H_dS, color=C_TEAL, ls=":", lw=1.5,
@@ -293,9 +293,10 @@ def make_fig2():
 
     # --- (c) Unified Cosmic Energy Scale Ladder (61 Orders of Magnitude) ---
     ax = axes[1, 0]
+    T_b_lock = cov["part1"]["locked_gamma_bounce"]["cases"][0]["T_bounce_GeV"]
     scales = [
         (r"$M_P$ (Planck)", math.log10(1.22089e19), C_NAVY),
-        (r"$T_{\mathrm{bounce}}$ (SM rad)", math.log10(cov["part1"]["rad_bounce"]["T_bounce_GeV"]), C_NAVY),
+        (r"$T_{\mathrm{bounce}}$ (locked $\gamma$)", math.log10(T_b_lock), C_NAVY),
         (r"$T_{\mathrm{rest}}$ ($B\!-\!L$ symm)", math.log10(maj["T_rest_H_GeV"]), C_PURPLE),
         (r"$f_\sigma \approx m_{\rho_\sigma}$ (Seesaw)", math.log10(maj["f_sigma_GeV"]), C_PURPLE),
         (r"$T_{\mathrm{RH}}^{\max}$ (Iso)", math.log10(maj["T_RH_max_GeV"]), C_AMBER),
@@ -433,7 +434,7 @@ def make_fig0_cosmic_overview():
                 arrowprops=dict(arrowstyle="-|>", color="#64748B", lw=0.95, ls=":"), zorder=3.5)
 
     # Callouts with crisp breathing room
-    ax.annotate(r"Smooth Bounce" + "\n" + r"($V_{\min}>0,\;0.33\,M_P$)",
+    ax.annotate(r"Smooth Bounce" + "\n" + r"($V_{\min}>0,\;0.58\,M_P$)",
                 xy=(0.0, y_sh + 0.26), xytext=(-0.10, 1.07),
                 fontsize=7.3, color="#B45309", ha="center", va="center",
                 bbox=dict(boxstyle="round,pad=0.22", fc="#FFFBEB", ec="#F59E0B", lw=0.8),
@@ -441,8 +442,8 @@ def make_fig0_cosmic_overview():
     ax.text(-1.02, y_sh - 0.82, r"Contraction", fontsize=7.2, color="#3B5BDB", ha="center", va="center")
     ax.text(0.95, y_sh - 0.84, r"Horizon $S^2_{N_{\mathrm{hor}}}$", fontsize=7.3, color="#0F766E", ha="center", va="center")
 
-    ax.text(0.0, -1.04, r"Zero-clock SM radiation bounce ($T_b = 4.0\!\times\!10^{18}\,\mathrm{GeV}$)",
-            color="#0F172A", fontsize=7.4, ha="center", va="center")
+    ax.text(0.0, -1.04, r"Zero-clock SM bounce ($T_b = 7.1\!\times\!10^{18}\,\mathrm{GeV}$, locked $\gamma$)",
+            color="#0F172A", fontsize=7.1, ha="center", va="center")
     ax.text(0.0, -1.28, r"Finite horizon $N_{\mathrm{hor}} = 3.09\!\times\!10^{61} \Rightarrow \Omega_\Lambda = 68.5\%$",
             color="#0F766E", fontsize=7.3, ha="center", va="center")
 
@@ -577,8 +578,8 @@ def make_fig0_cosmic_overview():
     ax.annotate("", xy=(5.24, ty), xytext=(0.26, ty),
                 arrowprops=dict(arrowstyle="-|>", color="#64748B", lw=1.35, mutation_scale=11), zorder=3)
     stops = [
-        (0.55, r"Bounce", r"$4\!\times\!10^{18}\,\mathrm{GeV}$", "#D97706"),
-        (1.62, r"Seesaw $f_\sigma$", r"$1.2\!\times\!10^{14}$", "#6D28D9"),
+        (0.66, r"Bounce", r"$7.1\!\times\!10^{18}\,\mathrm{GeV}$", "#D97706"),
+        (1.70, r"Seesaw $f_\sigma$", r"$1.2\!\times\!10^{14}$", "#6D28D9"),
         (2.74, r"Lepto. $M_1$", r"$7.9\!\times\!10^{10}$", "#0D9488"),
         (3.88, r"DM Wakeup", r"$361\,\mathrm{MeV}$", "#0284C7"),
         (4.88, r"Today", r"$H_0$", "#1D3557"),

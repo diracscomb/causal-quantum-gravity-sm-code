@@ -51,13 +51,27 @@ coherent intertwiners, exact Schur-Weyl ballot multiplicities):
     - Loads exact Section V Area-Angle benchmarks (c_leak = 0.082314 (ka)^2,
       rms_dphi_at_j1 = 0.770489 rad, finite-j Schur distortion curve).
     - Maps j = N/2 (and finite-beta j_eff = m(beta) N/2) onto exact crossover
-      thresholds N_* for Gaussian saddle validity, <1% shape-stiffness error,
-      and <1% EPRL-to-Einstein-Hilbert decoupling (ka < 0.3485, lambda > 18 a).
+      thresholds N_* for Gaussian saddle validity (N_onset = 19 -> 7.80 l_P
+      coherent / 1.57e18 GeV), <1% shape-stiffness error, and <1% EPRL-to-EH
+      decoupling (ka < 0.3485, lambda > 18 a).
+
+  PART D: Paper 1 Law II Volume-Driven Ferromagnetic Ribbon Alignment
+    - Evaluates Paper 1's tetrahedral volume Hamiltonian
+        H_tet = (g_G^2 / 2) J_tot^2 - (lambda_V / 4) sum_{a<b<c} Q_{abc}^2
+      on four bundled N-ribbon faces (4N elementary spin-1/2 ribbons).
+    - Verifies [J_a^2, H_tet] = 0 on the full 256D 8-qubit space at N = 2.
+    - Derives exact large-N first-order condensation at tilde_lambda_c =
+      beta * lambda_V * N^5 = 299.33 (jump x = 0 -> x_c = 0.9995, K_eff^E =
+      2.766 -> 4 ln 2, K_eff^MF = 8.30 = 4.15 * K_c).
+    - Confirms exact closed-sector (J_tot = 0) Schur-Weyl thermodynamics across
+      N = 2..32 (unique (N/2)^4 ground state, spin-flip gap dQ^2/Q_max^2 -> 3/N,
+      C_V peak scaling) and Metropolis-Hastings hysteresis at N = 16, 32.
 
 Run cleanly under:
   python3 -W error 03_n_ribbon_bundling_crossover.py
 """
 
+from collections import Counter
 import json
 import math
 import os
@@ -819,6 +833,13 @@ def part_c_crossover_to_sec5(part_a_res):
     lambda_min_at_N119_coh_largej_lP = lambda_over_a_min_1pct * a_at_N119_coh_largej_lP
     assert abs(a_at_N119_weyl_tiled_lP / a_at_N119_coh_largej_lP - math.sqrt(2.0)) < 1e-13
 
+    # Onset unbundling scale at N_onset = 19 (M_P = 1.2209e19 GeV)
+    M_P_GeV = 1.2209e19
+    a_at_N19_weyl_tiled_lP = math.sqrt((4.0 / math.sqrt(3.0)) * 19.0 * A0_weyl_tiled_lP2)
+    a_at_N19_coh_largej_lP = math.sqrt((4.0 / math.sqrt(3.0)) * 19.0 * A0_coh_largej_per_N_lP2)
+    mu_onset_weyl_tiled_GeV = M_P_GeV / a_at_N19_weyl_tiled_lP
+    mu_onset_coh_largej_GeV = M_P_GeV / a_at_N19_coh_largej_lP
+
     # Thermal crossover inflation: at finite beta, N_*(beta) = N_*(inf) / tanh(beta/2)
     n_star_by_beta = {
         "beta_inf_coherent": {"m_pol": 1.0, "N_onset_0p25": n_onset_0p25, "N_classical_0p10": n_class_0p10, "N_precision_0p05": n_prec_0p05},
@@ -838,6 +859,9 @@ def part_c_crossover_to_sec5(part_a_res):
     print(f"  Physical continuum scale at N_* = 119 (gamma_lock={GAMMA_LOCK:.6f}):")
     print(f"    Section II Weyl tiled A = N * 4 ln 2 l_P^2       : a_* = {a_at_N119_weyl_tiled_lP:.2f} l_P, lambda_IR > {lambda_min_at_N119_weyl_tiled_lP:.1f} l_P")
     print(f"    Coherent large-j A = 8 pi gamma_lock (N/2) l_P^2 : a_* = {a_at_N119_coh_largej_lP:.2f} l_P, lambda_IR > {lambda_min_at_N119_coh_largej_lP:.1f} l_P (ratio sqrt(2))")
+    print(f"  Unbundling onset scale at N_onset = 19:")
+    print(f"    Coherent large-j : a_onset = {a_at_N19_coh_largej_lP:.2f} l_P ({mu_onset_coh_largej_GeV:.3e} GeV)")
+    print(f"    Weyl tiled       : a_onset = {a_at_N19_weyl_tiled_lP:.2f} l_P ({mu_onset_weyl_tiled_GeV:.3e} GeV)")
 
     return {
         "sec5_pulled_benchmarks": {
@@ -866,7 +890,382 @@ def part_c_crossover_to_sec5(part_a_res):
             "macro_edge_a_at_N119_coh_largej_lP": a_at_N119_coh_largej_lP,
             "ir_wavelength_min_at_N119_coh_largej_lP": lambda_min_at_N119_coh_largej_lP,
             "weyl_over_coh_edge_ratio": a_at_N119_weyl_tiled_lP / a_at_N119_coh_largej_lP,
+            "onset_edge_a_at_N19_coh_lP": a_at_N19_coh_largej_lP,
+            "onset_scale_at_N19_coh_GeV": mu_onset_coh_largej_GeV,
+            "onset_edge_a_at_N19_tiled_lP": a_at_N19_weyl_tiled_lP,
+            "onset_scale_at_N19_tiled_GeV": mu_onset_weyl_tiled_GeV,
         },
+    }
+
+
+# ==============================================================================
+# PART D: PAPER 1 LAW II VOLUME-DRIVEN FERROMAGNETIC RIBBON ALIGNMENT
+# ==============================================================================
+
+def _bisect_root(func, a, b, tol=1e-14, max_iter=200):
+    """Pure-Python bisection root finder on [a, b] with opposite endpoint signs."""
+    fa = func(a)
+    fb = func(b)
+    assert fa * fb <= 0.0, f"Root not bracketed: f({a})={fa}, f({b})={fb}"
+    lo, hi = a, b
+    for _ in range(max_iter):
+        mid = 0.5 * (lo + hi)
+        if hi - lo <= tol * max(1.0, abs(mid)):
+            return mid
+        fm = func(mid)
+        if fm == 0.0:
+            return mid
+        if fa * fm <= 0.0:
+            hi, fb = mid, fm
+        else:
+            lo, fa = mid, fm
+    return 0.5 * (lo + hi)
+
+
+def _golden_min(func, a, b, tol=1e-11, max_iter=200):
+    """Pure-Python golden-section minimizer on [a, b]."""
+    phi = 0.5 * (math.sqrt(5.0) - 1.0)
+    lo, hi = a, b
+    c = hi - phi * (hi - lo)
+    d = lo + phi * (hi - lo)
+    fc, fd = func(c), func(d)
+    for _ in range(max_iter):
+        if hi - lo <= tol * max(1.0, abs(lo) + abs(hi)):
+            break
+        if fc < fd:
+            hi, d, fd = d, c, fc
+            c = hi - phi * (hi - lo)
+            fc = func(c)
+        else:
+            lo, c, fc = c, d, fd
+            d = lo + phi * (hi - lo)
+            fd = func(d)
+    x = 0.5 * (lo + hi)
+    return x, func(x)
+
+
+def _q_eigs_sq_closed_tet(j1, j2, j3, j4):
+    """Exact eigenvalues of Q_{123}^2 on the closed J_tot = 0 intertwiner space."""
+    kmin = max(abs(j1 - j2), abs(j3 - j4))
+    kmax = min(j1 + j2, j3 + j4)
+    if kmax < kmin - 1e-9:
+        return np.array([], dtype=np.float64)
+    nk = int(round(kmax - kmin)) + 1
+    if nk == 1:
+        return np.array([0.0], dtype=np.float64)
+    off = np.zeros(nk - 1, dtype=np.float64)
+    for i in range(1, nk):
+        k = kmin + i
+        num = (
+            ((j1 + j2 + 1.0) ** 2 - k * k)
+            * (k * k - (j1 - j2) ** 2)
+            * ((j3 + j4 + 1.0) ** 2 - k * k)
+            * (k * k - (j3 - j4) ** 2)
+        )
+        off[i - 1] = math.sqrt(max(0.0, num)) / (4.0 * math.sqrt(4.0 * k * k - 1.0))
+    mat = np.zeros((nk, nk), dtype=np.float64)
+    idx = np.arange(nk - 1)
+    mat[idx, idx + 1] = off
+    mat[idx + 1, idx] = off
+    ev = np.linalg.eigvalsh(mat)
+    return ev * ev
+
+
+def _build_lawII_closed_spectrum(N):
+    """Exact closed-sector (J_tot = 0) eigenspectrum of Q_{123}^2 on ((C^2)^N)^4."""
+    j2_list = list(range(N % 2, N + 1, 2))
+    mults = {j2: ballot_multiplicity(N, j2) for j2 in j2_list}
+    log_mults = {j2: math.log(mults[j2]) for j2 in j2_list}
+
+    log_w_list = []
+    q2_list = []
+    x_list = []
+    q2_best = -1.0
+    js_best = None
+    q2_flip = None
+    n_blocks = 0
+    total_int_states = 0
+
+    m_len = len(j2_list)
+    for i1 in range(m_len):
+        j2_1 = j2_list[i1]
+        for i2 in range(i1, m_len):
+            j2_2 = j2_list[i2]
+            for i3 in range(i2, m_len):
+                j2_3 = j2_list[i3]
+                j2_s123 = j2_1 + j2_2 + j2_3
+                for i4 in range(i3, m_len):
+                    j2_4 = j2_list[i4]
+                    if j2_4 > j2_s123:
+                        break
+                    j1, j2, j3, j4 = 0.5 * j2_1, 0.5 * j2_2, 0.5 * j2_3, 0.5 * j2_4
+                    q2_ev = _q_eigs_sq_closed_tet(j1, j2, j3, j4)
+                    if len(q2_ev) == 0:
+                        continue
+                    n_blocks += 1
+                    cnt = Counter((j2_1, j2_2, j2_3, j2_4))
+                    pm = 24
+                    for v in cnt.values():
+                        pm //= math.factorial(v)
+                    lm = (
+                        math.log(pm)
+                        + log_mults[j2_1] + log_mults[j2_2]
+                        + log_mults[j2_3] + log_mults[j2_4]
+                    )
+                    xm = (j1 + j2 + j3 + j4) / (2.0 * N)
+                    qm = float(np.max(q2_ev))
+                    if qm > q2_best + 1e-12:
+                        q2_best = qm
+                        js_best = [j1, j2, j3, j4]
+                    if j2_1 == N - 2 and j2_2 == N and j2_3 == N and j2_4 == N:
+                        q2_flip = qm
+                    total_int_states += pm * mults[j2_1] * mults[j2_2] * mults[j2_3] * mults[j2_4] * len(q2_ev)
+                    log_w_list.extend([lm] * len(q2_ev))
+                    q2_list.extend(q2_ev.tolist())
+                    x_list.extend([xm] * len(q2_ev))
+
+    catalan_2N = math.comb(4 * N, 2 * N) // (2 * N + 1)
+    assert total_int_states == catalan_2N, f"Catalan sum rule failed at N={N}"
+    return {
+        "N": N,
+        "n_blocks": n_blocks,
+        "catalan_2N_log10": math.log10(catalan_2N),
+        "log_w": np.array(log_w_list, dtype=np.float64),
+        "q2": np.array(q2_list, dtype=np.float64),
+        "x": np.array(x_list, dtype=np.float64),
+        "gs_js": js_best,
+        "q2_max": q2_best,
+        "delta_q2_flip": q2_best - q2_flip,
+    }
+
+
+def _eval_lawII_thermo(spec, lam_tilde):
+    """Exact partition-sum observables at extensive coupling lam_tilde = beta * lam_V * N^5."""
+    N = spec["N"]
+    beta_lamV = lam_tilde / (N ** 5)
+    lw = spec["log_w"] + beta_lamV * spec["q2"]
+    lw -= np.max(lw)
+    p = np.exp(lw)
+    p /= np.sum(p)
+    mean_x = float(np.sum(p * spec["x"]))
+    mean_q2 = float(np.sum(p * spec["q2"]))
+    var_q2 = float(np.sum(p * ((spec["q2"] - mean_q2) ** 2)))
+    cv_per_ribbon = ((beta_lamV ** 2) * var_q2) / (4.0 * N)
+    return mean_x, float(cv_per_ribbon)
+
+
+def part_d_lawII_ferromagnetic_alignment():
+    print("\n=== PART D: Paper 1 Law II Volume-Driven Ferromagnetic Ribbon Alignment ===")
+
+    # 1. Exact large-N mean-field theory for H_tet = (g_G^2/2) J_tot^2 - (lam_V/4) sum Q_abc^2
+    #    Single-face quadratic alignment tensor M_1 (holding faces 2,3,4 at regular tet): 4/9 vs 1/9
+    n_reg = regular_tet_normals()
+    M1 = np.zeros((3, 3), dtype=np.float64)
+    for b, c in [(1, 2), (1, 3), (2, 3)]:
+        v = np.cross(n_reg[b], n_reg[c])
+        M1 += 0.25 * np.outer(v, v)
+    ev_M1 = np.linalg.eigvalsh(M1)
+    lam_par = float(n_reg[0] @ M1 @ n_reg[0])
+    assert abs(lam_par - 4.0 / 9.0) < 1e-14 and abs(ev_M1[0] - 1.0 / 9.0) < 1e-14
+
+    def s_bin(x):
+        if x <= 0.0:
+            return math.log(2.0)
+        if x >= 1.0:
+            return 0.0
+        return -0.5 * (1.0 + x) * math.log(0.5 * (1.0 + x)) - 0.5 * (1.0 - x) * math.log(0.5 * (1.0 - x))
+
+    # f(x) = beta F / (4N) = -kappa x^6 - s_bin(x), kappa = lam_tilde / 432
+    def fo_eq(x):
+        return (math.log(2.0) - s_bin(x)) - (x / 12.0) * math.log((1.0 + x) / (1.0 - x))
+
+    x_c = _bisect_root(fo_eq, 0.5, 1.0 - 1e-12, tol=1e-14)
+    kappa_c = (math.log(2.0) - s_bin(x_c)) / (x_c ** 6)
+    lam_tilde_c = 432.0 * kappa_c
+    assert abs(-kappa_c * (x_c ** 6) - s_bin(x_c) + math.log(2.0)) < 1e-13
+
+    x_spin, kappa_spin = _golden_min(
+        lambda x: math.log((1.0 + x) / (1.0 - x)) / (12.0 * (x ** 5)),
+        0.1, 0.9999, tol=1e-12,
+    )
+    lam_tilde_spin = 432.0 * kappa_spin
+
+    x_bar, _ = _golden_min(
+        lambda x: kappa_c * (x ** 6) + s_bin(x),
+        0.01, x_c - 1e-6, tol=1e-12,
+    )
+    delta_f_bar = float(-kappa_c * (x_bar ** 6) - s_bin(x_bar) + math.log(2.0))
+
+    K_eff_E_c = 4.0 * kappa_c * (x_c ** 4)
+    K_eff_MF_c = 12.0 * kappa_c * (x_c ** 4)
+    beta_eff_c = 12.0 * kappa_c * (x_c ** 5)
+    assert abs(lam_tilde_c - 299.3327145) < 1e-4
+    assert abs(x_c - 0.9995001) < 1e-5
+    assert abs(K_eff_E_c - 2.76606) < 1e-4
+    assert abs(K_eff_MF_c - 8.29818) < 1e-4
+
+    print(
+        f"  Mean-field Law II (1st-order): lam_tilde_c = {lam_tilde_c:.4f} (spinodal {lam_tilde_spin:.2f}), "
+        f"jump 0 -> x_c = {x_c:.6f}, K_eff^E = {K_eff_E_c:.4f} (4 ln 2 = {4*math.log(2):.4f}), "
+        f"K_eff^MF = {K_eff_MF_c:.4f} ({K_eff_MF_c/2.0:.2f}x K_c)"
+    )
+
+    # 2. Exact brute-force 8-qubit (N = 2, dim = 256) commutation check [J_a^2, H_tet] = 0
+    sx = np.array([[0.0, 0.5], [0.5, 0.0]], dtype=np.complex128)
+    sy = np.array([[0.0, -0.5j], [0.5j, 0.0]], dtype=np.complex128)
+    sz = np.array([[0.5, 0.0], [0.0, -0.5]], dtype=np.complex128)
+    S_half = (sx, sy, sz)
+    I2 = np.eye(2, dtype=np.complex128)
+
+    def emb8(q_idx, M):
+        out = np.array([[1.0 + 0j]], dtype=np.complex128)
+        for q in range(8):
+            out = np.kron(out, M if q == q_idx else I2)
+        return out
+
+    J_raw = [[emb8(2 * a, S_half[c]) + emb8(2 * a + 1, S_half[c]) for c in range(3)] for a in range(4)]
+    Ja2_raw = [sum(J_raw[a][c] @ J_raw[a][c] for c in range(3)) for a in range(4)]
+    Jtot_raw = [sum(J_raw[a][c] for a in range(4)) for c in range(3)]
+    Jtot2_raw = sum(Jtot_raw[c] @ Jtot_raw[c] for c in range(3))
+    EPS3 = [(0, 1, 2, 1.0), (1, 2, 0, 1.0), (2, 0, 1, 1.0), (0, 2, 1, -1.0), (2, 1, 0, -1.0), (1, 0, 2, -1.0)]
+    Qsym2_raw = np.zeros((256, 256), dtype=np.complex128)
+    for (f1, f2, f3) in [(0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)]:
+        Qop = np.zeros((256, 256), dtype=np.complex128)
+        for a, b, c, sgn in EPS3:
+            Qop += sgn * (J_raw[f1][a] @ J_raw[f2][b] @ J_raw[f3][c])
+        Qsym2_raw += 0.25 * (Qop @ Qop)
+
+    comm_err_N2 = max(
+        max(
+            float(np.linalg.norm(Ja2_raw[a] @ Jtot2_raw - Jtot2_raw @ Ja2_raw[a])),
+            float(np.linalg.norm(Ja2_raw[a] @ Qsym2_raw - Qsym2_raw @ Ja2_raw[a])),
+        )
+        for a in range(4)
+    )
+    assert comm_err_N2 < 1e-13
+    print(f"  N = 2 full 8-qubit (dim 256): max ||[J_a^2, H_tet]|| = {comm_err_N2:.2e}")
+
+    # 3. Exact closed-sector (J_tot = 0) Schur-Weyl thermodynamics for N = 2, 4, 6, 8, 12, 16, 32
+    sw_rows = []
+    specs_cache = {}
+    for N in [2, 4, 6, 8, 12, 16, 32]:
+        spec = _build_lawII_closed_spectrum(N)
+        assert spec["gs_js"] == [0.5 * N] * 4, f"Ground state not (N/2)^4 at N={N}"
+        if N in (16, 32):
+            specs_cache[N] = spec
+
+        lam_grid = np.linspace(1.0, 350.0, 120)
+        cvs = [_eval_lawII_thermo(spec, lt)[1] for lt in lam_grid]
+        idx_pk = int(np.argmax(cvs))
+        lo_pk = float(lam_grid[max(0, idx_pk - 2)])
+        hi_pk = float(lam_grid[min(len(lam_grid) - 1, idx_pk + 2)])
+        lam_cv, neg_cv_pk = _golden_min(
+            lambda lt: -_eval_lawII_thermo(spec, lt)[1],
+            lo_pk, hi_pk, tol=1e-6,
+        )
+        cv_pk = -neg_cv_pk
+        x_below, _ = _eval_lawII_thermo(spec, 0.90 * lam_cv)
+        x_above, _ = _eval_lawII_thermo(spec, 1.10 * lam_cv)
+        flip_frac = spec["delta_q2_flip"] / spec["q2_max"]
+        K_eff_E = (lam_cv / (N ** 5)) * spec["q2_max"] / N
+
+        sw_rows.append({
+            "N": N,
+            "n_blocks": spec["n_blocks"],
+            "catalan_2N_log10": spec["catalan_2N_log10"],
+            "gs_js": spec["gs_js"],
+            "q2_max": spec["q2_max"],
+            "delta_q2_flip_over_q2max": flip_frac,
+            "N_times_flip_frac": N * flip_frac,
+            "lam_tilde_c_Cv_peak": lam_cv,
+            "Cv_peak_per_ribbon": cv_pk,
+            "mean_x_at_0p9_lamc": x_below,
+            "mean_x_at_1p1_lamc": x_above,
+            "K_eff_energy_at_Cv_peak": K_eff_E,
+        })
+        print(
+            f"  Exact SW N={N:2d} ({spec['n_blocks']:4d} blks, log10 C_2N={spec['catalan_2N_log10']:5.2f}): "
+            f"N*dQ^2/Q^2={N*flip_frac:.4f}, lam_c={lam_cv:6.2f}, "
+            f"<x>(0.9->1.1)={x_below:.3f}->{x_above:.4f}, K_eff^E={K_eff_E:.3f}"
+        )
+
+    assert abs(sw_rows[-1]["N_times_flip_frac"] - 2.9736) < 1e-3
+    assert abs(sw_rows[-1]["lam_tilde_c_Cv_peak"] - 249.40) < 0.05
+
+    # 4. Metropolis-Hastings MC hysteresis check at coexistence for N = 16, 32
+    rng = np.random.default_rng(2026)
+    mc_hyst = {}
+    for N in [16, 32]:
+        spec = specs_cache[N]
+        lam_c = [r for r in sw_rows if r["N"] == N][0]["lam_tilde_c_Cv_peak"]
+        beta_lamV = lam_c / (N ** 5)
+        j2_vals = list(range(0, N + 1, 2))
+        lm_map = {j2: math.log(ballot_multiplicity(N, j2)) for j2 in j2_vals}
+        lt_cache = {}
+
+        def log_tr(js_sorted):
+            if js_sorted not in lt_cache:
+                q2_ev = _q_eigs_sq_closed_tet(*(0.5 * v for v in js_sorted))
+                if len(q2_ev) == 0:
+                    lt_cache[js_sorted] = -1e300
+                else:
+                    a = beta_lamV * q2_ev
+                    am = float(np.max(a))
+                    lt_cache[js_sorted] = am + math.log(float(np.sum(np.exp(a - am))))
+            return lt_cache[js_sorted]
+
+        def run_mc(init_state, n_steps=16000, burn=4000):
+            state = list(init_state)
+            cur = sum(lm_map[v] for v in state) + log_tr(tuple(sorted(state)))
+            acc_x = 0.0
+            for step in range(n_steps):
+                cand = state.copy()
+                f = int(rng.integers(0, 4))
+                nv = cand[f] + (2 if rng.random() < 0.5 else -2)
+                if 0 <= nv <= N:
+                    cand[f] = nv
+                    sc = tuple(sorted(cand))
+                    if sc[3] <= sc[0] + sc[1] + sc[2]:
+                        nw = sum(lm_map[v] for v in cand) + log_tr(sc)
+                        if nw >= cur or math.log(rng.random()) < (nw - cur):
+                            state = cand
+                            cur = nw
+                if step >= burn:
+                    acc_x += sum(state) / (4.0 * N)
+            return acc_x / (n_steps - burn)
+
+        x_dis = run_mc([2, 2, 2, 2])
+        x_ord = run_mc([N, N, N, N])
+        gap = x_ord - x_dis
+        assert gap > 0.65, f"Expected first-order hysteresis gap > 0.65 at N={N}, got {gap}"
+        mc_hyst[f"N_{N}"] = {
+            "lam_tilde_c": lam_c,
+            "mc_disordered_mean_x": x_dis,
+            "mc_ordered_mean_x": x_ord,
+            "hysteresis_gap": gap,
+        }
+        print(f"  MC hysteresis N={N:2d} at lam_c={lam_c:.2f}: dis={x_dis:.4f}, ord={x_ord:.4f} (gap={gap:.4f})")
+
+    return {
+        "mean_field": {
+            "M1_parallel_eig": lam_par,
+            "M1_perp_eig": float(ev_M1[0]),
+            "transition_order": "first-order",
+            "lam_tilde_spinodal": lam_tilde_spin,
+            "x_spinodal": x_spin,
+            "lam_tilde_coexistence": lam_tilde_c,
+            "kappa_coexistence": kappa_c,
+            "x_coexistence": x_c,
+            "barrier_x": x_bar,
+            "barrier_delta_f_per_ribbon": delta_f_bar,
+            "K_eff_energy_at_coexistence": K_eff_E_c,
+            "K_eff_MF_at_coexistence": K_eff_MF_c,
+            "beta_eff_at_coexistence": beta_eff_c,
+            "ratio_K_eff_MF_over_Kc": K_eff_MF_c / 2.0,
+        },
+        "N2_8qubit_comm_err": comm_err_N2,
+        "exact_closed_schur_weyl": sw_rows,
+        "mc_hysteresis_at_coexistence": mc_hyst,
     }
 
 
@@ -874,12 +1273,14 @@ def main():
     ra = part_a_coherent_bundling()
     rb = part_b_thermal_and_singlet_ensembles()
     rc = part_c_crossover_to_sec5(ra)
+    rd = part_d_lawII_ferromagnetic_alignment()
 
     out = {
         "script": "03_n_ribbon_bundling_crossover",
         "part_a_coherent_bundling": ra,
         "part_b_thermal_and_singlet": rb,
         "part_c_crossover_to_sec5": rc,
+        "part_d_lawII_ferromagnetic_alignment": rd,
     }
     out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "03_n_ribbon_bundling_crossover_results.json")
     with open(out_path, "w", encoding="utf-8") as f:

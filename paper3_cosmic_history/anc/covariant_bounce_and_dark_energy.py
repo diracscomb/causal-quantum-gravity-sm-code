@@ -22,9 +22,14 @@ Audits (all run cleanly under `python3 -W error`):
             verifying Q-independent late-time H_GFT -> sqrt(Lambda / 3) to <1e-11.
           - Integrates the proper-time LQC Raychaudhuri system for BOTH a stiff
             relational scalar (w = +1) AND pure Standard Model radiation
-            (w = +1/3, T_bounce = 4.01e18 GeV, requiring zero external scalar field),
+            (w = +1/3, requiring zero external scalar field) across the locked
+            Barbero-Immirzi parameter gamma = ln(2)/(2 pi) = 0.110318 (Casimir
+            LQC rho_c = 4.085 rho_P, Weyl-gap LQC 3.538 rho_P, and Paper 1's
+            9/16 GFT ratio 2.298 rho_P, giving T_bounce = 6.17 to 7.13e18 GeV)
+            alongside the standard Meissner-gamma LQC reference benchmark
+            (gamma = 0.2375, rho_c = 0.41 rho_P, T_bounce = 4.01e18 GeV),
             quantifying the exact rho_Lambda / (2 rho_c) shift between GFT Eq. (4)
-            and LQC (0.146% at Lambda = 0.03, 1.38e-123 today).
+            and LQC (0.146% at Lambda = 0.03, ~10^-124 to 10^-123 today).
   PART 2: Law I Finite Horizon Rank N_hor & Observed Cosmic Energy Budget
           - Connects the Planck 2018 cosmic energy budget (Omega_Lambda = 0.6847,
             Omega_DM = 0.2645, Omega_b = 0.0493, Omega_nu = 0.0014,
@@ -220,9 +225,67 @@ def run_part1_bare_vs_covariant():
     gft_lqc_diff = abs(H_dS_gft - H_dS_lqc) / H_dS_gft
     print(f"  LQC vs GFT Eq.(4) asymptotic shift at Lambda=0.03: {100.0*gft_lqc_diff:.3f}% (rho_Lam/(2 rho_c))")
     assert spread_lqc < 1e-12
+
+    # 1E. Locked Barbero-Immirzi gamma = ln(2)/(2 pi) radiation bounce consistency vs Meissner ref
+    gamma_lock = LN2 / (2.0 * PI)
+    gamma_M = 0.23753295796592067
+    # Exact spin-1/2 quantum tetrahedron volume eigenvalue: q_max = sqrt(3)/4, V_{1/2} = (sqrt(2)/3)*sqrt(q_max)
+    V_half_spin = (math.sqrt(2.0) / 3.0) * math.sqrt(math.sqrt(3.0) / 4.0)
+    gft_ratio = math.sqrt(3.0) / (32.0 * (V_half_spin ** 2))
+    assert abs(gft_ratio - 9.0 / 16.0) < 1e-14
+
+    rho_c_casimir_lock = math.sqrt(3.0) / (32.0 * (PI ** 2) * (gamma_lock ** 3))
+    rho_c_weyl_lock = 3.0 / (64.0 * (PI ** 2) * (gamma_lock ** 3))
+    rho_c_gft_lock = gft_ratio * rho_c_casimir_lock
+    rho_c_meissner_exact = math.sqrt(3.0) / (32.0 * (PI ** 2) * (gamma_M ** 3))
+
+    bounce_configs = [
+        ("locked_casimir_lqc", "Locked gamma (Casimir LQC)", gamma_lock, rho_c_casimir_lock),
+        ("locked_weyl_lqc", "Locked gamma (Weyl-gap LQC)", gamma_lock, rho_c_weyl_lock),
+        ("locked_gft_9_16", "Locked gamma (Paper 1 9/16 GFT)", gamma_lock, rho_c_gft_lock),
+        ("meissner_ref", "Meissner ref (Casimir LQC)", gamma_M, rho_c),
+    ]
+    locked_gamma_rows = []
+    print("\n  [Locked-gamma = ln(2)/(2 pi) Radiation Bounce Consistency]")
+    for key, label, gam, rc in bounce_configs:
+        Tb_GeV = ((30.0 * rc / (PI * PI * g_star_SM)) ** 0.25) * M_P_GeV
+        H_pk = math.sqrt(2.0 * PI * rc / 3.0)
+        H_dS_c = math.sqrt((8.0 * PI / 3.0) * rho_Lam * (1.0 - rho_Lam / rc))
+        rr_b = rc - rho_Lam
+
+        def rhs_rc(t, y, _rc=rc):
+            ln_a, H, rr = y
+            rtot = rr + rho_Lam
+            ptot = (1.0 / 3.0) * rr - rho_Lam
+            Hdot = -4.0 * PI * (rtot + ptot) * (1.0 - 2.0 * rtot / _rc)
+            return [H, Hdot, -4.0 * H * rr]
+
+        sol_c = solve_ivp(rhs_rc, (0.0, 80.0), [0.0, 0.0, rr_b],
+                          t_eval=np.concatenate([np.linspace(0.0, 2.0, 400), np.linspace(2.1, 80.0, 260)]),
+                          method="DOP853", rtol=1e-13, atol=[1e-15, 1e-15, 1e-28])
+        H_err_c = abs(float(sol_c.y[1, -1]) - H_dS_c) / H_dS_c
+        S_err_c = float(np.max(np.abs(np.exp(4.0 * sol_c.y[0]) * sol_c.y[2] - rr_b))) / rr_b
+        assert H_err_c < 1e-10 and S_err_c < 1e-10
+        row_c = {
+            "key": key, "label": label, "gamma": gam, "rho_c_rhoP": rc,
+            "T_bounce_GeV": Tb_GeV, "T_bounce_MP": Tb_GeV / M_P_GeV,
+            "H_peak_MP": H_pk, "H_rel_err": H_err_c, "S_err": S_err_c,
+            "q_corr_H2_today": (Lam_obs_Pl / (8.0 * PI)) / rc,
+        }
+        locked_gamma_rows.append(row_c)
+        print(f"    {label:32s}: gamma={gam:.6f}, rho_c={rc:6.3f} rho_P, "
+              f"T_b={Tb_GeV:.3e} GeV ({Tb_GeV/M_P_GeV:.3f} M_P), H_pk={H_pk:.3f} M_P "
+              f"(H_err={H_err_c:.2e}, S_err={S_err_c:.2e})")
+
     return {
         "bare_rows": bare_rows, "gft_rows": gft_rows, "cov_rows": cov_rows,
         "traj_Q50": traj_sample, "rad_bounce": rad_bounce,
+        "locked_gamma_bounce": {
+            "gamma_lock": gamma_lock, "gamma_meissner": gamma_M,
+            "rho_c_meissner_exact": rho_c_meissner_exact,
+            "V_half_spin": V_half_spin, "gft_ratio": gft_ratio,
+            "cases": locked_gamma_rows,
+        },
         "spread_gft": spread_gft, "spread_lqc": spread_lqc,
         "gft_lqc_rel_diff": gft_lqc_diff,
     }
