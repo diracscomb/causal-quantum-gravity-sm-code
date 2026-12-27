@@ -28,9 +28,13 @@ FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({
     "font.family": "serif",
+    "font.serif": ["cmr10", "DejaVu Serif"],
+    "mathtext.fontset": "cm",
+    "axes.formatter.use_mathtext": True,
+    "axes.unicode_minus": False,
     "font.size": 8.8,
     "axes.titlesize": 9.4,
-    "axes.titleweight": "bold",
+    "axes.titleweight": "normal",
     "axes.labelsize": 8.6,
     "xtick.labelsize": 7.8,
     "ytick.labelsize": 7.8,
@@ -99,7 +103,7 @@ def make_fig1(d01):
     ax1.annotate(
         "Unique match\n$N_f = 1$ ($J = 1/2$)",
         xy=(0.5, 1.0), xytext=(1.50, 0.32),
-        fontsize=7.1, color=C_NAVY, fontweight="bold",
+        fontsize=7.1, color=C_NAVY,
         arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=1.0),
     )
     ax1.annotate(
@@ -143,7 +147,7 @@ def make_fig1(d01):
     ax2.grid(True, axis="y", alpha=0.25, lw=0.6)
     for bar, v in zip(bars, vals):
         ax2.text(bar.get_x() + bar.get_width() / 2.0, v + 0.045, f"{v:.2f}",
-                 ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#1e293b")
+                 ha="center", va="bottom", fontsize=7.0, color="#1e293b")
     ax2.text(0.50, 0.96, r"Exact DS shift $\Delta\kappa_0^{\mathrm{DS}} = 2j(2j+1)\ln 2$" "\n" r"($\kappa_0^{\mathrm{bare}} = 0$, $\Delta = 0.6$)",
              transform=ax2.transAxes, ha="center", va="top", fontsize=6.3, color=C_TEAL,
              bbox=dict(boxstyle="round,pad=0.24", facecolor=C_LIGHT, edgecolor="#cbd5e1", lw=0.7))
@@ -237,13 +241,13 @@ def make_fig2(d02):
         x, y = pos[k]
         circ = Circle((x, y), 0.165, facecolor=col, edgecolor="white", lw=1.6, zorder=4)
         ax1.add_patch(circ)
-        ax1.text(x, y, lbl, color="white", ha="center", va="center", fontsize=8.8, fontweight="bold", zorder=5)
+        ax1.text(x, y, lbl, color="white", ha="center", va="center", fontsize=8.8, zorder=5)
 
     # Sector headers
     ax1.text(-1.05, 1.08, "Past (2)\n" + r"$\mathrm{SU}(2)_L$", ha="center", va="center",
-             fontsize=8.2, fontweight="bold", color=C_NAVY)
+             fontsize=8.2, color=C_NAVY)
     ax1.text(+1.02, 1.18, "Future (3)\n" + r"$\mathrm{SU}(3)_c$", ha="center", va="center",
-             fontsize=8.2, fontweight="bold", color=C_TEAL)
+             fontsize=8.2, color=C_TEAL)
 
     # Edge-type legend cleanly above the summary box
     ax1.plot([-1.45, -1.20], [-1.06, -1.06], color=C_NAVY, lw=2.3)
@@ -258,7 +262,7 @@ def make_fig2(d02):
     box_txt = (
         rf"10 face qubits ($2^{{10}} = 1024$) $\to$ $b_1(K_5) = 6$ flat cycles $\to$ $\dim = {p4['dim_flat_cycle_code_space']}$"
         "\n"
-        rf"$\prod_I B_I = +I$ (zero mirrors)  |  $\mathfrak{{su}}(5)$ err $= {su5_tex}$  |  $\pi$-flux defect $= {p4['single_piflux_loop_su5_defect']:.2f}$"
+        rf"$\prod_I B_I = +I$ (zero mirrors)  $\mid$  $\mathfrak{{su}}(5)$ err $= {su5_tex}$  $\mid$  $\pi$-flux defect $= {p4['single_piflux_loop_su5_defect']:.2f}$"
     )
     ax1.text(0.05, -1.40, box_txt, ha="center", va="center", fontsize=6.6, color="#1e293b",
              bbox=dict(boxstyle="round,pad=0.34", facecolor=C_LIGHT, edgecolor="#cbd5e1", lw=0.8))
@@ -354,7 +358,7 @@ def make_fig3(d03):
         (n_cl, C_RED, r"$N_*=119$", 0.65),
     ]:
         ax1.axvline(xv, color=col, ls="--", lw=1.0, alpha=0.8)
-        ax1.text(xv * 0.92, yt, lbl, rotation=90, ha="right", va="top", fontsize=6.7, color=col, fontweight="bold")
+        ax1.text(xv * 0.92, yt, lbl, rotation=90, ha="right", va="top", fontsize=6.7, color=col)
 
     ax1.set_xlim(0.85, 175.0)
     ax1.set_ylim(0.08, 2.8)
@@ -378,7 +382,7 @@ def make_fig3(d03):
     ax2.annotate(
         r"$A/A_{\mathrm{coh}} = 0.139$" "\nat $N=64$",
         xy=(64.0, a_sng[-1]), xytext=(10.5, 0.85),
-        fontsize=7.0, color=C_RED, fontweight="bold",
+        fontsize=7.0, color=C_RED,
         arrowprops=dict(arrowstyle="->", color=C_RED, lw=0.95),
     )
     ax2.set_xlim(0.85, 85.0)
@@ -398,7 +402,7 @@ def make_fig3(d03):
     ax3.plot(Ks, mj, "o-", color=C_NAVY, ms=5.0, lw=1.8, label=r"Exact Schur-Weyl ($N=64$)")
     ax3.axvline(2.0, color=C_RED, ls="--", lw=1.2)
     ax3.axvspan(2.0, 6.3, color=C_TEAL, alpha=0.09)
-    ax3.text(2.12, 0.22, r"Coherent phase" "\n" r"$K > K_c = 2.0$", fontsize=7.3, color=C_TEAL, fontweight="bold")
+    ax3.text(2.12, 0.22, r"Coherent phase" "\n" r"$K > K_c = 2.0$", fontsize=7.3, color=C_TEAL)
     ax3.text(0.15, 0.85, "Random\nwalk", fontsize=7.2, color=C_RED)
     ax3.set_xlim(-0.15, 6.25)
     ax3.set_ylim(0.0, 1.07)
@@ -442,7 +446,7 @@ def make_fig4(d04):
         r"$2.6 \times 10^{13}\times$" "\nsuppression",
         xy=(0 + w / 2, dyn42[0] * 3.5), xytext=(0.14, 1.2e-7),
         ha="center", va="bottom",
-        fontsize=6.8, color=C_TEAL, fontweight="bold",
+        fontsize=6.8, color=C_TEAL,
         bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="none", alpha=0.88),
         arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=0.95),
     )
@@ -469,13 +473,13 @@ def make_fig4(d04):
     ax2.semilogy(np.arange(6, 11), dyn_nm5, "d-", color=C_NAVY, ms=4.3, label="Dynamic: 5 non-metric (gapped)")
     ax2.axvline(4.5, color=C_GRAY, ls=":", lw=1.0)
     ax2.axvline(5.5, color=C_GRAY, ls=":", lw=1.0)
-    ax2.text(2.5, 4.2e3, "4D Diffeo", ha="center", va="top", fontsize=6.6, color=C_GRAY, fontweight="bold")
-    ax2.text(5.0, 4.2e3, "1D\nMet.", ha="center", va="top", fontsize=6.1, color=C_PURPLE, fontweight="bold")
-    ax2.text(8.0, 4.2e3, "5D Non-Metric\nShape Modes", ha="center", va="top", fontsize=6.5, color=C_NAVY, fontweight="bold")
+    ax2.text(2.5, 4.2e3, "4D Diffeo", ha="center", va="top", fontsize=6.6, color=C_GRAY)
+    ax2.text(5.0, 4.2e3, "1D\nMet.", ha="center", va="top", fontsize=6.1, color=C_PURPLE)
+    ax2.text(8.0, 4.2e3, "5D Non-Metric\nShape Modes", ha="center", va="top", fontsize=6.5, color=C_NAVY)
     ax2.annotate(
         r"$\mathrm{Im}\,M = -11.45$",
         xy=(5.05, dyn_met1 * 2.2), xytext=(6.45, 5.0e-7),
-        fontsize=6.2, color=C_PURPLE, fontweight="bold",
+        fontsize=6.2, color=C_PURPLE,
         arrowprops=dict(arrowstyle="->", color=C_PURPLE, lw=0.85),
     )
     ax2.set_xlim(0.5, 10.5)
@@ -576,6 +580,7 @@ def make_fig5(d05):
         ax2.loglog(a_vals, v3_err, sty, color=col, ms=4.6,
                    label=rf"{lbl} (Rich. err ${mant:.1f}\times 10^{{{exp_i}}}$)")
     ax2.loglog([0.26, 1.57], [0.017, 0.017 * (1.57 / 0.26) ** 2], ":", color=C_GRAY, lw=1.1, label=r"$O(a^2)$ slope")
+    ax2.set_ylim(0.015, 2.8)
     ax2.set_xticks([0.3, 0.5, 1.0, 1.5])
     ax2.set_xticklabels(["0.3", "0.5", "1.0", "1.5"])
     ax2.xaxis.set_minor_formatter(mticker.NullFormatter())
@@ -583,7 +588,7 @@ def make_fig5(d05):
     ax2.set_ylabel(r"$|V_3^{\mathrm{Regge}} - V_3^{\mathrm{EH}}| / |V_3^{\mathrm{EH}}|$")
     ax2.set_title("(b) Cubic 3-Graviton Vertex Convergence")
     ax2.grid(True, which="major", alpha=0.25, lw=0.6)
-    ax2.legend(loc="lower right", frameon=True, framealpha=0.92, fontsize=6.3)
+    ax2.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=6.3)
     despine(ax2)
 
     # Panel (c): EPRL shape-mismatch leakage 0.082314 (ka)^2
@@ -599,7 +604,7 @@ def make_fig5(d05):
     ax3.axvline(ka_1pct, color=C_RED, ls="--", lw=1.0)
     ax3.axvspan(0.025, ka_1pct, color=C_TEAL, alpha=0.09)
     ax3.text(0.036, 0.013, r"$< 1\%$ leakage for $ka < 0.3485$ ($\lambda > 18\,a$)",
-             fontsize=7.0, color=C_RED, fontweight="bold")
+             fontsize=7.0, color=C_RED)
     ax3.set_xlim(0.025, 0.65)
     ax3.set_ylim(5e-5, 5e-2)
     ax3.set_xticks([0.03, 0.06, 0.1, 0.2, 0.35, 0.6])
@@ -714,13 +719,13 @@ def make_fig6(d06):
     ax2.annotate(
         r"$2\pi = 6.283$ ($-7.6\%$)" "\n" r"$\alpha_{\mathrm{EM}}^{-1}(0)=129.1$",
         xy=(2.0 * math.pi, 2.21), xytext=(7.68, 2.48),
-        fontsize=6.8, color=C_TEAL, fontweight="bold",
+        fontsize=6.8, color=C_TEAL,
         arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=0.9),
     )
     ax2.annotate(
         r"FRG DHR max: $4.84$",
         xy=(4.8358, 0.24), xytext=(0.95, 0.56),
-        fontsize=6.8, color=C_AMBER, fontweight="bold",
+        fontsize=6.8, color=C_AMBER,
         arrowprops=dict(arrowstyle="->", color=C_AMBER, lw=0.9),
     )
 

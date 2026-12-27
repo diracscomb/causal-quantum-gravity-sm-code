@@ -24,17 +24,19 @@ os.makedirs(FIG_DIR, exist_ok=True)
 
 plt.rcParams.update({
     "font.family": "serif",
+    "font.serif": ["cmr10", "DejaVu Serif"],
+    "mathtext.fontset": "cm",
+    "axes.formatter.use_mathtext": True,
+    "axes.unicode_minus": False,
     "font.size": 9.0,
     "axes.titlesize": 9.5,
-    "axes.titleweight": "bold",
+    "axes.titleweight": "normal",
     "axes.labelsize": 8.8,
     "xtick.labelsize": 8.0,
     "ytick.labelsize": 8.0,
     "legend.fontsize": 7.1,
     "axes.linewidth": 0.85,
     "lines.linewidth": 1.75,
-    "pdf.fonttype": 42,
-    "ps.fonttype": 42,
 })
 
 C_NAVY = "#1d3557"
@@ -72,7 +74,7 @@ def make_fig1():
     ax.axvline(0.0, color=C_AMBER, ls=":", lw=1.0)
     ax.scatter([0.0], [0.0], color=C_AMBER, zorder=5, s=36, edgecolor="white", lw=0.8)
     ax.annotate("Quantum bounce\n($H=0, V_{\\min}>0$)", xy=(-0.4, 0.03), xytext=(-20.8, 0.44),
-                fontsize=7.3, color=C_AMBER, fontweight="bold",
+                fontsize=7.3, color=C_AMBER,
                 bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=C_AMBER, alpha=0.94),
                 arrowprops=dict(arrowstyle="->", color=C_AMBER, lw=1.1))
     ax.set_xlim(-22, 58)
@@ -116,7 +118,7 @@ def make_fig1():
     ax.axhline(-1.0, color=C_GRAY, ls=":", lw=0.9)
     ax.text(16.0, 0.72, r"Majoron DM ($H \ll m_\theta$):" + "\n"
             + rf"$\rho_\theta \propto a^{{-3}}$ (std ${100.0*p1['theta1_a3rho_std']:.2f}\%$)",
-            fontsize=7.3, color=C_TEAL, fontweight="bold",
+            fontsize=7.3, color=C_TEAL,
             bbox=dict(boxstyle="round,pad=0.24", fc="white", ec=C_TEAL, alpha=0.94))
     ax.set_xlim(0, 45)
     ax.set_ylim(-1.14, 1.16)
@@ -145,7 +147,7 @@ def make_fig1():
                 + "\n" + r"$r < 1.7\!\times\!10^{-10}$",
                 xy=(maj["m_theta_eV"], maj["f_sigma_GeV"]),
                 xytext=(4.5e-10, 4.5e15),
-                fontsize=6.9, color=C_TEAL, fontweight="bold", ha="left",
+                fontsize=6.9, color=C_TEAL, ha="left",
                 bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=C_TEAL, alpha=0.95),
                 arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=1.2))
     ax.set_xlim(1e-22, 1e-5)
@@ -198,7 +200,7 @@ def make_fig1():
     ins2.semilogx(ncs, trats, "o-", color=C_PURPLE, lw=1.4, ms=3.5)
     ins2.axhline(1.0, color=C_GRAY, ls=":", lw=0.9)
     ins2.axvline(2.0, color=C_RED, ls="--", lw=1.1)
-    ins2.text(5.2, 1.22, r"$N_c=2$ floor", fontsize=6.3, color=C_RED, fontweight="bold")
+    ins2.text(5.2, 1.22, r"$N_c=2$ floor", fontsize=6.3, color=C_RED)
     ins2.set_xlim(1.6, 140)
     ins2.set_ylim(0.95, 1.32)
     ins2.set_xlabel(r"Rank $N_c$", fontsize=6.7, labelpad=1)
@@ -334,7 +336,7 @@ def make_fig2():
     ax.axvline(1.0, color=C_RED, ls="--", lw=1.3)
     ax.axvline(1.0 / (1.0 + p2c["z_eq"]), color=C_GRAY, ls=":", lw=1.1)
     ax.text(1.0 / (1.0 + p2c["z_eq"]) * 1.45, 0.87, rf"$z_{{\mathrm{{eq}}}} = {p2c['z_eq']:.0f}$", fontsize=7.3, color=C_GRAY)
-    ax.text(1.30, 0.44, "Today\n($a=1$)", fontsize=7.4, color=C_RED, fontweight="bold",
+    ax.text(1.30, 0.44, "Today\n($a=1$)", fontsize=7.4, color=C_RED,
             bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=C_RED, alpha=0.92))
     ax.set_xlim(1e-5, 10.0)
     ax.set_ylim(-0.02, 1.04)

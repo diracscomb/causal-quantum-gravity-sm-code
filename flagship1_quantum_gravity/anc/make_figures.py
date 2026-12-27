@@ -312,418 +312,470 @@ def make_fig2(res_tet, res_bind, res_grav):
 
 
 # =============================================================================
-# EXACT SU(2) MATRIX QUANTUM 2-SPHERE & MOLECULAR GEOMETRY RENDERER (FIG. 1)
+# MATHEMATICAL-PHYSICS TECHNICAL FIGURE (FIG. 1 / fig0_geometric_overview)
 # =============================================================================
-def _su2_ops(nc):
-    two_j = nc - 1
-    j = 0.5 * two_j
-    m_vals = np.array([j - k for k in range(nc)], dtype=float)
-    jz = np.diag(m_vals).astype(np.complex128)
-    jp = np.zeros((nc, nc), dtype=np.complex128)
-    for k in range(nc - 1):
-        m = j - (k + 1)
-        jp[k, k + 1] = math.sqrt(max(0.0, j * (j + 1.0) - m * (m + 1.0)))
-    jx = 0.5 * (jp + jp.T)
-    jy = -0.5j * (jp - jp.T)
-    comm_err = float(np.linalg.norm(jx @ jy - jy @ jx - 1j * jz))
-    assert comm_err < 1e-13, f"SU(2) commutator mismatch: {comm_err}"
-    sb = np.array([math.sqrt(math.comb(two_j, k)) for k in range(nc)], dtype=float)
-    return jx, jy, jz, sb, j
+from matplotlib.patches import Circle, FancyArrowPatch, Polygon
 
 
-def _evolve_fuzzy_state(nc, seed, steps=180, dt=0.025):
-    jx, jy, jz, sb, j = _su2_ops(nc)
-    two_j = nc - 1
-    rng = np.random.default_rng(91373 + int(round(seed * 7919)) + nc * 131)
-    omega = 0.55 + 0.35 * rng.random()
-    kappa = 0.85 + 0.50 * rng.random()
-    eps = 0.32 + 0.28 * rng.random()
-    H = omega * jz + (kappa / max(0.5, j)) * (jx @ jx) + eps * jy
-
-    def _cs(th, ph):
-        c, s = math.cos(0.5 * th), math.sin(0.5 * th)
-        ks = np.arange(nc)
-        return sb * (c ** (two_j - ks)) * (s ** ks) * np.exp(1j * ks * ph)
-
-    th1, ph1 = 0.55 + 1.45 * rng.random(), 2.0 * math.pi * rng.random()
-    th2, ph2 = 0.85 + 1.40 * rng.random(), ph1 + 1.8 + 1.2 * rng.random()
-    psi = _cs(th1, ph1)
-    if nc >= 4:
-        psi = psi + 0.68 * np.exp(1.15j) * _cs(th2, ph2)
-    psi = psi / np.linalg.norm(psi)
-
-    # Exact eigendecomposition unitary evolution e^{-i H T} |psi(0)>
-    evals, evecs = np.linalg.eigh(H)
-    T = steps * dt
-    psi = evecs @ (np.exp(-1j * evals * T) * (evecs.conj().T @ psi))
-    psi = psi / np.linalg.norm(psi)
-    return psi, sb, j
-
-
-def _rot_mat(yaw, pitch):
+def _rot_mat(yaw, pitch, roll=0.0):
     cy, sy = math.cos(yaw), math.sin(yaw)
     cp, sp = math.cos(pitch), math.sin(pitch)
-    Ry = np.array([[cy, 0.0, -sy], [0.0, 1.0, 0.0], [sy, 0.0, cy]])
+    cr, sr = math.cos(roll), math.sin(roll)
+    Ry = np.array([[cy, 0.0, sy], [0.0, 1.0, 0.0], [-sy, 0.0, cy]])
     Rx = np.array([[1.0, 0.0, 0.0], [0.0, cp, -sp], [0.0, sp, cp]])
-    return Rx @ Ry
+    Rz = np.array([[cr, -sr, 0.0], [sr, cr, 0.0], [0.0, 0.0, 1.0]])
+    return Rz @ Rx @ Ry
 
 
-def _proj(p, R, cam_z=6.2):
-    r = R @ p
-    s = 1.0 / max(0.6, cam_z - r[2])
-    return np.array([r[0] * s * cam_z, r[1] * s * cam_z]), float(r[2]), float(s * cam_z)
+def _plot_3d_sphere_curve(ax, pts3, R, center, radius,
+                          front_col, back_col, lw_front=0.72, lw_back=0.45,
+                          alpha_front=0.85, alpha_back=0.45,
+                          ls_front="-", ls_back=(0, (2.4, 2.4)), zord=4.0):
+    """Plot a 3D curve on the unit sphere split into front (solid) and back (dashed)."""
+    s = pts3 @ R.T
+    x = center[0] + radius * s[:, 0]
+    y = center[1] + radius * s[:, 1]
+    z = s[:, 2]
+
+    def _emit(want_front):
+        segs_x, segs_y = [], []
+        cur_x, cur_y = [], []
+        n = len(z)
+        for i in range(n - 1):
+            z0, z1 = z[i], z[i + 1]
+            in0 = (z0 >= 0.0) if want_front else (z0 <= 0.0)
+            in1 = (z1 >= 0.0) if want_front else (z1 <= 0.0)
+            if in0 and in1:
+                if not cur_x:
+                    cur_x.append(x[i]); cur_y.append(y[i])
+                cur_x.append(x[i + 1]); cur_y.append(y[i + 1])
+            elif in0 and not in1:
+                frac = z0 / (z0 - z1) if abs(z0 - z1) > 1e-12 else 0.5
+                xi = x[i] + frac * (x[i + 1] - x[i])
+                yi = y[i] + frac * (y[i + 1] - y[i])
+                if not cur_x:
+                    cur_x.append(x[i]); cur_y.append(y[i])
+                cur_x.append(xi); cur_y.append(yi)
+                segs_x.append(cur_x); segs_y.append(cur_y)
+                cur_x, cur_y = [], []
+            elif not in0 and in1:
+                frac = z0 / (z0 - z1) if abs(z0 - z1) > 1e-12 else 0.5
+                xi = x[i] + frac * (x[i + 1] - x[i])
+                yi = y[i] + frac * (y[i + 1] - y[i])
+                cur_x = [xi, x[i + 1]]; cur_y = [yi, y[i + 1]]
+        if len(cur_x) >= 2:
+            segs_x.append(cur_x); segs_y.append(cur_y)
+        return segs_x, segs_y
+
+    for sx, sy in zip(*_emit(False)):
+        ax.plot(sx, sy, color=back_col, ls=ls_back, lw=lw_back, alpha=alpha_back, zorder=zord)
+    for sx, sy in zip(*_emit(True)):
+        ax.plot(sx, sy, color=front_col, ls=ls_front, lw=lw_front, alpha=alpha_front, zorder=zord + 0.15)
 
 
-def _eval_coherent_grid(vx, vy, vz, psi, sb):
-    two_j = len(psi) - 1
-    one_pz = 1.0 + vz
-    safe = one_pz > 1e-7
-    u = np.where(safe, np.sqrt(np.maximum(0.0, 0.5 * one_pz)), 0.0)
-    inv2u = np.where(safe, 0.5 / np.maximum(1e-7, u), 0.0)
-    v = np.where(safe, (vx + 1j * vy) * inv2u, 1.0 + 0.0j)
-    acc = np.zeros_like(vx, dtype=np.complex128)
-    for k in range(two_j + 1):
-        c_k = sb[k] * (u ** (two_j - k)) * (v ** k)
-        acc += np.conj(c_k) * psi[k]
-    return np.abs(acc) ** 2, np.angle(acc)
+def _draw_wire_tet(ax, center, scale, R, face_fill="#F1F5F9", edge_col="#1B365D",
+                   back_col="#94A3B8", lw_front=0.95, lw_back=0.60, face_alpha=0.55, zord=4.0):
+    """Architectural orthographic 3D regular tetrahedron with front/back occlusion."""
+    r_b = math.sqrt(8.0 / 9.0)
+    verts = np.array([
+        [0.0, 1.0, 0.0],
+        [r_b * math.cos(math.radians(76.0)),  -1.0 / 3.0, r_b * math.sin(math.radians(76.0))],
+        [r_b * math.cos(math.radians(196.0)), -1.0 / 3.0, r_b * math.sin(math.radians(196.0))],
+        [r_b * math.cos(math.radians(-44.0)), -1.0 / 3.0, r_b * math.sin(math.radians(-44.0))],
+    ]) * scale
+    p3 = verts @ R.T
+    p2 = p3[:, :2] + center[None, :]
+    faces = [(0, 1, 2), (0, 3, 1), (0, 2, 3), (1, 2, 3)]
+    all_edges = [(0, 1), (0, 2), (0, 3), (1, 2), (2, 3), (3, 1)]
+    front_edges = set()
+    face_meta = []
+    for f_i, (a, b, c) in enumerate(faces):
+        fc3 = (p3[a] + p3[b] + p3[c]) / 3.0
+        cr = np.cross(p3[b] - p3[a], p3[c] - p3[a])
+        nrm = cr / max(1e-12, float(np.linalg.norm(cr)))
+        if float(np.dot(nrm, fc3)) < 0.0:
+            nrm = -nrm
+        is_front = (nrm[2] > 0.0)
+        if is_front:
+            for u, v in [(a, b), (b, c), (c, a)]:
+                front_edges.add((min(u, v), max(u, v)))
+        face_meta.append((f_i, (a, b, c), fc3, nrm, is_front))
 
+    # Back hidden edges
+    for u, v in all_edges:
+        if (min(u, v), max(u, v)) not in front_edges:
+            ax.plot([p2[u, 0], p2[v, 0]], [p2[u, 1], p2[v, 1]],
+                    color=back_col, ls=(0, (3.2, 2.4)), lw=lw_back, alpha=0.80, zorder=zord)
 
-def _draw_quantum_sphere(ax, center_2d, rad_data, rgb_hex, nc, seed, R,
-                         res=160, phase_flow=True, show_arrows=True, zord=5):
-    psi, sb, _ = _evolve_fuzzy_state(nc, seed, steps=190 if nc >= 8 else 110)
-    r_c, g_c, b_c = matplotlib.colors.to_rgb(rgb_hex)
-    # Print-white watercolor-to-jewel shading: faint edges -> rich saturated core
-    lt_r, lt_g, lt_b = min(1.0, 0.52 + 0.48 * r_c), min(1.0, 0.52 + 0.48 * g_c), min(1.0, 0.52 + 0.48 * b_c)
-    dk_r, dk_g, dk_b = r_c * 0.56, g_c * 0.56, b_c * 0.56
-    g_gold = matplotlib.colors.to_rgb("#D97706")
-    g_trough = matplotlib.colors.to_rgb("#0F766E")
+    # Subtle matte planar shading on front faces (distinct light tint per plane, zero gloss)
+    light = np.array([-0.38, 0.55, 0.74]); light /= np.linalg.norm(light)
+    f_rgb = matplotlib.colors.to_rgb(face_fill)
+    for f_i, (a, b, c), fc3, nrm, is_front in face_meta:
+        if is_front:
+            lam = max(0.0, float(np.dot(nrm, light)))
+            mix = 0.45 * lam
+            col = tuple(f_rgb[k] + (1.0 - f_rgb[k]) * mix for k in range(3))
+            ax.add_patch(Polygon(p2[[a, b, c]], closed=True, facecolor=col,
+                                 edgecolor="none", alpha=face_alpha, zorder=zord + 0.2))
 
-    lin = np.linspace(-1.0, 1.0, res)
-    nx, ny = np.meshgrid(lin, lin[::-1])
-    r2 = nx * nx + ny * ny
-    inside = r2 < 1.0
-    nz = np.sqrt(np.maximum(0.0, 1.0 - r2))
+    # Crisp front edges
+    for u, v in all_edges:
+        if (min(u, v), max(u, v)) in front_edges:
+            ax.plot([p2[u, 0], p2[v, 0]], [p2[u, 1], p2[v, 1]],
+                    color=edge_col, lw=lw_front, alpha=0.95, zorder=zord + 0.5)
 
-    # Inverse camera rotation R.T maps screen normal (nx, ny, +/-nz) -> world sphere direction
-    RT = R.T
-    fx = RT[0, 0] * nx + RT[0, 1] * ny + RT[0, 2] * nz
-    fy = RT[1, 0] * nx + RT[1, 1] * ny + RT[1, 2] * nz
-    fz = RT[2, 0] * nx + RT[2, 1] * ny + RT[2, 2] * nz
-    bx = RT[0, 0] * nx + RT[0, 1] * ny - RT[0, 2] * nz
-    by = RT[1, 0] * nx + RT[1, 1] * ny - RT[1, 2] * nz
-    bz = RT[2, 0] * nx + RT[2, 1] * ny - RT[2, 2] * nz
-
-    q_gain = 1.02 + 0.16 * (nc - 2)
-    qF_raw, phF = _eval_coherent_grid(fx, fy, fz, psi, sb)
-    qB_raw, _ = _eval_coherent_grid(bx, by, bz, psi, sb)
-    qF = np.clip(qF_raw * q_gain, 0.0, 1.0)
-    qB = np.clip(qB_raw * q_gain, 0.0, 1.0)
-
-    # Exact finite-M Born-rule quantum shot noise (zero outside probability support!)
-    rng = np.random.default_rng(10007 + int(round(seed * 997)) + nc * 17)
-    xi = rng.standard_normal(nx.shape)
-    inv_sqrt_m = 1.0 / math.sqrt(36.0 if res >= 300 else 26.0)
-    qFm = np.where(qF > 0.008, np.clip(qF + np.sqrt(qF * np.maximum(0.03, 1.0 - 0.7 * qF)) * inv_sqrt_m * xi, 0.0, 1.0), 0.0)
-    qBm = np.where(qB > 0.008, np.clip(qB + np.sqrt(qB * np.maximum(0.03, 1.0 - 0.7 * qB)) * inv_sqrt_m * (-xi), 0.0, 1.0), 0.0)
-
-    pF = qFm ** 1.08
-    pB = qBm ** 1.18
-    edge_aa = np.clip((1.0 - r2) / 0.05, 0.0, 1.0)
-    dens = np.clip(1.02 * pF + 0.34 * pB, 0.0, 1.0)
-    # Subtle 3D Lambertian lighting so curved probability patches show real 3D spherical volume on white paper
-    lam = np.clip(0.68 + 0.32 * (-0.42 * nx + 0.48 * ny + 0.77 * nz), 0.45, 1.05)
-    t_deep = np.clip(pF * 1.12, 0.0, 1.0)
-    baseR = lt_r + (r_c - lt_r) * np.clip(dens * 1.35, 0.0, 1.0)
-    baseG = lt_g + (g_c - lt_g) * np.clip(dens * 1.35, 0.0, 1.0)
-    baseB = lt_b + (b_c - lt_b) * np.clip(dens * 1.35, 0.0, 1.0)
-    outR = np.clip((baseR * (1.0 - 0.55 * t_deep) + dk_r * (0.55 * t_deep)) * lam, 0.0, 1.0)
-    outG = np.clip((baseG * (1.0 - 0.55 * t_deep) + dk_g * (0.55 * t_deep)) * lam, 0.0, 1.0)
-    outB = np.clip((baseB * (1.0 - 0.55 * t_deep) + dk_b * (0.55 * t_deep)) * lam, 0.0, 1.0)
-    outA = np.where(inside & (dens > 0.012), np.clip(edge_aa * (dens ** 0.85) * 1.02, 0.0, 0.96), 0.0)
-
-    if phase_flow:
-        crest0 = np.maximum(0.0, np.cos(phF)) ** 22.0
-        crestP = np.maximum(0.0, -np.cos(phF)) ** 24.0
-        vis_w = np.clip((qF - 0.045) / 0.18, 0.0, 1.0)
-        g_hit = crest0 * vis_w
-        c_hit = crestP * vis_w * 0.45
-        outR = np.clip(outR * (1.0 - g_hit) + g_gold[0] * g_hit, 0.0, 1.0)
-        outG = np.clip(outG * (1.0 - g_hit) + g_gold[1] * g_hit, 0.0, 1.0)
-        outB = np.clip(outB * (1.0 - g_hit) + g_gold[2] * g_hit, 0.0, 1.0)
-        outR = np.clip(outR * (1.0 - 0.45 * c_hit) + g_trough[0] * (0.45 * c_hit), 0.0, 1.0)
-        outG = np.clip(outG * (1.0 - 0.45 * c_hit) + g_trough[1] * (0.45 * c_hit), 0.0, 1.0)
-        outB = np.clip(outB * (1.0 - 0.45 * c_hit) + g_trough[2] * (0.45 * c_hit), 0.0, 1.0)
-        outA = np.where(inside, np.clip(outA + 0.65 * (g_hit + 0.5 * c_hit) * edge_aa, 0.0, 1.0), 0.0)
-
-    rgba = np.stack([outR, outG, outB, outA], axis=-1)
-    cx, cy = center_2d
-    ax.imshow(rgba, extent=[cx - rad_data, cx + rad_data, cy - rad_data, cy + rad_data],
-              interpolation="bicubic", zorder=zord)
-
-    if phase_flow and show_arrows:
-        is_big = res >= 300
-        n_dir = 48 if is_big else 16
-        golden = math.pi * (3.0 - math.sqrt(5.0))
-        eps = 0.045
-        for i in range(n_dir):
-            yy = 1.0 - (2.0 * (i + 0.5)) / n_dir
-            rr = math.sqrt(max(0.0, 1.0 - yy * yy))
-            phi = golden * i
-            d = np.array([math.cos(phi) * rr, yy, math.sin(phi) * rr])
-            vd = R @ d
-            if vd[2] < 0.24:
-                continue
-            q0_a, ph0_a = _eval_coherent_grid(np.array([d[0]]), np.array([d[1]]), np.array([d[2]]), psi, sb)
-            q0 = min(1.0, float(q0_a[0]) * q_gain)
-            if q0 < 0.065:
-                continue
-            ref = np.array([0.0, 1.0, 0.0]) if abs(d[1]) < 0.85 else np.array([1.0, 0.0, 0.0])
-            t1 = np.cross(ref, d); t1 /= np.linalg.norm(t1)
-            t2 = np.cross(d, t1)
-            d1 = d + eps * t1; d1 /= np.linalg.norm(d1)
-            d2 = d + eps * t2; d2 /= np.linalg.norm(d2)
-            ph1 = float(_eval_coherent_grid(np.array([d1[0]]), np.array([d1[1]]), np.array([d1[2]]), psi, sb)[1][0])
-            ph2 = float(_eval_coherent_grid(np.array([d2[0]]), np.array([d2[1]]), np.array([d2[2]]), psi, sb)[1][0])
-            g1 = math.atan2(math.sin(ph1 - float(ph0_a[0])), math.cos(ph1 - float(ph0_a[0]))) / eps
-            g2 = math.atan2(math.sin(ph2 - float(ph0_a[0])), math.cos(ph2 - float(ph0_a[0]))) / eps
-            gm = math.hypot(g1, g2)
-            if gm < 0.10:
-                continue
-            fdir = (g1 / gm) * t1 + (g2 / gm) * t2
-            step = rad_data * (0.37 if is_big else 0.45) * (0.68 + 0.32 * q0)
-            p_start = np.array([cx + vd[0] * rad_data, cy + vd[1] * rad_data])
-            vf = R @ fdir
-            p_end = p_start + np.array([vf[0], vf[1]]) * step
-            ax.annotate("", xy=p_end, xytext=p_start,
-                        arrowprops=dict(arrowstyle="-|>", color="#9A3412",
-                                        lw=1.30 if is_big else 0.90,
-                                        mutation_scale=9.5 if is_big else 6.5,
-                                        alpha=min(0.95, 0.62 + 0.34 * q0)),
-                        zorder=zord + 0.4)
-
-
-def _draw_entanglement_flux(ax, pA, pB, zord=4):
-    d = pB - pA
-    dist = float(np.linalg.norm(d))
-    if dist < 1e-4:
-        return
-    n = np.array([-d[1], d[0]]) / dist
-    mid = 0.5 * (pA + pB)
-    ts = np.linspace(0.0, 1.0, 56)
-    # Soft teal halo + rich amber-gold central link + symmetric curved geodesic flux lines
-    ax.plot([pA[0], pB[0]], [pA[1], pB[1]], color="#0D9488", lw=4.2, alpha=0.16, solid_capstyle="round", zorder=zord)
-    ax.plot([pA[0], pB[0]], [pA[1], pB[1]], color="#D97706", lw=1.40, alpha=0.92, solid_capstyle="round", zorder=zord + 0.1)
-    for bow, col, lw, al in [(0.19 * dist, "#D97706", 0.95, 0.74), (0.31 * dist, "#0284C7", 0.72, 0.50)]:
-        for sgn in (-1.0, 1.0):
-            ctrl = mid + sgn * bow * n
-            pts = ((1.0 - ts)[:, None] ** 2) * pA + (2.0 * (1.0 - ts) * ts)[:, None] * ctrl + (ts[:, None] ** 2) * pB
-            ax.plot(pts[:, 0], pts[:, 1], color=col, lw=lw, alpha=al, zorder=zord + 0.05)
+    return p3, p2, face_meta
 
 
 def make_fig0_geometry():
-    # True 1:1 print width matching LaTeX \textwidth (6.38 in) so 8.5-9.5 pt text prints at exact size!
-    fig = plt.figure(figsize=(6.40, 5.55), dpi=600)
-    fig.patch.set_facecolor("white")
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.12],
-                          left=0.015, right=0.985, top=0.950, bottom=0.015,
-                          wspace=0.06, hspace=0.15)
+    # Exact 1:1 print width matching LaTeX \textwidth (6.38 in)
+    fig = plt.figure(figsize=(6.44, 5.66), dpi=300)
+    fig.patch.set_facecolor("#FFFFFF")
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.04, 1.04],
+                          left=0.014, right=0.986, top=0.946, bottom=0.016,
+                          wspace=0.055, hspace=0.165)
     ax_a = fig.add_subplot(gs[0, 0])
     ax_b = fig.add_subplot(gs[0, 1])
     ax_c = fig.add_subplot(gs[1, :])
 
-    panel_bg = "#FAFBFD"
     specs = [
-        (ax_a, r"(a) Elementary Quantum 2-Sphere ($S^2_j$)"),
-        (ax_b, r"(b) 4-Sphere Binding $\rightarrow$ Rigid Pyramid"),
-        (ax_c, r"(c) Entanglement Gluing & Area-Law Boundary Cut"),
+        (ax_a, r"(a) Coherent Quantum 2-Sphere $S^2_j$ ($Q_j$ & Phase Field)"),
+        (ax_b, r"(b) Minkowski Closure: Four Faces $\rightarrow$ Rigid Tetrahedron"),
+        (ax_c, r"(c) Dual 4-Valent Spin Network & Entangling Cut $\Sigma$"),
     ]
     for ax, ttl in specs:
-        ax.set_facecolor(panel_bg)
+        ax.set_facecolor("#FFFFFF")
         ax.set_aspect("equal", adjustable="box")
         ax.set_xticks([]); ax.set_yticks([])
         for sp in ax.spines.values():
             sp.set_edgecolor("#CBD5E1")
-            sp.set_linewidth(0.85)
-        ax.set_title(ttl, fontsize=9.3, pad=5, color="#0F172A")
+            sp.set_linewidth(0.75)
+        ax.set_title(ttl, fontsize=8.7, pad=5.5, color="#0F172A")
 
-    # -------------------------------------------------------------------------
-    # Panel (a): Live 10x10 SU(2) Fuzzy Quantum 2-Sphere + Combed Phase Flow
-    # Box aspect ~ 3.02 x 2.34 in (ratio 1.29) -> xlim span = 1.29 * ylim span
-    # -------------------------------------------------------------------------
+    # =========================================================================
+    # Panel (a): Orthographic Wireframe S^2 + Exact Husimi Q_j(theta) Contours
+    #            + Exact Projected Symplectic Azimuthal Vector Field
+    # =========================================================================
     ax = ax_a
-    ax.set_ylim(-1.42, 1.38)   # height = 2.80
-    ax.set_xlim(-1.81, 1.81)   # width  = 3.62 (ratio 1.29)
-    Ra = _rot_mat(0.55, 0.32)
-    n_dir = np.array([0.16, 0.97, 0.16]); n_dir /= np.linalg.norm(n_dir)
-    p_bot, _, _ = _proj(-0.96 * n_dir, Ra, 5.2)
-    p_top, _, _ = _proj(1.14 * n_dir, Ra, 5.2)
-    p_bot = p_bot + np.array([0.0, 0.14])
-    p_top = p_top + np.array([0.0, 0.14])
-    ax.annotate("", xy=p_top, xytext=p_bot,
-                arrowprops=dict(arrowstyle="-|>", color="#0D9488", lw=1.65, mutation_scale=11.5),
-                zorder=4)
-    _draw_quantum_sphere(ax, np.array([0.0, 0.14]), 0.72, "#0284C7", nc=10, seed=1.0, R=Ra,
-                         res=440, phase_flow=True, show_arrows=True, zord=5)
-    ax.text(p_top[0] + 0.09, p_top[1] - 0.04, r"spin normal $\hat{n}$", color="#0F766E",
-            fontsize=8.3, ha="left", va="center", zorder=8)
-    ax.text(0.0, -1.04, r"$10\times 10\;\mathrm{SU}(2)$ ($j=4.5,\,\sigma_\theta=0.47\,\mathrm{rad}$)",
-            color="#0F172A", fontsize=7.8, ha="center", va="center")
-    ax.text(0.0, -1.28, r"Crests: $\arg\psi=0$; arrows: $\vec{J}=Q\nabla\arg\psi$",
-            color="#9A3412", fontsize=7.6, ha="center", va="center")
+    ax.set_ylim(-1.46, 1.44)
+    ax.set_xlim(-1.87, 1.87)
+    c_a = np.array([-0.06, -0.02])
+    r_a = 0.78
+    j_val = 4.5
+    Ra = _rot_mat(yaw=math.radians(14.0), pitch=math.radians(28.0), roll=math.radians(-5.0))
 
-    # -------------------------------------------------------------------------
-    # Panel (b): Four Closing Quantum 2-Spheres -> 1 Rigid Tetrahedron Molecule
-    # Box aspect ~ 1.29
-    # -------------------------------------------------------------------------
+    # Flat architectural paper sphere interior + crisp silhouette
+    base_circ = Circle(c_a, r_a, facecolor="#F8FAFC", edgecolor="none", zorder=2.0)
+    ax.add_patch(base_circ)
+    rim_circ = Circle(c_a, r_a, facecolor="none", edgecolor=NAVY, lw=1.08, zorder=5.2)
+    ax.add_patch(rim_circ)
+
+    # Full mathematical spherical graticule: 6 meridians + 5 parallels
+    ts = np.linspace(0.0, 2.0 * math.pi, 240)
+    for phi_deg in range(0, 180, 30):
+        ph = math.radians(phi_deg)
+        mer = np.column_stack([math.cos(ph) * np.sin(ts), np.cos(ts), math.sin(ph) * np.sin(ts)])
+        _plot_3d_sphere_curve(ax, mer, Ra, c_a, r_a,
+                              front_col="#94A3B8", back_col="#CBD5E1",
+                              lw_front=0.45, lw_back=0.36, alpha_front=0.68, alpha_back=0.48, zord=3.0)
+    for th_deg in (30, 60, 90, 120, 150):
+        th = math.radians(th_deg)
+        par = np.column_stack([math.sin(th) * np.cos(ts),
+                               np.full_like(ts, math.cos(th)),
+                               math.sin(th) * np.sin(ts)])
+        is_eq = (th_deg == 90)
+        _plot_3d_sphere_curve(ax, par, Ra, c_a, r_a,
+                              front_col="#475569" if is_eq else "#94A3B8",
+                              back_col="#94A3B8" if is_eq else "#CBD5E1",
+                              lw_front=0.78 if is_eq else 0.45,
+                              lw_back=0.52 if is_eq else 0.36,
+                              alpha_front=0.88 if is_eq else 0.65,
+                              alpha_back=0.55 if is_eq else 0.45, zord=3.1)
+
+    # Exact Husimi Q-function contours: Q_j(theta) = cos^{4j}(theta/2) = level
+    # Levels 0.15, 1/e (0.368), 0.55, 0.78 drawn outermost -> innermost
+    q_levels = [
+        (0.15, "#CCFBF1", 0.32, TEAL, 0.62, "-"),
+        (math.exp(-1.0), "#99F6E4", 0.38, TEAL, 0.92, "--"),
+        (0.55, "#5EEAD4", 0.36, TEAL, 0.72, "-"),
+        (0.78, "#2DD4BF", 0.42, "#0F766E", 0.78, "-"),
+    ]
+    cap_phi = np.linspace(0.0, 2.0 * math.pi, 180)
+    contour_1e_2d = None
+    for lvl, fill_c, alf, edge_c, lw_c, ls_c in q_levels:
+        th_lvl = 2.0 * math.acos(lvl ** (1.0 / (4.0 * j_val)))
+        c3 = np.column_stack([
+            math.sin(th_lvl) * np.cos(cap_phi),
+            np.full_like(cap_phi, math.cos(th_lvl)),
+            math.sin(th_lvl) * np.sin(cap_phi),
+        ])
+        cs = c3 @ Ra.T
+        c2 = np.column_stack([c_a[0] + r_a * cs[:, 0], c_a[1] + r_a * cs[:, 1]])
+        poly = Polygon(c2, closed=True, facecolor=fill_c, edgecolor="none", alpha=alf, zorder=3.6)
+        poly.set_clip_path(base_circ)
+        ax.add_patch(poly)
+        _plot_3d_sphere_curve(ax, c3, Ra, c_a, r_a,
+                              front_col=edge_c, back_col=edge_c,
+                              lw_front=lw_c, lw_back=0.45, alpha_front=0.92, alpha_back=0.40,
+                              ls_front=ls_c, ls_back=(0, (2, 2)), zord=4.2)
+        if abs(lvl - math.exp(-1.0)) < 1e-6:
+            contour_1e_2d = c2
+
+    # Exact 1/sqrt(j) polar width circle (solid crisp ring)
+    sig_th = 1.0 / math.sqrt(j_val)
+    sig3 = np.column_stack([
+        math.sin(sig_th) * np.cos(cap_phi),
+        np.full_like(cap_phi, math.cos(sig_th)),
+        math.sin(sig_th) * np.sin(cap_phi),
+    ])
+    _plot_3d_sphere_curve(ax, sig3, Ra, c_a, r_a,
+                          front_col=NAVY, back_col=NAVY,
+                          lw_front=0.82, lw_back=0.45, alpha_front=0.88, alpha_back=0.35, zord=4.35)
+
+    # Exact projected azimuthal symplectic phase-gradient vector field:
+    # e_phi(theta, phi) = (-sin phi, 0, cos phi) along front-hemisphere parallels
+    # (magnitude visually proportional to sin(theta) * tan(theta/2) capped gently for legibility)
+    vec_sample_pt = None
+    for th_deg, phis_deg in [
+        (58.0,  [-30.0, 5.0, 40.0, 75.0, 110.0]),
+        (90.0,  [-35.0, 0.0, 35.0, 70.0, 105.0, 140.0]),
+        (122.0, [-15.0, 20.0, 55.0, 90.0, 125.0]),
+    ]:
+        th = math.radians(th_deg)
+        for ph_deg in phis_deg:
+            ph = math.radians(ph_deg)
+            p3 = np.array([math.sin(th) * math.cos(ph), math.cos(th), math.sin(th) * math.sin(ph)])
+            # Azimuthal tangent vector in direction of increasing phase (-phi -> rightward on front)
+            t3 = np.array([math.sin(ph), 0.0, -math.cos(ph)])
+            ps = p3 @ Ra.T
+            if ps[2] < 0.24:
+                continue
+            ts_proj = (t3 @ Ra.T)[:2]
+            p2_0 = c_a + r_a * ps[:2]
+            # Vector length scales gently with local phase density (crisp tangent arrows)
+            v_len = 0.22 * (0.76 + 0.32 * math.sin(th))
+            p2_1 = p2_0 + v_len * ts_proj
+            arr = FancyArrowPatch(p2_0 - 0.35 * v_len * ts_proj, p2_1 - 0.35 * v_len * ts_proj,
+                                  arrowstyle="-|>,head_length=2.5,head_width=1.4",
+                                  color=CRIMSON, lw=0.76, alpha=0.88, zorder=4.8)
+            ax.add_patch(arr)
+            if abs(th_deg - 90.0) < 1e-3 and abs(ph_deg - 35.0) < 1e-3:
+                vec_sample_pt = p2_1 - 0.35 * v_len * ts_proj
+
+    # Subtle internal Cartesian axes + bold unit spin normal n_hat
+    for ax_v, lbl_ax in [(np.array([1.0, 0.0, 0.0]), None), (np.array([0.0, 0.0, 1.0]), None)]:
+        v_s = ax_v @ Ra.T
+        p_end = c_a + r_a * v_s[:2]
+        ax.plot([c_a[0], p_end[0]], [c_a[1], p_end[1]], color="#94A3B8", ls=":", lw=0.55, alpha=0.65, zorder=3.3)
+
+    pole_s = np.array([0.0, 1.0, 0.0]) @ Ra.T
+    p_pole = c_a + r_a * pole_s[:2]
+    p_tip = c_a + (1.56 * r_a) * pole_s[:2]
+    ax.scatter([c_a[0]], [c_a[1]], s=9, color=NAVY, zorder=4.9)
+    ax.plot([c_a[0], p_pole[0]], [c_a[1], p_pole[1]], color=NAVY, ls=":", lw=0.85, alpha=0.75, zorder=4.9)
+    ax.scatter([p_pole[0]], [p_pole[1]], s=11, color=TEAL, zorder=5.4)
+    ax.add_patch(FancyArrowPatch(p_pole, p_tip,
+                                 arrowstyle="-|>,head_length=4.6,head_width=2.5",
+                                 color=NAVY, lw=1.35, zorder=5.6))
+    ax.text(p_tip[0] + 0.09, p_tip[1] - 0.02, r"$\hat{n}$",
+            color=NAVY, fontsize=8.6, ha="left", va="center", zorder=8)
+
+    # Clean mathematical leader annotations
+    left_idx = int(np.argmin(contour_1e_2d[:, 0]))
+    p_c1e = contour_1e_2d[left_idx]
+    ax.annotate(r"Husimi $Q_j(\theta)$" + "\n" + r"$\cos^{4j}(\theta/2)$" + "\n" + r"$\sigma_\theta = j^{-1/2}$",
+                xy=(p_c1e[0] - 0.02, p_c1e[1] + 0.02),
+                xytext=(-1.78, 0.78),
+                fontsize=6.8, color="#0F766E", ha="left", va="center", linespacing=1.18,
+                arrowprops=dict(arrowstyle="-", color=TEAL, lw=0.65, shrinkA=2, shrinkB=2),
+                zorder=8)
+
+    if vec_sample_pt is not None:
+        ax.annotate(r"phase flow" + "\n" + r"$\vec{J}=Q\nabla\arg\psi$",
+                    xy=(vec_sample_pt[0] + 0.03, vec_sample_pt[1] - 0.01),
+                    xytext=(0.86, -0.34),
+                    fontsize=6.8, color=CRIMSON, ha="left", va="center", linespacing=1.18,
+                    arrowprops=dict(arrowstyle="-", color=CRIMSON, lw=0.65, shrinkA=2, shrinkB=2),
+                    zorder=8)
+
+    ax.text(0.0, -1.07, r"$j = 4.5\;(N_c = 10),\;\;\sigma_\theta = 0.47\,\mathrm{rad}$",
+            color="#0F172A", fontsize=7.6, ha="center", va="center")
+    ax.text(0.0, -1.30, r"Area $A_j = 8\pi\gamma\ell_P^2\,(j + \frac{1}{2})$; Kostant shell $R_\rho$",
+            color="#475569", fontsize=7.0, ha="center", va="center")
+
+    # =========================================================================
+    # Panel (b): Architectural 3D Regular Tetrahedron + Area Bivectors A_a
+    # =========================================================================
     ax = ax_b
-    ax.set_ylim(-1.74, 1.56)   # height = 3.30
-    ax.set_xlim(-2.13, 2.13)   # width  = 4.26 (ratio 1.29)
-    Rb = _rot_mat(0.62, 0.34)
-    reg_tet = np.array([[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]], dtype=float) * 0.80
-    tet_edges = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
-    y_sh_b = 0.18
-    for i, j in tet_edges:
-        pa, _, _ = _proj(reg_tet[i], Rb, 6.2)
-        pb, _, _ = _proj(reg_tet[j], Rb, 6.2)
-        ax.plot([pa[0], pb[0]], [pa[1] + y_sh_b, pb[1] + y_sh_b], color="#64748B", ls="--", lw=0.85, alpha=0.48, zorder=2)
+    ax.set_ylim(-1.58, 1.50)
+    ax.set_xlim(-2.00, 2.00)
+    c_b = np.array([0.0, 0.22])
+    Rb = _rot_mat(yaw=math.radians(-6.0), pitch=math.radians(22.0))
 
-    f_idxs = [(0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)]
-    f_cols = ["#0D9488", "#0284C7", "#7C3AED", "#D97706"]
-    p_orig, z_orig, _ = _proj(np.zeros(3), Rb, 6.2)
-    p_orig = p_orig + np.array([0.0, y_sh_b])
-    draw_items = [("node", z_orig, p_orig, "#0D9488")]
-    for idx, (a, b, c) in enumerate(f_idxs):
-        fc = (reg_tet[a] + reg_tet[b] + reg_tet[c]) / 3.0
-        n = np.cross(reg_tet[b] - reg_tet[a], reg_tet[c] - reg_tet[a])
-        n /= np.linalg.norm(n)
-        if np.dot(n, fc) < 0:
-            n = -n
-        tip = fc + 0.62 * n
-        p_tip, z_tip, sc = _proj(tip, Rb, 6.2)
-        draw_items.append(("sphere", z_tip, p_orig, p_tip + np.array([0.0, y_sh_b]), 0.21 * sc, f_cols[idx], idx))
+    v3, v2, face_meta = _draw_wire_tet(ax, c_b, scale=0.88, R=Rb,
+                                       face_fill="#E2E8F0", edge_col=NAVY, back_col="#94A3B8",
+                                       lw_front=1.22, lw_back=0.78, face_alpha=0.58, zord=3.0)
 
-    draw_items.sort(key=lambda x: x[1])
-    for item in draw_items:
-        if item[0] == "node":
-            _, _, po, col = item
-            ax.scatter([po[0]], [po[1]], s=90, color=col, alpha=0.22, edgecolors="none", zorder=4.2)
-            ax.scatter([po[0]], [po[1]], s=26, color="#FFFFFF", edgecolors=col, lw=1.20, zorder=4.4)
-        else:
-            _, _, po, pt, rad, col, idx = item
-            ax.plot([po[0], pt[0]], [po[1], pt[1]], color=col, lw=1.60, alpha=0.90, zorder=4.1)
-            _draw_quantum_sphere(ax, pt, rad, col, nc=4, seed=2.13 * (idx + 1), R=Rb,
-                                 res=260, phase_flow=True, show_arrows=False, zord=5 + 0.1 * idx)
+    # Central 4-valent intertwiner vertex i_0
+    ax.scatter([c_b[0]], [c_b[1]], s=22, color="#FFFFFF", edgecolors=NAVY, lw=1.18, zorder=5.0)
+    ax.text(c_b[0] + 0.10, c_b[1] + 0.08, r"$i_0$", color=NAVY, fontsize=7.6, ha="left", va="bottom", zorder=7.0)
 
-    ax.text(0.0, -1.28, r"Closure $\sum_a A_a \hat{n}_a = 0$ (0 floppy modes)",
-            color="#0F172A", fontsize=7.8, ha="center", va="center")
-    ax.text(0.0, -1.56, r"Solid: 4-valent bones; dashed: dual pyramid",
-            color="#334155", fontsize=7.5, ha="center", va="center")
+    # Exact outward area-bivector normals A_a = A_a n_a from each face centroid
+    # 0=(0,1,2) front-left, 1=(0,3,1) front-right, 2=(0,2,3) back-upper, 3=(1,2,3) bottom
+    norm_specs = [
+        (TEAL,      r"$\vec{A}_1$", (-0.24,  0.06), 0.80, True),
+        (TEAL,      r"$\vec{A}_2$", ( 0.24,  0.06), 0.80, True),
+        ("#64748B", r"$\vec{A}_3$", (-0.24,  0.08), 0.94, False),
+        (NAVY,      r"$\vec{A}_4$", ( 0.25, -0.02), 0.68, True),
+    ]
+    for f_i, (a, b, c), fc3, nrm, is_front in face_meta:
+        col, lbl, (ldx, ldy), length, bold = norm_specs[f_i]
+        p_fc = c_b + fc3[:2]
+        p_tip = c_b + (fc3 + length * nrm)[:2]
+        z_n = 5.4 if bold else 2.2
+        ax.plot([c_b[0], p_fc[0]], [c_b[1], p_fc[1]],
+                color=col, ls=":", lw=0.78, alpha=0.72, zorder=3.8 if bold else 2.1)
+        ax.scatter([p_fc[0]], [p_fc[1]], s=11, color=col, zorder=z_n - 0.1)
+        ax.add_patch(FancyArrowPatch(p_fc, p_tip,
+                                     arrowstyle="-|>,head_length=4.6,head_width=2.5",
+                                     color=col, lw=1.32 if bold else 0.96,
+                                     ls="-" if bold else "--", alpha=0.95 if bold else 0.78,
+                                     zorder=z_n))
+        ax.text(p_tip[0] + ldx, p_tip[1] + ldy, lbl,
+                color=col, fontsize=8.2, ha="center", va="center", zorder=8.0)
 
-    # -------------------------------------------------------------------------
-    # Panel (c): Wide Panoramic 5-Molecule Entanglement Gluing Web + Clean Legend
-    # Box aspect ~ 6.21 x 2.62 in (ratio 2.37) -> xlim span = 2.37 * ylim span
-    # -------------------------------------------------------------------------
+    # Clean dihedral-angle note in open upper-right space (zero box collision!)
+    ax.text(1.78, 1.18, r"$\cos\theta_{ab} = -\frac{1}{3}$" + "\n" + r"$(\theta_{ab} = 109.5^\circ)$",
+            color="#475569", fontsize=7.2, ha="right", va="top", linespacing=1.28, zorder=7.0)
+
+    ax.text(0.0, -1.14, r"Closure: $\sum_{a=1}^{4} A_a \hat{n}_a = 0$ (rigid; 0 floppy modes)",
+            color="#0F172A", fontsize=7.6, ha="center", va="center")
+    ax.text(0.0, -1.40, r"Dual 4-valent intertwiner $i_0$ with orthogonal face bivectors $\vec{A}_a$",
+            color="#475569", fontsize=6.9, ha="center", va="center")
+
+    # =========================================================================
+    # Panel (c): Dual 4-Valent Spin Network, Shared Face Gluing & Cut Sigma
+    # =========================================================================
     ax = ax_c
-    ax.set_ylim(-2.65, 2.55)    # height = 5.20
-    ax.set_xlim(-3.45, 8.87)    # width  = 12.32 (ratio 2.37)
-    Rc = _rot_mat(0.58, 0.34)
-    n_cols = ["#7C3AED", "#0284C7", "#3B5BDB", "#DC2626"]
-    gap = 1.36
-    cam_c = 11.4
-    x_off_c = -0.15
-    y_off_c = -0.05
+    ax.set_ylim(-2.42, 2.42)
+    ax.set_xlim(-3.45, 8.65)
+    Rc = _rot_mat(yaw=math.radians(-10.0), pitch=math.radians(20.0))
+    c0 = np.array([-0.42, -0.04])
 
-    items_c = []
-    c_orig, z_co, _ = _proj(np.zeros(3), Rc, cam_c)
-    c_orig = c_orig + np.array([x_off_c, y_off_c])
-    items_c.append(("node", z_co, c_orig, "#0D9488"))
-    for idx, (a, b, c) in enumerate(f_idxs):
-        fc = (reg_tet[a] + reg_tet[b] + reg_tet[c]) / 3.0
-        n = np.cross(reg_tet[b] - reg_tet[a], reg_tet[c] - reg_tet[a])
-        n /= np.linalg.norm(n)
-        if np.dot(n, fc) < 0:
-            n = -n
-        tip_c = fc + 0.26 * n
-        p_tc, z_tc, sc_c = _proj(tip_c, Rc, cam_c)
-        p_tc = p_tc + np.array([x_off_c, y_off_c])
-        items_c.append(("sphere", z_tc, c_orig, p_tc, 0.155 * sc_c, "#0D9488", 10 + idx))
+    # Central architectural tetrahedron tau_0
+    _draw_wire_tet(ax, c0, scale=0.52, R=Rc, face_fill="#E0F2FE", edge_col=NAVY,
+                   back_col="#94A3B8", lw_front=1.05, lw_back=0.62, face_alpha=0.58, zord=4.5)
+    ax.scatter([c0[0]], [c0[1]], s=24, color=NAVY, edgecolors="#FFFFFF", lw=0.65, zorder=6.0)
+    ax.text(c0[0], c0[1] - 0.56, r"$\tau_0$", color=NAVY, fontsize=7.6, ha="center", va="top", zorder=7.5)
 
-        opp_idx = [k for k in range(4) if k not in (a, b, c)][0]
-        opp = reg_tet[opp_idx]
-        d_opp = float(np.dot(opp - fc, n))
-        refl = opp - 2.0 * d_opp * n
-        nb_verts = np.array([reg_tet[a], reg_tet[b], reg_tet[c], refl]) + gap * n
-        nb_cent = nb_verts.mean(axis=0)
-        p_nc, z_nc, _ = _proj(nb_cent, Rc, cam_c)
-        p_nc = p_nc + np.array([x_off_c, y_off_c])
-        items_c.append(("node", z_nc, p_nc, n_cols[idx]))
+    # Four neighboring wireframe tetrahedra connected by straight dual links through shared triangles
+    nb_specs = [
+        (math.radians(32.0),   2.18, r"$\tau_1$"),
+        (math.radians(148.0),  2.18, r"$\tau_2$"),
+        (math.radians(-146.0), 2.12, r"$\tau_3$"),
+        (math.radians(-32.0),  2.12, r"$\tau_4$"),
+    ]
+    r_cut = 1.09
+    cut_pts = []
 
-        for f2_i, (i0, i1, i2) in enumerate(f_idxs):
-            fc2 = (nb_verts[i0] + nb_verts[i1] + nb_verts[i2]) / 3.0
-            n2 = np.cross(nb_verts[i1] - nb_verts[i0], nb_verts[i2] - nb_verts[i0])
-            n2 /= np.linalg.norm(n2)
-            if np.dot(n2, fc2 - nb_cent) < 0:
-                n2 = -n2
-            is_kiss = float(np.dot(n2, n)) < -0.9
-            slen = 0.26 if is_kiss else 0.32
-            tip2 = fc2 + slen * n2
-            p_t2, z_t2, sc2 = _proj(tip2, Rc, cam_c)
-            p_t2 = p_t2 + np.array([x_off_c, y_off_c])
-            col2 = "#D97706" if is_kiss else n_cols[idx]
-            rad2 = (0.155 if is_kiss else 0.130) * sc2
-            items_c.append(("sphere", z_t2, p_nc, p_t2, rad2, col2, 30 + idx * 5 + f2_i))
-            if is_kiss:
-                z_mid = 0.5 * (z_tc + z_t2)
-                items_c.append(("bond", z_mid - 0.02, p_tc, p_t2))
+    for idx_nb, (ang, dist_nb, t_lbl) in enumerate(nb_specs):
+        u = np.array([math.cos(ang), math.sin(ang)])
+        perp = np.array([-u[1], u[0]])
+        nb_c = c0 + dist_nb * u
 
-    items_c.sort(key=lambda x: x[1])
-    for item in items_c:
-        if item[0] == "node":
-            _, _, po, col = item
-            ax.scatter([po[0]], [po[1]], s=56, color=col, alpha=0.22, edgecolors="none", zorder=4.2)
-            ax.scatter([po[0]], [po[1]], s=18, color="#FFFFFF", edgecolors=col, lw=1.0, zorder=4.4)
-        elif item[0] == "bond":
-            _, _, pa, pb = item
-            _draw_entanglement_flux(ax, pa, pb, zord=4.0)
-        else:
-            _, _, po, pt, rad, col, sd = item
-            ax.plot([po[0], pt[0]], [po[1], pt[1]], color=col, lw=1.20, alpha=0.86, zorder=4.1)
-            _draw_quantum_sphere(ax, pt, rad, col, nc=4, seed=0.9 * sd, R=Rc,
-                                 res=200, phase_flow=True, show_arrows=False, zord=5)
+        # Neighbor wireframe tetrahedron (muted technical slate)
+        _draw_wire_tet(ax, nb_c, scale=0.42, R=Rc, face_fill="#F1F5F9", edge_col="#475569",
+                       back_col="#CBD5E1", lw_front=0.82, lw_back=0.50, face_alpha=0.55, zord=4.2)
+        ax.scatter([nb_c[0]], [nb_c[1]], s=16, color="#475569", edgecolors="#FFFFFF", lw=0.55, zorder=5.8)
+        ax.text(nb_c[0] + 0.44 * u[0], nb_c[1] + 0.44 * u[1], t_lbl,
+                color="#475569", fontsize=7.1, ha="center", va="center", zorder=7.0)
 
-    # Dashed Hawking area-law cut cleanly slicing the middle of all 4 stretched entanglement bridges
-    th_cut = np.linspace(0.0, 2.0 * math.pi, 140)
-    ax.plot(c_orig[0] + 0.96 * np.cos(th_cut), c_orig[1] + 0.92 * np.sin(th_cut),
-            color="#DC2626", ls="--", lw=1.35, alpha=0.92, zorder=7.5)
-    ax.text(c_orig[0], c_orig[1] + 1.04, r"boundary cut", color="#B91C1C",
-            fontsize=8.2, ha="center", va="bottom", zorder=8)
+        # Short open external dual half-edges (dashed continuation ticks, zero balls)
+        for d_ang in (-1.05, 1.05):
+            u_ext = np.array([math.cos(ang + d_ang), math.sin(ang + d_ang)])
+            p_ext0 = nb_c + 0.16 * u_ext
+            p_ext1 = nb_c + 0.56 * u_ext
+            ax.plot([p_ext0[0], p_ext1[0]], [p_ext0[1], p_ext1[1]],
+                    color="#94A3B8", ls=(0, (2.2, 2.0)), lw=0.78, zorder=4.0)
 
-    # Clean publication callout block on the right side of the panoramic panel
-    x0 = 3.55
-    ax.plot([3.12, 3.12], [-2.20, 2.15], color="#E2E8F0", lw=0.9, zorder=2)
-    ax.text(x0, 1.85, r"Gluing & Area-Law Mechanism", color="#0F172A", fontsize=8.8, ha="left", va="center")
+        # Crisp dual spin-network edge connecting i_0 to neighbor intertwiner
+        ax.plot([c0[0], nb_c[0]], [c0[1], nb_c[1]],
+                color=TEAL, lw=1.28, alpha=0.92, zorder=5.2)
 
-    ax.scatter([x0 + 0.14], [1.14], s=36, color="#0D9488", edgecolors="#0F766E", lw=0.7, zorder=6)
-    ax.text(x0 + 0.44, 1.14, r"Central 4-valent quantum tetrahedron", color="#1E293B", fontsize=8.0, ha="left", va="center")
+        # Shared face interface plane (perpendicular projected triangle/bar at midpoint)
+        mid = c0 + r_cut * u
+        p_t1 = mid + 0.24 * perp + 0.06 * u
+        p_t2 = mid - 0.24 * perp - 0.06 * u
+        p_t3 = mid + 0.14 * perp - 0.11 * u
+        p_t4 = mid - 0.14 * perp + 0.11 * u
+        ax.add_patch(Polygon([p_t1, p_t3, p_t2, p_t4], closed=True,
+                             facecolor="#CCFBF1", edgecolor=TEAL, lw=0.72, alpha=0.72, zorder=5.6))
 
-    ax.plot([x0 - 0.02, x0 + 0.32], [0.38, 0.38], color="#D97706", lw=1.7, zorder=6)
-    ax.plot([x0 - 0.02, x0 + 0.32], [0.47, 0.47], color="#0284C7", lw=0.85, alpha=0.75, zorder=6)
-    ax.plot([x0 - 0.02, x0 + 0.32], [0.29, 0.29], color="#0284C7", lw=0.85, alpha=0.75, zorder=6)
-    ax.text(x0 + 0.44, 0.38, r"4 kissing $S^2_j$ pairs locked by entanglement flux", color="#1E293B", fontsize=8.0, ha="left", va="center")
+        # Antiparallel face-normal ticks on lower-left link & (j, R_rho) on lower-right link (clean symmetry)
+        if idx_nb == 2:
+            off_p = 0.34 * perp
+            ax.annotate("", xy=mid - 0.28 * u + off_p, xytext=mid - 0.04 * u + off_p,
+                        arrowprops=dict(arrowstyle="<-", color=NAVY, lw=0.72), zorder=7.2)
+            ax.annotate("", xy=mid + 0.28 * u + off_p, xytext=mid + 0.04 * u + off_p,
+                        arrowprops=dict(arrowstyle="<-", color=NAVY, lw=0.72), zorder=7.2)
+            ax.text(mid[0] + 0.24, mid[1] - 0.44, r"$\hat{n}_a + \hat{n}'_a = 0$",
+                    color=NAVY, fontsize=6.8, ha="center", va="top", zorder=7.5)
+        if idx_nb == 3:
+            ax.text(mid[0] + 0.16, mid[1] - 0.44, r"$(j,\,R_\rho)$",
+                    color=TEAL, fontsize=6.8, ha="center", va="top", zorder=7.5)
 
-    ax.plot([x0 - 0.02, x0 + 0.32], [-0.38, -0.38], color="#DC2626", ls="--", lw=1.4, zorder=6)
-    ax.text(x0 + 0.44, -0.38, r"Closed boundary cut severs $M$ shared faces", color="#1E293B", fontsize=8.0, ha="left", va="center")
+        cut_pts.append(mid)
 
-    ax.text(x0, -1.38,
-            r"Each severed link carries Kostant shell bits:" + "\n"
-            + r"$S_{\mathrm{EE}} \;=\; M \cdot \frac{\ln 2}{2} N_c(N_c-1) \;=\; \frac{A}{4G}$",
-            color="#9A3412", fontsize=8.1, ha="left", va="center", linespacing=1.45,
-            bbox=dict(boxstyle="round,pad=0.38", fc="#FFFBEB", ec="#F59E0B", lw=0.85), zorder=6)
+    # Crisp dashed crimson entangling surface Sigma crossing the M shared faces
+    th_cut = np.linspace(0.0, 2.0 * math.pi, 220)
+    ax.plot(c0[0] + r_cut * np.cos(th_cut), c0[1] + r_cut * np.sin(th_cut),
+            color=CRIMSON, ls=(0, (4.5, 2.8)), lw=1.42, alpha=0.95, zorder=6.8)
+    for cp in cut_pts:
+        ax.scatter([cp[0]], [cp[1]], s=34, color="#FFFFFF", edgecolors=CRIMSON, lw=1.25, zorder=7.3)
+
+    ax.text(c0[0], c0[1] + r_cut + 0.22, r"entangling surface $\Sigma$",
+            color=CRIMSON, fontsize=7.8, ha="center", va="bottom",
+            bbox=dict(boxstyle="round,pad=0.12", fc="#FFFFFF", ec="none", alpha=0.88), zorder=8.0)
+
+    # Right side: clean technical legend + crisp framed mathematical area-law box
+    x_div = 2.86
+    x0 = 3.24
+    ax.plot([x_div, x_div], [-2.10, 2.10], color="#CBD5E1", lw=0.80, zorder=2)
+    ax.text(x0, 1.82, r"Dual Triangulation & Area-Law Scaling",
+            color="#0F172A", fontsize=8.4, ha="left", va="center")
+
+    # Legend item 1: wireframe tetrahedron + node
+    _draw_wire_tet(ax, np.array([x0 + 0.22, 1.08]), scale=0.23, R=Rc,
+                   face_fill="#E0F2FE", edge_col=NAVY, back_col="#94A3B8",
+                   lw_front=0.82, lw_back=0.50, face_alpha=0.58, zord=6.0)
+    ax.scatter([x0 + 0.22], [1.08], s=14, color=NAVY, zorder=6.6)
+    ax.text(x0 + 0.62, 1.08, r"4-valent intertwiner node (quantum tetrahedron $\tau_0$)",
+            color="#1E293B", fontsize=7.6, ha="left", va="center")
+
+    # Legend item 2: dual spin link + shared face plane
+    ax.plot([x0 - 0.02, x0 + 0.46], [0.34, 0.34], color=TEAL, lw=1.25, zorder=6.0)
+    ax.add_patch(Polygon([[x0 + 0.16, 0.18], [x0 + 0.28, 0.18], [x0 + 0.28, 0.50], [x0 + 0.16, 0.50]],
+                         closed=True, facecolor="#CCFBF1", edgecolor=TEAL, lw=0.70, alpha=0.78, zorder=6.2))
+    ax.text(x0 + 0.62, 0.34, r"Glued singlet face $f$ ($\hat{n}_a + \hat{n}'_a = 0$, $\mathcal{H}_f = R_\rho$)",
+            color="#1E293B", fontsize=7.6, ha="left", va="center")
+
+    # Legend item 3: crimson dashed surface + puncture dot
+    ax.plot([x0 - 0.02, x0 + 0.46], [-0.40, -0.40], color=CRIMSON, ls=(0, (4.0, 2.4)), lw=1.35, zorder=6.0)
+    ax.scatter([x0 + 0.22], [-0.40], s=30, color="#FFFFFF", edgecolors=CRIMSON, lw=1.20, zorder=6.5)
+    ax.text(x0 + 0.62, -0.40, r"Entangling cut $\Sigma$ crossing $M$ shared faces",
+            color="#1E293B", fontsize=7.6, ha="left", va="center")
+
+    # Crisp mathematical theorem box (clean matte slate-navy framing)
+    ax.text(x0, -1.42,
+            r"Kostant shell entanglement across $\Sigma$:" + "\n"
+            + r"$S_{\mathrm{EE}}(\Sigma) \;=\; M \cdot \frac{\ln 2}{2}\,N_c(N_c - 1) \;=\; \frac{A(\Sigma)}{4G}$",
+            color=NAVY, fontsize=7.7, ha="left", va="center", linespacing=1.48,
+            bbox=dict(boxstyle="round,pad=0.38", fc="#F8FAFC", ec=NAVY, lw=0.75), zorder=6.5)
 
     pdf_path = os.path.join(OUT_DIR, "fig0_geometric_overview.pdf")
     png_path = os.path.join(OUT_DIR, "fig0_geometric_overview.png")
-    fig.savefig(pdf_path, dpi=600)
-    fig.savefig(png_path, dpi=600)
+    fig.savefig(pdf_path)
+    fig.savefig(png_path, dpi=300)
     plt.close(fig)
     print("Wrote", pdf_path)
 

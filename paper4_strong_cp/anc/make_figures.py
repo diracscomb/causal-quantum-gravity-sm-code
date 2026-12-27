@@ -36,9 +36,13 @@ import fuzzy_s2_common as fsc
 
 plt.rcParams.update({
     "font.family": "serif",
+    "font.serif": ["cmr10", "DejaVu Serif"],
+    "mathtext.fontset": "cm",
+    "axes.formatter.use_mathtext": True,
+    "axes.unicode_minus": False,
     "font.size": 9.0,
     "axes.titlesize": 9.6,
-    "axes.titleweight": "bold",
+    "axes.titleweight": "normal",
     "axes.labelsize": 8.8,
     "xtick.labelsize": 8.0,
     "ytick.labelsize": 8.0,
@@ -172,17 +176,17 @@ def make_fig1(d01, d02):
 
     ax.text(0.57, 0.77,
             r"$m_u^{\mathrm{phys}} = +y_0 H_2$" + "\n" + r"($+0.581 + 0.442i$)",
-            fontsize=7.3, color=C_NAVY, fontweight="bold", ha="center", va="bottom")
+            fontsize=7.3, color=C_NAVY, ha="center", va="bottom")
     ax.text(0.57, -0.77,
             r"$m_d'^{\,\mathrm{phys}} = +(y_0 H_2)^*$" + "\n" + r"($+0.581 - 0.442i$)",
-            fontsize=7.3, color=C_BLUE, fontweight="bold", ha="center", va="top")
+            fontsize=7.3, color=C_BLUE, ha="center", va="top")
 
     ax.annotate(
         r"$\mathrm{SU}(2)_V'$ basis $Q_R'=(u_R,-d_R)$:" + "\n"
         + rf"$\det M_{{LR}}' = +|y_0 H_2|^2 = +{det_val:.4f}$" + "\n"
-        + rf"$\max_\phi|\arg\det| = {fmt_sci(t1['max_phase_drift_0_to_2pi_rad'])}$",
+        + rf"$\mathrm{{max}}_\phi|\arg\det| = {fmt_sci(t1['max_phase_drift_0_to_2pi_rad'])}$",
         xy=(det_val, -0.05), xytext=(-1.02, -0.77),
-        fontsize=6.65, color=C_TEAL, fontweight="bold", ha="left", va="center",
+        fontsize=6.65, color=C_TEAL, ha="left", va="center",
         bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=C_TEAL, lw=1.0, alpha=0.96),
         arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=1.15, connectionstyle="arc3,rad=-0.16")
     )
@@ -195,8 +199,8 @@ def make_fig1(d01, d02):
     ax.set_title(r"(a) Single-Higgs Phase Cancellation vs. $J$-Sym 2HDM No-Go")
     ax.grid(alpha=0.18, lw=0.6)
 
-    # Inset in upper left, cleanly above (-0.581, +0.442) and clear of top border
-    ins = ax.inset_axes([0.085, 0.745, 0.41, 0.195])
+    # Inset in upper left, cleanly above (-0.581, +0.442), gray circle, and clear of top border
+    ins = ax.inset_axes([0.085, 0.768, 0.41, 0.185])
     ins.plot(phi_grid / math.pi, tr4_dev * 1e14, color=C_RED, lw=1.6)
     ins.axhline(0.0, color=C_GRAY, ls=":", lw=0.8)
     ins.set_xlim(0.0, 2.0)
@@ -209,7 +213,7 @@ def make_fig1(d01, d02):
     ins.set_title(r"Excluded 2HDM ($m_{12}^2=\lambda_5=0$)", fontsize=6.1, color=C_RED, pad=2.0)
     ins.text(0.06, 1.25, r"$\Delta\mathrm{Tr}\,D^4\,[10^{-14}]$", fontsize=5.6, color="#475569", ha="left", va="center")
     ins.text(1.0, -1.25, rf"spread $= {fmt_sci(t1['two_hdm_trD4_phase_spread_1gen'])}$",
-             fontsize=5.7, color=C_RED, ha="center", va="center", fontweight="bold")
+             fontsize=5.7, color=C_RED, ha="center", va="center")
     ins.grid(alpha=0.22, lw=0.5)
 
     # --- Panel (b): Connes First-Order Selection Rules on H(S^2_F) x Lambda*(C^5) ---
@@ -242,17 +246,17 @@ def make_fig1(d01, d02):
 
     for yi, (vr, vp, ok) in enumerate(zip(vals_raw, vals_plot, allowed)):
         if vr == 0.0:
-            ax.text(vp * 2.2, yi, "exact 0", fontsize=6.7, color=C_TEAL, va="center", fontweight="bold")
+            ax.text(vp * 2.2, yi, "exact 0", fontsize=6.7, color=C_TEAL, va="center")
         elif ok:
             ax.text(vp * 1.9, yi, rf"${fmt_sci(vr)}$", fontsize=6.4, color=C_TEAL, va="center")
         else:
-            ax.text(vp * 1.55, yi, rf"${vr:.1f}$", fontsize=6.9, color=C_RED, va="center", fontweight="bold")
+            ax.text(vp * 1.55, yi, rf"${vr:.1f}$", fontsize=6.9, color=C_RED, va="center")
 
     # P2-2 fix: <-> arrow spans the FULL 2.25e-14 to 20.7 gap edge-to-edge (shrinkA=0, shrinkB=0)
     ax.annotate("", xy=(gap_hi, 1.15), xytext=(gap_lo, 1.15),
                 arrowprops=dict(arrowstyle="<->", color=C_NAVY, lw=1.35, shrinkA=0, shrinkB=0), zorder=5)
     ax.text(math.sqrt(gap_lo * gap_hi) * 4.0, 0.35, "15-decade Connes Order-One gap", fontsize=7.1, color=C_NAVY,
-            fontweight="bold", ha="center", va="center",
+            ha="center", va="center",
             bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=C_NAVY, lw=0.9, alpha=0.96), zorder=6)
 
     ax.text(2.5e-4, 3.80,
@@ -321,13 +325,13 @@ def make_fig2(d01, d02):
 
     ax.axhline(1e-14, color=C_TEAL, ls=":", lw=1.0, alpha=0.8)
     ax.text(0.0, 2.2e-14, "All $\\lambda_k > 0$\n($3.8$ to $8.8\\!\\times\\!10^{-16}$)",
-            fontsize=6.6, color=C_TEAL, ha="center", va="bottom", fontweight="bold")
+            fontsize=6.6, color=C_TEAL, ha="center", va="bottom")
     ax.text(1.0, 2.2e-14, "All $\\lambda_k > 0$\n($\\leq 1.18\\!\\times\\!10^{-15}$)",
-            fontsize=6.6, color=C_BLUE, ha="center", va="bottom", fontweight="bold")
+            fontsize=6.6, color=C_BLUE, ha="center", va="bottom")
     ax.text(2.12, 1.3e-7, "$\\lambda_{\\min} = +0.962$\nBFGS $g_{\\mathrm{tol}}=10^{-11}$",
-            fontsize=6.5, color=C_PURPLE, ha="center", va="bottom", fontweight="bold")
+            fontsize=6.5, color=C_PURPLE, ha="center", va="bottom")
     ax.text(3.0, 4.5e-1, "Hermiticity broken!\n$|\\arg\\det| \\leq 9.1\\!\\times\\!10^{-3}$",
-            fontsize=6.6, color=C_RED, ha="center", va="bottom", fontweight="bold")
+            fontsize=6.6, color=C_RED, ha="center", va="bottom")
 
     ax.set_yscale("log")
     ax.set_ylim(1e-17, 6e1)
@@ -364,7 +368,7 @@ def make_fig2(d01, d02):
     ax.axhspan(1e-10, 1e0, color=C_RED, alpha=0.075, zorder=1)
     ax.axhline(1e-10, color=C_RED, ls="--", lw=1.55, zorder=4)
     ax.text(1.3e-1, 1.9e-10, r"nEDM limit $|\bar{\theta}| < 10^{-10}\,\mathrm{rad}$",
-            fontsize=7.1, color=C_RED, fontweight="bold", ha="right", va="bottom",
+            fontsize=7.1, color=C_RED, ha="right", va="bottom",
             bbox=dict(boxstyle="square,pad=0.12", fc="white", ec="none", alpha=0.80))
 
     # P2-1 fix: avoid negative zero j_L^{-0.00}
@@ -406,14 +410,14 @@ def make_fig2(d01, d02):
     ax.axhline(prot_max, color=C_GRAY, ls=":", lw=1.1, zorder=2)
     ax.text(2.5e-6, 4.8e-15,
             r"Protected ($\leq 2.9\!\times\!10^{-15}$): iso. $\vec{L}\!\cdot\!\vec{R}^T$, $\vec{L}\!\cdot\!\vec{\sigma}$, real $\ell=2,3$",
-            fontsize=6.5, color=C_GRAY, ha="center", va="bottom", fontweight="bold")
+            fontsize=6.5, color=C_GRAY, ha="center", va="bottom")
 
     ax.annotate(
         rf"At $j_L=64$: $\epsilon_{{\mathrm{{mag}}}} < {fmt_sci(sc['magnetic_phase_twist_uR']['eps_max_for_1e-10_at_j64'])}$" + "\n"
         + rf"$\epsilon_{{\mathrm{{bleed}}}} < {fmt_sci(sc['bleed_uR_to_L']['eps_max_for_1e-10_at_j64'])}$",
         xy=(sc["bleed_uR_to_L"]["eps_max_for_1e-10_at_j64"], 1e-10),
         xytext=(4e-8, 3.2e-13),
-        fontsize=6.8, color=C_NAVY, fontweight="bold",
+        fontsize=6.8, color=C_NAVY,
         bbox=dict(boxstyle="round,pad=0.24", fc="white", ec=C_NAVY, alpha=0.96),
         arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=1.15)
     )
@@ -473,13 +477,13 @@ def make_fig3(d01):
     for i in range(len(labels)):
         if i == 0:
             ax.text(x[i], 2.0, r"$0.00^\circ$" + "\n" + r"($\leq 6\!\times\!10^{-16}\,\mathrm{rad}$)",
-                    fontsize=6.9, color=C_TEAL, fontweight="bold", ha="center", va="bottom",
+                    fontsize=6.9, color=C_TEAL, ha="center", va="bottom",
                     bbox=dict(boxstyle="round,pad=0.20", fc="white", ec=C_TEAL, alpha=0.95))
         else:
             ax.text(x[i] - w / 2, sym_deg[i] + 1.2, rf"${sym_deg[i]:.1f}^\circ$",
-                    fontsize=7.2, color=C_NAVY, fontweight="bold", ha="center", va="bottom")
+                    fontsize=7.2, color=C_NAVY, ha="center", va="bottom")
             ax.text(x[i] + w / 2, asym_deg[i] + 1.2, rf"${asym_deg[i]:.1f}^\circ$",
-                    fontsize=7.2, color=C_TEAL, fontweight="bold", ha="center", va="bottom")
+                    fontsize=7.2, color=C_TEAL, ha="center", va="bottom")
 
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=7.6)
@@ -504,8 +508,8 @@ def make_fig3(d01):
         ins.scatter([px], [py], color=col, s=24, zorder=5, edgecolor="white", lw=0.5)
         # P2-3 fix: place F_2 cleanly ABOVE the top vertex (dy = +0.11), well clear of red F_3 -> F_1 arrow!
         dy = -0.14 if k.startswith("P") else (0.11 if k == "F2" else 0.11)
-        ins.text(px, py + dy, f"${k[0]}_{k[1]}$", fontsize=6.3, color=col, ha="center", va="center", fontweight="bold")
-    ins.text(0.50, 0.42, "3-step loop:\nWigner rot.", fontsize=5.7, color=C_RED, ha="center", va="center", fontweight="bold")
+        ins.text(px, py + dy, f"${k[0]}_{k[1]}$", fontsize=6.3, color=col, ha="center", va="center")
+    ins.text(0.50, 0.42, "3-step loop:\nWigner rot.", fontsize=5.7, color=C_RED, ha="center", va="center")
     ins.set_xlim(0.0, 1.0)
     ins.set_ylim(0.0, 1.12)
     ins.set_xticks([]); ins.set_yticks([])
@@ -523,25 +527,25 @@ def make_fig3(d01):
     ax.axhspan(1e-10, 5e2, color=C_RED, alpha=0.07, zorder=1)
     ax.axhline(1e-10, color=C_RED, ls="--", lw=1.5, zorder=3)
     ax.text(5.45, 2.2e-10, r"nEDM limit ($10^{-10}\,\mathrm{rad}$)",
-            fontsize=6.9, color=C_RED, fontweight="bold", ha="right", va="bottom")
+            fontsize=6.9, color=C_RED, ha="right", va="bottom")
 
     ax.scatter(t_idx[:5], th_w, color=C_RED, marker="o", s=64, zorder=6, edgecolor="white", lw=0.8,
                label=r"2-step boost $g = B_2 B_1$ (Wigner $10^\circ$ to $15^\circ$)")
     for i in range(5):
         ax.vlines(i, th_0[i], th_w[i], color=C_GRAY, ls=":", lw=1.0, alpha=0.75, zorder=2)
         ax.text(i, th_w[i] * 2.5, rf"${th_w[i]:.2f}$" + "\n" + rf"(${w_degs[i]:.1f}^\circ$)",
-                fontsize=6.6, color=C_RED, ha="center", va="bottom", fontweight="bold")
+                fontsize=6.6, color=C_RED, ha="center", va="bottom")
 
     ax.scatter(t_idx[:5], th_0, color=C_TEAL, marker="s", s=56, zorder=6, edgecolor="white", lw=0.8,
                label=r"Pure boost $P$ alone (sqrt-Gram; analytic $0$)")
 
     ax.scatter([5], [pure_su2], color=C_PURPLE, marker="D", s=62, zorder=6, edgecolor="white", lw=0.8,
                label=r"Pure $\mathrm{SU}(2)$ rot. alone ($m \leftrightarrow -m$ real)")
-    ax.text(5.0, pure_su2 * 2.8, rf"${fmt_sci(pure_su2, 1)}$", fontsize=6.6, color=C_PURPLE, ha="center", va="bottom", fontweight="bold")
+    ax.text(5.0, pure_su2 * 2.8, rf"${fmt_sci(pure_su2, 1)}$", fontsize=6.6, color=C_PURPLE, ha="center", va="bottom")
 
     ax.text(2.0, 2.8e-12,
             rf"All 5 pure boosts $\leq {fmt_sci(max(th_0), 1)}\,\mathrm{{rad}}$ (analytic $0$)",
-            fontsize=6.5, color=C_TEAL, ha="center", va="bottom", fontweight="bold",
+            fontsize=6.5, color=C_TEAL, ha="center", va="bottom",
             bbox=dict(boxstyle="round,pad=0.20", fc="white", ec=C_TEAL, alpha=0.95))
 
     ax.set_yscale("log")
@@ -701,9 +705,9 @@ def make_fig4(d03):
     ]:
         ax_top.axvline(xth, color=col, ls=":", lw=1.0, alpha=0.85)
         ax_bot.axvline(xth, color=col, ls=":", lw=1.0, alpha=0.85)
-    ax_top.text(math.log10(tr18["M_eigs"][0]) - 0.25, 0.88, r"$M_1$", fontsize=7.0, color=C_AMBER, ha="right", fontweight="bold")
-    ax_top.text(math.log10(tr18["M_eigs"][1]) - 0.25, 0.88, r"$M_2$", fontsize=7.0, color=C_GRAY, ha="right", fontweight="bold")
-    ax_top.text(math.log10(tr18["m_rho"]) + 0.22, 0.88, r"$M_3, m_{\rho_\sigma}$", fontsize=6.9, color=C_PURPLE, ha="left", fontweight="bold")
+    ax_top.text(math.log10(tr18["M_eigs"][0]) - 0.25, 0.88, r"$M_1$", fontsize=7.0, color=C_AMBER, ha="right")
+    ax_top.text(math.log10(tr18["M_eigs"][1]) - 0.25, 0.88, r"$M_2$", fontsize=7.0, color=C_GRAY, ha="right")
+    ax_top.text(math.log10(tr18["m_rho"]) + 0.22, 0.88, r"$M_3, m_{\rho_\sigma}$", fontsize=6.9, color=C_PURPLE, ha="left")
 
     ax_top.set_ylim(-0.04, 1.15)
     ax_top.set_ylabel(r"Couplings / $10^4|J_{\mathrm{CKM}}|$")
@@ -716,7 +720,7 @@ def make_fig4(d03):
     ax_bot.axhspan(1e-10, 1e-8, color=C_RED, alpha=0.08, zorder=1)
     ax_bot.axhline(1e-10, color=C_RED, ls="--", lw=1.45, zorder=3)
     ax_bot.text(2.4, 2.2e-10, r"nEDM limit ($10^{-10}\,\mathrm{rad}$)",
-                fontsize=6.9, color=C_RED, fontweight="bold", ha="left", va="bottom")
+                fontsize=6.9, color=C_RED, ha="left", va="bottom")
 
     bench_styles = [
         ("bench_N1_j220_eta18", C_NAVY, "-", r"$\eta_u=18$ ($\eta_B=9.5\!\times\!10^{-10}$)"),
@@ -751,8 +755,8 @@ def make_fig4(d03):
 
     items = [
         (r"Adversarial 2HDM-$\sigma$ portal (excl.)", adv_2hdm, C_RED, rf"${adv_2hdm:.2f}$ (ruled out)", True, False),
-        (r"Conserv. 3-loop ceiling ($I_4^{\mathrm{inv}}$)", max_3loop, C_AMBER, rf"${fmt_sci(max_3loop)}$ ($18\times$ safe)", True, False),
-        (r"Leading 4-loop seesaw ($g'^2 I_4^{\mathrm{inv}}$)", max_4loop, C_TEAL, rf"${fmt_sci(max_4loop)}$ ($1.4\!\times\!10^4\times$ safe)", True, False),
+        (r"Conserv. 3-loop ceiling ($I_4^{\mathrm{inv}}$)", max_3loop, C_AMBER, rf"${fmt_sci(max_3loop)}$ ($18{{\times}}$ safe)", True, False),
+        (r"Leading 4-loop seesaw ($g'^2 I_4^{\mathrm{inv}}$)", max_4loop, C_TEAL, rf"${fmt_sci(max_4loop)}$ ($1.4\!\times\!10^4{{\times}}$ safe)", True, False),
         (r"2-loop RGE ODE floor (analytic $0$)", max_2loop_shift, C_BLUE, rf"${fmt_sci(max_2loop_shift)}$ (num. floor)", False, True),
         (r"Finite SM CKM (Khriplovich)", 1.0e-16, C_GRAY, r"$\sim 10^{-19}$ to $10^{-16}$", True, False),
         (r"Dim-6 seesaw ($v^2/M_1^2$)", max_dim6, C_NAVY, rf"${fmt_sci(max_dim6)}$", False, False),
@@ -764,21 +768,21 @@ def make_fig4(d03):
     ax.axvspan(1e-10, 1e2, color=C_RED, alpha=0.08, zorder=1)
     ax.axvline(1e-10, color=C_RED, ls="--", lw=1.6, zorder=4)
     ax.text(2.4e-10, 7.45, r"nEDM limit" + "\n" + r"$10^{-10}\,\mathrm{rad}$",
-            fontsize=6.9, color=C_RED, fontweight="bold", ha="left", va="bottom")
+            fontsize=6.9, color=C_RED, ha="left", va="bottom")
 
     for yi, (_, val, col, note, inside, is_num_floor) in enumerate(items):
         if is_num_floor:
             # P2-4 fix: hatched outline bar visually distinguishing pure ODE integration floor from physical bars
             ax.barh(yi, val, height=0.60, left=1e-39, facecolor="#e0f2fe", edgecolor=col,
                     lw=1.2, ls="--", hatch="///", alpha=0.95, zorder=3)
-            ax.text(val * 0.14, yi, note, fontsize=6.35, color=col, fontweight="bold", ha="right", va="center",
+            ax.text(val * 0.14, yi, note, fontsize=6.35, color=col, ha="right", va="center",
                     bbox=dict(boxstyle="round,pad=0.16", fc="white", ec=col, lw=0.7, alpha=0.96), zorder=5)
         else:
             ax.barh(yi, val, height=0.60, color=col, alpha=0.90, left=1e-39, zorder=3)
             if inside:
-                ax.text(val * 0.14, yi, note, fontsize=6.45, color="white", fontweight="bold", ha="right", va="center", zorder=5)
+                ax.text(val * 0.14, yi, note, fontsize=6.45, color="white", ha="right", va="center", zorder=5)
             else:
-                ax.text(val * 4.5, yi, note, fontsize=6.55, color=col, fontweight="bold", ha="left", va="center", zorder=5)
+                ax.text(val * 4.5, yi, note, fontsize=6.55, color=col, ha="left", va="center", zorder=5)
 
     ax.text(1.5e-21, 6.45,
             "Exact algebraic zeros ($0.00$):\n"
