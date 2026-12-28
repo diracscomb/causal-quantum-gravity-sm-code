@@ -2,10 +2,11 @@
 """End-to-end verification and figure runner for standalone preprints and extended suites.
 
 Usage:
-    python3 run_all.py --standalone  # Run all standalone preprint suites (S1, S2, S3)
+    python3 run_all.py --standalone  # Run all standalone preprint suites (S1, S2, S3, S4)
     python3 run_all.py --s1          # Run S1 (Oriented 4-Simplex Spectral Triple)
     python3 run_all.py --s2          # Run S2 (Lindblad Strong CP Protection)
     python3 run_all.py --s3          # Run S3 (Spin-1/2 Causal 4-Simplex Gravity)
+    python3 run_all.py --s4          # Run S4 (Majoron Dark Matter, Wormholes & Leptogenesis)
     python3 run_all.py --flagship1   # Run extended Gravity suite + figures
     python3 run_all.py --flagship2   # Run extended Standard Model suite + figures
     python3 run_all.py --cosmic      # Run extended Cosmology suite + figures
@@ -34,6 +35,11 @@ S2_SCRIPTS = [
 
 S3_SCRIPTS = [
     "verify_jhalf_spinfoam.py",
+    "make_figures.py",
+]
+
+S4_SCRIPTS = [
+    "verify_majoron_wormhole_leptogenesis.py",
     "make_figures.py",
 ]
 
@@ -105,10 +111,11 @@ def main():
     parser = argparse.ArgumentParser(
         description="Reproduce all numerical benchmarks and figures under Python -W error."
     )
-    parser.add_argument("--standalone", action="store_true", help="Run all standalone preprint suites (S1, S2, S3)")
+    parser.add_argument("--standalone", action="store_true", help="Run all standalone preprint suites (S1, S2, S3, S4)")
     parser.add_argument("--s1", action="store_true", help="Run S1 (Oriented 4-Simplex Spectral Triple) suite")
     parser.add_argument("--s2", action="store_true", help="Run S2 (Lindblad Strong CP Protection) suite")
     parser.add_argument("--s3", action="store_true", help="Run S3 (Spin-1/2 Causal 4-Simplex Gravity) suite")
+    parser.add_argument("--s4", action="store_true", help="Run S4 (Majoron Dark Matter, Wormholes & Leptogenesis) suite")
     parser.add_argument("--flagship1", action="store_true", help="Run extended Gravity suite")
     parser.add_argument("--flagship2", action="store_true", help="Run extended Standard Model suite")
     parser.add_argument("--cosmic", action="store_true", help="Run extended Cosmology suite")
@@ -118,7 +125,7 @@ def main():
     args = parser.parse_args()
 
     if not (
-        args.standalone or args.s1 or args.s2 or args.s3
+        args.standalone or args.s1 or args.s2 or args.s3 or args.s4
         or args.flagship1 or args.flagship2 or args.cosmic or args.paper4 or args.paper5 or args.all
     ):
         args.all = True
@@ -129,6 +136,8 @@ def main():
         run_suite("S3: Spin-1/2 Causal 4-Simplex Gravity", "standalone/03_jhalf_causal_spinfoam", S3_SCRIPTS)
     if args.all or args.standalone or args.s2:
         run_suite("S2: Positive-Definite SU(2) Lindblad Strong CP", "standalone/02_lindblad_strong_cp", S2_SCRIPTS)
+    if args.all or args.standalone or args.s4:
+        run_suite("S4: Majoron Dark Matter, Wormholes & Leptogenesis", "standalone/04_majoron_wormhole_leptogenesis", S4_SCRIPTS)
     if args.all or args.flagship1:
         run_suite("Extended Gravity Suite", "flagship1_quantum_gravity", FLAGSHIP1_SCRIPTS)
     if args.all or args.flagship2:

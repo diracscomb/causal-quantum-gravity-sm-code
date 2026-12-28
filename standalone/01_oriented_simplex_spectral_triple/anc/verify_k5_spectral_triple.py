@@ -6,9 +6,10 @@ Self-contained algebraic and numerical verification script for:
 
 Verifies every theorem, proposition, corollary, matrix identity, anomaly sum,
 stabilizer code parameter, KO-dimension 6 axiom, inner-fluctuation Higgs theorem,
-single-edge Z_2 flux breaking spectrum, undirected-weight no-go theorem,
-chiral 8:7:5 projection, regular 4-simplex half-dihedral identity, and two-loop
-RGE comparison benchmark from scratch using pure NumPy + standard library only.
+single-edge Z_2 flux breaking spectrum, glued-cell averaging unification (8:7:5),
+K_5 Kirchhoff Laplacian identity, undirected-weight no-go theorem, regular
+4-simplex half-dihedral identity, and two-loop RGE comparison benchmark from
+scratch using pure NumPy + standard library only.
 
 Usage:
   python3 -W error anc/verify_k5_spectral_triple.py
@@ -333,6 +334,42 @@ def verify_section2_lie_algebra_and_splitting():
     n14_0, n14_4 = centralizer_spectrum([1, 1, 1, 1, -1])
     assert (n23_0, n23_4) == (12, 12) and (n14_0, n14_4) == (16, 8)
 
+    # Quartic trace minimum Tr(Phi^4) on normalized traceless diagonal su(5) (Tr(Phi^2) = 1):
+    # 3+2 gives 7/30 (unique global minimum), vs. 2+2+1 (1/4), 3+1+1 (1/2), 4+1 (13/20).
+    def quartic_rho4(diag_vals):
+        v = np.array(diag_vals, dtype=np.float64)
+        v = v - np.mean(v)
+        v = v / np.linalg.norm(v)
+        return float(np.sum(v ** 4))
+
+    rho4_32 = quartic_rho4([1.0, 1.0, 1.0, -1.0, -1.0])
+    rho4_221 = quartic_rho4([1.0, 1.0, -1.0, -1.0, 0.0])
+    rho4_311 = quartic_rho4([0.0, 0.0, 0.0, 1.0, -1.0])
+    rho4_41 = quartic_rho4([1.0, 1.0, 1.0, 1.0, -1.0])
+    assert abs(rho4_32 - 7.0 / 30.0) < 1e-15
+    assert abs(rho4_221 - 0.25) < 1e-15
+    assert abs(rho4_311 - 0.5) < 1e-15
+    assert abs(rho4_41 - 13.0 / 20.0) < 1e-15
+
+    rng_q = np.random.default_rng(42)
+    best_rho4 = 1e9
+    for _ in range(80):
+        x = rng_q.standard_normal(5)
+        for _step in range(250):
+            x = x - np.mean(x)
+            x = x / np.linalg.norm(x)
+            grad = 4.0 * (x ** 3)
+            grad = grad - np.mean(grad)
+            grad = grad - np.dot(grad, x) * x
+            x = x - 0.1 * grad
+        x = x - np.mean(x)
+        x = x / np.linalg.norm(x)
+        val = float(np.sum(x ** 4))
+        if val < best_rho4:
+            best_rho4 = val
+    rho4_min_err = abs(best_rho4 - 7.0 / 30.0)
+    assert rho4_min_err < 1e-13
+
     # Exact Cl(20) defect vs complete Cl(24) (4096D) in Pauli-algebra representation
     edges = [(a, b) for a in range(5) for b in range(a + 1, 5)]
     cw = []
@@ -481,13 +518,17 @@ def verify_section2_lie_algebra_and_splitting():
     closure_err = float(np.linalg.norm(np.sum(np.array(V3)[:, None] * np.array(N_out), axis=0)))
     assert eps_time == [1, 1, 1, -1, -1] and closure_err < 1e-14
 
-    print(f"  E_tr == -(12/5) Y err = {hypercharge_id_err:.2e}, centralizer 2->3: {n23_0}/{n23_4}, 1->4: {n14_0}/{n14_4}")
+    print(f"  E_tr == -(12/5) Y err = {hypercharge_id_err:.2e}, centralizer 2->3: {n23_0}/{n23_4}, 1->4: {n14_0}/{n14_4}; (3+2) min Tr(Phi^4) = 7/30 (err = {rho4_min_err:.2e})")
     print(f"  Cl(20) defect ({cl20_pairs_tested} pairs) = {cl20_defect:.2f}; Cl(24) (CW {n_triples_cw} / SM {n_triples_sm} triples) Lie err = {cl24_lie_err:.2e}, C2(15) err = {cl24_c2_err:.2e}, DK^2(10) err = {dk2_err:.2e} / {dk2_sm_err:.2e}, [DK,T]={dk_comm_err:.2e}")
     print(f"  Global Z_6 kernel order = {len(kernel_elements)} (err = {z6_err:.2e}); Lorentzian 2->3 closure err = {closure_err:.2e}")
     return {
         "hypercharge_id_err": hypercharge_id_err,
         "centralizer_2to3": {"unbroken": n23_0, "broken": n23_4},
         "centralizer_1to4": {"unbroken": n14_0, "broken": n14_4},
+        "quartic_trace_min_3plus2": {
+            "rho4_32": rho4_32, "rho4_221": rho4_221, "rho4_311": rho4_311, "rho4_41": rho4_41,
+            "numerical_global_min": best_rho4, "residual_from_7_over_30": rho4_min_err,
+        },
         "cl20_pairs_tested": cl20_pairs_tested,
         "cl20_missing_cartan_defect": cl20_defect,
         "cl24_n_triples_cw": n_triples_cw,
@@ -1253,6 +1294,54 @@ def verify_section5_flux_breaking_nogo_and_rge(k5_lex, k5_cyc):
     assert w7[(0, 1, 2)] == +1
     assert all(w7[t] == +1 for t in [(0, 1, 3), (0, 2, 3), (1, 2, 3), (0, 1, 4), (0, 2, 4), (1, 2, 4)])
 
+    # Exhaustive Wilson plaquette frustration & pf bridge sign balance across all 64 Z_2 flux sectors:
+    # sid = 7 is the UNIQUE sector out of 64 simultaneously minimizing non-flat Wilson frustration (N_frust = 3)
+    # and balancing pf bridge signs (k_+ = k_- = 3).
+    edges_k5 = k5_cyc["edges"]
+    edge_idx_k5 = k5_cyc["edge_idx"]
+    loop_masks = [
+        (1 << edge_idx_k5[(a, b)]) | (1 << edge_idx_k5[(b, c)]) | (1 << edge_idx_k5[(a, c)])
+        for (a, b, c) in k5_cyc["loops"]
+    ]
+    sid_to_zmin = {}
+    for zmask in range(1024):
+        s_val = 0
+        for r_idx, lm in enumerate(loop_masks):
+            if (zmask & lm).bit_count() & 1:
+                s_val |= (1 << r_idx)
+        if s_val not in sid_to_zmin or zmask.bit_count() < sid_to_zmin[s_val].bit_count():
+            sid_to_zmin[s_val] = zmask
+    assert len(sid_to_zmin) == 64
+
+    wilson_hist = Counter()
+    k3_wilson_hist = Counter()
+    min_wilson_and_k3_sids = []
+    for sid in range(64):
+        w_s = recs_cyc[sid]["w_signs"]
+        n_frust = sum(1 for v in w_s.values() if v == -1)
+        wilson_hist[n_frust] += 1
+        S_mat = np.ones((5, 5), dtype=np.float64)
+        zm = sid_to_zmin[sid]
+        for eid, (u, v) in enumerate(edges_k5):
+            if (zm >> eid) & 1:
+                S_mat[u, v] = S_mat[v, u] = -1.0
+        for (a, b, c), wv in w_s.items():
+            assert int(round(S_mat[a, b] * S_mat[b, c] * S_mat[a, c])) == wv
+        if w_s[(0, 1, 2)] == +1:
+            g_f = [1.0, S_mat[0, 1], S_mat[0, 2]]
+            assert int(round(g_f[1] * g_f[2] * S_mat[1, 2])) == +1
+            eff_pf = [int(round(g_f[i] * S_mat[i, 3])) for i in (0, 1, 2)] + [
+                int(round(g_f[i] * S_mat[i, 4] * S_mat[3, 4])) for i in (0, 1, 2)
+            ]
+            k_plus = sum(1 for s in eff_pf if s == +1)
+            if k_plus == 3:
+                k3_wilson_hist[n_frust] += 1
+                if n_frust == 3:
+                    min_wilson_and_k3_sids.append(sid)
+    assert dict(sorted(wilson_hist.items())) == {0: 1, 3: 10, 4: 15, 5: 12, 6: 15, 7: 10, 10: 1}
+    assert dict(sorted(k3_wilson_hist.items())) == {3: 1, 5: 6, 7: 3}
+    assert min_wilson_and_k3_sids == [7]
+
     # Glued-cell interfacial mass matrix with SU(2)_L alignment U_3 = exp(i pi T_3^L) = diag(1,1,1,i,-i)
     U3 = np.diag([1.0, 1.0, 1.0, 1.0j, -1.0j]).astype(np.complex128)
     deltas = []
@@ -1303,8 +1392,78 @@ def verify_section5_flux_breaking_nogo_and_rge(k5_lex, k5_cyc):
     assert theta_check[3]["ker_dim"] == 18 and abs(theta_check[3]["ker_lie_leak_frob"] - 1.0 / math.sqrt(8.0)) < 1e-13
     assert theta_check[4]["ker_dim"] == 12 and abs(theta_check[4]["m_low_6"] - 2.0) < 1e-13 and abs(theta_check[4]["m_high_6"] - 2.0) < 1e-13
 
-    # --- 5B: Chiral past-future projection (8 : 7 : 5) & General Weighted Killing Form ---
+    # --- 5B: Glued-Cell Averaging Unification (8:7:5), U(theta) Mixing, Chiral Equivalence & Kirchhoff Laplacian ---
     sm_gens = gens[:12]
+    B_su5 = [math.sqrt(2.0) * T for T in gens]
+    S7_mat = np.ones((5, 5), dtype=np.float64)
+    S7_mat[3, 4] = S7_mat[4, 3] = -1.0
+
+    def phi_glue(M, U_mat=U3):
+        return mm(U_mat, S7_mat * M, U_mat.conj().T)
+
+    def sigma_glue(M, U_mat=U3):
+        return 0.5 * (M + phi_glue(M, U_mat))
+
+    glue_herm_err = max(float(np.max(np.abs(phi_glue(X) - phi_glue(X).conj().T))) for X in gens)
+    glue_phi4_err = max(float(np.max(np.abs(phi_glue(phi_glue(phi_glue(phi_glue(X)))) - X))) for X in gens)
+    glue_phi_gsm_err = max(float(np.max(np.abs(phi_glue(X) - X))) for X in gens[:12])
+    glue_phi2_xy_err = max(float(np.max(np.abs(phi_glue(phi_glue(X)) + X))) for X in gens[12:])
+
+    Phi_24 = np.array([
+        [float(np.real(np.trace(mm(B_su5[A].conj().T, phi_glue(B_su5[B]))))) for B in range(24)]
+        for A in range(24)
+    ])
+    Sigma_24 = 0.5 * (np.eye(24) + Phi_24)
+    Delta_24 = np.eye(24) - Phi_24
+    W_glue_24 = mm(Sigma_24.T, Sigma_24)
+    M2_ad_24 = mm(Delta_24.T, Delta_24)
+    glue_para_err = float(np.max(np.abs(W_glue_24 + 0.25 * M2_ad_24 - np.eye(24))))
+    glue_wdiag_err = float(np.max(np.abs(W_glue_24 - np.diag([1.0] * 12 + [0.5] * 12))))
+    glue_m2_match_err = float(np.max(np.abs(M2_ad_24 - M2_z2)))
+    assert max(glue_herm_err, glue_phi4_err, glue_phi_gsm_err, glue_phi2_xy_err,
+               glue_para_err, glue_wdiag_err, glue_m2_match_err) < 1e-14
+
+    K_875_target = np.diag([2.0] * 8 + [1.75] * 3 + [1.25])
+    K_glue_A = np.array([
+        [0.5 * sum(float(np.real(np.trace(mm(sigma_glue(comm(sm_gens[A], Bm)).conj().T,
+                                             sigma_glue(comm(sm_gens[B], Bm)))))) for Bm in B_su5)
+         for B in range(12)] for A in range(12)
+    ])
+    K_glue_B = np.array([
+        [0.5 * sum(float(np.real(np.trace(mm(comm(sigma_glue(sm_gens[A]), sigma_glue(Bm)).conj().T,
+                                             comm(sigma_glue(sm_gens[B]), sigma_glue(Bm)))))) for Bm in B_su5)
+         for B in range(12)] for A in range(12)
+    ])
+    glue_formA_err = float(np.max(np.abs(K_glue_A - K_875_target)))
+    glue_formB_err = float(np.max(np.abs(K_glue_B - K_875_target)))
+    assert max(glue_formA_err, glue_formB_err) < 1e-13
+
+    # Exact U(theta) kinetic-mixing identity:
+    # K^glue(theta) = diag(2 I_8, 7/4 I_3, 5/4) + (sqrt(15)/4) sin(theta) (E_{T3, X12} + E_{X12, T3})
+    glue_theta_err = 0.0
+    glue_theta_det_err = 0.0
+    for th in [0.0, 0.3, 0.7, 1.2, PI / 2.0, PI]:
+        U_th = np.diag([np.exp(0.4j * th)] * 3 + [1j * np.exp(-0.6j * th), -1j * np.exp(-0.6j * th)])
+        K_th_A = np.array([
+            [0.5 * sum(float(np.real(np.trace(mm(sigma_glue(comm(sm_gens[A], Bm), U_th).conj().T,
+                                                 sigma_glue(comm(sm_gens[B], Bm), U_th))))) for Bm in B_su5)
+             for B in range(12)] for A in range(12)
+        ])
+        K_th_B = np.array([
+            [0.5 * sum(float(np.real(np.trace(mm(comm(sigma_glue(sm_gens[A], U_th), sigma_glue(Bm, U_th)).conj().T,
+                                                 comm(sigma_glue(sm_gens[B], U_th), sigma_glue(Bm, U_th)))))) for Bm in B_su5)
+             for B in range(12)] for A in range(12)
+        ])
+        K_exp = K_875_target.copy()
+        mix = (math.sqrt(15.0) / 4.0) * math.sin(th)
+        K_exp[10, 11] = mix
+        K_exp[11, 10] = mix
+        glue_theta_err = max(glue_theta_err, float(np.max(np.abs(K_th_A - K_exp))), float(np.max(np.abs(K_th_B - K_exp))))
+        det_exact = (2.0 ** 8) * (1.75 ** 2) * (35.0 - 15.0 * (math.sin(th) ** 2)) / 16.0
+        glue_theta_det_err = max(glue_theta_det_err, abs(float(np.linalg.det(K_th_A)) - det_exact) / det_exact)
+    assert glue_theta_err < 1e-13 and glue_theta_det_err < 1e-13
+
+    # Equivalent parabolic projection onto P_chiral
     basis_chiral = [math.sqrt(2.0) * T for T in sm_gens]
     for i in range(3):
         for j in (3, 4):
@@ -1314,10 +1473,29 @@ def verify_section5_flux_breaking_nogo_and_rge(k5_lex, k5_cyc):
         [float(np.real(sum(0.5 * np.trace(mm(comm(sm_gens[A], Bm).conj().T, comm(sm_gens[B], Bm))) for Bm in basis_chiral)))
          for B in range(12)] for A in range(12)
     ])
-    chiral_875_err = float(np.max(np.abs(K_chiral - np.diag([2.0] * 8 + [1.75] * 3 + [1.25]))))
+    chiral_875_err = float(np.max(np.abs(K_chiral - K_875_target)))
     assert chiral_875_err < 1e-14
     sin2_tW_875 = 1.75 / (1.75 + (5.0 / 3.0) * 1.25)
     assert abs(sin2_tW_875 - 21.0 / 46.0) < 1e-15
+
+    # Weighted K_5 Kirchhoff Laplacian spectrum == {0, 2 K_1, 2 K_2, 2 K_3, 2 K_3}
+    def check_kirchhoff_spectrum(c_ff_v, c_pp_v, c_pf_v):
+        L_k5 = np.zeros((5, 5), dtype=np.float64)
+        for (u, v) in edges_k5:
+            w_uv = c_ff_v if (u < 3 and v < 3) else (c_pp_v if (u >= 3 and v >= 3) else c_pf_v)
+            L_k5[u, u] += w_uv; L_k5[v, v] += w_uv; L_k5[u, v] -= w_uv; L_k5[v, u] -= w_uv
+        ev_L = np.sort(np.linalg.eigvalsh(L_k5))
+        k3_v = 1.5 * c_ff_v + c_pf_v
+        k2_v = c_pp_v + 1.5 * c_pf_v
+        k1_v = 2.5 * c_pf_v
+        ev_exp = np.sort([0.0, 2.0 * k1_v, 2.0 * k2_v, 2.0 * k3_v, 2.0 * k3_v])
+        return float(np.max(np.abs(ev_L - ev_exp))), ev_L.tolist()
+
+    kirchhoff_chiral_err, kirchhoff_chiral_eigs = check_kirchhoff_spectrum(1.0, 1.0, 0.5)
+    kirchhoff_pdg_err, _ = check_kirchhoff_spectrum(26.457, 29.332, 13.214)
+    kirchhoff_rand_err, _ = check_kirchhoff_spectrum(1.73, 2.41, 0.67)
+    kirchhoff_max_err = max(kirchhoff_chiral_err, kirchhoff_pdg_err, kirchhoff_rand_err)
+    assert kirchhoff_max_err < 1e-12
 
     cff_t, cpp_t, cpf_t = 26.453, 29.319, 13.220
     basis_full, w_full = [], []
@@ -1612,9 +1790,10 @@ def verify_section5_flux_breaking_nogo_and_rge(k5_lex, k5_cyc):
     assert abs(u_hit - mred_u) < 1e-10 and abs(v_hit - mred_v) < 1e-10
 
     print(f"  64 Z_2^6 sectors: SU(5)={n_su5}, G_SM-only={n_gsm_only}, SU(2)xU(1)-only={n_su2_only} (lex vs cyc diff={ord_diff:.2e}, 60-triple err={max(tri_err_lex, tri_err_cyc):.2e})")
-    print(f"  S_3 x S_2 orbits: {len(orbits)} total, 4 invariant sids={inv_sids}; sid=7 glued mass spectrum: {n_z2_0} @ 0, {n_z2_2} @ 2")
-    print(f"  Remark 1 U(+-pi/2): ker_dim={theta_check[2]['ker_dim']} (non-Lie leak Frob={theta_check[2]['ker_lie_leak_frob']:.6f} == 1/sqrt(8))")
-    print(f"  Chiral 8:7:5 Gram err={chiral_875_err:.2e}, sin^2(tW)=21/46={sin2_tW_875:.6f}; half-dihedral theta_W={theta_W_deg:.6f} deg (err={dihed_err:.2e})")
+    print(f"  S_3 x S_2 orbits: {len(orbits)} total, 4 invariant sids={inv_sids}; unique min-Wilson(3) & k_+=3 sid={min_wilson_and_k3_sids}; sid=7 mass: {n_z2_0} @ 0, {n_z2_2} @ 2")
+    print(f"  Remark 2 U(+-pi/2): ker_dim={theta_check[2]['ker_dim']} (non-Lie leak Frob={theta_check[2]['ker_lie_leak_frob']:.6f} == 1/sqrt(8))")
+    print(f"  Glued-cell averaging 8:7:5: Phi^4 err={glue_phi4_err:.2e}, para err={glue_para_err:.2e}, K^glue A/B err={glue_formA_err:.2e}/{glue_formB_err:.2e}, U(theta) mix err={glue_theta_err:.2e}, det err={glue_theta_det_err:.2e}")
+    print(f"  Chiral P_chiral equiv err={chiral_875_err:.2e}, Kirchhoff L_K5==2K err={kirchhoff_max_err:.2e}, sin^2(tW)=21/46={sin2_tW_875:.6f}; half-dihedral theta_W={theta_W_deg:.6f} deg (err={dihed_err:.2e})")
     print(f"  DEC Hodge >= 3/2 id err={hodge_id_err:.2e} (centers={circumcenter_err:.2e}, closed_w={w_closed_err:.2e}); primal v(u*)>{v_primal_lb_at_tgt:.4f}")
     print(f"  Model 4 A/|Theta|: M_P v(u*)>{v_m4_lb_at_tgt:.4f} (dist={dist_m4_exact:.4f}); M_Pl,red margin={mred_margin:+.5f} hit at Theta_ff={tff_hit:.1f}, Theta_pp={tpp_hit:.1f}, log10(eps1)={le1:.1f}, log10(delta)={ldel:.1f}")
     print(f"  2-loop PDG 2024 inversion at M_P (6f): c_pf/c_ff = {inv_MP['c_pf_over_c_ff']:.5f} (1sig [{inv_MP_lo['c_pf_over_c_ff']:.4f}, {inv_MP_hi['c_pf_over_c_ff']:.4f}]), c_pp/c_ff = {inv_MP['c_pp_over_c_ff']:.4f}")
@@ -1628,9 +1807,32 @@ def verify_section5_flux_breaking_nogo_and_rge(k5_lex, k5_cyc):
         "sectors_64": {"full_su5": n_su5, "gsm_only": n_gsm_only, "su2_u1_only": n_su2_only,
                        "ordering_diff": ord_diff, "tri_id_60_err": max(tri_err_lex, tri_err_cyc),
                        "tet_id_err": max(tet_err_lex, tet_err_cyc), "z34_unitary_err": z34_err_cyc,
-                       "n_s3xs2_orbits": len(orbits), "s3xs2_invariant_sids": inv_sids},
+                       "n_s3xs2_orbits": len(orbits), "s3xs2_invariant_sids": inv_sids,
+                       "wilson_frust_histogram": {str(k): v for k, v in sorted(wilson_hist.items())},
+                       "k3_wilson_histogram": {str(k): v for k, v in sorted(k3_wilson_hist.items())},
+                       "unique_min_wilson_and_k3_sids": min_wilson_and_k3_sids},
         "sid7_glued_breaking": {"massless": n_z2_0, "heavy_m2_2": n_z2_2, "u_theta_family": theta_check},
+        "glued_cell_unification_875": {
+            "hermiticity_err": glue_herm_err,
+            "phi4_err": glue_phi4_err,
+            "phi_gSM_err": glue_phi_gsm_err,
+            "phi2_XY_minus_I_err": glue_phi2_xy_err,
+            "parallelogram_law_err": glue_para_err,
+            "W_glue_diag_err": glue_wdiag_err,
+            "M2_ad_match_err": glue_m2_match_err,
+            "K_glue_FormA_err": glue_formA_err,
+            "K_glue_FormB_err": glue_formB_err,
+            "K_glue_U_theta_mixing_err": glue_theta_err,
+            "K_glue_U_theta_det_rel_err": glue_theta_det_err,
+        },
         "chiral_875": {"gram_err": chiral_875_err, "gen_theorem_err": gen_err, "sin2_tW_bare": sin2_tW_875},
+        "k5_kirchhoff_laplacian": {
+            "chiral_1_1_half_eigs": kirchhoff_chiral_eigs,
+            "chiral_err": kirchhoff_chiral_err,
+            "pdg_err": kirchhoff_pdg_err,
+            "rand_err": kirchhoff_rand_err,
+            "max_err": kirchhoff_max_err,
+        },
         "regular_4simplex_dihedral": {"theta_W_deg": theta_W_deg, "half_dihedral_deg": half_dihed_deg, "err": dihed_err},
         "undirected_nogo": {
             "dec_hodge_3over2_identity_err": hodge_id_err,

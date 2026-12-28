@@ -9,6 +9,14 @@
       "unbroken": 16,
       "broken": 8
     },
+    "quartic_trace_min_3plus2": {
+      "rho4_32": 0.23333333333333325,
+      "rho4_221": 0.25,
+      "rho4_311": 0.49999999999999983,
+      "rho4_41": 0.6499999999999996,
+      "numerical_global_min": 0.23333333333333325,
+      "residual_from_7_over_30": 8.326672684688674e-17
+    },
     "cl20_pairs_tested": 276,
     "cl20_missing_cartan_defect": 0.5000000000000002,
     "cl24_n_triples_cw": 66,
@@ -285,6 +293,23 @@
         7,
         56,
         63
+      ],
+      "wilson_frust_histogram": {
+        "0": 1,
+        "3": 10,
+        "4": 15,
+        "5": 12,
+        "6": 15,
+        "7": 10,
+        "10": 1
+      },
+      "k3_wilson_histogram": {
+        "3": 1,
+        "5": 6,
+        "7": 3
+      },
+      "unique_min_wilson_and_k3_sids": [
+        7
       ]
     },
     "sid7_glued_breaking": {
@@ -333,10 +358,36 @@
         }
       ]
     },
+    "glued_cell_unification_875": {
+      "hermiticity_err": 0.0,
+      "phi4_err": 0.0,
+      "phi_gSM_err": 0.0,
+      "phi2_XY_minus_I_err": 0.0,
+      "parallelogram_law_err": 2.220446049250313e-16,
+      "W_glue_diag_err": 1.1102230246251565e-16,
+      "M2_ad_match_err": 4.440892098500626e-16,
+      "K_glue_FormA_err": 4.440892098500626e-16,
+      "K_glue_FormB_err": 4.440892098500626e-16,
+      "K_glue_U_theta_mixing_err": 1.7763568394002505e-15,
+      "K_glue_U_theta_det_rel_err": 5.916355840614712e-15
+    },
     "chiral_875": {
       "gram_err": 4.440892098500626e-16,
       "gen_theorem_err": 4.973799150320701e-14,
       "sin2_tW_bare": 0.45652173913043476
+    },
+    "k5_kirchhoff_laplacian": {
+      "chiral_1_1_half_eigs": [
+        2.3485874301970567e-16,
+        2.500000000000001,
+        3.5,
+        3.999999999999999,
+        4.000000000000001
+      ],
+      "chiral_err": 8.881784197001252e-16,
+      "pdg_err": 9.947598300641403e-14,
+      "rand_err": 1.7763568394002505e-15,
+      "max_err": 9.947598300641403e-14
     },
     "regular_4simplex_dihedral": {
       "theta_W_deg": 37.76124390703503,

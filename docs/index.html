@@ -362,6 +362,7 @@
         <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/S1_Finite_Spectral_Triples_Oriented_4Simplex.pdf" target="_blank" rel="noopener">S1: 4-Simplex Spectral Triple (Preprint Draft)</a>
         <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/S3_SpinHalf_Causal_4Simplex_Gravity.pdf" target="_blank" rel="noopener">S3: Spin-1/2 Gravity (Preprint Draft)</a>
         <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/S2_Lindblad_Strong_CP_Protection.pdf" target="_blank" rel="noopener">S2: Strong CP (Preprint Draft)</a>
+        <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/S4_Majoron_Wormhole_Leptogenesis.pdf" target="_blank" rel="noopener">S4: Majoron &amp; Leptogenesis (Preprint Draft)</a>
         <a class="hlink" href="https://github.com/diracscomb/causal-quantum-gravity-sm-code" target="_blank" rel="noopener">GitHub Code</a>
         <a class="hlink contact" href="mailto:dillonberger9@gmail.com">Dillon Berger &middot; dillonberger9@gmail.com</a>
       </nav>
@@ -3368,8 +3369,8 @@
         }
         readoutMeta = {
           pillTL: glueShowEW
-            ? "ACT 1 (EW BREAK): SU(2)_L \u00D7 U(1)_Y \u2192 U(1)_EM (Live 1-Loop RG + 2\u00D72 Mixing)"
-            : (tCur < 0.34 ? "ACT 1 (SM): 2 Past Volumes = SU(2) Weak Doublet" : (tCur < 0.86 ? "ACT 1 (SM): Past \u2192 Future Split = U(1) Hypercharge: diag(+\u00BD, +\u00BD, -\u2153, -\u2153, -\u2153)" : "ACT 1 (SM): 3 Future Color Volumes = SU(3) Singlet")),
+            ? "1. SINGLE 4-SIMPLEX (EW BREAK): SU(2)_L \u00D7 U(1)_Y \u2192 U(1)_EM (1-Loop RG + 2\u00D72 Mixing)"
+            : (tCur < 0.34 ? "1. SINGLE 4-SIMPLEX: 2 Past Cells = SU(2)_L Doublet" : (tCur < 0.86 ? "1. SINGLE 4-SIMPLEX: 2 \u2192 3 Split = U(1)_Y Hypercharge diag(+\u00BD,+\u00BD,-\u2153,-\u2153,-\u2153)" : "1. SINGLE 4-SIMPLEX: 3 Future Cells = SU(3)_c Triplet")),
           pillTR: glueShowEW
             ? `1-loop sin\u00B2\u03B8_W: 21/46 \u2192 ${EW_MIXING_LIVE.sin2MZ.toFixed(3)} (expt 0.231) | m_\u03B3 = ${EW_MIXING_LIVE.mGamma.toExponential(0)}`
             : `Tr(Y) = 0.00 | Closure ${maxClosure.toExponential(1)}`,
@@ -3392,7 +3393,7 @@
         if (showLabels && oN1) badges.push({ pos: add(oN1.tet.centroid, [0, 0.44, 0]), text: "\u2190 Incoming N1", rgb: pal.fut2, a: n1Alpha });
         const cMatchStr = `${GLUE_GEO.shapeMatchC.toExponential(1)} (Live F3/N1)`;
         readoutMeta = {
-          pillTL: tCur < 0.36 ? "ACT 2 (GLUING): Event 1 Past Doublet Gliding In to Dock" : "ACT 2 (GLUING): Event 1 Building Shared Gold F3; Neighbor N1 Approaching",
+          pillTL: tCur < 0.36 ? "2. GRAVITATIONAL GLUING: Simplex 1 Past Pair Docking" : "2. GRAVITATIONAL GLUING: Shared Tetrahedron F3 Forming; Neighbor N1 Approaching",
           pillTR: `Live Shape Match C = ${GLUE_GEO.shapeMatchC.toExponential(1)} | Closure ${maxClosure.toExponential(1)}`,
           k1Lbl: "Causal Stage", k1Val: tCur < 0.36 ? "Event 1 Docking" : "Building Shared F3",
           k2Lbl: "Shape Match C", k2Val: cMatchStr,
@@ -3503,7 +3504,7 @@
 
         const S1 = GLUE_GEO.actS1, S2 = GLUE_GEO.actS2, naiveCos = Math.cos(S1) * Math.cos(S2);
         readoutMeta = {
-          pillTL: t2 < 0.36 ? "ACT 2 (GLUING): Neighbor N1 Docking Flush Onto Shared F3" : "ACT 2 (GLUING): 2 Glued 4-Simplices Building Additive Regge Action e^{i(S1+S2)}",
+          pillTL: t2 < 0.36 ? "2. GRAVITATIONAL GLUING: Neighbor N1 Matching Shared Tetrahedron F3 (C = 0)" : "2. GRAVITATIONAL GLUING: Additive Regge Phase e^{i(S1+S2)} Across 2 Simplices",
           pillTR: `Live Shape Match C = ${GLUE_GEO.shapeMatchC.toExponential(1)} | Closure ${maxClosure.toExponential(1)}`,
           k1Lbl: "Causal Stage", k1Val: t2 < 0.36 ? "N1 Docking onto F3" : "2 Events Glued (+1)",
           k2Lbl: "Shape Match C", k2Val: `${GLUE_GEO.shapeMatchC.toExponential(1)} (Live F3/N1)`,
@@ -3680,12 +3681,12 @@
         efeMeta = { twistT, Nrib, sigTheta, sigDeg, epsRad, epsDeg, xStar, reggeRes, schlafli, shapeC, curFrac, mGravStr, isClassicalN };
         readoutMeta = {
           pillTL: !isClassicalN
-            ? `ACT 3 (QUANTUM N=${Nrib} < 100): 1-Bit Blur \u00B1${sigDeg.toFixed(0)}\u00B0 (No Sharp Cone or Classical Ray)`
+            ? `3. REGGE ANALOG (N=${Nrib} < 100): 1-Bit Blur \u00B1${sigDeg.toFixed(0)}\u00B0 (No Classical Cone or Ray)`
             : (epsDeg < 1.0
-              ? "ACT 3 (2D PINCH ANALOG): Flat 360\u00B0 Fit (r/r\u2080 = 1.00 \u2192 Parallel Rays)"
+              ? "3. 2D REGGE ANALOG: Flat 360\u00B0 Fit (r/r\u2080 = 1.00 \u2192 Parallel Rays)"
               : (glueDynShapes
-                ? `ACT 3 (MACRO 2D PINCH ANALOG): Exaggerated \u03B5=${epsDeg.toFixed(1)}\u00B0 Pinch \u2192 Straight Rays Cross`
-                : `ACT 3 (STIFFENED): Frozen Toy Penalty (${(curFrac * 100).toFixed(0)}% Bend, \u0394\u03B5=${shapeC.toFixed(2)})`)),
+                ? `3. 2D REGGE ANALOG: Magnified \u03B5=${epsDeg.toFixed(1)}\u00B0 Deficit \u2192 Geodesics Cross`
+                : `3. STIFFENED ANALOG: Frozen Toy Penalty (${(curFrac * 100).toFixed(0)}% Bend, \u0394\u03B5=${shapeC.toFixed(2)})`)),
           pillTR: `2D Pinch res ${reggeRes.toExponential(0)} | Indep. 4D Schlafli ${schlafli.residual.toExponential(1)}`,
           k1Lbl: String.raw`Live Stretch $r / r_0$`, k1Val: `${xStar.toFixed(3)} (\u03B5 = ${epsDeg.toFixed(1)}\u00B0)`,
           k2Lbl: String.raw`Quantum Blur $\sigma_\theta$`, k2Val: `${sigDeg.toFixed(1)}\u00B0 (N = ${Nrib})`,
@@ -3970,7 +3971,7 @@
         ctx.fillStyle = "#55bc98";
         ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
         ctx.textAlign = "left";
-        ctx.fillText("HOW RIBBONS BECOME EINSTEIN'S GRAVITY", padX + 9, 58);
+        ctx.fillText("2D REGGE DEFICIT ANALOG & 4D SCHLAFLI CHECK", padX + 9, 58);
 
         const wrapLines = (txt, maxW) => {
           const words = txt.split(" ");
@@ -4067,7 +4068,7 @@
         ctx.fillStyle = "#e2dcf8";
         ctx.font = "700 9.6px ui-monospace, SFMono-Regular, Menlo, monospace";
         ctx.textAlign = "left";
-        ctx.fillText(glueStep === 1 ? "4D 4-SIMPLEX: EXACT SM DERIVATION" : "4D SPACETIME: 2 GLUED 4-SIMPLICES", xSplit + 20, 56);
+        ctx.fillText(glueStep === 1 ? "SINGLE 4-SIMPLEX: BOUNDARY SM ALGEBRA" : "4D GRAVITY: 2 GLUED 4-SIMPLICES", xSplit + 20, 56);
 
         ctx.strokeStyle = "rgba(164,156,196,0.45)";
         ctx.lineWidth = 1.3;
@@ -4183,7 +4184,7 @@
           const yFold = yD2 + (yD1 - yD2) * Math.max(0.22, smoothstep(1.30, 1.92, tCur));
           const osc = 0.55 + 0.35 * Math.sin(clock * 4.2);
           drawTube4([[xD2 - wE2, yD2], [xD2 + wE2, yD2], [xD2 + wE2, yFold], [xD2 - wE2, yFold]], `rgba(240,113,103,${(0.22 * osc).toFixed(3)})`, "#f07167", 2.0, [5, 3]);
-          ctx.fillStyle = "#f07167"; ctx.font = "700 8.5px ui-monospace, monospace"; ctx.fillText("FOLDED -1!", xD2, Math.min(yD1 - 5, yFold - 7));
+          ctx.fillStyle = "#f07167"; ctx.font = "700 8.5px ui-monospace, monospace"; ctx.fillText("FOLDED (-1)", xD2, Math.min(yD1 - 5, yFold - 7));
         }
 
         // NOW frontier bar
@@ -4250,25 +4251,25 @@
         ["var(--violet)", "Quantum fog fan (+/- sqrt(2/N)) at N < 100 showing there is no sharp cone at 1 bit"]
       ]));
       setMath(infoHeading, glueStep === 1
-        ? String.raw`Act 1: Standard Model Algebra on One Causal 4-Simplex`
+        ? String.raw`1. Single Causal 4-Simplex: Standard Model Boundary Algebra`
         : (glueStep === 2
-          ? String.raw`Act 2: Forward Causal Gluing and Shape Matching ($C = 0$)`
-          : String.raw`Act 3: Macroscopic 2D Pinch Analog & 4D Schlafli Check ($N = 1 \to 128$)`));
+          ? String.raw`2. Gravitational Causal Gluing and Shape Matching ($C = 0$)`
+          : String.raw`3. Macroscopic 2D Deficit Analog & 4D Schlafli Check ($N = 1 \to 128$)`));
       setMath(infoBody, glueStep === 1
         ? (glueShowEW
           ? `Toggling EW Break runs 1-loop Standard Model running from the $8:7:5$ bare boundary ($\\sin^2\\theta_W(M_P) = 21/46$) down to $M_Z$ ($\\sin^2\\theta_W = ${EW_MIXING_LIVE.sin2MZ.toFixed(3)}$, $-5.3\\%$ vs. experiment $0.231$) and diagonalizes the $2\\times 2$ $(W^3, B)$ mass-squared matrix live ($m_\\gamma = 0$, $m_W = ${EW_MIXING_LIVE.mW.toFixed(1)}\\,\\mathrm{GeV}$, $m_Z = ${EW_MIXING_LIVE.mZ.toFixed(1)}\\,\\mathrm{GeV}$). The 3D halo and outgoing waves illustrate confined massive $W/Z$ bosons against a long-range massless photon.`
           : String.raw`The $5$ boundary tetrahedra of one 4-simplex carry an $\mathfrak{su}(5)$ algebra. Partitioning them into $2$ past and $3$ future cells breaks $\mathrm{SU}(5)$ into $\mathrm{SU}(2)_L$ on the $2$ past cells, $\mathrm{SU}(3)_c$ on the $3$ future cells, and $\mathrm{U}(1)_Y$ hypercharge as the unique traceless relative phase $Y = \mathrm{diag}(+\tfrac{1}{2}, +\tfrac{1}{2}, -\tfrac{1}{3}, -\tfrac{1}{3}, -\tfrac{1}{3})$.`)
         : (glueStep === 2
-          ? String.raw`Gluing two 4-simplices across shared tetrahedron $F_3$ tests two requirements: forward $+1$ causal projection removes backward $-1$ folding (shown by reflecting $G_1..G_3$ across $F_3$) so dihedral phases add as $e^{i(S_1+S_2)}$, and live shared-face matching verifies $C = 0$ across $F_3$ and $N_1$ (reducing the spurious graviton mass by $2.57 \times 10^{13}\times$ on flat multi-simplex benchmarks).`
+          ? String.raw`Gluing two gravitational 4-simplices across shared tetrahedron $F_3$ tests two requirements for 4D gravity: forward $+1$ causal projection removes backward $-1$ folding (shown by reflecting $G_1..G_3$ across $F_3$) so dihedral phases add as $e^{i(S_1+S_2)}$, and dynamical shared-face matching enforces $C = 0$ across $F_3$ and $N_1$ (reducing the spurious graviton mass by $2.57 \times 10^{13}\times$ on flat multi-simplex benchmarks). Standard Model gauge charges transport on a separate internal $K_5$ fiber (or bipartite $2 \to 3 \leftrightarrow 3 \to 2$ matching) rather than identifying the shared gravitational face $F_3$ directly with a weak slot.`
           : String.raw`At $N = 1$, there is no sharp cone and no classical light ray: a 1-bit link carries $\pm 81^\circ$ directional blur. Bundling $N \ge 100$ ribbons per face narrows that blur as $1/\sqrt{N}$ so flat tiles sharpen. Smooth gravity in General Relativity arises from many small deficit angles across a large network rather than one $50^\circ$ crease (see Gravity Lab).`));
       setMath(infoCallout, glueStep === 1
         ? String.raw`Anomaly cancellation $\mathrm{Tr}(Y) = 2(+\tfrac{1}{2}) + 3(-\tfrac{1}{3}) = 0$ selects $\big(\mathrm{SU}(3)_c \times \mathrm{SU}(2)_L \times \mathrm{U}(1)_Y\big)/\mathbb{Z}_6$, the even sector reduces $2^5 = 32 \to 16$ chiral fermions ($+\nu_R$), $12$ proton-decay $X,Y$ modes sit at $M_P$, and live $\mathrm{SL}(2,\mathbb{C})$ single-face boost decomposition gives $0.00^\circ$ Wigner twist.`
         : (glueStep === 2
-          ? String.raw`Toggle Naive Folded (-1) to reflect $G_1..G_3$ backward into Event 1 ($\cos S_1 \cos S_2$ beating from the live Event 1 and Event 2 dihedral sums). With $+1$ causal gluing and $C = 0$, glued simplices feed into Act 3's deficit-angle analog.`
+          ? String.raw`Toggle Naive Folded (-1) to reflect $G_1..G_3$ backward into Simplex 1 ($\cos S_1 \cos S_2$ beating from the live Simplex 1 and Simplex 2 dihedral sums). With $+1$ causal gluing and $C = 0$, glued simplices preserve additive Regge phases.`
           : String.raw`This 3D model exaggerates a single macroscopic 2D deficit angle up to $50^\circ$ (solved by Newton's method, $\varepsilon(x) + \kappa_{\mathrm{froz}}(x-1) = 8\pi G T$, residual $< 10^{-14}$) to illustrate how flat tiles deflect straight geodesics with no sideways force. Separately, a live 4D Euclidean 4-simplex check tests Schlafli cancellation $|\sum A_i d\theta_i| \sim 10^{-10}$, while Frozen Normals applies a toy shape-stiffness penalty.`));
       setMath(infoSub, glueStep === 3
         ? "Try this: drag Ribbon Bundle N down to 1 to watch this macroscopic pinch dissolve into 1-bit quantum blur, then switch to Fields & Double Slit (Gravity Lab) to see many small ribbon cells bend light around a mass."
-        : String.raw`Try this: scroll up to 6x zoom on the shared-face ribbons, toggle Show Volumes / Spin Vectors / Hairy Ball or flip Spin: RH/LH, or open Act 3 to compare $N = 1$ blur against bundled $N \ge 100$ flat tiles.`);
+        : String.raw`Try this: scroll up to 6x zoom on the shared-face ribbons, toggle Show Volumes / Spin Vectors / Hairy Ball or flip Spin: RH/LH, or select Panel 3 to compare $N = 1$ blur against bundled $N \ge 100$ flat tiles.`);
       setMath(k1, readoutMeta.k1Lbl); m1.textContent = readoutMeta.k1Val;
       setMath(k2, readoutMeta.k2Lbl); m2.textContent = readoutMeta.k2Val;
       setMath(k3, readoutMeta.k3Lbl); m3.textContent = readoutMeta.k3Val;

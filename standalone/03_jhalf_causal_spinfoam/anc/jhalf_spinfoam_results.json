@@ -1,6 +1,6 @@
 {
   "script": "verify_jhalf_spinfoam.py",
-  "elapsed_s": 9.128782749176025,
+  "elapsed_s": 7.996129035949707,
   "part1_horizon_and_random_walk": {
     "lqg_benchmarks": {
       "gamma_0_jhalf_weyl": 0.1103178000763258,
