@@ -355,17 +355,13 @@
     <header>
       <div class="brand">
         <h1>Causal Quantum Gravity &amp; Standard Model Geometry</h1>
-        <p class="math-auto">Interactive 3D models accompanying five papers on discrete four-dimensional quantum gravity and Standard Model structure. Explore minimal spin-$1/2$ quantum 2-spheres, Minkowski-closed tetrahedra, causal $2 \to 3$ 4-simplices, discrete fields, and bounce and Majoron cosmology.</p>
+        <p class="math-auto">Interactive 3D numerical models for discrete four-dimensional quantum gravity and Standard Model structure. Explore minimal spin-$1/2$ quantum 2-spheres, Minkowski-closed tetrahedra, causal $2 \to 3$ 4-simplices, discrete fields, and bounce and Majoron dynamics.</p>
       </div>
-      <nav class="header-links" aria-label="Papers, code, and author contact">
+      <nav class="header-links" aria-label="Preprints, code, and author contact">
         <a class="hlink" href="https://arxiv.org/abs/2612.16548" target="_blank" rel="noopener">arXiv:2612.16548</a>
-        <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/01_Causal_Quantum_Gravity.pdf" target="_blank" rel="noopener">Paper 1: Gravity (PDF)</a>
-        <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/02_Standard_Model_Geometry.pdf" target="_blank" rel="noopener">Paper 2: SM (PDF)</a>
-        <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/03_Cosmic_History.pdf" target="_blank" rel="noopener">Paper 3: Cosmos (Draft PDF)</a>
-        <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/04_Strong_CP_Protection.pdf" target="_blank" rel="noopener">Paper 4: Strong CP (Draft PDF)</a>
-        <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/05_Minimal_Ribbon_4D_Continuum.pdf" target="_blank" rel="noopener">Paper 5: 4D Limit (Draft PDF)</a>
-        <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/00_Visual_Intuition_Guide.pdf" target="_blank" rel="noopener">Visual Guide (PDF)</a>
-        <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/00_Trilogy_Cheat_Sheet.pdf" target="_blank" rel="noopener">Technical Summary</a>
+        <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/S1_Finite_Spectral_Triples_Oriented_4Simplex.pdf" target="_blank" rel="noopener">S1: 4-Simplex Spectral Triple (Preprint Draft)</a>
+        <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/S3_SpinHalf_Causal_4Simplex_Gravity.pdf" target="_blank" rel="noopener">S3: Spin-1/2 Gravity (Preprint Draft)</a>
+        <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/S2_Lindblad_Strong_CP_Protection.pdf" target="_blank" rel="noopener">S2: Strong CP (Preprint Draft)</a>
         <a class="hlink" href="https://github.com/diracscomb/causal-quantum-gravity-sm-code" target="_blank" rel="noopener">GitHub Code</a>
         <a class="hlink contact" href="mailto:dillonberger9@gmail.com">Dillon Berger &middot; dillonberger9@gmail.com</a>
       </nav>
@@ -3401,7 +3397,7 @@
           k1Lbl: "Causal Stage", k1Val: tCur < 0.36 ? "Event 1 Docking" : "Building Shared F3",
           k2Lbl: "Shape Match C", k2Val: cMatchStr,
           k3Lbl: "Gluing Phase", k3Val: glueCausalOn ? `e^{i(${GLUE_GEO.actS1.toFixed(2)}+${GLUE_GEO.actS2.toFixed(2)})}` : "Folded -1 Armed",
-          k4Lbl: "Graviton (Paper 5)", k4Val: "4.6e-12 (benchmark)",
+          k4Lbl: "Graviton Mass", k4Val: "4.6e-12 (benchmark)",
         };
       } else if (glueStep === 2) {
         // ACT 2B: t in [1.0, 2.0] -> Neighbor N1 docks flush onto shared gold F3 -> 1 face shrinks to 0 at M2 -> 3 faces bloom into G1, G2, G3!
@@ -3512,7 +3508,7 @@
           k1Lbl: "Causal Stage", k1Val: t2 < 0.36 ? "N1 Docking onto F3" : "2 Events Glued (+1)",
           k2Lbl: "Shape Match C", k2Val: `${GLUE_GEO.shapeMatchC.toExponential(1)} (Live F3/N1)`,
           k3Lbl: "Live Amplitude", k3Val: glueCausalOn ? `e^{i(${S1.toFixed(2)}+${S2.toFixed(2)})} (|A|=1)` : `cos(${S1.toFixed(2)})cos(${S2.toFixed(2)})=${Math.abs(naiveCos).toFixed(2)}`,
-          k4Lbl: "Graviton (Paper 5)", k4Val: "4.6e-12 (2.6e13x cut)",
+          k4Lbl: "Graviton Mass", k4Val: "4.6e-12 (2.6e13x cut)",
         };
       } else {
         // =====================================================================
@@ -4260,10 +4256,10 @@
           : String.raw`Act 3: Macroscopic 2D Pinch Analog & 4D Schlafli Check ($N = 1 \to 128$)`));
       setMath(infoBody, glueStep === 1
         ? (glueShowEW
-          ? `Toggling EW Break runs 1-loop Standard Model running from Paper 2's $8:7:5$ bare boundary ($\\sin^2\\theta_W(M_P) = 21/46$) down to $M_Z$ ($\\sin^2\\theta_W = ${EW_MIXING_LIVE.sin2MZ.toFixed(3)}$, $-5.3\\%$ vs. experiment $0.231$) and diagonalizes the $2\\times 2$ $(W^3, B)$ mass-squared matrix live ($m_\\gamma = 0$, $m_W = ${EW_MIXING_LIVE.mW.toFixed(1)}\\,\\mathrm{GeV}$, $m_Z = ${EW_MIXING_LIVE.mZ.toFixed(1)}\\,\\mathrm{GeV}$). The 3D halo and outgoing waves illustrate confined massive $W/Z$ bosons against a long-range massless photon.`
+          ? `Toggling EW Break runs 1-loop Standard Model running from the $8:7:5$ bare boundary ($\\sin^2\\theta_W(M_P) = 21/46$) down to $M_Z$ ($\\sin^2\\theta_W = ${EW_MIXING_LIVE.sin2MZ.toFixed(3)}$, $-5.3\\%$ vs. experiment $0.231$) and diagonalizes the $2\\times 2$ $(W^3, B)$ mass-squared matrix live ($m_\\gamma = 0$, $m_W = ${EW_MIXING_LIVE.mW.toFixed(1)}\\,\\mathrm{GeV}$, $m_Z = ${EW_MIXING_LIVE.mZ.toFixed(1)}\\,\\mathrm{GeV}$). The 3D halo and outgoing waves illustrate confined massive $W/Z$ bosons against a long-range massless photon.`
           : String.raw`The $5$ boundary tetrahedra of one 4-simplex carry an $\mathfrak{su}(5)$ algebra. Partitioning them into $2$ past and $3$ future cells breaks $\mathrm{SU}(5)$ into $\mathrm{SU}(2)_L$ on the $2$ past cells, $\mathrm{SU}(3)_c$ on the $3$ future cells, and $\mathrm{U}(1)_Y$ hypercharge as the unique traceless relative phase $Y = \mathrm{diag}(+\tfrac{1}{2}, +\tfrac{1}{2}, -\tfrac{1}{3}, -\tfrac{1}{3}, -\tfrac{1}{3})$.`)
         : (glueStep === 2
-          ? String.raw`Gluing two 4-simplices across shared tetrahedron $F_3$ tests two requirements: forward $+1$ causal projection removes backward $-1$ folding (shown by reflecting $G_1..G_3$ across $F_3$) so dihedral phases add as $e^{i(S_1+S_2)}$, and live shared-face matching verifies $C = 0$ across $F_3$ and $N_1$ (Paper 5's flat-complex benchmark reduces the spurious graviton mass by $2.57 \times 10^{13}\times$).`
+          ? String.raw`Gluing two 4-simplices across shared tetrahedron $F_3$ tests two requirements: forward $+1$ causal projection removes backward $-1$ folding (shown by reflecting $G_1..G_3$ across $F_3$) so dihedral phases add as $e^{i(S_1+S_2)}$, and live shared-face matching verifies $C = 0$ across $F_3$ and $N_1$ (reducing the spurious graviton mass by $2.57 \times 10^{13}\times$ on flat multi-simplex benchmarks).`
           : String.raw`At $N = 1$, there is no sharp cone and no classical light ray: a 1-bit link carries $\pm 81^\circ$ directional blur. Bundling $N \ge 100$ ribbons per face narrows that blur as $1/\sqrt{N}$ so flat tiles sharpen. Smooth gravity in General Relativity arises from many small deficit angles across a large network rather than one $50^\circ$ crease (see Gravity Lab).`));
       setMath(infoCallout, glueStep === 1
         ? String.raw`Anomaly cancellation $\mathrm{Tr}(Y) = 2(+\tfrac{1}{2}) + 3(-\tfrac{1}{3}) = 0$ selects $\big(\mathrm{SU}(3)_c \times \mathrm{SU}(2)_L \times \mathrm{U}(1)_Y\big)/\mathbb{Z}_6$, the even sector reduces $2^5 = 32 \to 16$ chiral fermions ($+\nu_R$), $12$ proton-decay $X,Y$ modes sit at $M_P$, and live $\mathrm{SL}(2,\mathbb{C})$ single-face boost decomposition gives $0.00^\circ$ Wigner twist.`
@@ -8722,7 +8718,7 @@
         pillTL.textContent = `${ribbonM2Opposite ? "EPR SINGLET" : "SPIN-1 PAIR"}: ${hopLbl} Across Isotropic 4-Way Foam${waveTags.length ? " + " + waveTags.join(" + ") : ""}`;
         pillTR.textContent = `d = ${euc.toFixed(2)} | Corr = ${corr >= 0 ? "+" : ""}${corr.toFixed(2)}${ribbonExtraParticles.size ? ` (+${ribbonExtraParticles.size})` : ""}`;
         setMath(infoHeading, ribbonM2Opposite ? String.raw`Entangled Spin-$\tfrac{1}{2}$ Pair (EPR Singlet)` : String.raw`Aligned Spin-$\tfrac{1}{2}$ Pair (Spin-$1$ Triplet)`);
-        setMath(infoBody, `Two Spin-$\\tfrac{1}{2}$ twist knots glide smoothly across interior 4-way junctions separated by $${hopLbl}$ ($d = ${euc.toFixed(2)}$) on Paper 1's isotropic $35$-node, $59$-ribbon foam. ${ribbonSepFrac < 0.02 ? "At $1.0$ hop they twist their direct shared violet ribbon together." : "As they move apart, no physical string stretches between them: the intermediate violet ribbons stay in flat phase lock and carry their relative spin alignment intact."}`);
+        setMath(infoBody, `Two Spin-$\\tfrac{1}{2}$ twist knots glide across interior 4-valent junctions separated by $${hopLbl}$ ($d = ${euc.toFixed(2)}$) on this isotropic $35$-node, $59$-link network. ${ribbonSepFrac < 0.02 ? "At $1.0$ hop they twist their direct shared violet link together." : "As they move apart, no physical string stretches between them: the intermediate violet links stay in flat phase lock and parallel-transport their relative spin alignment."}`);
         setMath(infoCallout, `Parallel-transported alignment along the Wilson chain stays locked at $\\mathrm{Corr} = ${ribbonM2Opposite ? "-1.00" : "+1.00"}$ across the entire $1.0$ to $6.0$ hop glide in flat vacuum (live $\\mathrm{Corr} = ${corr >= 0 ? "+" : ""}${corr.toFixed(2)}$). Turning on Light ($A_e$) integrates $\\Phi_W = \\sum A_e L_e$ and Gravity ($h_+$) adds transverse strain transport along the chain (with zero fake TT lapse gradient), rotating $\\mathrm{Corr}$ live and returning immediately to flat-vacuum lock when turned off.`);
         setMath(infoSub, String.raw`Try this: glide Send Apart smoothly ($1.0$ to $6.0$ hops) in flat space first, then toggle + Light or + Gravity to watch the wave sweep from #1 to #2 and rotate Corr, or click any 4-way node for extra knots.`);
         setMath(k1, "Separation"); m1.textContent = `${hopLbl} (d=${euc.toFixed(2)})`;
@@ -10053,7 +10049,7 @@
           ? String.raw`Quarks come in $3$ colors while electrons come in $1$ colorless piece, creating a built-in switch $T_{q\ell}$ inside our 4-simplex that multiplies quarks by $+1$ and leptons by $-3$. At $+1$, the second Higgs lobe adds to the first, lifting down quarks ($d, s, b$) onto $R = 2.69$ while keeping all three eigenvalues positive so Strong CP stays at $0.00^\circ$.`
           : (flvSector === "lepton"
             ? String.raw`Keep the same two Higgs lobes and flip the built-in switch from $+1$ (quarks) to $-3$ (leptons). The second lobe becomes a negative trough, flipping the middle eigenvalue negative and pulling $(e, \mu, \tau)$ past the $1/3$ single-peak wall onto $R = 0.081$, while twisting the $(1,2)$ lepton basis by $\sim 20^\circ$ ($18.7^\circ$ at $M_P$) to feed PMNS mixing.`
-            : String.raw`Neutrinos run live through the $3 \times 3$ Type-I seesaw $M_\nu = -v_H^2 Y_\nu(\eta_\nu) M_R(\eta_M)^{-1} Y_\nu(\eta_\nu)^T$ on the same $q = 3$ sphere (Paper 3 benchmark: wider Dirac Yukawa $\eta_\nu = 13.59$ against heavy Majorana mass matrix $\eta_M = 62.3$ at $f_\sigma = 1.225 \times 10^{14}\,\mathrm{GeV}$).`)));
+            : String.raw`Neutrinos run live through the $3 \times 3$ Type-I seesaw $M_\nu = -v_H^2 Y_\nu(\eta_\nu) M_R(\eta_M)^{-1} Y_\nu(\eta_\nu)^T$ on the same $q = 3$ sphere (benchmark: wider Dirac Yukawa $\eta_\nu = 13.59$ against heavy Majorana mass matrix $\eta_M = 62.3$ at $f_\sigma = 1.225 \times 10^{14}\,\mathrm{GeV}$).`)));
       setMath(infoCallout, flvSector === "down" || flvSector === "lepton"
         ? String.raw`Slide Switch $T_{q\ell}$ continuously from $+1$ (Down Quarks) down to $-3$ (Electrons) to watch Peak B dim, cross zero, and flip into a negative trough on the 3D sphere as the live $R$ needle crosses through the $1/3$ wall.`
         : (flvSector === "neutrino"
@@ -10083,7 +10079,7 @@
     // =========================================================================
     let bounceEosKey = "rad"; // "rad" (w=1/3, Paper 3) | "stiff" (w=1, Paper 1) | "dust" (w=0)
     const BOUNCE_EOS = {
-      rad:   { name: "SM Radiation", w: 1.0 / 3.0, tBounceStr: "6.2-7.1e18 GeV", desc: String.raw`A minimum area floor ($j_0 = \tfrac{1}{2}$) caps energy density at $\rho_c$ in the modified Friedmann law, replacing classical contraction into a singularity with a bounce. Shown for Standard Model radiation ($w = \tfrac{1}{3}$, $P = \tfrac{1}{3}\rho$), with Paper 3's bounce benchmark at $T_{\mathrm{bounce}} = 6.2\text{ to }7.1 \times 10^{18}\,\mathrm{GeV}$ for $\gamma = \ln(2)/(2\pi)$ ($4.0 \times 10^{18}\,\mathrm{GeV}$ in the standard loop-cosmology benchmark).` },
+      rad:   { name: "SM Radiation", w: 1.0 / 3.0, tBounceStr: "6.2-7.1e18 GeV", desc: String.raw`A minimum area floor ($j_0 = \tfrac{1}{2}$) caps energy density at $\rho_c$ in the modified Friedmann law, replacing classical contraction into a singularity with a bounce. Shown for Standard Model radiation ($w = \tfrac{1}{3}$, $P = \tfrac{1}{3}\rho$), rebounding at $T_{\mathrm{bounce}} = 6.2\text{ to }7.1 \times 10^{18}\,\mathrm{GeV}$ for $\gamma = \ln(2)/(2\pi)$ ($4.0 \times 10^{18}\,\mathrm{GeV}$ in the standard loop-cosmology benchmark).` },
       stiff: { name: "Scalar Clock", w: 1.0,       tBounceStr: "Planck Floor", desc: String.raw`A minimum area floor ($j_0 = \tfrac{1}{2}$) caps energy density at $\rho_c$ in the modified Friedmann law, replacing classical contraction into a singularity with a bounce. Shown for a stiff relational clock ($w = 1$, $P = \rho$), which compresses fastest and rebounds symmetrically.` },
       dust:  { name: "Matter",       w: 0.0,       tBounceStr: "Planck Floor", desc: String.raw`A minimum area floor ($j_0 = \tfrac{1}{2}$) caps energy density at $\rho_c$ in the modified Friedmann law, replacing classical contraction into a singularity with a bounce. Shown for pressureless matter ($w = 0$, $P = 0$), which still rebounds at $t = 0$.` }
     };
@@ -10400,7 +10396,7 @@
         ["var(--gold)", `Repulsive quantum-bounce zone ($\\rho > ${repThreshFrac}\\rho_c$, $\\ddot{a} > 0$) near $t = 0$`],
         ["var(--coral)", String.raw`Classical GR dashed curve crashing to $a = 0$, $\rho \to \infty$ when $j_0 = 0$`]
       ]);
-      setMath(whyBody, String.raw`In the modified Friedmann law $H^2 = \frac{8\pi G}{3}\rho(1 - \rho/\rho_c)$, a minimal $j_0 = \tfrac{1}{2}$ area floor caps density and replaces singular collapse with a bounce (Paper 3 radiation benchmark: $T_{\mathrm{bounce}} = 6.2\text{ to }7.1 \times 10^{18}\,\mathrm{GeV}$ at $\gamma = \ln(2)/(2\pi)$, or $4.0 \times 10^{18}\,\mathrm{GeV}$ at the standard loop-cosmology value).`);
+      setMath(whyBody, String.raw`In the modified Friedmann law $H^2 = \frac{8\pi G}{3}\rho(1 - \rho/\rho_c)$, a minimal $j_0 = \tfrac{1}{2}$ area floor caps density and replaces singular collapse with a bounce (radiation benchmark: $T_{\mathrm{bounce}} = 6.2\text{ to }7.1 \times 10^{18}\,\mathrm{GeV}$ at $\gamma = \ln(2)/(2\pi)$, or $4.0 \times 10^{18}\,\mathrm{GeV}$ at the standard loop-cosmology value).`);
     }
 
     // =========================================================================
@@ -10606,7 +10602,7 @@
         : (frozen ? `FROZEN (u = ${st.u.toFixed(2)}): w = ${st.w.toFixed(2)}` : `OSCILLATING (u = ${st.u.toFixed(1)}): w = ${st.w >= 0 ? "+" : ""}${st.w.toFixed(2)} (\u27E8w\u27E9 \u2192 0 CDM)`);
       pillTR.textContent = `u = m t = ${st.u.toFixed(1)} | w = ${st.w.toFixed(2)} | \u03B8\u2080 = ${kgLastTheta0.toFixed(2)}`;
       setMath(infoHeading, isGuided ? "Step 6: Finite Horizon Dark Energy & Majoron Dark Matter" : "Horizon Dark Energy & Majoron Dark Matter");
-      setMath(infoBody, String.raw`Paper 3 tests the cosmic energy fractions using the finite horizon capacity and the complex heavy-neutrino seesaw scalar already present in Paper 2. Mapping $\Omega_\Lambda = 0.6847$ fixes a horizon count of $N_{\mathrm{hor}} \approx 3.09 \times 10^{61}$ minimal patches; the circular phase of the seesaw scalar (a singlet Majoron) begins oscillating like a damped pendulum into cold dark matter ($26.5\%$); and heavy right-handed neutrino decays in two-flavor thermal leptogenesis account for the $4.9\%$ baryon fraction.`);
+      setMath(infoBody, String.raw`This panel models the cosmic energy fractions from a finite horizon capacity and a complex heavy-neutrino seesaw scalar. Mapping $\Omega_\Lambda = 0.6847$ fixes a horizon count of $N_{\mathrm{hor}} \approx 3.09 \times 10^{61}$ minimal patches; the circular phase of the seesaw scalar (a singlet Majoron) oscillates like a damped pendulum into cold dark matter ($26.5\%$); and heavy right-handed neutrino decays in two-flavor thermal leptogenesis account for the $4.9\%$ baryon fraction.`);
       setMath(infoCallout, String.raw`Outer violet ring: $N_{\mathrm{hor}} \approx 3.09 \times 10^{61}$ horizon patches ($\Omega_\Lambda = 0.6847$). Green oscillator solves $\theta'' + \frac{3}{2u}\theta' + \sin\theta = 0$ at $f_\sigma = 1.225 \times 10^{14}\,\mathrm{GeV}$, yielding $m_\theta = 4.05 \times 10^{-10}\,\mathrm{eV}$ cold dark matter ($26.5\%$).`);
       setMath(infoSub, isGuided
         ? String.raw`Try this: click Explore Ribbon Space above (or open Cosmic History to drag Init Angle $\theta_0$ near $\pi$ and observe hilltop delay). Falsifiable test: primordial tensor modes at $r \ge 10^{-3}$ (CMB-S4 / LiteBIRD) would rule out this Majoron benchmark ($r < 1.7 \times 10^{-10}$).`
@@ -10621,7 +10617,7 @@
         ["var(--gold)", String.raw`Locked VEV vector $f_\sigma$, velocity arrow, & equation of state $w(u)$`],
         ["var(--coral)", String.raw`Central heavy-neutrino leptogenesis core ($4.9\%$ ordinary matter)`]
       ]);
-      setMath(whyBody, String.raw`Paper 3 models dark energy ($68.5\%$), Majoron cold dark matter ($26.5\%$), and leptogenesis baryons ($4.9\%$) from the finite horizon count and seesaw scale $f_\sigma$; the dynamical origin of $N_{\mathrm{hor}} \sim 10^{61}$, post-bounce inflation, and small-wormhole suppression remain open.`);
+      setMath(whyBody, String.raw`This model tests dark energy ($68.5\%$), Majoron cold dark matter ($26.5\%$), and leptogenesis baryons ($4.9\%$) from a finite horizon count and seesaw scale $f_\sigma$; the dynamical origin of $N_{\mathrm{hor}} \sim 10^{61}$, post-bounce inflation, and small-wormhole suppression remain open.`);
     }
 
     // =========================================================================

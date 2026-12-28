@@ -1,0 +1,521 @@
+{
+  "section2_lie_algebra_and_splitting": {
+    "hypercharge_id_err": 1.1102230246251565e-16,
+    "centralizer_2to3": {
+      "unbroken": 12,
+      "broken": 12
+    },
+    "centralizer_1to4": {
+      "unbroken": 16,
+      "broken": 8
+    },
+    "cl20_pairs_tested": 276,
+    "cl20_missing_cartan_defect": 0.5000000000000002,
+    "cl24_n_triples_cw": 66,
+    "cl24_n_triples_sm": 68,
+    "cl24_lie_err": 0.0,
+    "cl24_c2_err": 0.0,
+    "cl24_dk2_err": 0.0,
+    "cl24_dk2_sm_err": 0.0,
+    "cl24_dk_comm_err": 0.0,
+    "global_z6_kernel_order": 6,
+    "global_z6_kernel_elements": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        3
+      ],
+      [
+        1,
+        0,
+        4
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        0,
+        2
+      ],
+      [
+        2,
+        1,
+        5
+      ]
+    ],
+    "z6_generator_err": 8.881784197001252e-16,
+    "lorentzian_2to3_closure_err": 2.2887833992611187e-16,
+    "lorentzian_2to3_eps": [
+      1,
+      1,
+      1,
+      -1,
+      -1
+    ]
+  },
+  "section3_stabilizer_code_and_anomalies": {
+    "lex_code": {
+      "d": 1,
+      "d_X": 1,
+      "d_Y": 1,
+      "d_Z": 4,
+      "table": [
+        {
+          "weight": 1,
+          "mode": "full",
+          "total": 30,
+          "n_commuting": 3,
+          "n_in_S": 0,
+          "n_logical": 3,
+          "examples": [
+            "X_(0, 1)",
+            "Y_(0, 4)",
+            "X_(3, 4)"
+          ]
+        },
+        {
+          "weight": 2,
+          "mode": "full",
+          "total": 405,
+          "n_commuting": 18,
+          "n_in_S": 0,
+          "n_logical": 18,
+          "examples": [
+            "Z_(0, 1) X_(0, 2)",
+            "Y_(0, 1) X_(0, 2)",
+            "X_(0, 1) Y_(0, 4)",
+            "X_(0, 1) X_(3, 4)"
+          ]
+        },
+        {
+          "weight": 3,
+          "mode": "full",
+          "total": 3240,
+          "n_commuting": 68,
+          "n_in_S": 3,
+          "n_logical": 65,
+          "examples": [
+            "X_(0, 1) Y_(0, 2) X_(0, 3)",
+            "Z_(0, 1) Z_(0, 2) X_(0, 3)",
+            "Y_(0, 1) Z_(0, 2) X_(0, 3)",
+            "Z_(0, 1) X_(0, 2) Y_(0, 4)"
+          ]
+        },
+        {
+          "weight": 4,
+          "mode": "full",
+          "total": 17010,
+          "n_commuting": 278,
+          "n_in_S": 5,
+          "n_logical": 273,
+          "examples": [
+            "X_(0, 1) Y_(0, 2) X_(0, 3) Y_(0, 4)",
+            "X_(0, 1) Y_(0, 2) Z_(0, 3) X_(0, 4)",
+            "X_(0, 1) Y_(0, 2) Z_(0, 3) Z_(0, 4)",
+            "Z_(0, 1) X_(0, 2) Y_(0, 3) X_(0, 4)"
+          ]
+        }
+      ]
+    },
+    "cyclic_code": {
+      "d": 2,
+      "d_X": 2,
+      "d_Y": 4,
+      "d_Z": 4,
+      "table": [
+        {
+          "weight": 1,
+          "mode": "full",
+          "total": 30,
+          "n_commuting": 0,
+          "n_in_S": 0,
+          "n_logical": 0,
+          "examples": []
+        },
+        {
+          "weight": 2,
+          "mode": "full",
+          "total": 405,
+          "n_commuting": 15,
+          "n_in_S": 0,
+          "n_logical": 15,
+          "examples": [
+            "Z_(0, 1) Y_(0, 2)",
+            "X_(0, 1) X_(1, 3)",
+            "Y_(0, 1) Z_(1, 4)",
+            "X_(0, 2) X_(0, 4)"
+          ]
+        },
+        {
+          "weight": 3,
+          "mode": "full",
+          "total": 3240,
+          "n_commuting": 40,
+          "n_in_S": 0,
+          "n_logical": 40,
+          "examples": [
+            "Z_(0, 1) Z_(0, 2) X_(0, 4)",
+            "Z_(0, 1) X_(0, 2) Y_(1, 2)",
+            "Y_(0, 1) Y_(0, 2) X_(1, 3)",
+            "X_(0, 1) Y_(0, 2) Z_(1, 4)"
+          ]
+        },
+        {
+          "weight": 4,
+          "mode": "full",
+          "total": 17010,
+          "n_commuting": 290,
+          "n_in_S": 5,
+          "n_logical": 285,
+          "examples": [
+            "Z_(0, 1) Z_(0, 2) Z_(0, 3) Z_(0, 4)",
+            "Z_(0, 1) Y_(0, 2) Z_(0, 3) Y_(0, 4)",
+            "X_(0, 1) Z_(0, 2) Z_(0, 3) X_(1, 4)",
+            "Z_(0, 1) Z_(0, 2) Z_(0, 3) Y_(1, 4)"
+          ]
+        }
+      ]
+    },
+    "kl_Z_dev": 5.3440170613586966e-14,
+    "kl_Y_dev": 4.972668652522265e-14,
+    "kl_X_dev": 4.000000000000001,
+    "ext_link_32d_car_err": 6.8833827526759706e-15,
+    "ext_link_all5_car_err": 6.8833827526759706e-15,
+    "ext_link_all5_hop_err": 4.726933803414556e-15,
+    "ext_link_intertwine_err": 6.439293542825908e-15,
+    "k5_flat_su5_lie_err": 1.0579936123048482e-15,
+    "even_16_multiplets": {
+      "('1', '1', 0.0)": 1,
+      "('1', '1', 1.0)": 1,
+      "('1', '2', -0.5)": 2,
+      "('3', '2', 0.1667)": 6,
+      "('3bar', '1', -0.6667)": 3,
+      "('3bar', '1', 0.3333)": 3
+    },
+    "anomalies": {
+      "Tr_Y": 6.661338147750939e-16,
+      "Tr_Y3": -1.1102230246251565e-16,
+      "SU3_sq_Y": 8.326672684688674e-17,
+      "SU2_sq_Y": 2.7755575615628914e-17,
+      "SU3_cube": 0.0,
+      "n_SU2_doublets": 4
+    },
+    "sin2_thetaW_unif": 0.37499999999999994
+  },
+  "section4_ko6_and_single_higgs": {
+    "hom_err": 1.1102230246251565e-16,
+    "star_err": 0.0,
+    "J2_err": 0.0,
+    "JD_err": 0.0,
+    "Jgam_err": 0.0,
+    "Dgam_err": 0.0,
+    "herm_err": 0.0,
+    "ord0_err": 0.0,
+    "ord1_err": 0.0,
+    "gauge_match": {
+      "SU3": 0.0,
+      "SU2": 0.0,
+      "U1Y": 2.220446049250313e-16
+    },
+    "first_order_modes": [
+      {
+        "mode_k": 0,
+        "sector": "color_triplet",
+        "max_op_norm": 2.0,
+        "max_frob_norm": 4.898979485566356
+      },
+      {
+        "mode_k": 1,
+        "sector": "color_triplet",
+        "max_op_norm": 2.0,
+        "max_frob_norm": 4.898979485566356
+      },
+      {
+        "mode_k": 2,
+        "sector": "color_triplet",
+        "max_op_norm": 2.0,
+        "max_frob_norm": 4.898979485566356
+      },
+      {
+        "mode_k": 3,
+        "sector": "higgs_doublet",
+        "max_op_norm": 0.0,
+        "max_frob_norm": 0.0
+      },
+      {
+        "mode_k": 4,
+        "sector": "higgs_doublet",
+        "max_op_norm": 0.0,
+        "max_frob_norm": 0.0
+      }
+    ],
+    "first_order_witness_i_i_max_err": 0.0,
+    "block_2x2_identity_err": 2.2591401799415137e-16,
+    "inner_fluct_real_dim_univ": 4,
+    "inner_fluct_real_dim_distinct_yukawa": 4,
+    "inner_fluct_real_dim_generic_H0": 4,
+    "inner_fluct_single_higgs_proj_err": 2.964153295714277e-15,
+    "color_triplet_leak": 0.0,
+    "seesaw_m_nu_light": 9.999999900005555e-05,
+    "seesaw_m_nu_heavy": 10000.0001,
+    "seesaw_rel_err": 9.999444577479116e-09,
+    "ewsb_massless": 9,
+    "ewsb_sin2_tW": 0.375
+  },
+  "section5_flux_breaking_nogo_and_rge": {
+    "sectors_64": {
+      "full_su5": 1,
+      "gsm_only": 31,
+      "su2_u1_only": 32,
+      "ordering_diff": 6.731526084066574e-16,
+      "tri_id_60_err": 0.0,
+      "tet_id_err": 0.0,
+      "z34_unitary_err": 1.7763568394002505e-15,
+      "n_s3xs2_orbits": 16,
+      "s3xs2_invariant_sids": [
+        0,
+        7,
+        56,
+        63
+      ]
+    },
+    "sid7_glued_breaking": {
+      "massless": 12,
+      "heavy_m2_2": 12,
+      "u_theta_family": [
+        {
+          "theta": 0.0,
+          "ker_dim": 12,
+          "sum_M2": 24.0,
+          "m_low_6": 2.0,
+          "m_high_6": 2.0,
+          "ker_lie_leak_frob": 0.0
+        },
+        {
+          "theta": 0.3,
+          "ker_dim": 12,
+          "sum_M2": 24.000000000000007,
+          "m_low_6": 1.408959586677321,
+          "m_high_6": 2.5910404133226796,
+          "ker_lie_leak_frob": 0.0
+        },
+        {
+          "theta": 1.5707963267948966,
+          "ker_dim": 18,
+          "sum_M2": 24.0,
+          "m_low_6": 0.0,
+          "m_high_6": 4.0,
+          "ker_lie_leak_frob": 0.3535533905932738
+        },
+        {
+          "theta": -1.5707963267948966,
+          "ker_dim": 18,
+          "sum_M2": 24.0,
+          "m_low_6": 0.0,
+          "m_high_6": 4.0,
+          "ker_lie_leak_frob": 0.3535533905932738
+        },
+        {
+          "theta": 3.141592653589793,
+          "ker_dim": 12,
+          "sum_M2": 24.0,
+          "m_low_6": 1.9999999999999996,
+          "m_high_6": 2.0000000000000004,
+          "ker_lie_leak_frob": 0.0
+        }
+      ]
+    },
+    "chiral_875": {
+      "gram_err": 4.440892098500626e-16,
+      "gen_theorem_err": 4.973799150320701e-14,
+      "sin2_tW_bare": 0.45652173913043476
+    },
+    "regular_4simplex_dihedral": {
+      "theta_W_deg": 37.76124390703503,
+      "half_dihedral_deg": 37.76124390703504,
+      "err": 7.105427357601002e-15
+    },
+    "undirected_nogo": {
+      "dec_hodge_3over2_identity_err": 3.375077994860476e-14,
+      "dec_circumcenter_err": 3.645277690716941e-13,
+      "dec_closed_weight_err": 4.565237077258644e-13,
+      "pdg_target_u_ff_pp": 0.9019811328642069,
+      "pdg_target_v_pf_pp": 0.4504924603582949,
+      "primal_area_v_lower_bound_at_target": 0.8492871034834802,
+      "model4_v_lower_bound_at_target": 0.4867754500550363,
+      "model4_min_2d_dist": 0.035901126842764225,
+      "model4_opt_u": 0.8967645942746771,
+      "model4_interior_all_positive": true,
+      "model4_asymptotic_margins": [
+        {
+          "log10_eps1": -2,
+          "margin": 0.03323642922250997
+        },
+        {
+          "log10_eps1": -4,
+          "margin": 0.017000069033319798
+        },
+        {
+          "log10_eps1": -8,
+          "margin": 0.008663351399916253
+        },
+        {
+          "log10_eps1": -16,
+          "margin": 0.004374308653195269
+        }
+      ],
+      "model4_mred_margin": 0.00313592547293573,
+      "model4_mred_hit": {
+        "Theta_ff": 46.470946470321216,
+        "Theta_pp": 124.81828039646514,
+        "Theta_pf": 85.09530728905912,
+        "log10_eps1": -19.70495436616224,
+        "log10_delta": -54.20789041683764
+      }
+    },
+    "rge_2loop_inversion_MP": {
+      "a1_inv": 33.034641772665466,
+      "a2_inv": 49.15281139442105,
+      "a3_inv": 52.89925821768223,
+      "yt": 0.39067029303007644,
+      "c_ff": 26.456934339077364,
+      "c_pp": 29.33202633082177,
+      "c_pf": 13.213856709066187,
+      "c_pf_over_c_ff": 0.49944776442027466,
+      "c_pp_over_c_ff": 1.1086706401768494,
+      "c_ff_over_c_pp": 0.9019811328642069,
+      "c_pf_over_c_pp": 0.4504924603582949
+    },
+    "rge_2loop_inversion_MP_1sigma_cpf_cff": [
+      0.4986657626032522,
+      0.5002200599424707
+    ],
+    "rge_2loop_inversion_MP_5f_full": {
+      "a1_inv": 33.09338215995368,
+      "a2_inv": 49.20495585973469,
+      "a3_inv": 52.96581509935714,
+      "yt": 0.40916218155025147,
+      "c_ff": 26.485641490250444,
+      "c_pp": 29.348926563762483,
+      "c_pf": 13.23735286398147,
+      "c_pf_over_c_ff": 0.49979355300320877,
+      "c_pp_over_c_ff": 1.1081070690534731,
+      "c_ff_over_c_pp": 0.9024398705931761,
+      "c_pf_over_c_pp": 0.45103362929551943
+    },
+    "rge_2loop_inversion_MP_5f_qcd": {
+      "a1_inv": 33.035400589502814,
+      "a2_inv": 49.15377771657648,
+      "a3_inv": 52.965305960257815,
+      "yt": 0.39297379202263355,
+      "c_ff": 26.50076381630446,
+      "c_pp": 29.33253736287479,
+      "c_pf": 13.214160235801126,
+      "c_pf_over_c_ff": 0.49863318383567423,
+      "c_pp_over_c_ff": 1.1068562991693127,
+      "c_ff_over_c_pp": 0.9034596458008979,
+      "c_pf_over_c_pp": 0.45049495965275227
+    },
+    "rge_2loop_inversion_MPlred": {
+      "a1_inv": 34.093161594643064,
+      "a2_inv": 48.347658193713066,
+      "a3_inv": 51.095095166932474,
+      "yt": 0.3992579656442084,
+      "c_ff": 24.9718870193835,
+      "c_pp": 27.89176123692723,
+      "c_pf": 13.637264637857225,
+      "c_pf_over_c_ff": 0.5461046907377005,
+      "c_pp_over_c_ff": 1.1169264547479847,
+      "c_ff_over_c_pp": 0.8953140967778698,
+      "c_pf_over_c_pp": 0.4889352279339822
+    },
+    "rge_benchmarks": [
+      {
+        "label": "SU(5) equal (5/2, 5/2, 5/2) [1:1:1] at M_P",
+        "mu_uv_GeV": 1.2209e+19,
+        "K_tuple": [
+          2.5,
+          2.5,
+          2.5
+        ],
+        "K0": 15.73748021996533,
+        "alpha_inv_uv": [
+          39.34370054991332,
+          39.34370054991332,
+          39.34370054991332
+        ],
+        "sin2_tW_MZ": 0.15218037324875877,
+        "sin2_tW_err_pct": -34.203652017485076,
+        "alpha_s_MZ": null,
+        "alpha_s_err_pct": null,
+        "mu_landau_1L_GeV": 5618.848487299211,
+        "mu_alpha_s_eq_1_2L_GeV": 32817.38667654748
+      },
+      {
+        "label": "Chiral (2, 7/4, 5/4) [8:7:5] at M_P",
+        "mu_uv_GeV": 1.2209e+19,
+        "K_tuple": [
+          2.0,
+          1.75,
+          1.25
+        ],
+        "K0": 27.194275823940195,
+        "alpha_inv_uv": [
+          54.38855164788039,
+          47.589982691895344,
+          33.99284477992524
+        ],
+        "sin2_tW_MZ": 0.21896156915685935,
+        "sin2_tW_err_pct": -5.330291341234226,
+        "alpha_s_MZ": 0.09993430664272976,
+        "alpha_s_err_pct": -15.309909624805286
+      },
+      {
+        "label": "Chiral (2, 7/4, 5/4) [8:7:5] at M_{Pl,red}",
+        "mu_uv_GeV": 2.435343150710546e+18,
+        "K_tuple": [
+          2.0,
+          1.75,
+          1.25
+        ],
+        "K0": 27.457421935909913,
+        "alpha_inv_uv": [
+          54.914843871819826,
+          48.05048838784235,
+          34.32177741988739
+        ],
+        "sin2_tW_MZ": 0.22866963210516142,
+        "sin2_tW_err_pct": -1.132936095308304,
+        "alpha_s_MZ": 0.08074215274979588,
+        "alpha_s_err_pct": -31.57444682220688
+      },
+      {
+        "label": "Parity-shifted (2, 67/36, 5/4) [72:67:45] at M_P",
+        "mu_uv_GeV": 1.2209e+19,
+        "K_tuple": [
+          2.0,
+          1.8611111111111112,
+          1.25
+        ],
+        "K0": 26.41914912548092,
+        "alpha_inv_uv": [
+          52.83829825096184,
+          49.168971983533936,
+          33.02393640685115
+        ],
+        "sin2_tW_MZ": 0.23142222506865276,
+        "sin2_tW_err_pct": 0.057168519457289006,
+        "alpha_s_MZ": 0.1188812358994499,
+        "alpha_s_err_pct": 0.746810084279586
+      }
+    ]
+  }
+}
