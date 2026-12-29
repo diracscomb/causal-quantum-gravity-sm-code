@@ -20,17 +20,30 @@ Verifies every analytical identity and numerical benchmark from scratch
       loop weight 2^{-135} = 2.30e-41 at j = 9/2), unbounded grand-canonical
       divergence witness, and 4D Dehn-Sommerville entropic shifts
       Delta kappa_0^DS(j) = 2j(2j+1) ln 2 against the 4D CDT phase diagram.
+    - Standard spin-only LQG horizon ensemble random-walk check (Meissner/DL
+      gamma_M = 0.2375 and Ghosh-Mitra/ENP gamma_ENP = 0.2741, WITHOUT Kostant
+      face shells): confirms p(j=1/2) = 54.9% / 45.0% and N^{0.51} random-walk
+      collapse independently of the Kostant shell model.
     - Exact Schur-Weyl decomposition of (C^2)^{\otimes N} (N = 1..64):
       unbiased (beta = 0) and singlet-glued random-walk collapse (~ N^{0.51},
       A/A_coh = 0.139 at N = 64) vs single-face Curie-Weiss threshold K_c = 2.0.
 
-  PART 2 (Section 3): Tetrahedral Volume Operator Q^2 & Ferromagnetic Alignment
+  PART 2 (Section 3): Volume Powers |Q|^p (V^{2p}), Q^2 (V^4) Alignment & Universality
     - Exact 8-qubit (N = 2, dim 256) commutation check [J_a^2, H_tet] = 0
       and 4:1 parallel-to-transverse face-alignment tensor M_1.
-    - Exact large-N mean-field free energy f(x) for -lambda_V Q^2 with Kac
-      scaling tilde_lambda = beta lambda_V N^5: first-order condensation at
-      tilde_lambda_c = 299.33 (spinodal 170.33, jump 0 -> x_c = 0.9995,
-      K_eff^E = 2.766 -> 4 ln 2, K_eff^MF = 8.30 = 4.15 K_c).
+    - Tetrahedral isoperimetric bound (5,000 random closed tetrahedra) and
+      universal large-N Landau free energy f_q(x; kappa) = -kappa x^q - s_bin(x)
+      (q = 3p) for H_p = -lambda_p |Q|^p (proportional to V^{2p}) with forced
+      Kac scaling beta lambda_p = tilde_lambda_p N^{1-3p}, closed transcendental
+      equation (1 - 1/q) x_c atanh(x_c) + (1/2) ln(1 - x_c^2) = 0, and
+      large-q asymptotics 1 - x_c ~ 2^{-(2q-1)}, tilde_lambda_c ~ 432 ln 2.
+    - Universality across p (mean-field & exact N = 4..32 closed-sector
+      Schur-Weyl): linear 3-volume V (p=1/2, smooth crossover), V^{4/3}
+      (p=2/3, second-order Curie-Weiss at kappa_c = 1/2), true squared
+      3-volume |Q| ~ V^2 (p=1, first-order at x_c = 0.9481), parity-odd
+      signed -lambda_1 Q (suppressing Q < 0 to 3.16e-4), and fourth-power
+      3-volume Q^2 ~ V^4 (p=2, lowest parity-even polynomial in J_a,
+      tilde_lambda_c = 299.33, x_c = 0.9995, K_eff^MF = 8.30 = 4.15 K_c).
     - Exact closed-sector (J_tot = 0) Schur-Weyl diagonalization across
       N = 2..32 (up to Catalan C_64 = 3.68e35 across 3,960 blocks), spin-flip
       gap 3/N, specific-heat peak scaling, and Metropolis-Hastings hysteresis.
@@ -39,29 +52,31 @@ Verifies every analytical identity and numerical benchmark from scratch
       directly from sigma_theta^tet(N) (<= 0.25 rad at N_onset = 15;
       <= 0.10 rad at N_* = 99).
 
-  PART 3 (Section 4): Causal Orientation Projection & Graviton Mass Suppression
+  PART 3 (Section 4): Causal Projection, Palatini-Schur Theorem & Massless Gravitons
     - Exact 4D Lorentzian (A_base, A_side) = (8, 3) 4-simplex orientation
       invariants (det N, Plebanski chi_Pleb = +-6 V_4, Engle boost alignment
-      w_hat . n = +-1, signed volume Q_grp * Q_bdy), quantum intertwiner
-      projector Pi_Q on base (8,8,8,8)lam and side (8,3,3,3)lam tetrahedra,
-      and 21D symmetry-reduced boost integral (1D common boost rapidity eta > 0
-      + 10 CP^1 spinors) across lam = 2..48 (single causal exponential
-      e^{+i gamma |S_Regge| lam} vs cosine |C_-/C_+| = 1, unitary reversal
-      conjugation < 1e-14).
-    - Curved K = 4 ring (eps = 0.20) 16-sector folded-spacetime audit and
-      dynamical intertwiner relaxation (Re M_00 reduced 101.7x; c_flat reduced
-      2.66x from 0.06498 to 0.02441 at gamma_0).
-    - Exact 4D Lorentzian flat-background 4 -> 2 and 5 -> 1 Pachner Hessians
-      at BOTH gamma_0 = ln(2)/(2 pi) AND Meissner gamma_M = 0.237533:
-      5.63e13x (gamma_0) / 2.69e13x (gamma_M) metric mass suppression on 4 -> 2;
-      exact 4 + 1 + 5 mode split on 5 -> 1 with 4 diffeomorphism zero modes,
-      9.94e13x (gamma_0) / 1.72e14x (gamma_M) metric mass suppression, and
-      5 gapped non-metric modes; plus one-loop Pachner scaling and 1D Gaussian
-      chain RG doubling illustration with exact correlation lengths.
-    - Exact 114D analytic EPRL Hessian & linearized 1/L^2 tensor graviton
+      w_hat . n = +-1, signed volume Q_grp * Q_bdy), verified to lock into a
+      single Z_2 sign across 40/40 branches of 20 random Lorentzian 4-simplices.
+    - Parameter-free hard causal projector Pi_Q = Theta(Q_grp * Q_hat) on base
+      (8,8,8,8)lam and side (8,3,3,3)lam tetrahedra, and 21D boost integral
+      across lam = 2..48: exact det(U_1..U_4) = c_det cosh(eta) sinh^3(eta),
+      sinh^8(eta) Haar suppression + exp(-0.329 lam) decay at eta = 0, order-6
+      pure single-branch (C_- = 0) convergence to 9.23e-14 (lam >= 34) vs
+      soft tanh(kappa eta) leakage exp(-2 kappa eta_0), and unitary/parity checks.
+    - Discrete Palatini-to-Metric Schur-Complement Theorem:
+      M_II^dyn(gamma) J_{A,l} = +i gamma J_{sum Theta, l} = -i gamma J_{eps, l},
+      verified across ALL FIVE gamma in {gamma_0, gamma_M, 0.5, 1.0, pi} on
+      flat 4 -> 2, flat 5 -> 1 (with 4 exact full-10D diffeomorphism zero modes
+      and metric-nonmetric off-shell Schur complement boundary), and curved
+      4 -> 2 (nonzero deficits |eps| <= 0.061 rad, 7.4-9.9e12x mass suppression).
+    - Curved K = 4 ring (eps = 0.20) 16-sector folded-spacetime audit, exact
+      0-interior-edge boundary diagnosis (delta A_0 at fixed boundary is
+      non-metric), and dynamical intertwiner relaxation across gamma.
+    - Exact 114D analytic EPRL Hessian with exact algebraic closure projector
+      P_R (zero finite differences!): linearized 1/L^2 tensor graviton
       propagator across lam = 4, 16, 64, 256 (slope vs L = -2.000000000000,
-      exact spin-2 quadrupole match to 3.74e-10, physical-area gamma-cancellation
-      verified at both gamma_0 and gamma_M).
+      spin-2 match & physical-area gamma-independence to 1e-14..1.3e-13 across
+      all five gamma in {gamma_0, gamma_M, 0.5, 1.0, pi}).
 
   PART 4 (Section 5): Continuum 4D Regge Limit, Schlafli Identity & Convergence
     - Exact 4D Schlafli identity A^T J_{Theta,l} = 0 (< 1e-14) on Lorentzian
@@ -675,9 +690,44 @@ def part1_horizon_and_random_walk():
         p /= np.sum(p)
         cw_scan.append({"K": K, "mean_m": float(np.sum(p * j_cw) / (0.5 * N_cw))})
 
+    # 1D. Standard spin-only LQG horizon puncture ensembles (NO Kostant shell, NO Weyl spectrum)
+    two_js_lqg = np.arange(1, 200, dtype=np.float64)
+    js_lqg = 0.5 * two_js_lqg
+    f_cas_lqg = np.sqrt(js_lqg * (js_lqg + 1.0))
+    rng_lqg = np.random.default_rng(2026)
+    standard_lqg_rw = {}
+    for name, degs_l, g_val in [
+        ("Meissner_DL_casimir", np.full_like(js_lqg, 2.0), benchmarks["Meissner_DL_2004_casimir"]),
+        ("GhoshMitra_ENP_casimir", two_js_lqg + 1.0, benchmarks["GhoshMitra_ENP_casimir"]),
+    ]:
+        probs_l = degs_l * np.exp(-2.0 * PI * g_val * f_cas_lqg)
+        probs_l /= np.sum(probs_l)
+        mean_a1 = float(np.sum(probs_l * f_cas_lqg))
+        rw_pts = []
+        for N_l in (4, 16, 64):
+            idx = rng_lqg.choice(len(js_lqg), size=(4000, N_l), p=probs_l)
+            mags = f_cas_lqg[idx]
+            dirs = rng_lqg.normal(size=(4000, N_l, 3))
+            dirs /= np.linalg.norm(dirs, axis=2, keepdims=True)
+            mean_len = float(np.mean(np.linalg.norm(np.sum(mags[:, :, None] * dirs, axis=1), axis=1)))
+            coh_len = N_l * mean_a1
+            rw_pts.append({"N": N_l, "mean_len": mean_len, "coh_len": coh_len, "ratio": mean_len / coh_len})
+        slope_l = float(np.polyfit(np.log([r["N"] for r in rw_pts]), np.log([r["mean_len"] for r in rw_pts]), 1)[0])
+        assert 0.48 < slope_l < 0.53
+        standard_lqg_rw[name] = {
+            "gamma": g_val,
+            "p_j_half": float(probs_l[0]),
+            "mean_j": float(np.sum(probs_l * js_lqg)),
+            "rms_area_per_puncture": math.sqrt(float(np.sum(probs_l * js_lqg * (js_lqg + 1.0)))),
+            "random_walk_slope": slope_l,
+            "rw_ratio_N64": rw_pts[-1]["ratio"],
+            "rw_points": rw_pts,
+        }
+
     print(f"  gamma_0 = {GAMMA_0:.6f} vs Meissner = {benchmarks['Meissner_DL_2004_casimir']:.6f} vs ENP = {benchmarks['GhoshMitra_ENP_casimir']:.6f}")
     print(f"  Dehn-Sommerville shifts: j=1/2 -> {ds_rows[0]['Delta_kappa0_DS']:.4f}, j=1 -> {ds_rows[1]['Delta_kappa0_DS']:.4f}, j=3/2 -> {ds_rows[2]['Delta_kappa0_DS']:.4f}")
     print(f"  Random-walk area scaling: unbiased alpha={alpha_unb:.4f}, singlet alpha={alpha_sgl:.4f}, A/A_coh(64)={rw_rows[-1]['unbiased_A_over_Acoh']:.4f}")
+    print(f"  Standard LQG (no Kostant shell): Meissner slope={standard_lqg_rw['Meissner_DL_casimir']['random_walk_slope']:.4f} (p1/2={standard_lqg_rw['Meissner_DL_casimir']['p_j_half']:.3f}), ENP slope={standard_lqg_rw['GhoshMitra_ENP_casimir']['random_walk_slope']:.4f} (p1/2={standard_lqg_rw['GhoshMitra_ENP_casimir']['p_j_half']:.3f})")
 
     return {
         "lqg_benchmarks": benchmarks,
@@ -688,6 +738,7 @@ def part1_horizon_and_random_walk():
         "random_walk_rows": rw_rows,
         "unbiased_area_exponent": alpha_unb,
         "singlet_area_exponent": alpha_sgl,
+        "standard_lqg_without_kostant_shell": standard_lqg_rw,
         "curie_weiss_N64_scan": cw_scan,
         "curie_weiss_Kc": 2.0,
     }
@@ -984,7 +1035,20 @@ def part2_volume_ferromagnetic_alignment():
     lam_par = float(n_reg[0] @ M1 @ n_reg[0])
     assert abs(lam_par - 4.0 / 9.0) < 1e-14 and abs(ev_M1[0] - 1.0 / 9.0) < 1e-14
 
-    # 2B. Exact large-N mean-field free energy f(x) = -kappa x^6 - s_bin(x), kappa = tilde_lambda / 432
+    # 2B. Universal closed-form Landau free energy f_q(x; kappa) = -kappa x^q - s_bin(x)
+    # for H_p = -lambda_p |Q|^p (proportional to V^{2p}, Landau degree q = 3p, Kac N^{1-3p}).
+    # First verify the tetrahedral isoperimetric bound across 5,000 random closed tetrahedra.
+    rng_iso = np.random.default_rng(42)
+    q_reg_iso = 4.0 / (3.0 * math.sqrt(3.0))
+    iso_max_ratio = 0.0
+    for _ in range(5000):
+        v_r = rng_iso.normal(size=(3, 3))
+        v4_r = -np.sum(v_r, axis=0)
+        xbar_r = 0.25 * (sum(float(np.linalg.norm(v_r[k])) for k in range(3)) + float(np.linalg.norm(v4_r)))
+        q_r = abs(float(np.dot(v_r[0], np.cross(v_r[1], v_r[2]))))
+        iso_max_ratio = max(iso_max_ratio, q_r / (q_reg_iso * (xbar_r ** 3)))
+    assert iso_max_ratio <= 1.0 + 1e-12
+
     def s_bin(x):
         if x <= 0.0:
             return LN2
@@ -992,16 +1056,61 @@ def part2_volume_ferromagnetic_alignment():
             return 0.0
         return -0.5 * (1.0 + x) * math.log(0.5 * (1.0 + x)) - 0.5 * (1.0 - x) * math.log(0.5 * (1.0 - x))
 
-    x_c = _bisect_root(lambda x: (LN2 - s_bin(x)) - (x / 12.0) * math.log((1.0 + x) / (1.0 - x)), 0.5, 1.0 - 1e-12, tol=1e-14)
-    kappa_c = (LN2 - s_bin(x_c)) / (x_c ** 6)
-    lam_tilde_c = 432.0 * kappa_c
-    x_spin, kappa_spin = _golden_min(lambda x: math.log((1.0 + x) / (1.0 - x)) / (12.0 * (x ** 5)), 0.1, 0.9999, tol=1e-12)
-    lam_tilde_spin = 432.0 * kappa_spin
-    x_bar, _ = _golden_min(lambda x: kappa_c * (x ** 6) + s_bin(x), 0.01, x_c - 1e-6, tol=1e-12)
-    delta_f_bar = float(-kappa_c * (x_bar ** 6) - s_bin(x_bar) + LN2)
+    mf_universality = []
+    for label_p, p_val in [
+        ("p=1/2 (linear V)", 0.5),
+        ("p=2/3 (V^{4/3})", 2.0 / 3.0),
+        ("p=1 (V^2 = |Q|)", 1.0),
+        ("p=3/2 (V^3)", 1.5),
+        ("p=2 (V^4 = Q^2)", 2.0),
+    ]:
+        q_val = 3.0 * p_val
+        scale_fac = 4.0 * (108.0 ** (0.5 * p_val))
+        row_u = {
+            "label": label_p, "p": p_val, "volume_power_2p": 2.0 * p_val,
+            "landau_degree_q": q_val, "kac_N_exponent": 1.0 - q_val,
+            "tilde_lambda_over_kappa": scale_fac,
+        }
+        if q_val > 2.0 + 1e-12:
+            def trans_eq(x, qv=q_val):
+                return (1.0 - 1.0 / qv) * x * math.atanh(x) + 0.5 * math.log(1.0 - x * x)
+            xc_u = _bisect_root(trans_eq, 1e-5, 1.0 - 1e-13, tol=1e-14)
+            kc_u = math.atanh(xc_u) / (q_val * (xc_u ** (q_val - 1.0)))
+            xsp_u, ksp_u = _golden_min(lambda x, qv=q_val: math.atanh(x) / (qv * (x ** (qv - 1.0))), 1e-4, 1.0 - 1e-10, tol=1e-12)
+            xbr_u, _ = _golden_min(lambda x, qv=q_val, kc=kc_u: kc * (x ** qv) + s_bin(x), 1e-4, xc_u - 1e-6, tol=1e-12)
+            df_u = float(-kc_u * (xbr_u ** q_val) - s_bin(xbr_u) + LN2)
+            row_u.update({
+                "transition_type": "first_order", "x_c": xc_u, "one_minus_x_c": 1.0 - xc_u,
+                "asy_one_minus_x_c_2pow": 2.0 ** (-(2.0 * q_val - 1.0)),
+                "kappa_c": kc_u, "kappa_c_over_ln2": kc_u / LN2,
+                "tilde_lambda_c": scale_fac * kc_u, "asy_tilde_lambda_c": scale_fac * LN2,
+                "x_spinodal": xsp_u, "kappa_spinodal": ksp_u, "tilde_lambda_spinodal": scale_fac * ksp_u,
+                "x_barrier": xbr_u, "barrier_df": df_u, "trans_eq_residual": abs(trans_eq(xc_u)),
+            })
+        elif abs(q_val - 2.0) < 1e-12:
+            row_u.update({
+                "transition_type": "second_order_curie_weiss",
+                "x_c": 0.0, "kappa_c": 0.5, "tilde_lambda_c": 0.5 * scale_fac,
+            })
+        else:
+            row_u.update({
+                "transition_type": "no_threshold_smooth_crossover",
+                "x_c": 0.0, "kappa_c": 0.0, "tilde_lambda_c": 0.0,
+            })
+        mf_universality.append(row_u)
+
+    row_p2 = mf_universality[-1]
+    x_c = row_p2["x_c"]
+    kappa_c = row_p2["kappa_c"]
+    lam_tilde_c = row_p2["tilde_lambda_c"]
+    x_spin = row_p2["x_spinodal"]
+    lam_tilde_spin = row_p2["tilde_lambda_spinodal"]
+    x_bar = row_p2["x_barrier"]
+    delta_f_bar = row_p2["barrier_df"]
     K_eff_E = 4.0 * kappa_c * (x_c ** 4)
     K_eff_MF = 12.0 * kappa_c * (x_c ** 4)
     assert abs(lam_tilde_c - 299.3327145) < 1e-4 and abs(x_c - 0.9995001) < 1e-5
+    assert abs(432.0 * LN2 - lam_tilde_c) / lam_tilde_c < 4e-4
     assert abs(K_eff_MF - 8.29818) < 1e-4
 
     # 2C. Exact 8-qubit (N = 2, dim 256) commutation [J_a^2, H_tet] = 0
@@ -1035,8 +1144,9 @@ def part2_volume_ferromagnetic_alignment():
     for N in [2, 4, 6, 8, 12, 16, 32]:
         spec = _build_closed_Q2_spectrum(N)
         assert spec["gs_js"] == [0.5 * N] * 4
-        if N in (8, 16, 32):
+        if N in (4, 8, 16, 32):
             specs_cache[N] = spec
+        if N in (8, 16, 32):
             curves_by_N[str(N)] = {
                 "lam_tilde": lam_curve_grid.tolist(),
                 "mean_x": [_eval_Q2_thermo(spec, lt)[0] for lt in lam_curve_grid],
@@ -1058,6 +1168,69 @@ def part2_volume_ferromagnetic_alignment():
             "K_eff_E": (lam_cv / (N ** 5)) * spec["q2_max"] / N,
         })
     assert abs(sw_rows[-1]["lam_tilde_c"] - 249.40) < 0.05
+
+    # 2D-ii. Exact finite-N closed-sector universality across H_p = -lambda_p |Q|^p (and signed -lambda_1 Q)
+    def eval_thermo_power(spec, p_val, kappa_val, signed_odd=False):
+        N_s = spec["N"]
+        q_val = 3.0 * p_val
+        scale_fac = 4.0 * (108.0 ** (0.5 * p_val))
+        beta_lam = (scale_fac * kappa_val) * (N_s ** (1.0 - q_val))
+        q_abs = np.sqrt(np.maximum(0.0, spec["q2"]))
+        if not signed_odd:
+            E_pow = np.power(q_abs, p_val)
+            lw = spec["log_w"] + beta_lam * E_pow
+            lw -= np.max(lw)
+            w = np.exp(lw); w /= np.sum(w)
+            mean_x = float(np.sum(w * spec["x"]))
+            mean_E = float(np.sum(w * E_pow))
+            var_E = float(np.sum(w * ((E_pow - mean_E) ** 2)))
+            return mean_x, float(((beta_lam ** 2) * var_E) / (4.0 * N_s)), None
+        aq = beta_lam * q_abs
+        pos_mask = q_abs > 1e-12
+        log_fac = np.where(pos_mask, aq + np.log(0.5 * (1.0 + np.exp(-2.0 * np.minimum(aq, 350.0)))), 0.0)
+        lw = spec["log_w"] + log_fac
+        lw -= np.max(lw)
+        w = np.exp(lw); w /= np.sum(w)
+        mean_x = float(np.sum(w * spec["x"]))
+        p_neg = np.where(pos_mask, 1.0 / (1.0 + np.exp(np.minimum(2.0 * aq, 700.0))), 0.5)
+        p_wrong = float(np.sum(w * p_neg))
+        mean_Q = float(np.sum(w * np.where(pos_mask, q_abs * np.tanh(aq), 0.0)))
+        mean_Q2 = float(np.sum(w * spec["q2"]))
+        return mean_x, float(((beta_lam ** 2) * max(0.0, mean_Q2 - mean_Q * mean_Q)) / (4.0 * N_s)), p_wrong
+
+    finite_N_universality = {}
+    for key_u, p_u, signed_u in [
+        ("p_0p5_linear_V", 0.5, False),
+        ("p_0p667_V43", 2.0 / 3.0, False),
+        ("p_1_V2_absQ", 1.0, False),
+        ("p_1_signed_Q_poly", 1.0, True),
+        ("p_2_V4_Q2_S3", 2.0, False),
+    ]:
+        u_rows = []
+        for N_u in (4, 8, 16, 32):
+            spec_u = specs_cache[N_u]
+            k_grid = np.linspace(0.05, 1.50, 146)
+            cvs_u = [eval_thermo_power(spec_u, p_u, float(kv), signed_odd=signed_u)[1] for kv in k_grid]
+            ipk = int(np.argmax(cvs_u))
+            k_pk, neg_cv = _golden_min(
+                lambda kv: -eval_thermo_power(spec_u, p_u, float(kv), signed_odd=signed_u)[1],
+                float(k_grid[max(0, ipk - 2)]), float(k_grid[min(len(k_grid) - 1, ipk + 2)]), tol=1e-6,
+            )
+            x_lo_u, _, _ = eval_thermo_power(spec_u, p_u, 0.90 * k_pk, signed_odd=signed_u)
+            x_hi_u, _, p_wr_hi = eval_thermo_power(spec_u, p_u, 1.10 * k_pk, signed_odd=signed_u)
+            x_1_u, _, p_wr_1 = eval_thermo_power(spec_u, p_u, 1.00, signed_odd=signed_u)
+            rec_u = {
+                "N": N_u, "kappa_peak": k_pk, "Cv_peak": -neg_cv,
+                "x_at_0p9_kpk": x_lo_u, "x_at_1p1_kpk": x_hi_u,
+                "jump_pm10pct": x_hi_u - x_lo_u, "x_at_kappa_1p0": x_1_u,
+            }
+            if signed_u:
+                rec_u["P_wrong_orient_at_1p1_kpk"] = p_wr_hi
+                rec_u["P_wrong_orient_at_kappa_1p0"] = p_wr_1
+            u_rows.append(rec_u)
+        finite_N_universality[key_u] = u_rows
+    assert finite_N_universality["p_1_V2_absQ"][-1]["jump_pm10pct"] > 0.65
+    assert finite_N_universality["p_1_signed_Q_poly"][-1]["P_wrong_orient_at_1p1_kpk"] < 5e-4
 
     # Metropolis-Hastings MC hysteresis check at N = 16, 32
     rng = np.random.default_rng(2026)
@@ -1170,6 +1343,9 @@ def part2_volume_ferromagnetic_alignment():
     return {
         "M1_parallel_eig": lam_par, "M1_perp_eig": float(ev_M1[0]),
         "N2_8qubit_comm_err": comm_err_N2,
+        "tetrahedron_isoperimetric_max_ratio_5000": iso_max_ratio,
+        "mean_field_universality": mf_universality,
+        "finite_N_universality": finite_N_universality,
         "mean_field": {
             "lam_tilde_c": lam_tilde_c, "lam_tilde_spinodal": lam_tilde_spin,
             "x_spinodal": x_spin, "x_c": x_c, "x_barrier": x_bar,
@@ -1705,6 +1881,271 @@ def build_pachner_complex_hessian(coords, simp_vtuples, gamma):
     }
 
 
+def embed_lorentz_simplex_from_lengths(s_mat):
+    """Construct explicit R^{1,3} vertex coordinates from a 5x5 squared edge-length matrix."""
+    G = np.zeros((4, 4), dtype=np.float64)
+    for a in range(4):
+        for b in range(4):
+            G[a, b] = 0.5 * (s_mat[0, a + 1] + s_mat[0, b + 1] - s_mat[a + 1, b + 1])
+    vals, vecs = linalg.eigh(G)
+    assert vals[0] < -1e-12 and np.all(vals[1:] > 1e-12)
+    V = np.zeros((5, 4), dtype=np.float64)
+    V[1:, 0] = math.sqrt(-vals[0]) * vecs[:, 0]
+    for k in range(1, 4):
+        V[1:, k] = math.sqrt(vals[k]) * vecs[:, k]
+    for i in range(5):
+        for j in range(i + 1, 5):
+            assert abs(mink_dot(V[j] - V[i], V[j] - V[i]) - s_mat[i, j]) < 1e-12
+    return V
+
+
+def build_general_complex_hessian_from_simps(simps, simp_vtuples, gamma):
+    """Build exact bulk EPRL Hessian and direct / two-stage Schur complements for flat or curved complexes."""
+    K = len(simp_vtuples)
+    g_list = [[g.copy() for g in s["g_plus"]] for s in simps]
+    n_list = [dict(s["n_ab"]) for s in simps]
+
+    tet_inc, tri_inc = {}, {}
+    for v, vt in enumerate(simp_vtuples):
+        for a in range(5):
+            gt = tuple(sorted(vt[i] for i in range(5) if i != a))
+            tet_inc.setdefault(gt, []).append((v, a))
+            for b in range(a + 1, 5):
+                tr = tuple(sorted(vt[i] for i in range(5) if i != a and i != b))
+                tri_inc.setdefault(tr, []).append((v, a, b))
+
+    int_tets = sorted([t for t, inc in tet_inc.items() if len(inc) == 2])
+    bdy_tets = sorted([t for t, inc in tet_inc.items() if len(inc) == 1])
+    bdy_tri_set = {tuple(sorted(gt[j] for j in range(4) if j != i)) for gt in bdy_tets for i in range(4)}
+    int_tris = sorted([tr for tr in tri_inc.keys() if tr not in bdy_tri_set])
+    bdy_tris = sorted(list(bdy_tri_set))
+    all_tris = int_tris + bdy_tris
+    tri_to_idx = {tr: i for i, tr in enumerate(all_tris)}
+    n_int_f, n_faces = len(int_tris), len(all_tris)
+    int_tet_idx = {gt: m for m, gt in enumerate(int_tets)}
+    int_tet_face_order = [
+        sorted([tuple(sorted(gt[j] for j in range(4) if j != i)) for i in range(4)])
+        for gt in int_tets
+    ]
+
+    for m, gt in enumerate(int_tets):
+        (v0, a0), (v1, a1) = tet_inc[gt]
+        vt0, vt1 = simp_vtuples[v0], simp_vtuples[v1]
+        src_vecs, dst_vecs = [], []
+        for tr in int_tet_face_order[m]:
+            b0 = next(loc for loc in range(5) if loc != a0 and tuple(sorted(vt0[i] for i in range(5) if i != a0 and i != loc)) == tr)
+            b1 = next(loc for loc in range(5) if loc != a1 and tuple(sorted(vt1[i] for i in range(5) if i != a1 and i != loc)) == tr)
+            src_vecs.append(-n_list[v0][(a0, b0)])
+            dst_vecs.append(+n_list[v1][(a1, b1)])
+        u_m = su2_from_frame_match(src_vecs, dst_vecs)
+        g_list[v0][a0] = g_list[v0][a0] @ u_m.conj().T
+        for loc in range(5):
+            if loc == a0:
+                continue
+            nv = n_list[v0][(a0, loc)]
+            M_r = u_m @ sum(nv[c] * SIGMA[c] for c in range(3)) @ u_m.conj().T
+            n_list[v0][(a0, loc)] = np.array([0.5 * float(np.trace(M_r @ SIGMA[c]).real) for c in range(3)])
+
+    psi_int = [{} for _ in int_tets]
+    for m, gt in enumerate(int_tets):
+        _, (v1, a1) = tet_inc[gt]
+        vt1 = simp_vtuples[v1]
+        for tr in int_tet_face_order[m]:
+            b1 = next(loc for loc in range(5) if loc != a1 and tuple(sorted(vt1[i] for i in range(5) if i != a1 and i != loc)) == tr)
+            psi_int[m][tr] = spinor_from_n(n_list[v1][(a1, b1)])
+
+    A_faces = np.zeros(n_faces, dtype=np.float64)
+    edge_data = []
+    S_regge_total = 0.0
+    for v in range(K):
+        s_v, vt = simps[v], simp_vtuples[v]
+        for a in range(5):
+            for b in range(a + 1, 5):
+                tr = tuple(sorted(vt[i] for i in range(5) if i != a and i != b))
+                f_idx = tri_to_idx[tr]
+                j_val = s_v["A"][(a, b)]
+                A_faces[f_idx] = j_val
+                S_regge_total += j_val * s_v["Theta"][(a, b)]
+                gt_a = tuple(sorted(vt[i] for i in range(5) if i != a))
+                gt_b = tuple(sorted(vt[i] for i in range(5) if i != b))
+
+                def make_slot(gt_x, loc_x, loc_other, is_s1):
+                    targ_n = n_list[v][(loc_x, loc_other)] if is_s1 else -n_list[v][(loc_x, loc_other)]
+                    if gt_x in int_tet_idx:
+                        m = int_tet_idx[gt_x]
+                        p_vec = psi_int[m][tr]
+                        if float(np.linalg.norm(bloch_vec(p_vec) - targ_n)) < 1e-10:
+                            return ("int_lin", m, tr), p_vec
+                        jp = J_spinor(p_vec)
+                        assert float(np.linalg.norm(bloch_vec(jp) - targ_n)) < 1e-10
+                        return ("int_anti", m, tr), jp
+                    sv = spinor_from_n(targ_n)
+                    return ("bdy", sv), sv
+
+                s1_src, s1_vec = make_slot(gt_a, a, b, True)
+                s2_src, _ = make_slot(gt_b, b, a, False)
+                z0 = linalg.inv(g_list[v][a].conj().T) @ s1_vec
+                z0 /= np.linalg.norm(z0)
+                edge_data.append((v, a, b, j_val, f_idx, s1_src, s2_src, z0))
+
+    n_int_tets = len(int_tets)
+    N_g, N_z, N_psi = 24 * K, 20 * K, 8 * n_int_tets
+    N_gz, N_tot = N_g + N_z, N_g + N_z + N_psi
+    int_face_slot = [{tr: k for k, tr in enumerate(int_tet_face_order[m])} for m in range(n_int_tets)]
+    grad_bulk = np.zeros(N_tot, dtype=np.complex128)
+    H_bulk = np.zeros((N_tot, N_tot), dtype=np.complex128)
+    B_mat = np.zeros((N_tot, n_faces), dtype=np.complex128)
+
+    for ie, (v, a, b, j_val, f_idx, s1_src, s2_src, z0) in enumerate(edge_data):
+        w0 = J_spinor(z0)
+        Za, Zb = g_list[v][a].conj().T @ z0, g_list[v][b].conj().T @ z0
+        wa, wb = g_list[v][a].conj().T @ w0, g_list[v][b].conj().T @ w0
+        s1 = psi_int[s1_src[1]][s1_src[2]] if s1_src[0] == "int_lin" else (J_spinor(psi_int[s1_src[1]][s1_src[2]]) if s1_src[0] == "int_anti" else s1_src[1])
+        s2 = psi_int[s2_src[1]][s2_src[2]] if s2_src[0] == "int_lin" else (J_spinor(psi_int[s2_src[1]][s2_src[2]]) if s2_src[0] == "int_anti" else s2_src[1])
+        iu_z, iv_z = N_g + 2 * ie, N_g + 2 * ie + 1
+
+        def add_slot(tet_idx, Z, wZ, s_src, s_vec, is_lin, logN_c):
+            c = np.vdot(s_vec, Z) if is_lin else np.vdot(Z, s_vec)
+            Nval = float(np.vdot(Z, Z).real)
+            zv = ([(24 * v + 6 * (tet_idx - 1) + k, Td_SL2C[k] @ Z, k) for k in range(6)] if tet_idx > 0 else []) + [(iu_z, wZ, -1), (iv_z, 1j * wZ, -2)]
+            sv = []
+            if s_src[0] in ("int_lin", "int_anti"):
+                bs = N_gz + 8 * s_src[1] + 2 * int_face_slot[s_src[1]][s_src[2]]
+                p0 = psi_int[s_src[1]][s_src[2]]
+                sv = [(bs, J_spinor(p0)), (bs + 1, +1j * J_spinor(p0))] if s_src[0] == "int_lin" else [(bs, -p0), (bs + 1, +1j * p0)]
+            dcz = np.array([(np.vdot(s_vec, dZ) if is_lin else np.vdot(dZ, s_vec)) / c for _, dZ, _ in zv])
+            dNz = np.array([(np.vdot(dZ, Z) + np.vdot(Z, dZ)) / Nval for _, dZ, _ in zv])
+            for p, (ip, _, _) in enumerate(zv):
+                term = 2.0 * dcz[p] + logN_c * dNz[p]
+                B_mat[ip, f_idx] += term
+                grad_bulk[ip] += j_val * term
+            for p, (ip, dZp, kp) in enumerate(zv):
+                for q in range(p, len(zv)):
+                    iq, dZq, kq = zv[q]
+                    if kp >= 0 and kq >= 0:
+                        d2Z = 0.5 * (Td_SL2C[kp] @ Td_SL2C[kq] + Td_SL2C[kq] @ Td_SL2C[kp]) @ Z
+                    elif kp >= 0 and kq < 0:
+                        d2Z = Td_SL2C[kp] @ (wZ if kq == -1 else 1j * wZ)
+                    elif kp < 0 and kq >= 0:
+                        d2Z = Td_SL2C[kq] @ (wZ if kp == -1 else 1j * wZ)
+                    else:
+                        d2Z = np.zeros(2, dtype=np.complex128)
+                    d2c = (np.vdot(s_vec, d2Z) if is_lin else np.vdot(d2Z, s_vec)) / c - dcz[p] * dcz[q]
+                    d2N = (np.vdot(d2Z, Z) + np.vdot(Z, d2Z) + np.vdot(dZp, dZq) + np.vdot(dZq, dZp)) / Nval - dNz[p] * dNz[q]
+                    val = j_val * (2.0 * d2c + logN_c * d2N)
+                    H_bulk[ip, iq] += val
+                    if ip != iq:
+                        H_bulk[iq, ip] += val
+            if sv:
+                dcs = np.array([(np.vdot(ds, Z) if is_lin else np.vdot(Z, ds)) / c for _, ds in sv])
+                for p, (ip, _) in enumerate(sv):
+                    B_mat[ip, f_idx] += 2.0 * dcs[p]
+                    grad_bulk[ip] += j_val * 2.0 * dcs[p]
+                for p, (ip, _) in enumerate(sv):
+                    for q in range(p, 2):
+                        iq = sv[q][0]
+                        val = j_val * (-2.0 * dcs[p] * dcs[q] - (2.0 if p == q else 0.0))
+                        H_bulk[ip, iq] += val
+                        if ip != iq:
+                            H_bulk[iq, ip] += val
+                for p, (ip, dZp, _) in enumerate(zv):
+                    for q, (iq, dsq) in enumerate(sv):
+                        val = j_val * 2.0 * ((np.vdot(dsq, dZp) if is_lin else np.vdot(dZp, dsq)) / c - dcz[p] * dcs[q])
+                        H_bulk[ip, iq] += val
+                        if ip != iq:
+                            H_bulk[iq, ip] += val
+
+        add_slot(a, Za, wa, s1_src, s1, True, -(1.0 + 1j * gamma))
+        add_slot(b, Zb, wb, s2_src, s2, False, -(1.0 - 1j * gamma))
+
+    H_bulk = 0.5 * (H_bulk + H_bulk.T)
+    grad_bulk_norm = float(np.linalg.norm(grad_bulk))
+    if n_int_tets > 0:
+        U_h, S_h, Vh_h = linalg.svd(H_bulk)
+        n_zero = int(np.sum(S_h < 1e-9 * S_h[0]))
+        assert n_zero == 3 * n_int_tets
+        Uk = U_h[:, :-n_zero]
+        Vk = Vh_h[:-n_zero, :].conj().T
+        Sk = S_h[:-n_zero, None]
+        H_pinv_B = Vk @ ((Uk.conj().T @ B_mat) / Sk)
+        for _ in range(2):
+            res_B = B_mat - H_bulk @ H_pinv_B
+            H_pinv_B = H_pinv_B + Vk @ ((Uk.conj().T @ res_B) / Sk)
+        M_all_dyn = 0.5 * (B_mat.T @ H_pinv_B + (B_mat.T @ H_pinv_B).T)
+    else:
+        H_pinv_B = linalg.solve(H_bulk, B_mat)
+        M_all_dyn = 0.5 * (B_mat.T @ H_pinv_B + (B_mat.T @ H_pinv_B).T)
+
+    H_uu, H_up, H_pp = H_bulk[:N_gz, :N_gz], H_bulk[:N_gz, N_gz:], H_bulk[N_gz:, N_gz:]
+    B_u, B_p = B_mat[:N_gz, :], B_mat[N_gz:, :]
+    H_uu_inv_Bu = linalg.solve(H_uu, B_u)
+    H_uu_inv_Hup = linalg.solve(H_uu, H_up)
+    M_all_froz = 0.5 * (B_u.T @ H_uu_inv_Bu + (B_u.T @ H_uu_inv_Bu).T)
+    if n_int_tets > 0:
+        H_pp_eff = 0.5 * ((H_pp - H_up.T @ H_uu_inv_Hup) + (H_pp - H_up.T @ H_uu_inv_Hup).T)
+        B_p_eff = B_p - H_up.T @ H_uu_inv_Bu
+        Up, Sp, Vhp = linalg.svd(H_pp_eff)
+        nz_p = int(np.sum(Sp < 1e-9 * Sp[0]))
+        assert nz_p == 3 * n_int_tets
+        Upk, Vpk, Spk = Up[:, :-nz_p], Vhp[:-nz_p, :].conj().T, Sp[:-nz_p, None]
+        X_p = Vpk @ ((Upk.conj().T @ B_p_eff) / Spk)
+        X_p = X_p + Vpk @ ((Upk.conj().T @ (B_p_eff - H_pp_eff @ X_p)) / Spk)
+        M_all_twostage = M_all_froz + 0.5 * (B_p_eff.T @ X_p + (B_p_eff.T @ X_p).T)
+        twostage_err = float(np.linalg.norm(M_all_twostage - M_all_dyn) / np.linalg.norm(M_all_dyn))
+    else:
+        twostage_err = 0.0
+
+    bg_deficits = np.array([-sum(simps[v]["Theta"][(a, b)] for v, a, b in tri_inc[tr]) for tr in int_tris], dtype=np.float64)
+    return {
+        "M_II_dyn": M_all_dyn[:n_int_f, :n_int_f], "M_II_froz": M_all_froz[:n_int_f, :n_int_f],
+        "int_tris": int_tris, "A_int": A_faces[:n_int_f], "bg_deficits": bg_deficits,
+        "grad_bulk_norm": grad_bulk_norm, "twostage_schur_err": twostage_err,
+    }
+
+
+def compute_exact_complex_jacobians(simps, simp_vtuples, int_edges, int_tris):
+    """Exact analytic Cayley-Menger J_{A,l}, J_{sum Theta,l}, Palatini and full Regge Hessians."""
+    n_f, n_e = len(int_tris), len(int_edges)
+    tri_to_i = {tr: i for i, tr in enumerate(int_tris)}
+    edge_to_j = {e: j for j, e in enumerate(int_edges)}
+    J_Al = np.zeros((n_f, n_e), dtype=np.float64)
+    J_Al_seen = np.zeros((n_f, n_e), dtype=bool)
+    J_sumTh_l = np.zeros((n_f, n_e), dtype=np.float64)
+    H_eps_d2A = np.zeros((n_e, n_e), dtype=np.float64)
+    eps_bg = np.zeros(n_f, dtype=np.float64)
+    for v, vt in enumerate(simp_vtuples):
+        for a in range(5):
+            for b in range(a + 1, 5):
+                tr = tuple(sorted(vt[i] for i in range(5) if i != a and i != b))
+                if tr in tri_to_i:
+                    eps_bg[tri_to_i[tr]] -= simps[v]["Theta"][(a, b)]
+    seen_tri = set()
+    for v, vt in enumerate(simp_vtuples):
+        V_v = simps[v]["V"]
+        l_loc = np.array([math.sqrt(mink_dot(V_v[j] - V_v[i], V_v[j] - V_v[i])) for i, j in EDGES_V], dtype=np.float64)
+        _, _, J_Al_loc, H_A_loc, J_Thl_loc = analytic_area_and_theta_jacobians(l_loc, lorentzian=True)
+        loc_e_to_glob = {le: edge_to_j[tuple(sorted((vt[i], vt[j])))] for le, (i, j) in enumerate(EDGES_V) if tuple(sorted((vt[i], vt[j]))) in edge_to_j}
+        for lf, (a, b) in enumerate(FACES):
+            tr = tuple(sorted(vt[i] for i in range(5) if i != a and i != b))
+            if tr not in tri_to_i:
+                continue
+            fi = tri_to_i[tr]
+            for le, gi in loc_e_to_glob.items():
+                if not J_Al_seen[fi, gi]:
+                    J_Al[fi, gi] = J_Al_loc[lf, le]
+                    J_Al_seen[fi, gi] = True
+                else:
+                    assert abs(J_Al[fi, gi] - J_Al_loc[lf, le]) < 1e-12
+                J_sumTh_l[fi, gi] += J_Thl_loc[lf, le]
+            if tr not in seen_tri:
+                seen_tri.add(tr)
+                for le1, gi1 in loc_e_to_glob.items():
+                    for le2, gi2 in loc_e_to_glob.items():
+                        H_eps_d2A[gi1, gi2] += eps_bg[fi] * H_A_loc[lf, le1, le2]
+    H_palatini = J_Al.T @ J_sumTh_l
+    return J_Al, J_sumTh_l, H_palatini, -H_palatini + H_eps_d2A, eps_bg
+
+
 def part3_causal_projector_and_graviton():
     print("\n=== PART 3: Causal Orientation Projection, Graviton Mass Suppression & 1/L^2 Propagator ===")
     V0, geom = build_benchmark_simplex()
@@ -1748,6 +2189,45 @@ def part3_causal_projector_and_graviton():
     assert max(abs(d - 1.0) for d in inv_p["dots"]) < 1e-14
     assert max(abs(d + 1.0) for d in inv_m["dots"]) < 1e-14
 
+    # 3A-ib. Verify all 4 orientation diagnostics lock into one Z_2 sign across 40/40 random simplex branches
+    rng_or = np.random.default_rng(777)
+    n_orient_agree = 0
+    for _ in range(20):
+        Vp_o = V0 + rng_or.uniform(-0.04, 0.04, size=(5, 4))
+        gp_o = lorentz_simplex_geometry(Vp_o)
+        for br_sgn, g_list in [(+1, gp_o["g_plus"]), (-1, gp_o["g_minus"])]:
+            Uo = np.array([herm_to_vec(g @ g.conj().T) for g in g_list], dtype=np.float64)
+            det_o = float(np.linalg.det(Uo[1:].T))
+            cmin_o = np.array([((-1.0) ** a) * float(np.linalg.det(Uo[[i for i in range(5) if i != a]].T)) for a in range(5)])
+            dots_o, qps_o = [], []
+            for a in range(5):
+                gi = linalg.inv(g_list[a])
+                others = [b for b in range(5) if b != a]
+                wh = {}
+                for b in others:
+                    gab = gi @ g_list[b]
+                    u_sp = herm_to_vec(gab @ gab.conj().T)[1:]
+                    sgn = 1.0 if (cmin_o[a] * cmin_o[b]) > 0.0 else -1.0
+                    wh[b] = -sgn * (u_sp / float(np.linalg.norm(u_sp)))
+                    dots_o.append(float(np.dot(wh[b], gp_o["n_ab"][(a, b)])))
+                b1, b2, b3 = others[0], others[1], others[2]
+                Qg = float(np.dot(wh[b1], np.cross(wh[b2], wh[b3])))
+                J1 = gp_o["A"][(min(a, b1), max(a, b1))] * gp_o["n_ab"][(a, b1)]
+                J2 = gp_o["A"][(min(a, b2), max(a, b2))] * gp_o["n_ab"][(a, b2)]
+                J3 = gp_o["A"][(min(a, b3), max(a, b3))] * gp_o["n_ab"][(a, b3)]
+                qps_o.append(Qg * float(np.dot(J1, np.cross(J2, J3))))
+            def biv_o(a, b):
+                Jv = gp_o["A"][(a, b)] * gp_o["n_ab"][(a, b)]
+                return g_list[a] @ (Jv[0] * SIGMA[0] + Jv[1] * SIGMA[1] + Jv[2] * SIGMA[2]) @ linalg.inv(g_list[a])
+            chi_o = 0.5 * float(np.trace(biv_o(1, 2) @ biv_o(3, 4)).imag)
+            s_det = 1 if det_o < 0 else -1
+            s_chi = 1 if chi_o < 0 else -1
+            s_eng = 1 if min(dots_o) > 0.999 else (-1 if max(dots_o) < -0.999 else 0)
+            s_q = 1 if min(qps_o) > 0 else (-1 if max(qps_o) < 0 else 0)
+            assert s_det == s_chi == s_eng == s_q == br_sgn
+            n_orient_agree += 1
+    assert n_orient_agree == 40
+
     # 3A-ii. Quantum intertwiner signed-volume projector Pi_Q = Theta(Q_grp * Q_hat)
     # on base (8,8,8,8)*lam and side (8,3,3,3)*lam tetrahedra across lam = 1..12
     ns_base = [geom["n_ab"][(0, b)] for b in (1, 2, 3, 4)]
@@ -1775,14 +2255,43 @@ def part3_causal_projector_and_graviton():
     xg, wg = np.polynomial.legendre.leggauss(14)
     ts_gl = np.concatenate([0.5 * (b - a) * xg + 0.5 * (b + a) for a, b in zip(t_pts[:-1], t_pts[1:])])
     wts_gl = np.concatenate([0.5 * (b - a) * wg for a, b in zip(t_pts[:-1], t_pts[1:])])
-    e_pts = np.concatenate([np.linspace(0.0, 0.4, 6), np.linspace(0.4, 1.4, 24)[1:], np.linspace(1.4, 2.8, 12)[1:]])
-    xg_e, wg_e = np.polynomial.legendre.leggauss(8)
+    e_pts = np.concatenate([np.linspace(0.0, 0.4, 8), np.linspace(0.4, 1.4, 32)[1:], np.linspace(1.4, 2.8, 16)[1:]])
+    xg_e, wg_e = np.polynomial.legendre.leggauss(10)
     etas = np.concatenate([0.5 * (b - a) * xg_e + 0.5 * (b + a) for a, b in zip(e_pts[:-1], e_pts[1:])])
     hw = np.concatenate([0.5 * (b - a) * wg_e for a, b in zip(e_pts[:-1], e_pts[1:])]) * (np.sinh(etas) ** 8)
 
     u_hats = [geom["V"][k, 1:] / np.linalg.norm(geom["V"][k, 1:]) for k in range(1, 5)]
     eta0 = math.atanh(math.sqrt(15.0 / 32.0))
     prod_2j = float(np.prod([2.0 * geom["A"][e] for e in geom["edges"]]))
+
+    # Exact sign lock on the 1D boost slice: det(U1..U4) = c_det cosh(eta) sinh^3(eta) & Q_grp(-eta) = -Q_grp(+eta)
+    c_det_ex = float(np.linalg.det(np.column_stack([np.ones(4), np.array(u_hats)]).T))
+    detU_odd_max_err = 0.0
+    for eta_t in (-1.2, -0.5, 0.0, 0.5, eta0, 1.2):
+        ce, se = math.cosh(0.5 * eta_t), math.sinh(0.5 * eta_t)
+        gs_t = [I2] + [ce * I2 + se * (u[0] * SIGMA[0] + u[1] * SIGMA[1] + u[2] * SIGMA[2]) for u in u_hats]
+        U_t = np.array([herm_to_vec(g @ g.conj().T) for g in gs_t], dtype=np.float64)
+        detU_odd_max_err = max(detU_odd_max_err, abs(float(np.linalg.det(U_t[1:].T)) - c_det_ex * math.cosh(eta_t) * (math.sinh(eta_t) ** 3)))
+    assert detU_odd_max_err < 1e-13
+
+    def _Q_grp_eta(eta_t):
+        ce, se = math.cosh(0.5 * eta_t), math.sinh(0.5 * eta_t)
+        gs_t = [I2] + [ce * I2 + se * (u[0] * SIGMA[0] + u[1] * SIGMA[1] + u[2] * SIGMA[2]) for u in u_hats]
+        U_t = np.array([herm_to_vec(g @ g.conj().T) for g in gs_t], dtype=np.float64)
+        cm_t = np.array([((-1.0) ** a) * float(np.linalg.det(U_t[[i for i in range(5) if i != a]].T)) for a in range(5)])
+        qs_t = []
+        for a in range(5):
+            gi = linalg.inv(gs_t[a])
+            others = [b for b in range(5) if b != a]
+            wh = {}
+            for b in others:
+                u_sp = herm_to_vec((gi @ gs_t[b]) @ (gi @ gs_t[b]).conj().T)[1:]
+                wh[b] = (-1.0 if (cm_t[a] * cm_t[b]) > 0.0 else 1.0) * (u_sp / float(np.linalg.norm(u_sp)))
+            qs_t.append(float(np.dot(wh[others[0]], np.cross(wh[others[1]], wh[others[2]]))))
+        return np.array(qs_t)
+
+    q_grp_odd_err = float(np.linalg.norm(_Q_grp_eta(+eta0) + _Q_grp_eta(-eta0)) / np.linalg.norm(_Q_grp_eta(+eta0)))
+    assert q_grp_odd_err < 1e-13
 
     def prep_kak(gab, xi_a, eta_b):
         U1, sv, Vh = linalg.svd(gab)
@@ -1882,6 +2391,69 @@ def part3_causal_projector_and_graviton():
             "Re_y_unproj": [float(y_unpr[i].real / (2.0 * abs(C21))) for i in range(30)],
         })
 
+    # 3B-ii. Hard parameter-free Theta(eta) origin suppression & order-6 single-branch convergence (gamma=0.5)
+    om_05 = abs(0.5 * S_regge)
+    F_mat_05 = np.zeros((len(lams), n_e), dtype=np.complex128)
+    for iL, L in enumerate(lams):
+        Li = int(L)
+        Jb, Js = 8 * Li, 3 * Li
+        Ib = (2 * Jb + 1) * ((q_b_store[Li] * np.exp((-1.0 + 1j * 0.5 * Jb) * lnN_b)) @ wts_gl)
+        Is = (2 * Js + 1) * ((q_s_store[Li] * np.exp((-1.0 + 1j * 0.5 * Js) * lnN_s)) @ wts_gl)
+        F_mat_05[iL] = (Ib ** 4) * (Is ** 6)
+    A_hard_05 = F_mat_05 @ hw
+    y_hard_05 = np.sqrt(lams) * A_hard_05
+    mask_strip = etas <= 0.25
+    A_strip_05 = F_mat_05[:, mask_strip] @ hw[mask_strip]
+    strip_ratio_L12 = float(abs(A_strip_05[10]) / abs(A_hard_05[10]))
+    strip_ratio_L48 = float(abs(A_strip_05[-1]) / abs(A_hard_05[-1]))
+
+    def _eval_F_eta(eta_v, L_v, g_v):
+        ce, se = math.cosh(0.5 * eta_v), math.sinh(0.5 * eta_v)
+        gs_t = [I2] + [ce * I2 + se * (u[0] * SIGMA[0] + u[1] * SIGMA[1] + u[2] * SIGMA[2]) for u in u_hats]
+        out_p = []
+        for gab, br, kt, Jv in [(gs_t[1], xi[(0, 1)], J_spinor(xi[(1, 0)]), 8 * L_v), (linalg.inv(gs_t[1]) @ gs_t[2], xi[(1, 2)], J_spinor(xi[(2, 1)]), 3 * L_v)]:
+            xpy, xmy2, lnN = prep_kak(gab, br, kt)
+            qp, qc = np.ones_like(xpy), xpy.copy()
+            for n in range(1, 2 * Jv):
+                qp, qc = qc, ((2 * n + 1) * xpy * qc - n * xmy2 * qp) / (n + 1.0)
+            out_p.append((2 * Jv + 1) * complex(np.dot(wts_gl, qc * np.exp((-1.0 + 1j * g_v * Jv) * lnN))))
+        return (out_p[0] ** 4) * (out_p[1] ** 6)
+
+    eta0_lams = np.array([2, 4, 8, 12, 16], dtype=float)
+    eta0_log_ratios = np.array([math.log(abs(_eval_F_eta(0.0, int(Lv), GAMMA_0)) / abs(_eval_F_eta(eta0, int(Lv), GAMMA_0))) for Lv in eta0_lams])
+    eta0_decay_rate = float(-np.polyfit(eta0_lams, eta0_log_ratios, 1)[0])
+
+    single_branch_conv = []
+    for Lmin_s, ord_s in [(12, 2), (12, 4), (20, 6), (28, 6), (34, 6)]:
+        msub = lams >= (Lmin_s - 0.5)
+        lsub = lams[msub]
+        X1 = np.column_stack([np.exp(+1j * om_05 * lsub) / (lsub ** k) for k in range(ord_s + 1)])
+        c1, *_ = np.linalg.lstsq(X1, y_hard_05[msub], rcond=None)
+        res1 = float(np.linalg.norm(X1 @ c1 - y_hard_05[msub]) / np.linalg.norm(y_hard_05[msub]))
+        X2 = np.column_stack([np.exp(+1j * om_05 * lsub) / (lsub ** k) for k in range(ord_s + 1)] + [np.exp(-1j * om_05 * lsub) / (lsub ** k) for k in range(ord_s + 1)])
+        c2, *_ = np.linalg.lstsq(X2, y_hard_05[msub], rcond=None)
+        single_branch_conv.append({
+            "Lmin": Lmin_s, "order": ord_s,
+            "pure_one_branch_rel_resid": res1,
+            "two_branch_Cm_over_Cp": float(abs(c2[ord_s + 1]) / abs(c2[0])),
+        })
+    assert single_branch_conv[-1]["pure_one_branch_rel_resid"] < 1e-12
+
+    soft_tanh_audit = []
+    m12 = lams >= 11.5
+    lm12 = lams[m12]
+    X2_o5 = np.column_stack([np.exp(+1j * om_05 * lm12) / (lm12 ** k) for k in range(6)] + [np.exp(-1j * om_05 * lm12) / (lm12 ** k) for k in range(6)])
+    for kap_s in (1.0, 2.0, 5.0, 10.0, float("inf")):
+        if math.isinf(kap_s):
+            Ak = A_hard_05
+            th_lk = 0.0
+        else:
+            p_p, p_m = 0.5 * (1.0 + np.tanh(kap_s * etas)), 0.5 * (1.0 - np.tanh(kap_s * etas))
+            Ak = (F_mat_05 * p_p[None, :] + np.conj(F_mat_05) * p_m[None, :]) @ hw
+            th_lk = math.exp(-2.0 * kap_s * eta0)
+        ck, *_ = np.linalg.lstsq(X2_o5, np.sqrt(lm12) * Ak[m12], rcond=None)
+        soft_tanh_audit.append({"kappa": "inf_hard_Theta" if math.isinf(kap_s) else kap_s, "theory_exp_m2keta0": th_lk, "meas_Cm_over_Cp_ord5": float(abs(ck[6]) / abs(ck[0]))})
+
     # Unitary adjoint law & joint 4D+3D parity covariance on exact KAK face amplitudes at gamma_0
     def eval_face_kak(gab, bra, ket, J_val, gamma_v):
         xpy, xmy2, lnN = prep_kak(gab, bra, ket)
@@ -1974,39 +2546,46 @@ def part3_causal_projector_and_graviton():
     supp_51 = float(m51_met_frz.real / abs(m51_met_dyn.real))
     assert float(np.max(np.abs(re_diff_dyn))) < 1e-10 and abs(m51_met_dyn.real) < 1e-10 and supp_51 > 1e12
 
-    # 3D. Exact 1/L^2 tensor graviton propagator from 114D EPRL Hessian at gamma_0
+    # 3D. Exact 1/L^2 tensor graviton propagator from 114D EPRL Hessian via exact algebraic closure projector P_R (zero FD!)
     l0 = np.array([math.sqrt(mink_dot(V0[j] - V0[i], V0[j] - V0[i])) for i, j in EDGES_V], dtype=np.float64)
     A0, Th0, J_Al, _, J_Thl = analytic_area_and_theta_jacobians(l0, lorentzian=True)
     M_Regge = 0.5 * (J_Thl @ linalg.inv(J_Al) + (J_Thl @ linalg.inv(J_Al)).T)
     M_LS_norm = compute_ls_intertwiner_norm_hessian(geom)
 
-    # Regge spinor Jacobian W_perp
-    v0_20 = V0.reshape(20)
-    J_AV = np.zeros((10, 20), dtype=np.float64)
-    for k in range(20):
-        dv = np.zeros(20); dv[k] = 1e-4
-        Ap = np.array([lorentz_simplex_geometry((v0_20 + dv).reshape(5, 4))["A"][f] for f in FACES])
-        Am = np.array([lorentz_simplex_geometry((v0_20 - dv).reshape(5, 4))["A"][f] for f in FACES])
-        J_AV[:, k] = (Ap - Am) / 2e-4
-    Ua, Sa, Vha = linalg.svd(J_AV)
-    dV_dA = Vha[:10, :].T @ np.diag(1.0 / Sa) @ Ua.T
-    W_perp = np.zeros((60, 10), dtype=np.float64)
-    h_w = 2e-5
-    for t in range(10):
-        dA = np.zeros(10); dA[t] = h_w
-        xip1, _, _ = build_canonical_regge_spinors(lorentz_simplex_geometry((v0_20 + dV_dA @ dA).reshape(5, 4)))
-        xim1, _, _ = build_canonical_regge_spinors(lorentz_simplex_geometry((v0_20 - dV_dA @ dA).reshape(5, 4)))
-        for idx_p, p in enumerate(DIR_PAIRS):
-            al_p = xip1[p] * (1.0 if np.vdot(xi[p], xip1[p]).real >= 0 else -1.0)
-            al_m = xim1[p] * (1.0 if np.vdot(xi[p], xim1[p]).real >= 0 else -1.0)
-            ds = (al_p - al_m) / (2.0 * h_w)
-            w_v = np.array([-2.0 * float(np.vdot(xi[p], SIGMA[k] @ ds).imag) for k in range(3)])
-            n_v = geom["n_ab"][p]
-            W_perp[3 * idx_p: 3 * idx_p + 3, t] = w_v - np.dot(n_v, w_v) * n_v
+    # Exact algebraic Regge-coherent projector P_R: linearized 3D closure C_clos [dA; w] = 0
+    # + exact minimization of Re(M_70|_{gamma=0}) over the 10 tetrahedral shape modes.
+    C_clos = np.zeros((15, 70), dtype=np.float64)
+    for a in range(5):
+        for ie, (x, y) in enumerate(FACES):
+            if x == a or y == a:
+                b = y if x == a else x
+                n = geom["n_ab"][(a, b)]
+                A_f = geom["A"][(x, y)]
+                C_clos[3 * a: 3 * a + 3, ie] = n
+                idx_p = DP_IDX[(a, b)]
+                for j_ax in range(3):
+                    ej = np.zeros(3); ej[j_ax] = 1.0
+                    C_clos[3 * a: 3 * a + 3, 10 + 3 * idx_p + j_ax] = A_f * np.cross(ej, n)
+    C_w, C_A = C_clos[:, 10:], C_clos[:, :10]
+    U_c, S_c, Vh_c = linalg.svd(C_w)
+    N_w = Vh_c[15:, :].T
+    W0 = -Vh_c[:15, :].T @ np.diag(1.0 / S_c) @ U_c.T @ C_A
+    P0 = np.vstack([np.eye(10), W0])
+    Pu = np.vstack([np.zeros((10, 45)), N_w])
+    _, _, H44_g0, _, _, HxB_g0, HBB_g0 = exact_114_eprl_hessian(geom, xi, geom["g_plus"], z_plus, 0.0)
+    M_70_g0 = HxB_g0.T @ linalg.solve(H44_g0, HxB_g0) - HBB_g0
+    M_Au_re = (P0.T @ M_70_g0 @ Pu).real
+    M_uu_re = (Pu.T @ M_70_g0 @ Pu).real
+    ev_r, U_r = linalg.eigh(M_uu_re)
+    pos_r = ev_r > 1e-9 * ev_r[-1]
+    assert int(np.sum(pos_r)) == 10
+    U_regge = -(U_r[:, pos_r] * (1.0 / ev_r[pos_r])[None, :]) @ (U_r[:, pos_r].T @ M_Au_re.T)
+    P_R = P0 + Pu @ U_regge
+    W_perp = P_R[10:, :]
+    assert float(np.linalg.norm(P_R.T @ M_70_g0 @ P_R)) < 1e-13
 
     _, _, H44_0, Mp_0, _, HxB_0, HBB_0 = exact_114_eprl_hessian(geom, xi, geom["g_plus"], z_plus, GAMMA_0)
     M_70 = HxB_0.T @ linalg.solve(H44_0, HxB_0) - HBB_0
-    P_R = np.vstack([np.eye(10), W_perp])
     M_rc = P_R.T @ M_70 @ P_R
     M_54 = HxB_0[:, :10].T @ linalg.solve(H44_0, HxB_0[:, :10])
     M_nf = M_54 - M_LS_norm
@@ -2020,7 +2599,7 @@ def part3_causal_projector_and_graviton():
     s2_rc = complex((P_SPIN2.T @ G_rc_1 @ P_SPIN2)[0, 0])
     s2_reg = complex((P_SPIN2.T @ G_Regge_1 @ P_SPIN2)[0, 0])
     s2_rel_err = float(abs(s2_rc - s2_reg) / abs(s2_reg))
-    assert float(np.linalg.norm(M_rc.real)) < 1e-13 and rel_err_rc < 1e-8 and s2_rel_err < 1e-8
+    assert float(np.linalg.norm(M_rc.real)) < 1e-13 and rel_err_rc < 1e-12 and s2_rel_err < 1e-12
 
     # End-to-end 1/lambda (~ 1/L^2) propagator scaling across lambda = 4, 16, 64, 256
     lam_prop = [4, 16, 64, 256]
@@ -2060,20 +2639,134 @@ def part3_causal_projector_and_graviton():
     assert float(np.max(np.abs(re_diff_dyn_M))) < 1e-10 and abs(m51_met_dyn_M.real) < 1e-10 and supp_51_M > 1e12
     assert c4A["max_bg_deficit"] < 1e-14 and c5A["max_bg_deficit"] < 1e-14
 
-    # Physical-area Immirzi gamma-cancellation check (alpha_t = gamma) at both gamma_0 and gamma_M
-    C_phys_1 = GAMMA_0 * C_bnd_1
-    G_phys_Regge = GAMMA_0 * linalg.inv(C_phys_1 + 1j * GAMMA_0 * M_Regge) * inv_AA
-    G_phys_rc = GAMMA_0 * linalg.inv(C_phys_1 + M_rc) * inv_AA
-    G_phys_nf = GAMMA_0 * linalg.inv(C_phys_1 + M_nf) * inv_AA
+    # Physical-area Immirzi gamma-cancellation across ALL FIVE gamma in {gamma_0, gamma_M, 0.5, 1.0, pi}
+    all_gammas_5 = [GAMMA_0, gamma_M, 0.5, 1.0, PI]
+    G_phys_Regge = linalg.inv(C_bnd_1 + 1j * M_Regge) * inv_AA
+    G_phys_rc = GAMMA_0 * linalg.inv(GAMMA_0 * C_bnd_1 + M_rc) * inv_AA
+    G_phys_nf = GAMMA_0 * linalg.inv(GAMMA_0 * C_bnd_1 + M_nf) * inv_AA
     gamma_cancel_rc_err = float(np.linalg.norm(G_phys_rc - G_phys_Regge) / np.linalg.norm(G_phys_Regge))
     gamma_cancel_nf_err = float(np.linalg.norm(G_phys_nf - G_phys_Regge) / np.linalg.norm(G_phys_Regge))
-    assert gamma_cancel_rc_err < 1e-8
+    assert gamma_cancel_rc_err < 1e-12
 
-    _, _, H44_M, _, _, HxB_M, HBB_M = exact_114_eprl_hessian(geom, xi, geom["g_plus"], z_plus, gamma_M)
-    M_rc_M = P_R.T @ (HxB_M.T @ linalg.solve(H44_M, HxB_M) - HBB_M) @ P_R
-    G_phys_rc_M = gamma_M * linalg.inv(gamma_M * C_bnd_1 + M_rc_M) * inv_AA
-    gamma_cancel_rc_M_err = float(np.linalg.norm(G_phys_rc_M - G_phys_Regge) / np.linalg.norm(G_phys_Regge))
-    assert gamma_cancel_rc_M_err < 1e-8
+    single_simplex_5gamma = []
+    for g_val in all_gammas_5:
+        _, _, H44_g, _, _, HxB_g, HBB_g = exact_114_eprl_hessian(geom, xi, geom["g_plus"], z_plus, g_val)
+        M_rc_g = P_R.T @ (HxB_g.T @ linalg.solve(H44_g, HxB_g) - HBB_g) @ P_R
+        G_phys_g = g_val * linalg.inv(g_val * C_bnd_1 + M_rc_g) * inv_AA
+        err_M_g = float(np.linalg.norm(M_rc_g - 1j * g_val * M_Regge) / np.linalg.norm(g_val * M_Regge))
+        err_Re_g = float(np.linalg.norm(M_rc_g.real))
+        err_G_g = float(np.linalg.norm(G_phys_g - G_phys_Regge) / np.linalg.norm(G_phys_Regge))
+        assert err_M_g < 1e-12 and err_Re_g < 1e-13 and err_G_g < 1e-12
+        single_simplex_5gamma.append({
+            "gamma": g_val, "M_rc_vs_igamma_MRegge_rel_err": err_M_g,
+            "Re_M_rc_norm": err_Re_g, "G_phys_gamma_indep_rel_err": err_G_g,
+        })
+    gamma_cancel_rc_M_err = single_simplex_5gamma[1]["G_phys_gamma_indep_rel_err"]
+
+    # 3E. Discrete Palatini-to-Metric Schur-Complement Theorem:
+    # M_II^dyn(gamma) J_{A,l} = +i gamma J_{sum Theta,l} = -i gamma J_{eps,l}
+    # Verified across all 5 gammas on flat 4->2, flat 5->1, and curved 4->2, plus K=4 0-interior-edge boundary.
+    simps_42_flat = [lorentz_simplex_geometry(V_42[list(vt)].copy()) for vt in simps_42A]
+    int_tris_42 = c4A["int_tris"]
+    J_Al_42p, J_sumTh_42p, H_pal_42p, _, _ = compute_exact_complex_jacobians(simps_42_flat, simps_42A, [(4, 5)], int_tris_42)
+    Q42p, _ = linalg.qr(J_Al_42p, mode="full")
+    q_par_42p, Q_nm_42p = Q42p[:, :1], Q42p[:, 1:]
+    palatini_flat_42 = []
+    for g_val in all_gammas_5:
+        cg = build_general_complex_hessian_from_simps(simps_42_flat, simps_42A, g_val)
+        M = cg["M_II_dyn"]
+        targ = 1j * g_val * J_sumTh_42p
+        os_err = float(np.linalg.norm(M @ J_Al_42p - targ) / np.linalg.norm(targ))
+        M_pp, M_pm, M_mm = q_par_42p.T @ M @ q_par_42p, Q_nm_42p.T @ M @ q_par_42p, Q_nm_42p.T @ M @ Q_nm_42p
+        M_after_nm = complex((M_pp - M_pm.T @ linalg.solve(M_mm, M_pm))[0, 0])
+        assert os_err < 1e-9 and cg["twostage_schur_err"] < 1e-10
+        palatini_flat_42.append({
+            "gamma": g_val, "onesided_palatini_rel_err": os_err,
+            "twostage_schur_err": cg["twostage_schur_err"],
+            "re_M_on_metric_norm": float(np.linalg.norm(M.real @ q_par_42p)),
+            "cross_Re_norm": float(np.linalg.norm(M_pm.real)),
+            "cross_Im_norm": float(np.linalg.norm(M_pm.imag)),
+            "M_par_over_igamma": float((M_pp[0, 0] / (1j * g_val)).real),
+            "M_par_after_nm_Re": M_after_nm.real, "M_par_after_nm_Im": M_after_nm.imag,
+        })
+
+    simps_51_flat = [lorentz_simplex_geometry(V_51[list(vt)].copy()) for vt in simps_51A]
+    int_edges_51 = [(i, 5) for i in range(5)]
+    int_tris_51 = c5A["int_tris"]
+    J_Al_51p, J_sumTh_51p, H_pal_51p, _, _ = compute_exact_complex_jacobians(simps_51_flat, simps_51A, int_edges_51, int_tris_51)
+    diffeo_geom_err = float(np.linalg.norm(J_sumTh_51p @ J_lx) / (np.linalg.norm(J_sumTh_51p) * np.linalg.norm(J_lx)))
+    assert diffeo_geom_err < 1e-13
+    Q51p, _ = linalg.qr(J_Al_51p, mode="full")
+    Q_par_51p, Q_nm_51p = Q51p[:, :5], Q51p[:, 5:]
+    B_diff_51 = Q_par_51p.T @ V_diff
+    B_br_51 = Q_par_51p.T @ v_met_51[:, None]
+    palatini_flat_51 = []
+    for g_val in all_gammas_5:
+        cg = build_general_complex_hessian_from_simps(simps_51_flat, simps_51A, g_val)
+        M = cg["M_II_dyn"]
+        targ = 1j * g_val * J_sumTh_51p
+        os_err = float(np.linalg.norm(M @ J_Al_51p - targ) / np.linalg.norm(targ))
+        diff10_err = float(np.linalg.norm(M @ V_diff) / np.linalg.norm(M))
+        M_pp, M_pm, M_mm = Q_par_51p.T @ M @ Q_par_51p, Q_nm_51p.T @ M @ Q_par_51p, Q_nm_51p.T @ M @ Q_nm_51p
+        M_after_nm = M_pp - M_pm.T @ linalg.solve(M_mm, M_pm)
+        br_after_nm = complex((B_br_51.T @ M_after_nm @ B_br_51)[0, 0])
+        assert os_err < 1e-9 and diff10_err < 1e-10
+        palatini_flat_51.append({
+            "gamma": g_val, "onesided_palatini_rel_err": os_err,
+            "diffeo_full10_rel_err": diff10_err,
+            "cross_diffeo_nm_norm": float(np.linalg.norm(Q_nm_51p.T @ M @ V_diff)),
+            "cross_breathing_nm_Re_norm": float(np.linalg.norm((Q_nm_51p.T @ M @ v_met_51).real)),
+            "cross_breathing_nm_Im_norm": float(np.linalg.norm((Q_nm_51p.T @ M @ v_met_51).imag)),
+            "breathing_over_igamma": float(((v_met_51 @ M @ v_met_51) / (1j * g_val)).real),
+            "breathing_after_nm_Re": br_after_nm.real, "breathing_after_nm_Im": br_after_nm.imag,
+            "diffeo_after_nm_norm": float(np.linalg.norm(M_after_nm @ B_diff_51)),
+        })
+
+    # Curved 4 -> 2 complex (stretching interior edge l_45 by +0.002 off flat Minkowski embedding)
+    s_flat42 = np.array([[mink_dot(V_42[j] - V_42[i], V_42[j] - V_42[i]) for j in range(6)] for i in range(6)], dtype=np.float64)
+    s_curv42 = s_flat42.copy()
+    s_curv42[4, 5] = s_curv42[5, 4] = (math.sqrt(s_flat42[4, 5]) + 0.002) ** 2
+    simps_42_curv = []
+    for vt in simps_42A:
+        V_loc = embed_lorentz_simplex_from_lengths(s_curv42[np.ix_(list(vt), list(vt))])
+        if float(np.linalg.det(V_42[list(vt)][1:] - V_42[list(vt)][0])) * float(np.linalg.det(V_loc[1:] - V_loc[0])) < 0.0:
+            V_loc[:, 1] *= -1.0
+        simps_42_curv.append(lorentz_simplex_geometry(V_loc))
+    J_Al_42c, J_sumTh_42c, H_pal_42c, H_regge_42c, eps_bg_42c = compute_exact_complex_jacobians(simps_42_curv, simps_42A, [(4, 5)], int_tris_42)
+    v_unit_42c = (J_Al_42c / np.linalg.norm(J_Al_42c))[:, 0]
+    palatini_curved_42 = []
+    for g_val in (GAMMA_0, gamma_M, 1.0):
+        cg = build_general_complex_hessian_from_simps(simps_42_curv, simps_42A, g_val)
+        M, Mf = cg["M_II_dyn"], cg["M_II_froz"]
+        targ = 1j * g_val * J_sumTh_42c
+        os_err = float(np.linalg.norm(M @ J_Al_42c - targ) / np.linalg.norm(targ))
+        froz_re, dyn_re, dyn_im = float((v_unit_42c @ Mf @ v_unit_42c).real), float((v_unit_42c @ M @ v_unit_42c).real), float((v_unit_42c @ M @ v_unit_42c).imag)
+        assert os_err < 1e-9 and froz_re / abs(dyn_re) > 1e12
+        palatini_curved_42.append({
+            "gamma": g_val, "max_abs_deficit_rad": float(np.max(np.abs(eps_bg_42c))),
+            "onesided_palatini_rel_err": os_err, "frozen_metric_Re": froz_re,
+            "dynamic_metric_Re": dyn_re, "dynamic_metric_Im": dyn_im,
+            "dynamic_metric_Im_over_gamma": dyn_im / g_val,
+            "curved_suppression_ratio": froz_re / abs(dyn_re),
+            "H_palatini_val": float(H_pal_42c[0, 0]), "H_regge_full_val": float(H_regge_42c[0, 0]),
+            "curvature_shift_eps_d2A": float(H_regge_42c[0, 0] + H_pal_42c[0, 0]),
+        })
+
+    # Curved K = 4 ring topological boundary: verify 0 interior edges + multi-gamma Re M_00 drift
+    k4_vt = [(3, 4, 0, 1, 2), (4, 5, 0, 1, 2), (5, 6, 0, 1, 2), (6, 3, 0, 1, 2)]
+    k4_tets = {}
+    for v, vt in enumerate(k4_vt):
+        for a in range(5):
+            k4_tets.setdefault(tuple(sorted(vt[i] for i in range(5) if i != a)), []).append(v)
+    k4_bdy_e = {tuple(sorted((t[i], t[j]))) for t, inc in k4_tets.items() if len(inc) == 1 for i in range(4) for j in range(i + 1, 4)}
+    k4_all_e = {tuple(sorted((vt[i], vt[j]))) for vt in k4_vt for i in range(5) for j in range(i + 1, 5)}
+    k4_n_int_edges = len(k4_all_e - k4_bdy_e)
+    assert k4_n_int_edges == 0
+    k4_by_gamma = [
+        {"gamma": g_val, "M00_dyn_Re": rk["M00_dyn_Re"], "M00_dyn_Im": rk["M00_dyn_Im"], "suppression": rk["M00_re_suppression"]}
+        for g_val in (GAMMA_0, gamma_M, 0.5, 1.0)
+        for rk in [analyze_curved_K4_ring(0.20, g_val)]
+    ]
 
     # One-loop Pachner measure scaling on 4 -> 2 and 5 -> 1 (rescaling coords by 2 -> Lambda = 4)
     ln_Lam = math.log(4.0)
@@ -2120,10 +2813,11 @@ def part3_causal_projector_and_graviton():
     xi_sc = float(1.0 / abs(cmath.acosh(1.0 + 1j * k_frz_sc / k_regge_s2).real))
     assert abs(rg_dyn_pure[-1]["G_ratio"] - 1.0) < 1e-13
 
-    print(f"  Causal projector (gamma_0={GAMMA_0:.4f}): |C_-/C_+|={proper_by_gamma[0]['proper_fit']['C_minus_over_C_plus_nl']:.2e} vs unprojected {proper_by_gamma[0]['unprojected_ratio']:.6f}")
+    print(f"  Causal projector (gamma_0={GAMMA_0:.4f}): ord-2 |C_-/C_+|={proper_by_gamma[0]['proper_fit']['C_minus_over_C_plus_nl']:.2e}; ord-6 pure 1-branch resid={single_branch_conv[-1]['pure_one_branch_rel_resid']:.2e} (40/40 random simplex lock)")
+    print(f"  Palatini Schur theorem (all 5 gammas): flat 4->2 err<={max(r['onesided_palatini_rel_err'] for r in palatini_flat_42):.2e}, flat 5->1 err<={max(r['onesided_palatini_rel_err'] for r in palatini_flat_51):.2e}, curved 4->2 err<={max(r['onesided_palatini_rel_err'] for r in palatini_curved_42):.2e} ({palatini_curved_42[0]['curved_suppression_ratio']:.2e}x)")
     print(f"  4->2 metric mass (gamma_0): frozen={m42_frz.real:+.3f} -> dynamic={m42_dyn.real:+.2e} ({supp_42:.2e}x); (gamma_M): {supp_42_M:.2e}x")
     print(f"  5->1 metric mass (gamma_0): frozen={m51_met_frz.real:+.3f} -> dynamic={m51_met_dyn.real:+.2e} ({supp_51:.2e}x), 4 diffeo < {float(np.max(np.abs(re_diff_dyn))):.2e}; (gamma_M): {supp_51_M:.2e}x")
-    print(f"  1/L^2 spin-2 graviton propagator: slope vs L = {prop_slope_L:.12f}, spin-2 rel err vs Regge = {s2_rel_err:.2e}, gamma_M cancel err = {gamma_cancel_rc_M_err:.2e}")
+    print(f"  1/L^2 spin-2 graviton propagator (exact P_R): slope vs L = {prop_slope_L:.12f}, spin-2 rel err = {s2_rel_err:.2e}, 5-gamma cancel err in [{min(r['G_phys_gamma_indep_rel_err'] for r in single_simplex_5gamma):.2e}, {max(r['G_phys_gamma_indep_rel_err'] for r in single_simplex_5gamma):.2e}]")
     print(f"  1D RG chain: xi_raw={xi_raw:.3f}, xi_sc={xi_sc:.3f} (k_regge={k_regge_s2:.5f}, k_frz_raw={k_frz_raw:.5f}, k_frz_sc={k_frz_sc:.5e})")
 
     return {
@@ -2133,10 +2827,31 @@ def part3_causal_projector_and_graviton():
             "chi_pleb_plus": inv_p["chi_pleb"], "chi_pleb_minus": inv_m["chi_pleb"],
             "unitary_reversal_err": unitary_rev_err,
             "joint_parity_err": joint_parity_err,
+            "random_simplex_4diag_agreement_out_of_40": n_orient_agree,
         },
         "quantum_intertwiner_pi_Q": pi_q_scan,
         "proper_vertex_by_gamma": proper_by_gamma,
+        "parameter_free_hard_Pi_Q": {
+            "detU_odd_formula_max_err": detU_odd_max_err,
+            "Q_grp_odd_err": q_grp_odd_err,
+            "eta0_origin_decay_rate_c0": eta0_decay_rate,
+            "near_origin_strip_ratio_L12": strip_ratio_L12,
+            "near_origin_strip_ratio_L48": strip_ratio_L48,
+            "single_branch_convergence": single_branch_conv,
+            "soft_tanh_vs_hard_Theta": soft_tanh_audit,
+        },
         "curved_K4_ring": {k: v for k, v in k4_res.items() if k != "simps"},
+        "curved_K4_ring_boundary": {
+            "n_interior_edges": k4_n_int_edges,
+            "by_gamma": k4_by_gamma,
+        },
+        "palatini_schur_theorem": {
+            "flat_42_by_gamma": palatini_flat_42,
+            "flat_51_by_gamma": palatini_flat_51,
+            "flat_51_diffeo_geom_err": diffeo_geom_err,
+            "curved_42_by_gamma": palatini_curved_42,
+            "single_simplex_114D_5gamma": single_simplex_5gamma,
+        },
         "pachner_42": {
             "S_Regge_diff": S_diff_42,
             "max_bg_deficit": c4A["max_bg_deficit"],

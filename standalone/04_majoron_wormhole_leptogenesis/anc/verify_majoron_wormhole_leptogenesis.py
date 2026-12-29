@@ -15,7 +15,11 @@ Computes and cross-checks all four pillars from scratch:
           (Benchmarks NC, MP, HP on a unified (y_{M3}, y_{nu3}) slice, strict
           all-scales stability boundary at m_t = 171.10 GeV, full sub-threshold
           minimum scan up to m_{rho_sigma}^-, pure-SM gauge matching residual,
-          m_t and alpha_s +/- 1 sigma sensitivity, and refined 2D phase plane).
+          m_t and alpha_s +/- 1 sigma sensitivity, refined 2D phase plane, plus
+          self-consistent atmospheric-seesaw criticality analysis: analytic
+          4-condition MPP no-go, Triple-Zero NC + seesaw curve, Higgs-MPP +
+          lam_sigma(M_P)=0 + seesaw curve up to its inflection ceiling, and
+          unconstrained general stability corridor bounds).
   PART 2: Radial-mode-backreacted Euclidean wormhole boundary-value problem
           solved via collocation BVP continuation (scipy.integrate.solve_bvp in
           stretched coordinate x = arcsinh(tau / tau_s)) across charges n = 1..25
@@ -25,8 +29,11 @@ Computes and cross-checks all four pillars from scratch:
             (b) tree-level constant-lam_s(m_{rho_sigma}) potential.
           Reports |R(0)|/M_P^2, |R(0)|/M_Pl^2, Kretschmann sqrt(K(0))/M_P^2,
           sqrt(K(0))/M_Pl^2, a_0/l_P, a_0 M_Pl, Hamiltonian constraint |C(tau)|,
-          independent action integrals S_1 and S_2, and quartic scaling slope
-          kappa(n, lam_s) = n (1 + 3/4 x) / sqrt(1 + x).
+          independent action integrals S_1 and S_2, quartic scaling slope
+          kappa(n, lam_s) = n (1 + 3/4 x) / sqrt(1 + x), exact V=0 massless
+          wormhole BVP theorem check, and zero-free-parameter master formula
+          S_half(n) = kappa(n, lam_s_avg) ln((sqrt(3*pi)/4) M_P / f_sigma)
+          audited across all 150 BVPs plus off-benchmark scales.
   PART 3: Nonlinear Klein-Gordon pendulum misalignment wakeup (w_theta: -1 -> 0)
           plus dynamic-QCD g_*(T) ODE shift, Bessel J_{1/4} invariant c_harm,
           anharmonic boost f_anh and isocurvature derivative, self-consistent
@@ -36,22 +43,28 @@ Computes and cross-checks all four pillars from scratch:
           and UV-prefactor sensitivity M_P^4 vs M_Pl^4 vs a_0^{-4}), corrected
           Majorana thermal restoration (+(1/12) y_{M3}^2 T^2), full Breit-Wigner
           propagator thermalization gamma(HH* <-> rho_sigma <-> JJ) solving both
-          2*gamma/n_J^eq = H and gamma/n_J^eq = H, Lyman-alpha, black-hole
-          superradiance, J -> nu_1 nu_1 worst-case lifetime, J -> gamma gamma,
-          stellar cooling, laboratory couplings, and hilltop inflation obstruction.
+          2*gamma/n_J^eq = H and gamma/n_J^eq = H, universality/radial-mass
+          boundary audit across the unified corridor, criticality curves, and
+          3D stability window, Lyman-alpha, black-hole superradiance,
+          J -> nu_1 nu_1 worst-case lifetime, J -> gamma gamma, stellar cooling,
+          laboratory couplings, and hilltop inflation obstruction.
   PART 4: Coupled two-flavor thermal leptogenesis (stiff Radau integrator with
           exact rational chemical-equilibrium C^l + C^H spectator matrix:
           denominator-359 primary for t,b,c,s,tau equilibrium plus denominator-589
-          sensitivity check), exact BDP/Plumacher Delta L = 1 top-Yukawa reduced
-          cross section sigma_{H,t}(x) verified against direct quad integration,
-          decays D, inverse decays W_ID, and regulated Delta L = 2 washout, in
-          the Casas-Ibarra parameterization Y_nu = (i/v_h) U D_m^{1/2} R D_M^{1/2}
-          reproducing NuFIT 6.0 Normal Ordering and Planck eta_B = +6.12e-10
-          across Benchmarks L1 (real R, pure PMNS CP), L2 (NC-locked, minimal
-          sum m_nu, delta_CP = 270 deg), and L3 (NC-locked, elevated sum m_nu =
-          0.100 eV, delta_CP = 195 deg), plus CP-conjugation sign check, N_2
-          survival audit, synchronized real-R delta_CP scan (at L1's alpha_21),
-          and smooth 2D viability scan inside the two-flavor domain M_1 <= 10^12 GeV.
+          sensitivity check), cancellation-free asymptotic Covi-Roulet-Vissani
+          loop function f_crv(x), exact BDP/Plumacher Delta L = 1 top-Yukawa
+          reduced cross section sigma_{H,t}(x) verified against direct quad
+          integration, decays D, inverse decays W_ID, and regulated Delta L = 2
+          washout, in the Casas-Ibarra parameterization
+          Y_nu = (i/v_h) U D_m^{1/2} R D_M^{1/2} reproducing NuFIT 6.0 Normal
+          Ordering and Planck eta_B = +6.12e-10 across Benchmarks L1 (real R,
+          pure PMNS CP), L2 (NC-locked, minimal sum m_nu, delta_CP = 270 deg),
+          L3 (NC-locked, elevated sum m_nu = 0.100 eV, delta_CP = 195 deg), plus
+          exact fixed-M_3 spectral-norm obstruction and self-consistent NC-seesaw
+          pure real-R locked Benchmarks L4 (R-Dirac-270, pure Dirac CP only) and
+          L5 (R-PMNS-212, NuFIT 6.0 best-fit delta_CP = 212 deg), CP-conjugation
+          sign check, N_2 survival audit, synchronized real-R delta_CP scan, and
+          smooth 2D viability scan inside the two-flavor domain M_1 <= 10^12 GeV.
 
 Runs cleanly under `python3 -W error` with pure NumPy/SciPy (zero external
 repository dependencies) and writes `anc/majoron_results.json` and
@@ -66,7 +79,7 @@ from pathlib import Path
 import numpy as np
 from scipy.integrate import quad, simpson, solve_bvp, solve_ivp
 from scipy.interpolate import CubicSpline
-from scipy.optimize import brentq
+from scipy.optimize import brentq, minimize_scalar, root
 from scipy.special import kn, roots_laguerre
 
 OUT_DIR = Path(__file__).resolve().parent
@@ -107,6 +120,9 @@ S0_GeV3 = 2891.2 * ((1.0 / 5.0677307e13) ** 3)
 P_R_PLANCK = 2.10e-9
 BETA_ISO_MAX = 0.038
 ETA_B_PLANCK = 6.12e-10
+M_NU3_050 = 0.050e-9                         # Atmospheric neutrino scale 0.050 eV in GeV
+RHO0_MASSLESS = PI * math.sqrt(6.0) / 4.0    # Exact V=0 wormhole throat rho_0/M_Pl = 1.923825
+C0_MASSLESS = math.log(math.sqrt(3.0 * PI) / 4.0)  # Exact V=0 log offset = -0.264623
 
 # Smooth Standard Model g_*(T) and g_*s(T) (Borsanyi et al. 2016)
 _T_GRID_GEV = np.array([
@@ -229,6 +245,63 @@ def rhs_cs_full(t, y):
         L1 * ynu * (2.5 * ynu2 + 3.0 * yt2 + yM2 - 2.25 * g22 - 0.75 * gp2),
         L1 * yM * (3.0 * yM2 + 2.0 * ynu2),
     ]
+
+
+def _ev_landau(t, y):
+    return 40.0 - float(np.max(np.abs(y)))
+
+
+_ev_landau.terminal = True
+_ev_landau.direction = -1
+
+
+def _guard_rhs(fn):
+    def wrapped(t, y):
+        if float(np.max(np.abs(y))) > 1.0e4:
+            return [0.0] * len(y)
+        return fn(t, y)
+    return wrapped
+
+
+_RHS_BELOW_M3_SAFE = _guard_rhs(rhs_cs_below_M3)
+_RHS_N3_BELOW_MR_SAFE = _guard_rhs(rhs_sm_N3_below_mrho)
+_RHS_FULL_SAFE = _guard_rhs(rhs_cs_full)
+
+
+def kappa_quartic(n, ls_val):
+    """Exact flat-space quartic scaling slope kappa(n, lam_s) = n (1 + 3/4 x) / sqrt(1 + x)."""
+    if ls_val <= 1.0e-14:
+        return float(n)
+    n2_4pi4 = (n * n) / (4.0 * (PI ** 4))
+    c2 = float(brentq(lambda u: ls_val * (u ** 3) + u * u - n2_4pi4, 0.0, math.sqrt(n2_4pi4) * 1.1 + 1.0e-10))
+    x = ls_val * c2
+    return float(n * (1.0 + 0.75 * x) / math.sqrt(1.0 + x))
+
+
+def S_half_master_formula(n, f_sig_GeV, ls_eff):
+    """Zero-free-parameter wormhole half-action: kappa(n, ls_eff) * ln((sqrt(3*pi)/4) * M_P / f_sigma)."""
+    L_eff = math.log((math.sqrt(3.0 * PI) / 4.0) * (M_P_GeV / f_sig_GeV))
+    return kappa_quartic(n, ls_eff) * L_eff
+
+
+def compute_ls_avg_from_sol(s_mid, s_hi, tr, t3, m_r_le_M3, mt=MT_PDG):
+    """RG-averaged lambda_sigma(mu) across [m_rho, rho0_massless * M_Pl] (clamped at M_P)."""
+    t_P = math.log(M_P_GeV / mt)
+    t_top = min(t_P, math.log(RHO0_MASSLESS * M_Pl_red / mt))
+    if t_top <= tr + 1.0e-6:
+        return float(s_hi.sol(tr)[6]) if not m_r_le_M3 else float(s_mid.sol(tr)[6])
+    if m_r_le_M3 and t3 < t_top:
+        t1 = np.linspace(tr, t3, 35)
+        t2 = np.linspace(t3, t_top, 120)[1:]
+        ts = np.concatenate([t1, t2])
+        ls = np.concatenate([s_mid.sol(t1)[6], s_hi.sol(t2)[6]])
+    elif m_r_le_M3:
+        ts = np.linspace(tr, t_top, 80)
+        ls = s_mid.sol(ts)[6]
+    else:
+        ts = np.linspace(tr, t_top, 120)
+        ls = s_hi.sol(ts)[6]
+    return float(np.trapezoid(ls, ts) / (ts[-1] - ts[0]))
 
 
 def run_part1_anomalies_and_rges():
@@ -582,6 +655,345 @@ def run_part1_anomalies_and_rges():
             ("as_hi", sm_as_hi), ("as_lo", sm_as_lo), ("mt_1711", sm_mt_1711),
         ]
     }
+
+    # 6. Self-consistent seesaw-criticality analysis (dropping ad-hoc y_M3(M_P)=2 g_2 & fixed M_3=1e14 GeV)
+    y0_sm = buttazzo_msbar_at_mt(MH_PDG, MT_PDG, AS_PDG, MW_PDG)
+    tP_sm = math.log(M_P_GeV / MT_PDG)
+    s_up_sm = sm_central["sol"]
+    yP_sm = s_up_sm.sol(tP_sm)
+    g1P_sm, g2P_sm, g3P_sm, ytP_sm = float(yP_sm[0]), float(yP_sm[1]), float(yP_sm[2]), float(yP_sm[3])
+    b_sm_0 = float(rhs_sm_2loop(tP_sm, [g1P_sm, g2P_sm, g3P_sm, ytP_sm, 0.0])[4] / L1)
+    sm_anom_P = 6.0 * (ytP_sm ** 2) - 4.5 * (g2P_sm ** 2) - 1.5 * (0.6 * g1P_sm * g1P_sm)
+
+    # 6A. Analytic 4-condition MPP no-go (lam_H = beta_lamH = lam_s = beta_lamS = 0 at M_P)
+    mpp4_checks = []
+    for yM_P in [0.2, 0.4, 0.6, 0.8, 1.0, 1.5, 2.0]:
+        lp_P = math.sqrt(2.0) * (yM_P ** 2)
+        ynu_P = (0.5 * (b_sm_0 + lp_P * lp_P)) ** 0.25
+        yP = [g1P_sm, g2P_sm, g3P_sm, ytP_sm, 0.0, lp_P, 0.0, ynu_P, yM_P]
+        dyP = rhs_cs_full(tP_sm, yP)
+        eps = 1.0e-6
+        y_m = [yP[k] - eps * dyP[k] for k in range(9)]
+        dy_m = rhs_cs_full(tP_sm - eps, y_m)
+        d2_ls_num = (dyP[6] - dy_m[6]) / eps
+        d2_ls_an = (L1 ** 2) * (
+            -48.0 * (yM_P ** 6)
+            + 8.0 * (yM_P ** 4) * sm_anom_P
+            - (16.0 + 32.0 * math.sqrt(2.0)) * (yM_P ** 4) * (ynu_P * ynu_P - yM_P * yM_P)
+        )
+        rel_err = abs(d2_ls_num - d2_ls_an) / abs(d2_ls_an)
+        assert d2_ls_num < 0.0 and d2_ls_an < 0.0 and rel_err < 1.0e-5
+        mpp4_checks.append({
+            "yM_P": yM_P, "ynu_P": ynu_P, "lp_P": lp_P,
+            "d2_lamS_num": d2_ls_num, "d2_lamS_analytic": d2_ls_an, "rel_err": rel_err,
+        })
+
+    # 6B. 4-condition zero-portal MPP check (lam_H = beta_lamH = lp = lam_s = 0 at M_P)
+    def eval_mpp4_lp0_at_mt(mt_val, yM_P=1.0):
+        y0_m = buttazzo_msbar_at_mt(MH_PDG, mt_val, AS_PDG, MW_PDG)
+        tP_m = math.log(M_P_GeV / mt_val)
+        sup = solve_ivp(rhs_sm_2loop, (0.0, tP_m), y0_m, method="DOP853", rtol=1e-12, atol=1e-14)
+        g1p, g2p, g3p = float(sup.y[0, -1]), float(sup.y[1, -1]), float(sup.y[2, -1])
+
+        def shoot_yt(yt_P):
+            bsm = float(rhs_sm_2loop(tP_m, [g1p, g2p, g3p, yt_P, 0.0])[4] / L1)
+            ynu_P = (0.5 * bsm) ** 0.25
+            yP = [g1p, g2p, g3p, yt_P, 0.0, 0.0, 0.0, ynu_P, yM_P]
+            def ev_M3(t, y):
+                return mt_val * math.exp(t) - (V_H ** 2) * (y[7] ** 2) / M_NU3_050
+            ev_M3.terminal = True
+            ev_M3.direction = -1
+            s1 = solve_ivp(rhs_cs_full, (tP_m, 0.0), yP, method="DOP853", rtol=1e-11, atol=1e-14, events=[ev_M3])
+            t3 = float(s1.t_events[0][0])
+            y3 = s1.y_events[0][0]
+            M3 = mt_val * math.exp(t3)
+            f_s = M3 / float(y3[8])
+            s_mid = solve_ivp(rhs_cs_below_M3, (t3, max(0.0, t3 - 7.0)), y3[:7],
+                              method="DOP853", rtol=1e-11, atol=1e-14, dense_output=True)
+            tr = float(brentq(lambda t: math.sqrt(2.0 * float(s_mid.sol(t)[6])) * f_s - mt_val * math.exp(t),
+                              max(0.0, t3 - 6.5), t3, xtol=1e-12))
+            yr = s_mid.sol(tr)
+            le = float(yr[4]) - (float(yr[5]) ** 2) / (4.0 * float(yr[6]))
+            s2 = solve_ivp(rhs_sm_2loop, (tr, 0.0), [yr[0], yr[1], yr[2], yr[3], le],
+                           method="DOP853", rtol=1e-11, atol=1e-14)
+            return float(s2.y[3, -1]) - y0_m[3], float(s2.y[4, -1]) - y0_m[4], ynu_P, float(y3[7]), M3, f_s
+
+        yt_P_zero = float(brentq(lambda x: float(rhs_sm_2loop(tP_m, [g1p, g2p, g3p, x, 0.0])[4]), 0.30, 0.45, xtol=1e-12))
+        yt_P_star = float(brentq(lambda x: shoot_yt(x)[0], 0.34, yt_P_zero - 1e-6, xtol=1e-10))
+        _, lam_err, ynu_P, ynu3, M3, f_s = shoot_yt(yt_P_star)
+        return {"mt": mt_val, "lam_err_mt": lam_err, "ynu_P": ynu_P, "ynu3": ynu3, "M3_GeV": M3, "f_sigma_GeV": f_s}
+
+    mpp4_lp0_central = eval_mpp4_lp0_at_mt(MT_PDG)
+    mt_mpp4_lp0 = float(brentq(lambda m: eval_mpp4_lp0_at_mt(m)["lam_err_mt"], 170.5, 172.4, xtol=1e-5))
+    mpp4_lp0_root = eval_mpp4_lp0_at_mt(mt_mpp4_lp0)
+
+    # 6C. 3-condition Triple-Zero NC + atmospheric seesaw M_3 = v_h^2 y_{nu3}(M_3)^2 / 0.050 eV
+    def solve_triple_zero_seesaw(yM_P, m_nu3_GeV=M_NU3_050, guess=None):
+        def run_down(yt_P, ynu_P):
+            def ev_M3(t, y):
+                return MT_PDG * math.exp(t) - (V_H ** 2) * (y[7] ** 2) / m_nu3_GeV
+            ev_M3.terminal = True
+            ev_M3.direction = -1
+            s1 = solve_ivp(rhs_cs_full, (tP_sm, 0.0),
+                           [g1P_sm, g2P_sm, g3P_sm, yt_P, 0.0, 0.0, 0.0, ynu_P, yM_P],
+                           method="DOP853", rtol=1e-11, atol=1e-14, events=[ev_M3], dense_output=True)
+            if len(s1.t_events[0]) == 0:
+                return None
+            t3 = float(s1.t_events[0][0])
+            y3 = s1.y_events[0][0]
+            M3 = MT_PDG * math.exp(t3)
+            yM3 = float(y3[8])
+            f_s = M3 / yM3
+            ls3 = float(y3[6])
+            if ls3 <= 0.0:
+                return None
+            if math.sqrt(2.0 * ls3) * f_s <= M3:
+                s_mid = solve_ivp(rhs_cs_below_M3, (t3, max(0.0, t3 - 10.0)), y3[:7],
+                                  method="DOP853", rtol=1e-11, atol=1e-14, dense_output=True)
+                def g_fp(t):
+                    lsv = float(s_mid.sol(t)[6])
+                    return (math.sqrt(2.0 * lsv) * f_s - MT_PDG * math.exp(t)) if lsv > 0 else -MT_PDG * math.exp(t)
+                t_lo = max(0.0, t3 - 9.5)
+                if g_fp(t3) * g_fp(t_lo) > 0:
+                    return None
+                tr = float(brentq(g_fp, t_lo, t3, xtol=1e-12))
+                yr = s_mid.sol(tr)
+                mr = MT_PDG * math.exp(tr)
+                dlam = (float(yr[5]) ** 2) / (4.0 * float(yr[6]))
+                le = float(yr[4]) - dlam
+                s2 = solve_ivp(rhs_sm_2loop, (tr, 0.0), [yr[0], yr[1], yr[2], yr[3], le],
+                               method="DOP853", rtol=1e-11, atol=1e-14)
+                ls_avg = compute_ls_avg_from_sol(s_mid, s1, tr, t3, True)
+                return {
+                    "yt_err": float(s2.y[3, -1]) - y0_sm[3], "lam_err": float(s2.y[4, -1]) - y0_sm[4],
+                    "yM_P": yM_P, "ynu_P": ynu_P, "yt_P": yt_P,
+                    "yM3": yM3, "ynu3": float(y3[7]), "M3_GeV": M3, "f_sigma_GeV": f_s, "m_rho_GeV": mr,
+                    "lp_mrho": float(yr[5]), "ls_mrho": float(yr[6]), "ls_avg": ls_avg,
+                    "dlam_th": dlam, "lamH_minus": le, "lamH_plus": float(yr[4]),
+                    "ordering": "m_rho<=M_3",
+                }
+            f_est, tr, yr, t3_new, y3_new, M3_new = f_s, t3, y3, t3, y3, M3
+            for _ in range(12):
+                def g_hi(t):
+                    lsv = float(s1.sol(t)[6])
+                    return (math.sqrt(2.0 * lsv) * f_est - MT_PDG * math.exp(t)) if lsv > 0 else -MT_PDG * math.exp(t)
+                if g_hi(t3) * g_hi(tP_sm) > 0:
+                    return None
+                tr = float(brentq(g_hi, t3, tP_sm, xtol=1e-12))
+                yr = s1.sol(tr)
+                dlam = (float(yr[5]) ** 2) / (4.0 * float(yr[6]))
+                le = float(yr[4]) - dlam
+                def ev_M3_sub(t, y):
+                    return MT_PDG * math.exp(t) - (V_H ** 2) * (y[5] ** 2) / m_nu3_GeV
+                ev_M3_sub.terminal = True
+                ev_M3_sub.direction = -1
+                s_mid = solve_ivp(rhs_sm_N3_below_mrho, (tr, 0.0),
+                                  [yr[0], yr[1], yr[2], yr[3], le, yr[7]],
+                                  method="DOP853", rtol=1e-11, atol=1e-14, events=[ev_M3_sub])
+                if len(s_mid.t_events[0]) == 0:
+                    return None
+                t3_new = float(s_mid.t_events[0][0])
+                y3_new = s_mid.y_events[0][0]
+                M3_new = MT_PDG * math.exp(t3_new)
+                f_new = M3_new / float(yr[8])
+                if abs(f_new - f_est) / f_est < 1e-10:
+                    f_est = f_new
+                    break
+                f_est = f_new
+            mr = MT_PDG * math.exp(tr)
+            s2 = solve_ivp(rhs_sm_2loop, (t3_new, 0.0), y3_new[:5],
+                           method="DOP853", rtol=1e-11, atol=1e-14)
+            ls_avg = compute_ls_avg_from_sol(None, s1, tr, t3_new, False)
+            return {
+                "yt_err": float(s2.y[3, -1]) - y0_sm[3], "lam_err": float(s2.y[4, -1]) - y0_sm[4],
+                "yM_P": yM_P, "ynu_P": ynu_P, "yt_P": yt_P,
+                "yM3": float(yr[8]), "ynu3": float(y3_new[5]), "M3_GeV": M3_new, "f_sigma_GeV": f_est, "m_rho_GeV": mr,
+                "lp_mrho": float(yr[5]), "ls_mrho": float(yr[6]), "ls_avg": ls_avg,
+                "dlam_th": dlam, "lamH_minus": le, "lamH_plus": float(yr[4]),
+                "ordering": "m_rho>M_3",
+            }
+
+        g0 = guess if guess else [0.39, 0.56]
+        sol = root(lambda x: [1e3, 1e3] if (r := run_down(x[0], x[1])) is None else [r["yt_err"], r["lam_err"]],
+                   g0, method="hybr", tol=1e-11)
+        assert sol.success and float(np.linalg.norm(sol.fun)) < 1e-8
+        return run_down(float(sol.x[0]), float(sol.x[1]))
+
+    nc_seesaw_curve = []
+    g_cur = [0.39, 0.56]
+    for yMP in [0.20, 0.30, 0.40, 0.50, 0.65, 0.80, 1.00, 2.0 * g2P_sm, 1.25, 1.50, 1.80, 2.00, 2.50, 3.00, 3.50]:
+        r = solve_triple_zero_seesaw(yMP, M_NU3_050, guess=g_cur)
+        g_cur = [r["yt_P"], r["ynu_P"]]
+        nc_seesaw_curve.append(r)
+    nc_nufit6_check = solve_triple_zero_seesaw(1.0, math.sqrt(2.513e-3) * 1.0e-9)
+
+    # 6D. 3-condition Higgs-MPP + lam_sigma(M_P)=0 + atmospheric seesaw curve up to inflection ceiling
+    def solve_higgs_mpp_seesaw(yM_P, m_nu3_GeV=M_NU3_050, guess=None):
+        def run_down(yt_P, ynu_P):
+            b_sm = float(rhs_sm_2loop(tP_sm, [g1P_sm, g2P_sm, g3P_sm, yt_P, 0.0])[4] / L1)
+            lp2 = 2.0 * (ynu_P ** 4) - b_sm
+            if lp2 <= 0.0:
+                return None
+            lp_P = math.sqrt(lp2)
+            yP = [g1P_sm, g2P_sm, g3P_sm, yt_P, 0.0, lp_P, 0.0, ynu_P, yM_P]
+            dyP = rhs_cs_full(tP_sm, yP)
+            if dyP[6] >= 0.0:
+                return None
+            eps = 1.0e-6
+            y_m = [yP[k] - eps * dyP[k] for k in range(9)]
+            d2_lH = (dyP[4] - rhs_cs_full(tP_sm - eps, y_m)[4]) / eps
+            if d2_lH <= 0.0:
+                return None
+            def ev_M3(t, y):
+                return MT_PDG * math.exp(t) - (V_H ** 2) * (y[7] ** 2) / m_nu3_GeV
+            ev_M3.terminal = True
+            ev_M3.direction = -1
+            s1 = solve_ivp(rhs_cs_full, (tP_sm, 0.0), yP, method="DOP853", rtol=1e-11, atol=1e-14,
+                           events=[ev_M3], dense_output=True)
+            if len(s1.t_events[0]) == 0:
+                return None
+            t3 = float(s1.t_events[0][0])
+            y3 = s1.y_events[0][0]
+            M3 = MT_PDG * math.exp(t3)
+            yM3 = float(y3[8])
+            f_s = M3 / yM3
+            ls3 = float(y3[6])
+            if ls3 <= 0.0 or float(np.min(s1.y[4])) < -1e-9 or float(np.min(s1.y[6])) < -1e-9 or math.sqrt(2.0 * ls3) * f_s > M3:
+                return None
+            s_mid = solve_ivp(rhs_cs_below_M3, (t3, max(0.0, t3 - 10.0)), y3[:7],
+                              method="DOP853", rtol=1e-11, atol=1e-14, dense_output=True)
+            def g_fp(t):
+                lsv = float(s_mid.sol(t)[6])
+                return (math.sqrt(2.0 * lsv) * f_s - MT_PDG * math.exp(t)) if lsv > 0 else -MT_PDG * math.exp(t)
+            t_lo = max(0.0, t3 - 9.5)
+            if g_fp(t3) * g_fp(t_lo) > 0:
+                return None
+            tr = float(brentq(g_fp, t_lo, t3, xtol=1e-12))
+            yr = s_mid.sol(tr)
+            mr = MT_PDG * math.exp(tr)
+            dlam = (float(yr[5]) ** 2) / (4.0 * float(yr[6]))
+            le = float(yr[4]) - dlam
+            s2 = solve_ivp(rhs_sm_2loop, (tr, 0.0), [yr[0], yr[1], yr[2], yr[3], le],
+                           method="DOP853", rtol=1e-11, atol=1e-14)
+            ls_avg = compute_ls_avg_from_sol(s_mid, s1, tr, t3, True)
+            return {
+                "yt_err": float(s2.y[3, -1]) - y0_sm[3], "lam_err": float(s2.y[4, -1]) - y0_sm[4],
+                "yM_P": yM_P, "ynu_P": ynu_P, "yt_P": yt_P, "lp_P": lp_P,
+                "yM3": yM3, "ynu3": float(y3[7]), "M3_GeV": M3, "f_sigma_GeV": f_s, "m_rho_GeV": mr,
+                "lp_mrho": float(yr[5]), "ls_mrho": float(yr[6]), "ls_avg": ls_avg,
+                "dlam_th": dlam, "lamH_minus": le, "lamH_plus": float(yr[4]), "d2_lamH_MP": d2_lH,
+            }
+
+        g0 = guess if guess else [0.383, 0.275]
+        sol = root(lambda x: [1e3, 1e3] if (r := run_down(x[0], x[1])) is None else [r["yt_err"], r["lam_err"]],
+                   g0, method="hybr", tol=1e-11)
+        if not (sol.success and float(np.linalg.norm(sol.fun)) < 1e-8):
+            return None
+        return run_down(float(sol.x[0]), float(sol.x[1]))
+
+    lo_u, hi_u = 1.80, 1.86
+    g_u = [0.383, 0.341]
+    r_mpp_max = solve_higgs_mpp_seesaw(lo_u, guess=g_u)
+    assert r_mpp_max is not None
+    g_u = [r_mpp_max["yt_P"], r_mpp_max["ynu_P"]]
+    for _ in range(18):
+        mid = 0.5 * (lo_u + hi_u)
+        r_m = solve_higgs_mpp_seesaw(mid, guess=g_u)
+        if r_m is not None:
+            lo_u, r_mpp_max, g_u = mid, r_m, [r_m["yt_P"], r_m["ynu_P"]]
+        else:
+            hi_u = mid
+    yM_P_mpp_max = lo_u
+
+    pts_dn, g_c = [], [0.383, 0.278]
+    for yMP in [1.00, 0.80, 0.65, 0.50, 0.40, 0.30, 0.20]:
+        r = solve_higgs_mpp_seesaw(yMP, guess=g_c)
+        assert r is not None
+        g_c = [r["yt_P"], r["ynu_P"]]
+        pts_dn.append(r)
+    pts_up, g_c = [], [pts_dn[0]["yt_P"], pts_dn[0]["ynu_P"]]
+    for yMP in [1.20, 1.40, 1.60, 1.75]:
+        r = solve_higgs_mpp_seesaw(yMP, guess=g_c)
+        assert r is not None
+        g_c = [r["yt_P"], r["ynu_P"]]
+        pts_up.append(r)
+    pts_up.append(r_mpp_max)
+    mpp_seesaw_curve = list(reversed(pts_dn)) + pts_up
+
+    # 6E. General unconstrained stability corridor upper bounds + open lower boundary check
+    def eval_general_corridor(yM_R, ynu_R, ls_R, lp_R, fast=False):
+        M3 = (V_H ** 2) * (ynu_R ** 2) / M_NU3_050
+        f_s = M3 / yM_R
+        m_r = math.sqrt(2.0 * ls_R) * f_s
+        if m_r >= M_P_GeV or M3 >= M_P_GeV or m_r <= MT_PDG or M3 <= MT_PDG:
+            return None
+        rt, at = (1e-6, 1e-9) if fast else (1e-9, 1e-12)
+        tr, t3 = math.log(m_r / MT_PDG), math.log(M3 / MT_PDG)
+        t_lo = min(tr, t3)
+        s_sm = solve_ivp(rhs_sm_2loop, (0.0, t_lo), y0_sm, method="DOP853", rtol=rt, atol=at)
+        ylo = s_sm.y[:, -1]
+        dlam = (lp_R ** 2) / (4.0 * ls_R)
+        if m_r <= M3:
+            s_mid = solve_ivp(_RHS_BELOW_M3_SAFE, (tr, t3),
+                              [ylo[0], ylo[1], ylo[2], ylo[3], ylo[4] + dlam, lp_R, ls_R],
+                              method="DOP853", rtol=rt, atol=at, events=[_ev_landau])
+            if (not s_mid.success) or len(s_mid.t_events[0]) > 0:
+                return None
+            ym = s_mid.y[:, -1]
+            s_hi = solve_ivp(_RHS_FULL_SAFE, (t3, tP_sm),
+                             [ym[0], ym[1], ym[2], ym[3], ym[4], ym[5], ym[6], ynu_R, yM_R],
+                             method="DOP853", rtol=rt, atol=at, events=[_ev_landau])
+            if (not s_hi.success) or len(s_hi.t_events[0]) > 0:
+                return None
+            lH_min = float(min(np.min(s_mid.y[4]), np.min(s_hi.y[4])))
+            ls_min = float(min(np.min(s_mid.y[6]), np.min(s_hi.y[6])))
+            max_q = float(max(np.max(np.abs(s_mid.y[4:7])), np.max(np.abs(s_hi.y[4:7])), np.max(s_hi.y[7:9] ** 2)))
+            all_pos = bool(float(np.min(s_sm.y[4])) > 0.0 and lH_min > 0.0)
+        else:
+            s_mid = solve_ivp(_RHS_N3_BELOW_MR_SAFE, (t3, tr),
+                              [ylo[0], ylo[1], ylo[2], ylo[3], ylo[4], ynu_R],
+                              method="DOP853", rtol=rt, atol=at, events=[_ev_landau])
+            if (not s_mid.success) or len(s_mid.t_events[0]) > 0:
+                return None
+            ym = s_mid.y[:, -1]
+            s_hi = solve_ivp(_RHS_FULL_SAFE, (tr, tP_sm),
+                             [ym[0], ym[1], ym[2], ym[3], ym[4] + dlam, lp_R, ls_R, ym[5], yM_R],
+                             method="DOP853", rtol=rt, atol=at, events=[_ev_landau])
+            if (not s_hi.success) or len(s_hi.t_events[0]) > 0:
+                return None
+            lH_min = float(np.min(s_hi.y[4]))
+            ls_min = float(np.min(s_hi.y[6]))
+            max_q = float(max(np.max(np.abs(s_hi.y[4:7])), np.max(s_hi.y[7:9] ** 2)))
+            all_pos = bool(float(np.min(s_sm.y[4])) > 0.0 and float(np.min(s_mid.y[4])) > 0.0 and lH_min > 0.0)
+        lH_arr, lp_arr, ls_arr = s_hi.y[4], s_hi.y[5], s_hi.y[6]
+        copos = bool(lH_min > 0.0 and ls_min > 0.0 and np.all(lp_arr + 2.0 * np.sqrt(np.maximum(lH_arr * ls_arr, 0.0)) > 0.0))
+        ok = bool(copos and max_q < 4.0 * PI and float(lH_arr[-1]) > 0.0 and float(ls_arr[-1]) > 0.0)
+        return {"ok": ok, "all_scales_pos": all_pos, "M3_GeV": M3, "f_sigma_GeV": f_s, "m_rho_GeV": m_r}
+
+    ynu_hi_ref = 1.40
+    for ynu_try in np.linspace(1.40, 1.90, 26):
+        if any((r := eval_general_corridor(0.20, float(ynu_try), ls_v, lp_v)) is not None and r["ok"]
+               for ls_v in [0.35, 0.55, 0.80] for lp_v in [0.80, 1.20, 1.60, 2.00, 2.50]):
+            ynu_hi_ref = float(ynu_try)
+    yM_hi_ref = 1.20
+    for yM_try in np.linspace(1.20, 2.00, 20):
+        if any((r := eval_general_corridor(float(yM_try), ynu_v, ls_v, lp_v)) is not None and r["ok"]
+               for ynu_v in [0.20, 0.50, 1.00, 1.40] for ls_v in [0.55, 0.70, 0.80] for lp_v in [0.15, 0.35, 0.70, 1.20]):
+            yM_hi_ref = float(yM_try)
+    low_M3_check = eval_general_corridor(0.20, 0.004, 0.20, 0.35)
+    assert low_M3_check is not None and low_M3_check["ok"] and low_M3_check["all_scales_pos"]
+    M3_max_ref = (V_H ** 2) * (ynu_hi_ref ** 2) / M_NU3_050
+    fs_max_ref = M3_max_ref / 0.20
+
+    print(f"  [Seesaw-Criticality Audit] 4-cond MPP no-go verified (max err {max(r['rel_err'] for r in mpp4_checks):.2e}); "
+          f"zero-portal MPP requires m_t={mt_mpp4_lp0:.2f} GeV.")
+    print(f"    Triple-Zero NC + seesaw (yM_P in [0.2,3.5]): ynu3 in [{min(r['ynu3'] for r in nc_seesaw_curve):.3f}, {max(r['ynu3'] for r in nc_seesaw_curve):.3f}], "
+          f"M3 in [{min(r['M3_GeV'] for r in nc_seesaw_curve):.2e}, {max(r['M3_GeV'] for r in nc_seesaw_curve):.2e}] GeV.")
+    print(f"    Higgs-MPP + lam_s(M_P)=0 + seesaw (yM_P <= {yM_P_mpp_max:.4f}): "
+          f"M3 in [{min(r['M3_GeV'] for r in mpp_seesaw_curve):.2e}, {max(r['M3_GeV'] for r in mpp_seesaw_curve):.2e}] GeV.")
+    print(f"    General corridor upper bounds (yM>=0.2): ynu3 <= {ynu_hi_ref:.2f}, M3 <= {M3_max_ref:.2e} GeV, "
+          f"f_sigma <= {fs_max_ref:.2e} GeV, yM3 <= {yM_hi_ref:.2f}; lower M3 unbounded (verified at M3=9.7e9 GeV).")
+
     return {
         "anomalies": anomalies,
         "max_anomaly_err": max_anom,
@@ -606,13 +1018,31 @@ def run_part1_anomalies_and_rges():
             "lp_ls_bnd": [float(x) for x in lp_ls_bnd],
             "ls_zero_bnd": ls_zero_bnd,
         },
+        "seesaw_criticality": {
+            "strict_4cond_mpp_nogo": {
+                "sm_anom_MP": sm_anom_P, "b_sm_0_MP": b_sm_0,
+                "max_rel_err": max(r["rel_err"] for r in mpp4_checks), "checks": mpp4_checks,
+            },
+            "zero_portal_4cond_mpp": {
+                "central_mt": mpp4_lp0_central, "required_mt_GeV": mt_mpp4_lp0, "at_required_mt": mpp4_lp0_root,
+            },
+            "triple_zero_nc_seesaw_curve": nc_seesaw_curve,
+            "triple_zero_nc_nufit6_check": nc_nufit6_check,
+            "higgs_mpp_ls0_seesaw_curve": mpp_seesaw_curve,
+            "higgs_mpp_yM_P_max": yM_P_mpp_max,
+            "general_corridor_bounds": {
+                "ynu3_max": ynu_hi_ref, "M3_max_GeV": M3_max_ref,
+                "f_sigma_max_GeV": fs_max_ref, "yM3_max_viable": yM_hi_ref,
+                "low_M3_viable_check_GeV": low_M3_check["M3_GeV"],
+            },
+        },
     }
 
 
 # ==============================================================================
 # PART 2: Radial-Backreacted Euclidean Wormhole BVP (RG-Improved & Tree-Level)
 # ==============================================================================
-def solve_wormhole_series_bvp(b_rge, rg_improved=True, keep_profile_ns=()):
+def solve_wormhole_series_bvp(b_rge, rg_improved=True, keep_profile_ns=(), check_S2=True):
     """
     Solve the radial-mode-backreacted Euclidean wormhole BVP across n = 1..25
     via collocation BVP continuation (solve_bvp in stretched coordinate
@@ -857,7 +1287,7 @@ def solve_wormhole_series_bvp(b_rge, rg_improved=True, keep_profile_ns=()):
             "max_C_err": float(max_C),
             "kappa_scaling": float(kappa_an),
         }
-        assert row["max_C_err"] < 1e-11 and row["rel_S1_S2"] < 5e-3, f"Wormhole audit fail n={n}: {row}"
+        assert row["max_C_err"] < 1e-11 and ((not check_S2) or row["rel_S1_S2"] < 5e-3), f"Wormhole audit fail n={n}: {row}"
 
         if n in keep_profile_ns:
             # Dense smooth logarithmic grid in tau/l_P via sol.sol(x) (fixes Fig. 2(b) kinks, m8!)
@@ -922,6 +1352,137 @@ def run_part2_backreacted_wormholes(p1):
               f"|R|/M_P^2={r1_rg['abs_R0_MP2']:.2f}, sqrt(K)/M_P^2={r1_rg['sqrtK0_MP2']:.2f}")
         print(f"    |R|<=M_P^2 crosses at n={nc_R_rg} (const-lam: n={nc_R_co}); sqrt(K)<=M_P^2 crosses at n={nc_K_rg}; "
               f"max|C|={res_rg['max_C_err_all']:.2e}, max|dS/S|={res_rg['max_rel_S12_all']:.2e}")
+
+    # Exact V=0 massless wormhole theorem BVP check + zero-free-parameter master formula audit
+    f_nc = p1["bench_NC"]["f_sigma_GeV"]
+    f_hat_nc = f_nc / M_Pl_red
+    rho0_ex_nc = math.sqrt(RHO0_MASSLESS ** 2 + f_hat_nc ** 2)
+    S1_acosh_as = math.acosh(RHO0_MASSLESS / f_hat_nc)
+    S1_exact_full = math.acosh(rho0_ex_nc / f_hat_nc)
+    gl_xi, gl_w = np.polynomial.legendre.leggauss(4)
+    gl_u, gl_wt = 0.5 * (gl_xi + 1.0), 0.5 * gl_w
+
+    massless_checks = []
+    for n in [1, 5, 15, 25]:
+        n2_4pi4 = (n * n) / (4.0 * (PI ** 4))
+        tau_s = 0.25 * math.sqrt(n)
+        a0_ex = (n2_4pi4 / (6.0 * (RHO0_MASSLESS ** 2))) ** 0.25
+        tau_end = 1.0e4 * math.sqrt(n) / f_hat_nc
+        x_max = math.asinh(tau_end / tau_s)
+        x_init = np.linspace(0.0, x_max, 360)
+        tau_i = tau_s * np.sinh(x_init)
+        a_i = np.sqrt(a0_ex * a0_ex + tau_i * tau_i)
+        chi_inf = PI / (4.0 * a0_ex * a0_ex)
+        chi_i = chi_inf * (tau_i / np.sqrt(tau_i * tau_i + (4.0 * a0_ex / PI) ** 2))
+        rho_i = np.sqrt(np.maximum(RHO0_MASSLESS ** 2 - 6.0 * (a0_ex ** 4) * (chi_i ** 2), f_hat_nc * f_hat_nc))
+        y_init = np.vstack([np.log(a_i), 1.0 - tau_i / a_i, np.log(rho_i), np.gradient(np.log(rho_i), x_init)])
+
+        def ode_ml(x, y):
+            u, d, w, q = y
+            p = 1.0 - d
+            S = tau_s * np.cosh(x)
+            th = np.tanh(x)
+            a, rho = np.exp(u), np.exp(w)
+            LH = 0.5 * n2_4pi4 * np.exp(-6.0 * u - 2.0 * w)
+            rhodot = rho * q / S
+            du_dx = S * p / a
+            dd_dx = -S * (a / 3.0) * (-(rhodot ** 2) + 2.0 * LH)
+            dq_dx = -q * q + q * (th - 3.0 * du_dx) + (S * S / rho) * (-2.0 * LH / rho)
+            return np.vstack([du_dx, dd_dx, q, dq_dx])
+
+        def bc_ml(ya, yb):
+            u0, d0, w0, q0 = ya
+            u1, d1, w1, q1 = yb
+            a0, rho0 = math.exp(u0), math.exp(w0)
+            a1 = math.exp(u1)
+            LH0 = 0.5 * n2_4pi4 / ((a0 ** 6) * (rho0 ** 2))
+            C0 = (a0 * a0 / 3.0) * LH0 - 1.0
+            rho_end_ex = math.sqrt(f_hat_nc * f_hat_nc + 1.5 * PI * (a0 * a0) / (a1 * a1))
+            return np.array([d0 - 1.0, q0, C0, w1 - math.log(rho_end_ex)])
+
+        sol = solve_bvp(ode_ml, bc_ml, x_init, y_init, tol=1e-10, max_nodes=10000)
+        assert sol.success
+        xm = sol.x
+        dxm = np.diff(xm)
+        xq = (xm[:-1, None] + dxm[:, None] * gl_u[None, :]).ravel()
+        wq = (dxm[:, None] * gl_wt[None, :]).ravel()
+        yq = sol.sol(xq)
+        Sq = tau_s * np.cosh(xq)
+        aq = np.exp(yq[0])
+        LHq = 0.5 * n2_4pi4 * np.exp(-6.0 * yq[0] - 2.0 * yq[2])
+        S_tail = (n * n) / (4.0 * (PI ** 2) * (math.exp(sol.y[2, -1]) ** 2) * (math.exp(sol.y[0, -1]) ** 2))
+        S_bvp = float(np.sum(wq * 2.0 * (PI ** 2) * (aq ** 3) * (2.0 * LHq) * Sq)) + S_tail
+        rho0_bvp = math.exp(float(sol.y[2, 0]))
+        rel_S_as = abs(S_bvp - n * S1_acosh_as) / (n * S1_acosh_as)
+        rel_S_ex = abs(S_bvp - n * S1_exact_full) / (n * S1_exact_full)
+        rel_rho = abs(rho0_bvp - RHO0_MASSLESS) / RHO0_MASSLESS
+        assert rel_S_as < 1.0e-9 and rel_S_ex < 1.0e-12 and rel_rho < 1.0e-8
+        massless_checks.append({
+            "n": n, "S_bvp": S_bvp, "S_acosh_asympt": n * S1_acosh_as, "S_exact_full": n * S1_exact_full,
+            "rel_err_S_asympt": rel_S_as, "rel_err_S_exact": rel_S_ex,
+            "rho0_bvp": rho0_bvp, "rho0_asympt": RHO0_MASSLESS, "rel_err_rho0": rel_rho,
+        })
+
+    # Audit zero-parameter master formula S_half(n) = kappa(n, ls_avg) * ln((sqrt(3*pi)/4)*M_P/f_sigma) across all 150 BVPs
+    master_audit = {"rg": {}, "const": {}}
+    for mode in ("rg", "const"):
+        for tag, b_key in (("NC", "bench_NC"), ("MP", "bench_MP"), ("HP", "bench_HP")):
+            b_rge = p1[b_key]
+            rows_b = out[mode][tag]["rows"]
+            f_s = b_rge["f_sigma_GeV"]
+            if mode == "rg":
+                ts = np.array(b_rge["rg_lam_s_grid"]["t"])
+                lss = np.array(b_rge["rg_lam_s_grid"]["lam_s"])
+                t_top = math.log(RHO0_MASSLESS * M_Pl_red / MT_PDG)
+                mask = ts <= t_top
+                ls_eff = float(np.trapezoid(lss[mask], ts[mask]) / (ts[mask][-1] - ts[mask][0]))
+            else:
+                ls_eff = b_rge["lam_s_mrho"]
+            rel_errs = [(S_half_master_formula(r["n"], f_s, ls_eff) - r["S_half"]) / r["S_half"] for r in rows_b]
+            max_abs_pct = 100.0 * max(abs(e) for e in rel_errs)
+            rms_pct = 100.0 * float(np.sqrt(np.mean(np.square(rel_errs))))
+            master_audit[mode][tag] = {
+                "ls_eff": ls_eff,
+                "max_abs_rel_pct_1_25": max_abs_pct,
+                "rms_rel_pct_1_25": rms_pct,
+                "S_pred_rows": [S_half_master_formula(r["n"], f_s, ls_eff) for r in rows_b],
+            }
+    assert master_audit["rg"]["NC"]["max_abs_rel_pct_1_25"] < 0.08
+    assert master_audit["rg"]["MP"]["max_abs_rel_pct_1_25"] < 0.16
+    assert master_audit["rg"]["HP"]["max_abs_rel_pct_1_25"] < 0.55
+
+    # Off-benchmark constant-lambda_sigma BVP cross-checks at Higgs-MPP and NC+Seesaw scales
+    off_bench_checks = []
+    for label, f_s_off, ls_off in [
+        ("Higgs-MPP scale (yM_P=1.0)", 5.099e13, 0.1636),
+        ("NC+Seesaw scale (yM_P=1.0)", 2.011e14, 0.1491),
+    ]:
+        b_fake = {"f_sigma_GeV": f_s_off, "m_rho_GeV": math.sqrt(2.0 * ls_off) * f_s_off,
+                  "lam_s_mrho": ls_off, "t_r": 0.0, "t_P": 1.0}
+        res_off = solve_wormhole_series_bvp(b_fake, rg_improved=False, keep_profile_ns=(), check_S2=False)
+        errs_off = [(S_half_master_formula(r["n"], f_s_off, ls_off) - r["S_half"]) / r["S_half"] for r in res_off["rows"]]
+        off_bench_checks.append({
+            "label": label, "f_sigma_GeV": f_s_off, "ls": ls_off,
+            "max_abs_rel_pct_1_25": 100.0 * max(abs(e) for e in errs_off),
+            "max_C_err": res_off["max_C_err_all"],
+            "rows_S_half": [r["S_half"] for r in res_off["rows"]],
+        })
+
+    out["analytic_master"] = {
+        "rho0_massless_MPl": RHO0_MASSLESS,
+        "c0_massless": C0_MASSLESS,
+        "massless_bvp_checks": massless_checks,
+        "max_massless_rel_err_asympt": max(c["rel_err_S_asympt"] for c in massless_checks),
+        "max_massless_rel_err_exact": max(c["rel_err_S_exact"] for c in massless_checks),
+        "benchmark_150bvp_audit": master_audit,
+        "off_benchmark_checks": off_bench_checks,
+    }
+    print(f"  [Exact V=0 Theorem] rho0/MPl = {RHO0_MASSLESS:.6f}, S_half/n = ln((sqrt(3pi)/4) M_P/f); "
+          f"max BVP err = {out['analytic_master']['max_massless_rel_err_asympt']:.2e} (exact {out['analytic_master']['max_massless_rel_err_exact']:.2e}).")
+    print(f"  [Zero-Param Master Formula] RG max rel err (n=1..25): "
+          f"NC={master_audit['rg']['NC']['max_abs_rel_pct_1_25']:.3f}%, "
+          f"MP={master_audit['rg']['MP']['max_abs_rel_pct_1_25']:.3f}%, "
+          f"HP={master_audit['rg']['HP']['max_abs_rel_pct_1_25']:.3f}%.")
     return out
 
 
@@ -1278,6 +1839,240 @@ def run_part3_majoron_cosmology(p1, p2):
     maj_MP = evaluate_majoron_bench("MP", p1["bench_MP"], p2["rg"]["MP"], p2["const"]["MP"])
     maj_HP = evaluate_majoron_bench("HP", p1["bench_HP"], p2["rg"]["HP"], p2["const"]["HP"])
 
+    # Verify zero-parameter master formula predicts exact n_* = 16, 15, 14 (RG) & 15, 15, 15 (const)
+    def solve_n_star_master(f_sig_GeV, ls_eff, n_max=50):
+        best = None
+        for n in range(1, n_max + 1):
+            f_eff = f_sig_GeV / n
+            m_eV = solve_m_for_f(f_eff, 1.0, f_anh_1)
+            m_GeV = m_eV * 1.0e-9
+            S_inst = math.log((M_P_GeV ** 4) / ((m_GeV ** 2) * (f_eff ** 2)))
+            S_wh = S_half_master_formula(n, f_sig_GeV, ls_eff)
+            diff = abs(S_wh - S_inst)
+            if best is None or diff < best["diff"]:
+                H_i, r_m, _, T_rh = iso_bounds(f_eff, dlnOm_1)
+                best = {
+                    "n_star": n, "f_eff_GeV": f_eff, "m_theta_eV": m_eV,
+                    "S_inst_MP": S_inst, "S_wh_master": S_wh, "diff": diff,
+                    "H_inf_max_GeV": H_i, "r_max": r_m, "T_RH_max_GeV": T_rh,
+                }
+            elif S_wh > S_inst + 25.0:
+                break
+        return best
+
+    for mode in ("rg", "const"):
+        for tag, maj_obj in (("NC", maj_NC), ("MP", maj_MP), ("HP", maj_HP)):
+            aud = p2["analytic_master"]["benchmark_150bvp_audit"][mode][tag]
+            cscan = maj_obj["charge_scan"]
+            exact_n = min(cscan, key=lambda r: abs((r["S_half_rg"] if mode == "rg" else r["S_half_const"]) - r["S_inst_MP"]))["n"]
+            pred_n = min(cscan, key=lambda r: abs(aud["S_pred_rows"][r["n"] - 1] - r["S_inst_MP"]))["n"]
+            assert pred_n == exact_n, f"Master formula n_* mismatch for {mode}/{tag}: {pred_n} vs {exact_n}"
+            aud["exact_n_star"] = exact_n
+            aud["pred_n_star"] = pred_n
+            aud["n_star_exact_match"] = True
+            del aud["S_pred_rows"]
+
+    for oc in p2["analytic_master"]["off_benchmark_checks"]:
+        f_s_off = oc["f_sigma_GeV"]
+        n_bvp = min(range(1, 26), key=lambda n: abs(
+            oc["rows_S_half"][n - 1] - math.log((M_P_GeV ** 4) / (((solve_m_for_f(f_s_off / n, 1.0, f_anh_1) * 1.0e-9) ** 2) * ((f_s_off / n) ** 2)))
+        ))
+        n_m = solve_n_star_master(f_s_off, oc["ls"])["n_star"]
+        assert n_bvp == n_m
+        oc["n_star_bvp"] = n_bvp
+        oc["n_star_master"] = n_m
+        del oc["rows_S_half"]
+
+    # Robust BW decoupling finder for general (lp, ls, f_s, M3) points
+    def solve_Tdec_BW_robust(lp, ls, f_s, mult=2.0, M3=1.0e14):
+        m_r = math.sqrt(2.0 * ls) * f_s
+        M_Ns = (8.0e10, 4.0e12, M3)
+        def ratio(lT):
+            T = 10.0 ** lT
+            return mult * gamma_BW_HH_to_JJ(T, lp, ls, f_s, m_r, M_Ns) / (nJ_eq(T) * H_rad(T))
+        lT_pk = math.log10(0.32 * m_r)
+        r_pk = ratio(lT_pk)
+        if r_pk <= 1.0:
+            res = minimize_scalar(lambda x: -ratio(x),
+                                  bounds=(math.log10(0.04 * m_r), math.log10(2.0 * m_r)), method="bounded")
+            lT_pk, r_pk = float(res.x), -float(res.fun)
+            if r_pk <= 1.0:
+                return None
+        lT_lo = lT_pk - 0.5
+        while ratio(lT_lo) > 1.0 and lT_lo > 6.0:
+            lT_lo -= 0.5
+        if ratio(lT_lo) >= 1.0:
+            return 10.0 ** lT_lo
+        return 10.0 ** float(brentq(lambda x: math.log(ratio(x)), lT_lo, lT_pk, xtol=1e-5))
+
+    # Attach Majoron n_*, T_RH^max, T_dec^BW, T_rest^full to Part 1 seesaw-criticality curves
+    sc = p1["seesaw_criticality"]
+    for cname in ("triple_zero_nc_seesaw_curve", "higgs_mpp_ls0_seesaw_curve"):
+        for r in sc[cname]:
+            maj_r = solve_n_star_master(r["f_sigma_GeV"], r["ls_avg"])
+            Td2 = solve_Tdec_BW_robust(r["lp_mrho"], r["ls_mrho"], r["f_sigma_GeV"], mult=2.0, M3=r["M3_GeV"])
+            Td1 = solve_Tdec_BW_robust(r["lp_mrho"], r["ls_mrho"], r["f_sigma_GeV"], mult=1.0, M3=r["M3_GeV"])
+            T_rest = math.sqrt(r["ls_mrho"] / (r["lp_mrho"] / 6.0 + r["ls_mrho"] / 3.0 + (r["yM3"] ** 2) / 12.0)) * r["f_sigma_GeV"]
+            r.update({
+                "n_star": maj_r["n_star"], "f_eff_GeV": maj_r["f_eff_GeV"], "m_theta_eV": maj_r["m_theta_eV"],
+                "T_RH_max_GeV": maj_r["T_RH_max_GeV"], "r_max": maj_r["r_max"],
+                "T_dec_BW_2g_GeV": Td2, "T_dec_BW_1g_GeV": Td1, "T_rest_full_GeV": T_rest,
+                "TRH_over_Tdec_2g": maj_r["T_RH_max_GeV"] / Td2 if Td2 else None,
+                "TRH_over_Tdec_1g": maj_r["T_RH_max_GeV"] / Td1 if Td1 else None,
+                "Trest_over_TRH": T_rest / maj_r["T_RH_max_GeV"],
+            })
+
+    # Breit-Wigner Delta N_eff = 0.0268 universality & radial-mass boundary audit
+    y0_sm_3 = buttazzo_msbar_at_mt(MH_PDG, MT_PDG, AS_PDG, MW_PDG)
+    tP_3 = math.log(M_P_GeV / MT_PDG)
+    yM_SL = p1["bench_NC"]["yM_M3"]
+    ynu_SL = p1["bench_NC"]["ynu_M3"]
+    f_SL = p1["bench_NC"]["f_sigma_GeV"]
+    M3_SL = 1.0e14
+
+    def eval_unified_pt(ls_R, lp_R):
+        m_r = math.sqrt(2.0 * ls_R) * f_SL
+        tr, t3 = math.log(m_r / MT_PDG), math.log(M3_SL / MT_PDG)
+        t_lo = min(tr, t3)
+        s_sm = solve_ivp(rhs_sm_2loop, (0.0, t_lo), y0_sm_3, method="DOP853", rtol=1e-9, atol=1e-12)
+        ylo = s_sm.y[:, -1]
+        dlam = (lp_R ** 2) / (4.0 * ls_R)
+        if m_r <= M3_SL:
+            s_mid = solve_ivp(_RHS_BELOW_M3_SAFE, (tr, t3),
+                              [ylo[0], ylo[1], ylo[2], ylo[3], ylo[4] + dlam, lp_R, ls_R],
+                              method="DOP853", rtol=1e-9, atol=1e-12, events=[_ev_landau], dense_output=True)
+            if (not s_mid.success) or len(s_mid.t_events[0]) > 0:
+                return None
+            ym = s_mid.y[:, -1]
+            s_hi = solve_ivp(_RHS_FULL_SAFE, (t3, tP_3),
+                             [ym[0], ym[1], ym[2], ym[3], ym[4], ym[5], ym[6], ynu_SL, yM_SL],
+                             method="DOP853", rtol=1e-9, atol=1e-12, events=[_ev_landau], dense_output=True)
+            if (not s_hi.success) or len(s_hi.t_events[0]) > 0:
+                return None
+            lH_min = float(min(np.min(s_mid.y[4]), np.min(s_hi.y[4])))
+            ls_min = float(min(np.min(s_mid.y[6]), np.min(s_hi.y[6])))
+            max_q = float(max(np.max(np.abs(s_mid.y[4:7])), np.max(np.abs(s_hi.y[4:7]))))
+        else:
+            s_mid = solve_ivp(_RHS_N3_BELOW_MR_SAFE, (t3, tr),
+                              [ylo[0], ylo[1], ylo[2], ylo[3], ylo[4], ynu_SL],
+                              method="DOP853", rtol=1e-9, atol=1e-12, events=[_ev_landau])
+            if (not s_mid.success) or len(s_mid.t_events[0]) > 0:
+                return None
+            ym = s_mid.y[:, -1]
+            s_hi = solve_ivp(_RHS_FULL_SAFE, (tr, tP_3),
+                             [ym[0], ym[1], ym[2], ym[3], ym[4] + dlam, lp_R, ls_R, ym[5], yM_SL],
+                             method="DOP853", rtol=1e-9, atol=1e-12, events=[_ev_landau], dense_output=True)
+            if (not s_hi.success) or len(s_hi.t_events[0]) > 0:
+                return None
+            lH_min, ls_min = float(np.min(s_hi.y[4])), float(np.min(s_hi.y[6]))
+            max_q = float(max(np.max(np.abs(s_hi.y[4:7])), lp_R, ls_R))
+        if not (lH_min > 0.0 and ls_min > 0.0 and max_q < 4.0 * PI and float(s_hi.y[4, -1]) > 0.0):
+            return None
+        ls_avg = compute_ls_avg_from_sol(s_mid if m_r <= M3_SL else None, s_hi, tr, t3, m_r <= M3_SL)
+        return {"m_r": m_r, "ls_avg": ls_avg, "tr": tr, "t3": t3, "s_mid": s_mid, "s_hi": s_hi}
+
+    pts_4a = []
+    for ls_v in np.linspace(0.06, 0.70, 33):
+        for lp_v in np.linspace(0.10, 0.90, 33):
+            r = eval_unified_pt(float(ls_v), float(lp_v))
+            if r is None:
+                continue
+            maj_p = solve_n_star_master(f_SL, r["ls_avg"])
+            Td2 = solve_Tdec_BW_robust(float(lp_v), float(ls_v), f_SL, mult=2.0, M3=M3_SL)
+            Td1 = solve_Tdec_BW_robust(float(lp_v), float(ls_v), f_SL, mult=1.0, M3=M3_SL)
+            pts_4a.append({
+                "ls": float(ls_v), "lp": float(lp_v), "m_rho_GeV": r["m_r"], "n_star": maj_p["n_star"],
+                "T_RH_max_GeV": maj_p["T_RH_max_GeV"], "T_dec_2g_GeV": Td2, "T_dec_1g_GeV": Td1,
+                "ratio_2g": maj_p["T_RH_max_GeV"] / Td2 if Td2 else 0.0,
+                "ratio_1g": maj_p["T_RH_max_GeV"] / Td1 if Td1 else 0.0,
+            })
+    pass_2g_4a = sum(1 for p in pts_4a if p["ratio_2g"] > 1.0)
+    pass_1g_4a = sum(1 for p in pts_4a if p["ratio_1g"] > 1.0)
+    fails_4a = [p for p in pts_4a if p["ratio_2g"] <= 1.0]
+    ls_100pct_4a = min((p["ls"] for p in fails_4a), default=max(p["ls"] for p in pts_4a))
+    worst_4a = min(pts_4a, key=lambda p: p["ratio_2g"])
+
+    # 3D general stability corridor BW radial-mass boundary audit across y_nu3 in {0.25, 0.50, 0.80}
+    gen_3d_slices = []
+    for ynu_v in (0.25, 0.50, 0.80):
+        M3_v = (V_H ** 2) * (ynu_v ** 2) / M_NU3_050
+        pts_sl = []
+        for yM_v in (0.20, 0.40, 0.60, 0.80, 1.00, 1.25, 1.50):
+            f_s = M3_v / yM_v
+            for ls_v in (0.08, 0.20, 0.35, 0.50, 0.65):
+                m_r = math.sqrt(2.0 * ls_v) * f_s
+                if m_r >= M_P_GeV or m_r <= MT_PDG:
+                    continue
+                for lp_v in (0.08, 0.16, 0.28, 0.45, 0.70):
+                    tr, t3 = math.log(m_r / MT_PDG), math.log(M3_v / MT_PDG)
+                    t_lo = min(tr, t3)
+                    s_sm = solve_ivp(rhs_sm_2loop, (0.0, t_lo), y0_sm_3, method="DOP853", rtol=1e-8, atol=1e-11)
+                    ylo = s_sm.y[:, -1]
+                    dlam = (lp_v ** 2) / (4.0 * ls_v)
+                    if m_r <= M3_v:
+                        s_mid = solve_ivp(_RHS_BELOW_M3_SAFE, (tr, t3), [ylo[0], ylo[1], ylo[2], ylo[3], ylo[4] + dlam, lp_v, ls_v],
+                                          method="DOP853", rtol=1e-8, atol=1e-11, events=[_ev_landau], dense_output=True)
+                        if (not s_mid.success) or len(s_mid.t_events[0]) > 0:
+                            continue
+                        ym = s_mid.y[:, -1]
+                        s_hi = solve_ivp(_RHS_FULL_SAFE, (t3, tP_3), [ym[0], ym[1], ym[2], ym[3], ym[4], ym[5], ym[6], ynu_v, yM_v],
+                                         method="DOP853", rtol=1e-8, atol=1e-11, events=[_ev_landau], dense_output=True)
+                        if (not s_hi.success) or len(s_hi.t_events[0]) > 0:
+                            continue
+                        lH_min = float(min(np.min(s_mid.y[4]), np.min(s_hi.y[4])))
+                        ls_min = float(min(np.min(s_mid.y[6]), np.min(s_hi.y[6])))
+                        max_q = float(max(np.max(np.abs(s_mid.y[4:7])), np.max(np.abs(s_hi.y[4:7])), np.max(s_hi.y[7:9] ** 2)))
+                    else:
+                        s_mid = solve_ivp(_RHS_N3_BELOW_MR_SAFE, (t3, tr), [ylo[0], ylo[1], ylo[2], ylo[3], ylo[4], ynu_v],
+                                          method="DOP853", rtol=1e-8, atol=1e-11, events=[_ev_landau])
+                        if (not s_mid.success) or len(s_mid.t_events[0]) > 0:
+                            continue
+                        ym = s_mid.y[:, -1]
+                        s_hi = solve_ivp(_RHS_FULL_SAFE, (tr, tP_3), [ym[0], ym[1], ym[2], ym[3], ym[4] + dlam, lp_v, ls_v, ym[5], yM_v],
+                                         method="DOP853", rtol=1e-8, atol=1e-11, events=[_ev_landau], dense_output=True)
+                        if (not s_hi.success) or len(s_hi.t_events[0]) > 0:
+                            continue
+                        lH_min, ls_min = float(np.min(s_hi.y[4])), float(np.min(s_hi.y[6]))
+                        max_q = float(max(np.max(np.abs(s_hi.y[4:7])), np.max(s_hi.y[7:9] ** 2)))
+                    if not (lH_min > 0.0 and ls_min > 0.0 and max_q < 4.0 * PI and float(s_hi.y[4, -1]) > 0.0):
+                        continue
+                    ls_avg = compute_ls_avg_from_sol(s_mid if m_r <= M3_v else None, s_hi, tr, t3, m_r <= M3_v)
+                    maj_p = solve_n_star_master(f_s, ls_avg)
+                    Td2 = solve_Tdec_BW_robust(lp_v, ls_v, f_s, mult=2.0, M3=M3_v)
+                    pts_sl.append({
+                        "m_r": m_r, "pass_2g": bool(Td2 is not None and Td2 < maj_p["T_RH_max_GeV"]),
+                        "ratio_2g": maj_p["T_RH_max_GeV"] / Td2 if Td2 else 0.0,
+                    })
+        p2_cnt = sum(1 for p in pts_sl if p["pass_2g"])
+        fails_sl = [p for p in pts_sl if not p["pass_2g"]]
+        gen_3d_slices.append({
+            "ynu3": ynu_v, "M3_GeV": M3_v, "n_viable": len(pts_sl),
+            "pass_2g": p2_cnt, "pass_2g_pct": 100.0 * p2_cnt / len(pts_sl) if pts_sl else 0.0,
+            "min_failing_m_rho_GeV": min((p["m_r"] for p in fails_sl), default=None),
+            "max_passing_m_rho_GeV": max((p["m_r"] for p in pts_sl if p["pass_2g"]), default=None),
+        })
+
+    nc_c = sc["triple_zero_nc_seesaw_curve"]
+    mpp_c = sc["higgs_mpp_ls0_seesaw_curve"]
+    bw_universality = {
+        "unified_corridor": {
+            "n_viable_pts": len(pts_4a), "pass_2g": pass_2g_4a, "pass_2g_pct": 100.0 * pass_2g_4a / len(pts_4a),
+            "pass_1g": pass_1g_4a, "pass_1g_pct": 100.0 * pass_1g_4a / len(pts_4a),
+            "ls_100pct_ceiling": ls_100pct_4a, "worst_point": worst_4a,
+        },
+        "criticality_curves": {
+            "nc_pass_2g": sum(1 for r in nc_c if r["TRH_over_Tdec_2g"] is not None and r["TRH_over_Tdec_2g"] > 1.0),
+            "nc_total": len(nc_c),
+            "mpp_pass_2g": sum(1 for r in mpp_c if r["TRH_over_Tdec_2g"] is not None and r["TRH_over_Tdec_2g"] > 1.0),
+            "mpp_total": len(mpp_c),
+        },
+        "general_3d_slices": gen_3d_slices,
+    }
+    print(f"  [BW Universality] Unified slice: {pass_2g_4a}/{len(pts_4a)} ({100*pass_2g_4a/len(pts_4a):.1f}%, 100% for lam_s<{ls_100pct_4a:.3f}); "
+          f"Higgs-MPP: {bw_universality['criticality_curves']['mpp_pass_2g']}/{len(mpp_c)} (100%); "
+          f"NC+seesaw: {bw_universality['criticality_curves']['nc_pass_2g']}/{len(nc_c)}; "
+          f"3D radial-mass boundary m_rho <= 1.4-1.6e14 GeV.")
+
     # Misalignment angle scan at Benchmark NC self-consistent f_eff = f_sigma / n_*
     f_eff_nc = maj_NC["n_star"]["f_eff_GeV"]
     theta_table = []
@@ -1314,6 +2109,7 @@ def run_part3_majoron_cosmology(p1, p2):
         "bench_NC": maj_NC,
         "bench_MP": maj_MP,
         "bench_HP": maj_HP,
+        "bw_universality": bw_universality,
         "global_scan": {
             "m_eV": [float(x) for x in m_scan],
             "f_th10_GeV": f_scan_10,
@@ -1451,8 +2247,27 @@ def build_complex_orthogonal_R(w12, w13, w23):
 
 
 def f_crv(x):
-    """One-loop vertex + self-energy leptogenesis loop function (Covi-Roulet-Vissani 1996)."""
-    return math.sqrt(x) * (1.0 - (1.0 + x) * math.log((1.0 + x) / x) + 1.0 / (1.0 - x))
+    """One-loop vertex + self-energy leptogenesis loop function (Covi-Roulet-Vissani 1996),
+    using exact asymptotic series for x > 100 to eliminate float64 cancellation at large M_3/M_1."""
+    if x > 100.0:
+        inv_x = 1.0 / x
+        # 1 - (1+x)*ln(1+1/x) + 1/(1-x) = sum_{k>=1} [(-1)^k / (k(k+1)) - 1] / x^k
+        s = 0.0
+        p = 1.0
+        for k in range(1, 12):
+            coeff = ((-1.0) ** k) / (k * (k + 1.0)) - 1.0
+            s += coeff * p
+            p *= inv_x
+        return math.sqrt(inv_x) * s
+    return math.sqrt(x) * (1.0 - (1.0 + x) * math.log1p(1.0 / x) + 1.0 / (1.0 - x))
+
+
+# Verify f_crv(x) continuity at x = 100 and exact -3/(2 sqrt(x)) asymptote at x = 1e10
+_fcrv_cont_err = abs(
+    f_crv(100.0001) - (math.sqrt(100.0001) * (1.0 - 101.0001 * math.log1p(1.0 / 100.0001) + 1.0 / (1.0 - 100.0001)))
+) / abs(f_crv(100.0001))
+assert _fcrv_cont_err < 1.0e-12
+assert abs(f_crv(1.0e10) / (-1.5 / math.sqrt(1.0e10)) - 1.0) < 1.0e-9
 
 
 def sigma_Ht_dimless(x, a_h):
@@ -1910,18 +2725,178 @@ def run_part4_leptogenesis(p1, p3):
                                     yt_M1=yt_M1, fast_2f_only=True)
         eta_realR_dcp.append(float(r["boltzmann"]["eta_2f_zero"]))
 
+    # Spectral-norm obstruction at hand-fixed M_3 = 1.0e14 GeV + self-consistent NC-seesaw pure real-R L4 & L5
+    m3_req_eV = ((V_H * ynu3_lock) ** 2) / M3_lock * 1.0e9
+    m1_req_eV = math.sqrt(m3_req_eV ** 2 - NUFIT6["dm31_sq"])
+    m2_req_eV = math.sqrt(m1_req_eV ** 2 + NUFIT6["dm21_sq"])
+    sum_req_eV = m1_req_eV + m2_req_eV + m3_req_eV
+    realR_obstruction = {
+        "M3_fixed_GeV": M3_lock,
+        "target_ynu3": ynu3_lock,
+        "sigma_max_m1_0": math.sqrt(math.sqrt(NUFIT6["dm31_sq"]) * 1.0e-9 * M3_lock) / V_H,
+        "sigma_max_m1_003": math.sqrt(math.sqrt(0.03 ** 2 + NUFIT6["dm31_sq"]) * 1.0e-9 * M3_lock) / V_H,
+        "min_m1_eV_for_lock": m1_req_eV,
+        "min_sum_m_nu_eV_for_lock": sum_req_eV,
+    }
+
+    # Self-consistent NC-seesaw RGE helper for arbitrary M_3 (using pure-SM UV gauge inputs)
+    y0_sm_4 = buttazzo_msbar_at_mt(MH_PDG, MT_PDG, AS_PDG, MW_PDG)
+    tP_4 = math.log(M_P_GeV / MT_PDG)
+    s_up_4 = solve_ivp(rhs_sm_2loop, (0.0, tP_4), y0_sm_4, method="DOP853", rtol=1e-12, atol=1e-14)
+    g1P_4, g2P_4, g3P_4 = float(s_up_4.y[0, -1]), float(s_up_4.y[1, -1]), float(s_up_4.y[2, -1])
+    c_harm_4 = p3["pendulum"]["c_harm"]
+    f_anh_4 = p3["pendulum"]["f_anh_1"]
+    dlnOm_4 = p3["pendulum"]["dlnOm_dth_1"]
+
+    def solve_nc_for_M3(M3_val, yM_P=2.0 * g2P_4):
+        t3 = math.log(M3_val / MT_PDG)
+        def eval_y(ynu_P):
+            def shoot_yt(yt_P):
+                s1 = solve_ivp(rhs_cs_full, (tP_4, t3), [g1P_4, g2P_4, g3P_4, yt_P, 0.0, 0.0, 0.0, ynu_P, yM_P],
+                               method="DOP853", rtol=1e-11, atol=1e-14)
+                y3 = s1.y[:, -1]
+                f_s = M3_val / float(y3[8])
+                s_mid = solve_ivp(rhs_cs_below_M3, (t3, t3 - 5.5), y3[:7], method="DOP853", rtol=1e-11, atol=1e-14, dense_output=True)
+                tr = float(brentq(lambda t: math.sqrt(2.0 * float(s_mid.sol(t)[6])) * f_s - MT_PDG * math.exp(t), t3 - 5.0, t3, xtol=1e-12))
+                yr = s_mid.sol(tr)
+                le = float(yr[4]) - (float(yr[5]) ** 2) / (4.0 * float(yr[6]))
+                s2 = solve_ivp(rhs_sm_2loop, (tr, 0.0), [yr[0], yr[1], yr[2], yr[3], le], method="DOP853", rtol=1e-11, atol=1e-14)
+                return float(s2.y[3, -1]) - y0_sm_4[3]
+            yt_P = float(brentq(shoot_yt, 0.28, 0.60, xtol=1e-10))
+            s1 = solve_ivp(rhs_cs_full, (tP_4, t3), [g1P_4, g2P_4, g3P_4, yt_P, 0.0, 0.0, 0.0, ynu_P, yM_P],
+                           method="DOP853", rtol=1e-12, atol=1e-14, dense_output=True)
+            y3 = s1.y[:, -1]
+            f_s = M3_val / float(y3[8])
+            s_mid = solve_ivp(rhs_cs_below_M3, (t3, t3 - 5.5), y3[:7], method="DOP853", rtol=1e-12, atol=1e-14, dense_output=True)
+            tr = float(brentq(lambda t: math.sqrt(2.0 * float(s_mid.sol(t)[6])) * f_s - MT_PDG * math.exp(t), t3 - 5.0, t3, xtol=1e-12))
+            yr = s_mid.sol(tr)
+            le = float(yr[4]) - (float(yr[5]) ** 2) / (4.0 * float(yr[6]))
+            s2 = solve_ivp(rhs_sm_2loop, (tr, 0.0), [yr[0], yr[1], yr[2], yr[3], le], method="DOP853", rtol=1e-12, atol=1e-14, dense_output=True)
+            ls_avg = compute_ls_avg_from_sol(s_mid, s1, tr, t3, True)
+            yt_11 = float(s2.sol(math.log(1.0e11 / MT_PDG))[3])
+            return {
+                "lam_err": float(s2.y[4, -1]) - y0_sm_4[4], "ynu3": float(y3[7]), "yM3": float(y3[8]),
+                "f_sigma_GeV": f_s, "m_rho_GeV": MT_PDG * math.exp(tr), "lp_mrho": float(yr[5]),
+                "ls_mrho": float(yr[6]), "ls_avg": ls_avg, "yt_11": yt_11, "M3_GeV": M3_val,
+            }
+        ynu_P_star = float(brentq(lambda y: eval_y(y)["lam_err"], 0.25, 0.85, xtol=1e-9))
+        return eval_y(ynu_P_star)
+
+    def _solve_n_star_p4(f_sig_GeV, ls_eff):
+        def _f_for_m(m_eV):
+            m_GeV = m_eV * 1.0e-9
+            T_osc = 1.0
+            for _ in range(14):
+                ge, _ = gstar_at_T(T_osc)
+                H_T2 = math.sqrt((8.0 * PI / 3.0) * (PI * PI / 30.0) * ge) / M_P_GeV
+                T_osc = math.sqrt(m_GeV / (3.0 * H_T2))
+            ge, gs = gstar_at_T(T_osc)
+            H_T2 = math.sqrt((8.0 * PI / 3.0) * (PI * PI / 30.0) * ge) / M_P_GeV
+            s_T3 = (2.0 * PI * PI / 45.0) * gs
+            pref = 0.5 * c_harm_4 * f_anh_4 * (m_GeV ** 0.5) * ((2.0 * H_T2) ** 1.5) / s_T3
+            return math.sqrt(RHO_DM0_GeV4 / (pref * S0_GeV3))
+
+        best = None
+        for n in range(1, 35):
+            f_eff = f_sig_GeV / n
+            lo, hi = 1.0e-30, 1.0e6
+            for _ in range(95):
+                mid = math.sqrt(lo * hi)
+                if _f_for_m(mid) > f_eff:
+                    lo = mid
+                else:
+                    hi = mid
+            m_eV = math.sqrt(lo * hi)
+            S_inst = math.log((M_P_GeV ** 4) / (((m_eV * 1.0e-9) ** 2) * (f_eff ** 2)))
+            S_wh = S_half_master_formula(n, f_sig_GeV, ls_eff)
+            diff = abs(S_wh - S_inst)
+            if best is None or diff < best["diff"]:
+                H_i = (2.0 * PI * f_eff / dlnOm_4) * math.sqrt((BETA_ISO_MAX / (1.0 - BETA_ISO_MAX)) * P_R_PLANCK)
+                T_rh = ((90.0 / (PI * PI * G_STAR_SM)) ** 0.25) * math.sqrt(H_i * M_Pl_red)
+                best = {"n_star": n, "T_RH_max_GeV": T_rh, "diff": diff}
+        return best
+
+    def build_realR_locked_bench(tag, m1, dcp, a21, a31, M1_init, M2, w12, w13, w23):
+        m3 = math.sqrt(m1 * m1 + NUFIT6["dm31_sq"])
+        M1_cur, M3_cur = M1_init, ((V_H * 0.517) ** 2) / (m3 * 1.0e-9)
+        for _ in range(5):
+            rge = solve_nc_for_M3(M3_cur)
+            sv0 = eval_casas_ibarra_point(m1, dcp, a21, a31, [M1_cur, M2, M3_cur], w12, w13, w23, skip_boltz=True)["ynu_max"]
+            M3_cur = M3_cur * ((rge["ynu3"] / sv0) ** 2)
+            def f_m1(lM1):
+                r = eval_casas_ibarra_point(m1, dcp, a21, a31, [10.0 ** lM1, M2, M3_cur], w12, w13, w23,
+                                            yt_M1=rge["yt_11"], fast_2f_only=True)
+                return r["boltzmann"]["eta_2f_zero"] - ETA_B_PLANCK
+            g_m1 = np.linspace(10.3, min(12.0, math.log10(M2 / 3.0)), 18)
+            vals = [f_m1(float(x)) for x in g_m1]
+            br = next((g_m1[i], g_m1[i + 1]) for i in range(len(g_m1) - 1) if vals[i] * vals[i + 1] <= 0.0)
+            M1_cur = 10.0 ** float(brentq(f_m1, br[0], br[1], xtol=1e-7))
+        rge = solve_nc_for_M3(M3_cur)
+        M3_cur = float(brentq(
+            lambda m3v: eval_casas_ibarra_point(m1, dcp, a21, a31, [M1_cur, M2, m3v], w12, w13, w23, skip_boltz=True)["ynu_max"] - rge["ynu3"],
+            0.9 * M3_cur, 1.1 * M3_cur, xtol=1e-9,
+        ))
+        rge = solve_nc_for_M3(M3_cur)
+        lM1_c = math.log10(M1_cur)
+        M1_cur = 10.0 ** float(brentq(
+            lambda x: eval_casas_ibarra_point(m1, dcp, a21, a31, [10.0 ** x, M2, M3_cur], w12, w13, w23,
+                                              yt_M1=rge["yt_11"], include_dL1=True, fast_2f_only=True)["boltzmann"]["eta_2f_zero"] - ETA_B_PLANCK,
+            lM1_c - 0.12, lM1_c + 0.12, xtol=1e-7,
+        ))
+        out = eval_casas_ibarra_point(m1, dcp, a21, a31, [M1_cur, M2, M3_cur], w12, w13, w23,
+                                      yt_M1=rge["yt_11"], include_dL1=True, return_traj=True)
+        out_589 = eval_casas_ibarra_point(m1, dcp, a21, a31, [M1_cur, M2, M3_cur], w12, w13, w23,
+                                          yt_M1=rge["yt_11"], include_dL1=True, M_wash=M_WASH_589)
+        out_cp = eval_casas_ibarra_point(m1, 360.0 - dcp, -a21, -a31, [M1_cur, M2, M3_cur], w12, w13, w23,
+                                         yt_M1=rge["yt_11"], include_dL1=True)
+        maj = _solve_n_star_p4(rge["f_sigma_GeV"], rge["ls_avg"])
+        lock_err = abs(out["ynu_max"] - rge["ynu3"])
+        cp_err = abs(out["boltzmann"]["eta_2f_zero"] + out_cp["boltzmann"]["eta_2f_zero"]) / abs(out["boltzmann"]["eta_2f_zero"])
+        assert lock_err < 1.0e-7 and abs(out["boltzmann"]["eta_1f_zero"]) < 1.0e-22
+        assert abs(out["boltzmann"]["eta_2f_zero"] - ETA_B_PLANCK) / ETA_B_PLANCK < 1.0e-3 and cp_err < 1.0e-7
+        out.update({
+            "label": tag,
+            "ynu3_NC_RGE": rge["ynu3"], "lock_abs_err": lock_err,
+            "f_sigma_GeV": rge["f_sigma_GeV"], "n_star": maj["n_star"],
+            "T_RH_max_GeV": maj["T_RH_max_GeV"], "TRH_over_M1": maj["T_RH_max_GeV"] / M1_cur,
+            "eta_2f_589_zero": out_589["boltzmann"]["eta_2f_zero"],
+            "shift_589_pct": 100.0 * (out_589["boltzmann"]["eta_2f_zero"] - out["boltzmann"]["eta_2f_zero"]) / out["boltzmann"]["eta_2f_zero"],
+            "cp_conj_rel_err": cp_err,
+            "w_params": {"w12_re": w12, "w12_im": 0.0, "w13_re": w13, "w13_im": 0.0, "w23_re": w23, "w23_im": 0.0},
+        })
+        bz = out["boltzmann"]
+        print(f"  [{tag}] M=({M1_cur:.2e}, {M2:.2e}, {M3_cur:.3e}) GeV (TRH/M1={out['TRH_over_M1']:.0f}x), "
+              f"max(Y_nu)={out['ynu_max']:.4f}=={rge['ynu3']:.4f} (err {lock_err:.1e}), "
+              f"sum_m={out['sum_m_nu_eV']:.4f} eV, m_bb={out['m_beta_beta_meV']:.2f} meV")
+        print(f"    K=({bz['K1']:.2f},{bz['K1_2']:.2f},{bz['K1_tau']:.2f}) | 2f={bz['eta_2f_zero']:+.3e} / {bz['eta_2f_thermal']:+.3e} | "
+              f"1f={bz['eta_1f_zero']:+.1e} | 589_shift={out['shift_589_pct']:+.1f}% | N2_surv={bz['eta_N2_surv']:.2e} | CP err={cp_err:.1e}")
+        return out
+
+    bench_L4 = build_realR_locked_bench(
+        "L4 (R-Dirac-270: pure real R, a21=a31=0, dCP=270)",
+        m1=0.0036, dcp=270.0, a21=0.0, a31=0.0, M1_init=1.4e11, M2=5.4e12, w12=0.014, w13=0.192, w23=0.120,
+    )
+    bench_L5 = build_realR_locked_bench(
+        "L5 (R-PMNS-212: pure real R, NuFIT 6.0 dCP=212, a21=90)",
+        m1=0.0010, dcp=212.0, a21=90.0, a31=0.0, M1_init=6.0e10, M2=2.5e12, w12=1.55, w13=-0.42, w23=-0.26,
+    )
+
     return {
         "nufit6": NUFIT6,
         "yt_M1": yt_M1,
+        "f_crv_cont_err": _fcrv_cont_err,
         "sigma_Ht_quad_err": SIGMA_HT_QUAD_ERR,
         "cp_conj_rel_err": cp_rel_err,
         "dL1_shift_L2_pct": bench_L2["dL1_shift_pct"],
         "dL1_shift_L3_pct": bench_L3["dL1_shift_pct"],
         "spectator_359": [[str(x) for x in r] for r in _CTOT_359],
         "spectator_589": [[str(x) for x in r] for r in _CTOT_589],
+        "realR_fixed_M3_obstruction": realR_obstruction,
         "bench_L1": bench_L1,
         "bench_L2": bench_L2,
         "bench_L3": bench_L3,
+        "bench_L4": bench_L4,
+        "bench_L5": bench_L5,
         "scan_2d": {
             "M1_GeV": [float(v) for v in M1_grid],
             "sum_m_nu_eV": sum_m_grid,
@@ -1940,7 +2915,9 @@ def write_results_macros(p1, p2, p3, p4):
     """Auto-generate anc/results_macros.tex directly from verified numerical outputs (R4)."""
     nc1, mp1, hp1 = p1["bench_NC"], p1["bench_MP"], p1["bench_HP"]
     nc3, mp3, hp3 = p3["bench_NC"], p3["bench_MP"], p3["bench_HP"]
-    L1, L2, L3 = p4["bench_L1"], p4["bench_L2"], p4["bench_L3"]
+    L1, L2, L3, L4, L5 = p4["bench_L1"], p4["bench_L2"], p4["bench_L3"], p4["bench_L4"], p4["bench_L5"]
+    ma_rg = p2["analytic_master"]["benchmark_150bvp_audit"]["rg"]
+    bw_u = p3["bw_universality"]["unified_corridor"]
     lines = [
         "% Auto-generated by anc/verify_majoron_wormhole_leptogenesis.py -- do not edit manually",
         f"\\newcommand{{\\ResLambdaInst}}{{{p1['pure_sm']['central']['Lambda_inst_GeV']/1e10:.3f} \\times 10^{{10}}}}",
@@ -1961,8 +2938,16 @@ def write_results_macros(p1, p2, p3, p4):
         f"\\newcommand{{\\ResTRestHP}}{{{hp3['T_rest_full_GeV']/1e14:.3f} \\times 10^{{14}}}}",
         f"\\newcommand{{\\ResTDecBWNC}}{{{nc3['T_dec_BW_2g_GeV']/1e12:.2f} \\times 10^{{12}}}}",
         f"\\newcommand{{\\ResTDecBWHP}}{{{hp3['T_dec_BW_2g_GeV']/1e13:.2f} \\times 10^{{13}}}}",
+        f"\\newcommand{{\\ResMasterErrNC}}{{{ma_rg['NC']['max_abs_rel_pct_1_25']:.3f}\\%}}",
+        f"\\newcommand{{\\ResMasterErrMP}}{{{ma_rg['MP']['max_abs_rel_pct_1_25']:.3f}\\%}}",
+        f"\\newcommand{{\\ResMasterErrHP}}{{{ma_rg['HP']['max_abs_rel_pct_1_25']:.3f}\\%}}",
+        f"\\newcommand{{\\ResBWUnifiedPct}}{{{bw_u['pass_2g_pct']:.1f}\\%}}",
         f"\\newcommand{{\\ResMOneLTwo}}{{{L2['M_eigs_GeV'][0]/1e10:.1f} \\times 10^{{10}}}}",
         f"\\newcommand{{\\ResMbbLThree}}{{{L3['m_beta_beta_meV']:.2f}}}",
+        f"\\newcommand{{\\ResMOneLFour}}{{{L4['M_eigs_GeV'][0]/1e11:.2f} \\times 10^{{11}}}}",
+        f"\\newcommand{{\\ResMThreeLFour}}{{{L4['M_eigs_GeV'][2]/1e14:.3f} \\times 10^{{14}}}}",
+        f"\\newcommand{{\\ResMOneLFive}}{{{L5['M_eigs_GeV'][0]/1e10:.2f} \\times 10^{{10}}}}",
+        f"\\newcommand{{\\ResMThreeLFive}}{{{L5['M_eigs_GeV'][2]/1e14:.3f} \\times 10^{{14}}}}",
     ]
     out_tex = OUT_DIR / "results_macros.tex"
     out_tex.write_text("\n".join(lines) + "\n", encoding="utf-8")

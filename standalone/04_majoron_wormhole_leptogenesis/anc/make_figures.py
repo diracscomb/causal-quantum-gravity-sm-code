@@ -382,6 +382,8 @@ def make_fig3():
     L1 = p4["bench_L1"]
     L2 = p4["bench_L2"]
     L3 = p4["bench_L3"]
+    L4 = p4["bench_L4"]
+    L5 = p4["bench_L5"]
 
     fig = plt.figure(figsize=(11.2, 6.85))
     gs = GridSpec(2, 2, figure=fig, wspace=0.33, hspace=0.38)
@@ -466,13 +468,15 @@ def make_fig3():
     ax.axhline(0.072, color=C_AMBER, ls=":", lw=1.1, zorder=2)
 
     for lbl, b, mk, col, off in [
-        ("L1", L1, "D", C_PURPLE,  (0.76, 0.008)),
-        ("L2", L2, "*", C_NAVY,    (1.20, 0.004)),
+        ("L1", L1, "D", C_PURPLE,  (0.76, 0.009)),
+        ("L2", L2, "*", C_NAVY,    (0.88, 0.005)),
         ("L3", L3, "s", C_CRIMSON, (1.20, 0.006)),
+        ("L4", L4, "^", C_TEAL,    (0.88, 0.012)),
+        ("L5", L5, "v", C_AMBER,   (0.78, 0.005)),
     ]:
-        ax.scatter([b["M_eigs_GeV"][0]], [b["sum_m_nu_eV"]], marker=mk, s=55 if mk != "*" else 95,
+        ax.scatter([b["M_eigs_GeV"][0]], [b["sum_m_nu_eV"]], marker=mk, s=54 if mk != "*" else 95,
                    color=col, edgecolor="white", lw=0.6, zorder=6)
-        ax.text(b["M_eigs_GeV"][0] * off[0], b["sum_m_nu_eV"] + off[1], lbl, color=col, fontsize=7.2, ha="left", va="bottom")
+        ax.text(b["M_eigs_GeV"][0] * off[0], b["sum_m_nu_eV"] + off[1], lbl, color=col, fontsize=7.0, ha="left", va="bottom")
 
     ax.text(1.15e10, 0.126, r"Planck $\sum m_\nu < 0.12\,\mathrm{eV}$", color=C_CRIMSON, fontsize=6.4, va="bottom")
     ax.text(1.15e10, 0.075, r"DESI 2024 ($0.072\,\mathrm{eV}$)", color=C_AMBER, fontsize=6.3, va="bottom")
@@ -503,15 +507,25 @@ def make_fig3():
     ax.axvline(0.120, color=C_CRIMSON, ls="--", lw=1.1, label=r"Planck ($0.12\,\mathrm{eV}$)")
     ax.axvline(0.072, color=C_AMBER, ls=":", lw=1.1, label=r"DESI 2024 ($0.072\,\mathrm{eV}$)")
 
+    ax.scatter([L4["sum_m_nu_eV"]], [L4["m_beta_beta_meV"]], marker="^", s=54, color=C_TEAL, edgecolor="white", lw=0.6, zorder=6)
+    ax.annotate(r"L4 (Dirac, $270^\circ$)", xy=(L4["sum_m_nu_eV"], L4["m_beta_beta_meV"]),
+                xytext=(0.075, 8.8), color=C_TEAL, fontsize=6.1, ha="left", va="center",
+                arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=0.72, shrinkA=1, shrinkB=4))
+
     ax.scatter([L2["sum_m_nu_eV"]], [L2["m_beta_beta_meV"]], marker="*", s=95, color=C_NAVY, edgecolor="white", lw=0.6, zorder=6)
     ax.annotate(r"L2 ($\delta=270^\circ$)", xy=(L2["sum_m_nu_eV"], L2["m_beta_beta_meV"]),
-                xytext=(0.068, 5.2), color=C_NAVY, fontsize=6.5, ha="left", va="center",
-                arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.75, shrinkA=1, shrinkB=4))
+                xytext=(0.075, 4.3), color=C_NAVY, fontsize=6.1, ha="left", va="center",
+                arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.72, shrinkA=1, shrinkB=4))
 
-    ax.scatter([L1["sum_m_nu_eV"]], [L1["m_beta_beta_meV"]], marker="D", s=50, color=C_PURPLE, edgecolor="white", lw=0.6, zorder=6)
+    ax.scatter([L5["sum_m_nu_eV"]], [L5["m_beta_beta_meV"]], marker="v", s=52, color=C_AMBER, edgecolor="white", lw=0.6, zorder=6)
+    ax.annotate(r"L5 (real $R$, $212^\circ$)", xy=(L5["sum_m_nu_eV"], L5["m_beta_beta_meV"]),
+                xytext=(0.075, 2.05), color=C_AMBER, fontsize=6.1, ha="left", va="center",
+                arrowprops=dict(arrowstyle="->", color=C_AMBER, lw=0.72, shrinkA=1, shrinkB=4))
+
+    ax.scatter([L1["sum_m_nu_eV"]], [L1["m_beta_beta_meV"]], marker="D", s=48, color=C_PURPLE, edgecolor="white", lw=0.6, zorder=6)
     ax.annotate(r"L1 ($\delta=270^\circ$)", xy=(L1["sum_m_nu_eV"], L1["m_beta_beta_meV"]),
-                xytext=(0.074, 1.25), color=C_PURPLE, fontsize=6.5, ha="left", va="center",
-                arrowprops=dict(arrowstyle="->", color=C_PURPLE, lw=0.75, shrinkA=1, shrinkB=4))
+                xytext=(0.075, 0.90), color=C_PURPLE, fontsize=6.1, ha="left", va="center",
+                arrowprops=dict(arrowstyle="->", color=C_PURPLE, lw=0.72, shrinkA=1, shrinkB=4))
 
     # Place L3 label cleanly in the open upper-right space, clear of both legend and Planck dashed line!
     ax.scatter([L3["sum_m_nu_eV"]], [L3["m_beta_beta_meV"]], marker="s", s=52, color=C_CRIMSON, edgecolor="white", lw=0.6, zorder=6)

@@ -499,7 +499,7 @@ def make_fig2():
     ax.bar(x + w / 2, q9_err, width=w, color=C_NAVY, alpha=0.92, edgecolor="black", lw=0.5,
            label=rf"Q9 ($9\mathrm{{p}}$, $c_u={cu_val*1e5:.2f}\times 10^{{-5}}$): max ${q9_max:.2f}\%$", zorder=4)
 
-    ax.annotate(rf"Theorem 2" "\n" r"single-axis pull" "\n" rf"($R_u={q8['R_u_MP']:.3f}$)",
+    ax.annotate(rf"Single-axis" "\n" r"dipole pull" "\n" rf"($R_u={q8['R_u_MP']:.3f}$)",
                 xy=(1 - w / 2 + 0.14, q8_err[1] - 0.4),
                 xytext=(2.15, 3.8), fontsize=6.9, color=C_AMBER,
                 arrowprops=dict(arrowstyle="->", color=C_AMBER, lw=0.95, connectionstyle="arc3,rad=-0.12"))

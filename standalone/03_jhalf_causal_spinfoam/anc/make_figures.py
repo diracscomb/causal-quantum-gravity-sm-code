@@ -502,9 +502,12 @@ def make_fig2(data):
     ax.fill_between(lams, 0.0, abs_unproj, color=CRIMSON, alpha=0.08)
     ax.plot(lams, g05["Im_y_proper"], "--", color=TEAL, lw=1.25, label=r"$\mathrm{Im}\,A_{\mathrm{proper}}/|C_{21}|$")
     ax.axhline(0.0, color=SLATE, ls=":", lw=0.75, alpha=0.7)
+    sb_res = p3["parameter_free_hard_Pi_Q"]["single_branch_convergence"][-1]["pure_one_branch_rel_resid"]
+    sb_exp = int(np.floor(np.log10(sb_res)))
+    sb_man = sb_res / (10.0 ** sb_exp)
     ax.text(
         30.6, -1.32,
-        r"Causal $|C_-/C_+| = 1.6\times 10^{-6}$",
+        rf"Ord-6 1-branch: ${sb_man:.1f}\times 10^{{{sb_exp}}}$",
         ha="right", va="bottom", fontsize=6.7, color=NAVY,
         bbox=dict(boxstyle="round,pad=0.18", fc="white", ec=NAVY, lw=0.55, alpha=0.94),
     )
