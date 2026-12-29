@@ -2,11 +2,10 @@
 """
 make_figures.py
 ================================================================================
-Generates three publication-grade white-background vector PDF figures in
+Generates two publication-grade white-background vector PDF figures in
 figures/ from anc/jhalf_spinfoam_results.json:
   1. figures/fig1_volume_alignment_transition.pdf
   2. figures/fig2_causal_projector_and_graviton_mass.pdf
-  3. figures/fig3_continuum_4d_regge_convergence.pdf
 """
 
 import json
@@ -519,14 +518,15 @@ def make_fig2(data):
     ax.legend(loc="upper center", ncol=1, frameon=True, framealpha=0.94, edgecolor="#CCCCCC",
               fontsize=6.2, handlelength=1.45, labelspacing=0.22, borderpad=0.26)
 
-    # Panel (b): 13-order graviton mass suppression under dynamical intertwiners
+    # Panel (b): 12-to-14-order graviton mass suppression under dynamical intertwiners (gamma_M)
     ax = axes[1]
     _style_ax(ax)
     p42 = p3["pachner_42"]
     p51 = p3["pachner_51"]
+    c42 = p3["palatini_schur_identity"]["curved_42_by_gamma"][0]
     cats = [
-        r"$4\!\to\!2$" + "\nMetric",
-        r"$4\!\to\!2$" + "\nNon-met\n(min)",
+        r"Flat $4\!\to\!2$" + "\nMetric",
+        r"Curv $4\!\to\!2$" + "\nMetric",
         r"$5\!\to\!1$" + "\nDiffeo\n(max)",
         r"$5\!\to\!1$" + "\nMetric",
         r"$5\!\to\!1$" + "\nNon-met\n(min)",
@@ -534,14 +534,14 @@ def make_fig2(data):
     x_pos = np.arange(len(cats))
     frz_vals = [
         abs(p42["frozen_Re"]),
-        min(p42["non_metric_frz_Re"]),
+        abs(c42["frozen_metric_Re"]),
         max(p51["diff_4D_frz_Re"]),
         abs(p51["metric_1D_frz_Re"]),
         min(p51["non_metric_5D_frz_Re"]),
     ]
     dyn_vals = [
         abs(p42["dynamic_Re"]),
-        min(p42["non_metric_dyn_Re"]),
+        abs(c42["dynamic_metric_Re"]),
         max(abs(v) for v in p51["diff_4D_dyn_Re"]),
         abs(p51["metric_1D_dyn_Re"]),
         min(p51["non_metric_5D_dyn_Re"]),
@@ -552,19 +552,23 @@ def make_fig2(data):
     ax.set_yscale("log")
     ax.set_ylim(1e-14, 2e6)
     ax.set_xticks(x_pos)
-    ax.set_xticklabels(cats, fontsize=6.6)
+    ax.set_xticklabels(cats, fontsize=6.4)
     ax.set_ylabel(r"Real damping mass $|\mathrm{Re}\,M_{II}|$")
-    ax.set_title(r"(b) $10^{13}\times$ spurious mass suppression", pad=6)
+    ax.set_title(r"(b) $10^{13}\!\times$ mass suppression ($\gamma_M$)", pad=6)
+    s42_exp = int(np.floor(np.log10(p42["suppression_ratio"])))
+    s42_man = p42["suppression_ratio"] / (10.0 ** s42_exp)
+    s51_exp = int(np.floor(np.log10(p51["metric_1D_suppression"])))
+    s51_man = p51["metric_1D_suppression"] / (10.0 ** s51_exp)
     ax.annotate(
-        r"$5.6\!\times\!10^{13}\times$",
-        xy=(0 + w / 2, dyn_vals[0] * 1.6), xytext=(0.24, 2.2e3),
+        rf"${s42_man:.1f}\!\times\!10^{{{s42_exp}}}\times$",
+        xy=(0 + w / 2, dyn_vals[0] * 1.8), xytext=(0.24, 2.2e3),
         ha="center", fontsize=6.4, color=NAVY,
         bbox=dict(boxstyle="round,pad=0.14", fc="white", ec=NAVY, lw=0.5, alpha=0.95),
         arrowprops=dict(arrowstyle="->", color=NAVY, lw=0.85, connectionstyle="arc3,rad=0.0"),
     )
     ax.annotate(
-        r"$9.9\!\times\!10^{13}\times$",
-        xy=(3 + w / 2, dyn_vals[3] * 1.8), xytext=(3.24, 2.2e3),
+        rf"${s51_man:.1f}\!\times\!10^{{{s51_exp}}}\times$",
+        xy=(3 + w / 2, dyn_vals[3] * 2.0), xytext=(3.18, 2.2e3),
         ha="center", fontsize=6.4, color=NAVY,
         bbox=dict(boxstyle="round,pad=0.14", fc="white", ec=NAVY, lw=0.5, alpha=0.95),
         arrowprops=dict(arrowstyle="->", color=NAVY, lw=0.85, connectionstyle="arc3,rad=0.0"),
@@ -572,115 +576,44 @@ def make_fig2(data):
     ax.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.94, edgecolor="#CCCCCC",
               fontsize=6.4, columnspacing=0.85, borderpad=0.25)
 
-    # Panel (c): 1D Gaussian chain block-doubling RG flow (first-principles parameters only)
+    # Panel (c): Exact algebraic P_R 1/L^2 tensor graviton propagator at gamma_M
     ax = axes[2]
     _style_ax(ax)
-    rg = p3["rg_chain_1D"]
-    Ls = np.array([r["L"] for r in rg["dynamic_pure"]], dtype=float)
-    ax.loglog(Ls, [r["G_ratio"] for r in rg["dynamic_pure"]], "-o", color=NAVY, ms=4.2, label=r"Dynamic massless ($m=0$, $\xi=\infty$)")
-    ax.loglog(Ls, [max(1e-12, r["G_ratio"]) for r in rg["frozen_scaled"]], "-^", color=AMBER, ms=4.0, label=rf"Frozen scaled ($\xi={rg['xi_scaled']:.2f}$)")
-    raw_L = [r["L"] for r in rg["frozen_raw"] if r["G_ratio"] > 1e-12]
-    raw_G = [r["G_ratio"] for r in rg["frozen_raw"] if r["G_ratio"] > 1e-12]
-    ax.loglog(raw_L, raw_G, "-d", color=CRIMSON, ms=4.0, label=rf"Frozen raw ($\xi={rg['xi_raw']:.2f}$)")
-    ax.set_xlim(0.9, 75)
-    ax.set_ylim(1e-7, 3.2)
-    ax.set_xticks([1, 2, 4, 8, 16, 32, 64])
-    ax.set_xticklabels(["1", "2", "4", "8", "16", "32", "64"])
-    ax.xaxis.set_minor_formatter(NullFormatter())
-    ax.set_xlabel(r"Block-doubling length $L$ (simplices)")
-    ax.set_ylabel(r"Normalized coupling $|G_{\mathrm{eff}}(L)/G_0|$")
-    ax.set_title("(c) Screening vs. shift-symmetric flow", pad=6)
-    ax.legend(loc="lower left", frameon=True, framealpha=0.94, edgecolor="#CCCCCC",
-              fontsize=6.3, handlelength=1.45, labelspacing=0.24, borderpad=0.28)
-
-    out_pdf = os.path.join(FIG_DIR, "fig2_causal_projector_and_graviton_mass.pdf")
-    fig.savefig(out_pdf, bbox_inches="tight")
-    plt.close(fig)
-    print(f"Wrote {out_pdf}")
-
-
-def make_fig3(data):
-    p3 = data["part3_causal_projector_and_graviton"]
-    p4 = data["part4_continuum_regge_and_schlafli"]
-
-    fig, axes = plt.subplots(1, 3, figsize=(10.8, 3.35))
-    fig.subplots_adjust(left=0.06, right=0.985, bottom=0.17, top=0.87, wspace=0.31)
-
-    # Panel (a): Exact 1/L^2 tensor graviton propagator + Schlafli residual box
-    ax = axes[0]
-    _style_ax(ax)
     pr = p3["propagator_1overL2"]
+    ss4 = p3["palatini_schur_identity"]["single_simplex_114D_4gamma"]
     L_eff = np.array(pr["L_eff"], dtype=float)
     s2 = np.array(pr["spin2_abs_rc"])
     f_rc = np.array(pr["frob_rc"])
     f_nf = np.array(pr["frob_nf"])
-    ax.loglog(L_eff, s2, "-o", color=NAVY, ms=4.2, label=r"Spin-2 EPRL (Regge-coh.)")
-    ax.loglog(L_eff, f_rc, "--s", color=TEAL, ms=3.6, label=r"$\|G_{\mathrm{EPRL}}\|_F$ (Regge-coh.)")
+    ax.loglog(L_eff, s2, "-o", color=NAVY, ms=4.2, label=r"Spin-2 EPRL (exact $P_R$)")
+    ax.loglog(L_eff, f_rc, "--s", color=TEAL, ms=3.6, label=r"$\|G_{\mathrm{EPRL}}\|_F$ (exact $P_R$)")
     ax.loglog(L_eff, f_nf, ":^", color=CRIMSON, ms=3.8, label=r"$\|G_{\mathrm{EPRL}}\|_F$ (fixed normals)")
     L_ref = np.array([2.4, 13.5])
-    ax.loglog(L_ref, s2[0] * (L_ref / 2.0) ** (-2.0) * 0.58, "-", color=SLATE, lw=0.95, alpha=0.80)
-    ax.text(3.3, 0.0085, r"$\propto L^{-2.000}$", fontsize=7.2, color=SLATE, rotation=-27)
+    ax.loglog(L_ref, s2[0] * (L_ref / 2.0) ** (-2.0) * 0.56, "-", color=SLATE, lw=0.95, alpha=0.80)
+    ax.text(3.2, 0.0082, r"$\propto L^{-2.000}$", fontsize=7.2, color=SLATE, rotation=-27)
+    max_g_cancel = max(r["G_phys_gamma_indep_rel_err"] for r in ss4)
+    gc_exp = int(np.floor(np.log10(max_g_cancel)))
+    gc_man = max_g_cancel / (10.0 ** gc_exp)
+    s2_err = pr["spin2_rel_err"]
+    s2_exp = int(np.floor(np.log10(s2_err)))
+    s2_man = s2_err / (10.0 ** s2_exp)
     ax.text(
         0.04, 0.055,
-        r"4D Schl$\ddot{\mathrm{a}}$fli $\|A^T J_{\Theta,\ell}\|/(\|A\|\|J_{\Theta,\ell}\|)$:" + "\n"
-        + r"Lor. $\leq 1.4\times 10^{-16}$, $K\!=\!4$: $1.2\times 10^{-15}$",
-        transform=ax.transAxes, fontsize=5.8, color=NAVY,
+        rf"Spin-2 vs. Regge: ${s2_man:.1f}\times 10^{{{s2_exp}}}$" + "\n"
+        + rf"4-$\gamma$ cancel: $\leq {gc_man:.1f}\times 10^{{{gc_exp}}}$",
+        transform=ax.transAxes, fontsize=6.0, color=NAVY,
         bbox=dict(boxstyle="round,pad=0.18", fc="white", ec=NAVY, lw=0.55, alpha=0.95),
     )
     ax.set_xticks([2, 4, 8, 16])
     ax.set_xticklabels(["2", "4", "8", "16"])
     ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_ylim(9e-4, 0.90)
-    ax.set_xlabel(r"Simplex length scale $L = \sqrt{\lambda}$ ($\gamma_0$)")
+    ax.set_xlabel(r"Simplex length scale $L = \sqrt{\lambda}$ ($\gamma_M$)")
     ax.set_ylabel(r"Graviton propagator amplitude")
-    ax.set_title(r"(a) $1/L^2$ propagator & Schl$\ddot{\mathrm{a}}$fli check", pad=6)
-    ax.legend(loc="upper right", frameon=True, framealpha=0.94, edgecolor="#CCCCCC", fontsize=6.4)
+    ax.set_title(r"(c) $1/L^2$ spin-2 graviton propagator", pad=6)
+    ax.legend(loc="upper right", frameon=True, framealpha=0.94, edgecolor="#CCCCCC", fontsize=6.2)
 
-    # Panel (b): Nonlinear 4D Schwarzschild Regge O(a^2) radial mesh refinement
-    ax = axes[1]
-    _style_ax(ax)
-    sw = p4["schwarzschild_regge"]
-    ar = sw["asymptotic_rows"]
-    Ns = np.array([r["N_ext"] for r in ar], dtype=float)
-    ax.loglog(Ns, [r["c1_rel_err"] for r in ar], "-o", color=NAVY, ms=4.2, label=rf"1PN $c_1\!\to\!4$ (slope {sw['slope_c1']:.3f})")
-    ax.loglog(Ns, [r["c2_rel_err"] for r in ar], "-s", color=CRIMSON, ms=4.0, label=rf"2PN $c_2\!\to\!15\pi/4$ (slope {sw['slope_c2']:.3f})")
-    ax.loglog(Ns, [r["perih_rel_err"] for r in ar], "--^", color=TEAL, ms=4.0, label=rf"Perihelion (slope {sw['slope_perih']:.3f})")
-    N_ref = np.array([75.0, 440.0])
-    ax.loglog(N_ref, 45.0 * (N_ref ** (-2.0)), ":", color=SLATE, lw=1.0, label=r"$O(N_{\mathrm{ext}}^{-2})$ reference")
-    ax.set_xticks([64, 128, 256, 512])
-    ax.set_xticklabels(["64", "128", "256", "512"])
-    ax.xaxis.set_minor_formatter(NullFormatter())
-    ax.set_xlabel(r"Radial shell count $N_{\mathrm{ext}}$")
-    ax.set_ylabel(r"Relative error vs. exact GR")
-    ax.set_title(r"(b) Nonlinear 4D Schwarzschild $O(a^2)$", pad=6)
-    ax.legend(loc="lower left", frameon=True, framealpha=0.94, edgecolor="#CCCCCC", fontsize=6.4)
-
-    # Panel (c): Euclidean Kuhn T^4 cubic 3-graviton vertex convergence
-    ax = axes[2]
-    _style_ax(ax)
-    cub = p4["kuhn_T4_cubic_graviton"]
-    for key, lbl, col, mk in [
-        ("Triple_I_DiagTT", "Triple I (Diag. TT)", NAVY, "o"),
-        ("Triple_II_ShearTT", "Triple II (Shear TT)", TEAL, "s"),
-        ("Triple_III_Full3D", "Triple III (3D TT)", CRIMSON, "^"),
-    ]:
-        rows = cub[key]["rows"]
-        a_v = np.array([r["a"] for r in rows])
-        e_v = np.array([r["rel_err"] for r in rows])
-        ax.loglog(a_v, e_v, f"-{mk}", color=col, ms=4.0, label=rf"{lbl} (sl. {cub[key]['slope_V3']:.2f})")
-    a_ref = np.array([0.28, 1.4])
-    ax.loglog(a_ref, 0.14 * (a_ref ** 2), ":", color=SLATE, lw=1.0, label=r"$O(a^2)$ reference")
-    ax.set_xticks([0.25, 0.5, 1.0, 1.5])
-    ax.set_xticklabels(["0.25", "0.5", "1.0", "1.5"])
-    ax.xaxis.set_minor_formatter(NullFormatter())
-    ax.set_ylim(8e-3, 2.8)
-    ax.set_xlabel(r"Kuhn lattice spacing $a = 2\pi / N_{\mathrm{side}}$")
-    ax.set_ylabel(r"Relative error $|V_3^{\mathrm{Regge}} - V_3^{\mathrm{EH}}| / |V_3^{\mathrm{EH}}|$")
-    ax.set_title(r"(c) Euclidean Kuhn $T^4$ cubic 3-graviton", pad=6)
-    ax.legend(loc="upper left", frameon=True, framealpha=0.94, edgecolor="#CCCCCC",
-              fontsize=6.3, handlelength=1.45, labelspacing=0.24)
-
-    out_pdf = os.path.join(FIG_DIR, "fig3_continuum_4d_regge_convergence.pdf")
+    out_pdf = os.path.join(FIG_DIR, "fig2_causal_projector_and_graviton_mass.pdf")
     fig.savefig(out_pdf, bbox_inches="tight")
     plt.close(fig)
     print(f"Wrote {out_pdf}")
@@ -691,7 +624,6 @@ def main():
         data = json.load(f)
     make_fig1(data)
     make_fig2(data)
-    make_fig3(data)
 
 
 if __name__ == "__main__":

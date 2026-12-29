@@ -63,14 +63,34 @@ C_CRIMSON = "#B91C1C"
 C_SLATE = "#4A5568"
 
 
+def _kappa_quartic(n, ls_val):
+    if ls_val <= 1.0e-14:
+        return float(n)
+    n2_4pi4 = (n * n) / (4.0 * (math.pi ** 4))
+    lo, hi = 0.0, math.sqrt(n2_4pi4) * 1.1 + 1e-10
+    for _ in range(70):
+        mid = 0.5 * (lo + hi)
+        if ls_val * (mid ** 3) + mid * mid > n2_4pi4:
+            hi = mid
+        else:
+            lo = mid
+    x = ls_val * 0.5 * (lo + hi)
+    return float(n * (1.0 + 0.75 * x) / math.sqrt(1.0 + x))
+
+
+def _S_master(n, f_sig_GeV, ls_eff):
+    L_eff = math.log((math.sqrt(3.0 * math.pi) / 4.0) * (1.22089e19 / f_sig_GeV))
+    return _kappa_quartic(n, ls_eff) * L_eff
+
+
 def make_fig1():
-    """Fig. 1: Two-loop PDG 2024 Higgs stability running and unified (lambda_p, lambda_sigma) phase plane."""
+    """Fig. 1: Two-loop Higgs stability running (SM, TZ, MPP, HP, all-scales) and TZ-slice phase plane."""
     p1 = DATA["part1_rge"]
     sm = p1["sm_plot"]
-    nc = p1["bench_NC"]
-    nc_s = p1["bench_NC_strict_1711"]
+    tz = p1["bench_TZ"]
+    tz_s = p1["bench_TZ_allpos_1711"]
+    mpp = p1["bench_MPP"]
     hp = p1["bench_HP"]
-    mp = p1["bench_MP"]
     pd = p1["phase_diagram"]
 
     fig = plt.figure(figsize=(11.0, 4.35))
@@ -87,48 +107,51 @@ def make_fig1():
     ax.plot(lmu_sm, sm["lam_cent"], color=C_CRIMSON, ls="--", lw=1.45, zorder=3,
             label=r"Pure SM (PDG 2024 central)")
 
-    ax.plot(nc["traj"]["log10_mu"], nc["traj"]["lam_H"], color=C_NAVY, lw=1.85, zorder=4,
-            label=r"Bench. NC ($\lambda_i(M_P)=0^+$, $m_t=172.57$)")
-    ax.plot(nc_s["traj"]["log10_mu"], nc_s["traj"]["lam_H"], color=C_BLUE, ls="-.", lw=1.45, zorder=4,
-            label=r"Bench. NC all-scales ($m_t=171.10\,\mathrm{GeV}$)")
-    ax.plot(hp["traj"]["log10_mu"], hp["traj"]["lam_H"], color=C_TEAL, lw=1.65, zorder=4,
-            label=r"Bench. HP ($\lambda_\sigma=0.48$, $\lambda_p=0.25$)")
+    ax.plot(tz["traj"]["log10_mu"], tz["traj"]["lam_H"], color=C_NAVY, lw=1.85, zorder=4,
+            label=r"TZ ($\lambda_i(M_P)=0^+$, $y_{M3}=1$)")
+    ax.plot(mpp["traj"]["log10_mu"], mpp["traj"]["lam_H"], color=C_PURPLE, lw=1.60, zorder=4,
+            label=r"MPP (Higgs-MPP, $\lambda_\sigma(M_P)=0$)")
+    ax.plot(hp["traj"]["log10_mu"], hp["traj"]["lam_H"], color=C_TEAL, lw=1.60, zorder=4,
+            label=r"HP ($\lambda_\sigma=0.45$, $\lambda_p=0.25$)")
+    ax.plot(tz_s["traj"]["log10_mu"], tz_s["traj"]["lam_H"], color=C_BLUE, ls="-.", lw=1.35, zorder=4,
+            label=r"TZ all-scales ($m_t=171.10\,\mathrm{GeV}$)")
 
     lm_inst = p1["pure_sm"]["central"]["log10_Lambda_inst"]
-    lm_rho_nc = math.log10(nc["m_rho_GeV"])
-    lm_M3 = math.log10(nc["M_3_GeV"])
+    lm_rho_mpp = math.log10(mpp["m_rho_GeV"])
+    lm_rho_tz = math.log10(tz["m_rho_GeV"])
     ax.axvline(lm_inst, color=C_CRIMSON, ls=":", lw=0.9, alpha=0.75)
-    ax.axvline(lm_rho_nc, color=C_NAVY, ls=":", lw=0.95, alpha=0.75)
-    ax.axvline(lm_M3, color=C_SLATE, ls=":", lw=0.8, alpha=0.6)
-    ax.text(lm_inst - 0.16, 0.044, r"$\Lambda_{\mathrm{inst}}$", color=C_CRIMSON, ha="right", va="center", fontsize=7.2)
-    ax.text(lm_rho_nc - 0.16, 0.044, r"$m_{\rho_\sigma}^{\mathrm{NC}}$", color=C_NAVY, ha="right", va="center", fontsize=7.2)
-    ax.text(lm_M3 + 0.16, 0.044, r"$M_3$", color=C_SLATE, ha="left", va="center", fontsize=7.2)
+    ax.axvline(lm_rho_mpp, color=C_PURPLE, ls=":", lw=0.85, alpha=0.70)
+    ax.axvline(lm_rho_tz, color=C_NAVY, ls=":", lw=0.90, alpha=0.75)
+    ax.text(lm_inst - 0.16, 0.045, r"$\Lambda_{\mathrm{inst}}$", color=C_CRIMSON, ha="right", va="center", fontsize=7.1)
+    ax.text(lm_rho_mpp - 0.15, 0.045, r"$m_{\rho_\sigma}^{\mathrm{MPP}}$", color=C_PURPLE, ha="right", va="center", fontsize=6.8)
+    ax.text(lm_rho_tz + 0.15, 0.045, r"$m_{\rho_\sigma}^{\mathrm{TZ}}$", color=C_NAVY, ha="left", va="center", fontsize=6.9)
 
     ax_in = inset_axes(ax, width="46%", height="40%", loc="upper right",
                        bbox_to_anchor=(-0.02, -0.07, 1.0, 1.0), bbox_transform=ax.transAxes)
     ax_in.axhspan(-0.02, 0.0, color="#FEE2E2", alpha=0.55, zorder=0)
     ax_in.axhline(0.0, color=C_SLATE, lw=0.7)
-    ax_in.plot(lmu_sm, sm["lam_cent"], color=C_CRIMSON, ls="--", lw=1.15)
-    ax_in.plot(nc["traj"]["log10_mu"], nc["traj"]["lam_H"], color=C_NAVY, lw=1.45)
-    ax_in.plot(nc_s["traj"]["log10_mu"], nc_s["traj"]["lam_H"], color=C_BLUE, ls="-.", lw=1.15)
-    ax_in.plot(hp["traj"]["log10_mu"], hp["traj"]["lam_H"], color=C_TEAL, lw=1.30)
+    ax_in.plot(lmu_sm, sm["lam_cent"], color=C_CRIMSON, ls="--", lw=1.10)
+    ax_in.plot(tz["traj"]["log10_mu"], tz["traj"]["lam_H"], color=C_NAVY, lw=1.40)
+    ax_in.plot(mpp["traj"]["log10_mu"], mpp["traj"]["lam_H"], color=C_PURPLE, lw=1.20)
+    ax_in.plot(hp["traj"]["log10_mu"], hp["traj"]["lam_H"], color=C_TEAL, lw=1.25)
+    ax_in.plot(tz_s["traj"]["log10_mu"], tz_s["traj"]["lam_H"], color=C_BLUE, ls="-.", lw=1.05)
     ax_in.set_xlim(9.5, 19.2)
     ax_in.set_ylim(-0.016, 0.032)
     ax_in.set_xticks([10, 14, 18])
     ax_in.set_yticks([-0.01, 0.0, 0.02])
-    ax_in.tick_params(labelsize=6.5)
-    ax_in.set_title(r"Threshold jump $\Delta\lambda_{\mathrm{th}}$", fontsize=6.6, pad=2.5)
+    ax_in.tick_params(labelsize=6.4)
+    ax_in.set_title(r"Threshold jump $\Delta\lambda_{\mathrm{th}}$", fontsize=6.5, pad=2.5)
     ax_in.grid(True, ls=":", lw=0.35, alpha=0.5)
 
     ax.set_xlim(2.2, 19.3)
     ax.set_ylim(-0.022, 0.132)
     ax.set_xlabel(r"Renormalization scale $\log_{10}(\mu / \mathrm{GeV})$")
     ax.set_ylabel(r"Higgs quartic coupling $\lambda_H(\mu)$")
-    ax.set_title(r"(a) Two-loop Higgs stability at $m_H = 125.20\,\mathrm{GeV}$", pad=5)
+    ax.set_title(r"(a) Two-loop Higgs stability (seesaw-consistent)", pad=5)
     ax.grid(True, ls=":", lw=0.45, alpha=0.55)
-    ax.legend(loc="lower left", fontsize=6.3, frameon=True, framealpha=0.95, edgecolor="#CBD5E0")
+    ax.legend(loc="lower left", fontsize=5.95, labelspacing=0.22, frameon=True, framealpha=0.95, edgecolor="#CBD5E0")
 
-    # --- Panel (b): Refined 2D (lambda_p, lambda_sigma) phase plane on unified NC/MP/HP slice ---
+    # --- Panel (b): Unified 2D (lambda_p, lambda_sigma) phase plane on the TZ seesaw slice ---
     ax = fig.add_subplot(gs[0, 1])
     lp_g = np.array(pd["lp_grid"])
     ls_g = np.array(pd["ls_grid"])
@@ -151,27 +174,25 @@ def make_fig1():
     mask_ls = np.isfinite(ls_z)
     ax.plot(lp_ls[mask_ls], ls_z[mask_ls], color=C_AMBER, ls="--", lw=1.25, zorder=4, label=r"$\lambda_\sigma(M_P)=0$")
 
-    ax.scatter([nc["lam_p_mrho"]], [nc["lam_s_mrho"]], marker="*", s=105, color=C_NAVY,
-               edgecolor="white", lw=0.6, zorder=6, label=r"NC ($\lambda_i(M_P)=0^+$)")
-    ax.scatter([mp["lam_p_mrho"]], [mp["lam_s_mrho"]], marker="D", s=42, color=C_BLUE,
-               edgecolor="white", lw=0.6, zorder=6, label=r"MP ($\lambda_\sigma=0.35$)")
-    ax.scatter([hp["lam_p_mrho"]], [hp["lam_s_mrho"]], marker="s", s=46, color=C_TEAL,
-               edgecolor="white", lw=0.6, zorder=6, label=r"HP ($\lambda_\sigma=0.48$)")
+    ax.scatter([tz["lam_p_mrho"]], [tz["lam_s_mrho"]], marker="*", s=115, color=C_NAVY,
+               edgecolor="white", lw=0.6, zorder=6, label=r"TZ ($\lambda_i(M_P)=0^+$)")
+    ax.scatter([hp["lam_p_mrho"]], [hp["lam_s_mrho"]], marker="s", s=48, color=C_TEAL,
+               edgecolor="white", lw=0.6, zorder=6, label=r"HP ($\lambda_\sigma=0.45$, $\lambda_p=0.25$)")
 
-    ax.text(0.072, 0.37, r"$\lambda_H(M_P)<0$" "\n" "(UV unstable)", color=C_CRIMSON, fontsize=7.0, ha="center", va="center", rotation=78)
-    ax.text(0.24, 0.088, r"$\lambda_\sigma(\mu)<0$ ($y_M$ box)", color=C_AMBER, fontsize=7.0, ha="center", va="center")
-    ax.annotate(r"Landau pole ($\lambda_i > 4\pi$)", xy=(0.68, 0.602), xytext=(0.48, 0.562),
+    ax.text(0.072, 0.39, r"$\lambda_H(M_P)<0$" "\n" "(UV unstable)", color=C_CRIMSON, fontsize=7.0, ha="center", va="center", rotation=78)
+    ax.text(0.26, 0.088, r"$\lambda_\sigma(\mu)<0$ ($y_{M3}$ box)", color=C_AMBER, fontsize=7.0, ha="center", va="center")
+    ax.annotate(r"Landau pole ($\lambda_i > 4\pi$)", xy=(0.69, 0.625), xytext=(0.48, 0.590),
                 color=C_SLATE, fontsize=6.9, ha="center", va="center",
                 arrowprops=dict(arrowstyle="->", color=C_SLATE, lw=0.85))
-    ax.text(0.45, 0.34, "UV-stable\n& perturbative\n" + r"($\mu \leq M_P$)", color="#065F46", fontsize=7.4, ha="center", va="center")
+    ax.text(0.46, 0.36, "UV-stable\n& perturbative\n" + r"($\mu \leq M_P$)", color="#065F46", fontsize=7.4, ha="center", va="center")
 
-    ax.set_xlim(0.02, 0.72)
-    ax.set_ylim(0.05, 0.62)
+    ax.set_xlim(0.02, 0.74)
+    ax.set_ylim(0.05, 0.66)
     ax.set_xlabel(r"Higgs portal coupling $\lambda_p(m_{\rho_\sigma})$")
     ax.set_ylabel(r"Singlet quartic coupling $\lambda_\sigma(m_{\rho_\sigma})$")
-    ax.set_title(r"(b) Unified stability window ($f_\sigma = 1.24 \times 10^{14}\,\mathrm{GeV}$)", pad=5)
+    ax.set_title(r"(b) TZ seesaw slice ($f_\sigma = 2.01 \times 10^{14}\,\mathrm{GeV}$)", pad=5)
     ax.grid(True, ls=":", lw=0.4, alpha=0.45)
-    ax.legend(loc="lower right", fontsize=6.0, labelspacing=0.22, frameon=True, framealpha=0.95, edgecolor="#CBD5E0")
+    ax.legend(loc="lower right", fontsize=6.0, labelspacing=0.24, frameon=True, framealpha=0.95, edgecolor="#CBD5E0")
 
     out_pdf = FIG_DIR / "fig1_higgs_stability_f_sigma.pdf"
     fig.savefig(out_pdf)
@@ -180,88 +201,102 @@ def make_fig1():
 
 
 def make_fig2():
-    """Fig. 2: RG-improved backreacted wormholes vs charge-n DM action, smooth profiles, wakeup, and bounds."""
+    """Fig. 2: RG-improved wormholes vs master formula & DM band, smooth profiles, wakeup, and bounds."""
     p2_rg = DATA["part2_wormholes"]["rg"]
     p3 = DATA["part3_majoron"]
 
     fig = plt.figure(figsize=(11.2, 6.85))
     gs = GridSpec(2, 2, figure=fig, wspace=0.38, hspace=0.38)
 
-    # --- Panel (a): RG-improved S_half(n) vs self-consistent charge-n S_inst(n) and curvature ---
+    # --- Panel (a): RG-improved S_half(n) vs zero-parameter master formula, DM band, and curvatures ---
     ax = fig.add_subplot(gs[0, 0])
     ax_r = ax.twinx()
 
-    n_vals = np.array([r["n"] for r in p2_rg["HP"]["rows"]])
+    n_vals = np.array([r["n"] for r in p2_rg["TZ"]["rows"]])
+    S_tz = np.array([r["S_half"] for r in p2_rg["TZ"]["rows"]])
+    S_mpp = np.array([r["S_half"] for r in p2_rg["MPP"]["rows"]])
     S_hp = np.array([r["S_half"] for r in p2_rg["HP"]["rows"]])
-    S_mp = np.array([r["S_half"] for r in p2_rg["MP"]["rows"]])
-    S_nc = np.array([r["S_half"] for r in p2_rg["NC"]["rows"]])
     R_hp = np.array([r["abs_R0_MP2"] for r in p2_rg["HP"]["rows"]])
     K_hp = np.array([r["sqrtK0_MP2"] for r in p2_rg["HP"]["rows"]])
-    R_nc = np.array([r["abs_R0_MP2"] for r in p2_rg["NC"]["rows"]])
+    R_tz = np.array([r["abs_R0_MP2"] for r in p2_rg["TZ"]["rows"]])
 
-    S_dm_MP = np.array([r["S_inst_MP"] for r in p3["bench_NC"]["charge_scan"]])
-    S_dm_MPl = np.array([r["S_inst_MPl"] for r in p3["bench_NC"]["charge_scan"]])
+    S_dm_tz_MP = np.array([r["S_inst_MP"] for r in p3["bench_TZ"]["charge_scan"]])
+    S_dm_tz_MPl = np.array([r["S_inst_MPl"] for r in p3["bench_TZ"]["charge_scan"]])
+    S_dm_mpp_MP = np.array([r["S_inst_MP"] for r in p3["bench_MPP"]["charge_scan"]])
 
-    ax.fill_between(n_vals, S_dm_MPl, S_dm_MP, color=C_AMBER, alpha=0.22, zorder=1,
-                    label=r"DM $S_{\mathrm{inst}}(n)$ ($\bar{M}_{\mathrm{Pl}}^4$ to $M_P^4$)")
-    ax.plot(n_vals, S_dm_MP, color=C_AMBER, ls="--", lw=1.35, zorder=2)
+    # Zero-parameter master formula evaluated at sparse marker points to show <= 0.38% match
+    n_sp = np.array([1, 5, 10, 14, 17, 21, 25])
+    Sm_tz = np.array([_S_master(int(n), p2_rg["TZ"]["f_sigma_GeV"], p2_rg["TZ"]["ls_avg"]) for n in n_sp])
+    Sm_mpp = np.array([_S_master(int(n), p2_rg["MPP"]["f_sigma_GeV"], p2_rg["MPP"]["ls_avg"]) for n in n_sp])
+    Sm_hp = np.array([_S_master(int(n), p2_rg["HP"]["f_sigma_GeV"], p2_rg["HP"]["ls_avg"]) for n in n_sp])
 
-    ax.plot(n_vals, S_hp, "o-", ms=2.7, color=C_TEAL, lw=1.6, zorder=4, label=r"$S_{\mathrm{half}}^{\mathrm{RG}}$ (HP)")
-    ax.plot(n_vals, S_mp, "s--", ms=2.3, color=C_BLUE, lw=1.25, zorder=3, label=r"$S_{\mathrm{half}}^{\mathrm{RG}}$ (MP)")
-    ax.plot(n_vals, S_nc, "^:", ms=2.5, color=C_NAVY, lw=1.45, zorder=4, label=r"$S_{\mathrm{half}}^{\mathrm{RG}}$ (NC)")
+    ax.fill_between(n_vals, S_dm_tz_MPl, S_dm_tz_MP, color=C_AMBER, alpha=0.22, zorder=1,
+                    label=r"DM $S_{\mathrm{inst}}$ TZ ($\bar{M}_{\mathrm{Pl}}^4$ to $M_P^4$)")
+    ax.plot(n_vals, S_dm_tz_MP, color=C_AMBER, ls="--", lw=1.25, zorder=2)
+    ax.plot(n_vals, S_dm_mpp_MP, color=C_PURPLE, ls=":", lw=1.15, alpha=0.85, zorder=2,
+            label=r"DM $S_{\mathrm{inst}}$ MPP ($M_P^4$)")
 
-    ax_r.semilogy(n_vals, R_hp, color=C_CRIMSON, ls="-", lw=1.35, alpha=0.88, zorder=3,
+    ax.plot(n_vals, S_mpp, "-", color=C_PURPLE, lw=1.55, zorder=4, label=r"$S_{\mathrm{half}}^{\mathrm{RG}}$ (MPP)")
+    ax.plot(n_vals, S_hp, "-", color=C_TEAL, lw=1.55, zorder=4, label=r"$S_{\mathrm{half}}^{\mathrm{RG}}$ (HP)")
+    ax.plot(n_vals, S_tz, "-", color=C_NAVY, lw=1.65, zorder=4, label=r"$S_{\mathrm{half}}^{\mathrm{RG}}$ (TZ)")
+    ax.scatter(n_sp, Sm_mpp, marker="o", s=16, facecolors="white", edgecolors=C_PURPLE, lw=0.9, zorder=5)
+    ax.scatter(n_sp, Sm_hp, marker="s", s=15, facecolors="white", edgecolors=C_TEAL, lw=0.9, zorder=5)
+    ax.scatter(n_sp, Sm_tz, marker="^", s=18, facecolors="white", edgecolors=C_NAVY, lw=0.9, zorder=5,
+               label=r"Master formula (zero-param)")
+
+    ax_r.semilogy(n_vals, R_hp, color=C_CRIMSON, ls="-", lw=1.25, alpha=0.85, zorder=3,
                   label=r"$|R(0)|/M_P^2$ (HP)")
-    ax_r.semilogy(n_vals, K_hp, color=C_CRIMSON, ls="--", lw=1.1, alpha=0.75, zorder=3,
+    ax_r.semilogy(n_vals, K_hp, color=C_CRIMSON, ls="--", lw=1.05, alpha=0.72, zorder=3,
                   label=r"$\sqrt{K(0)}/M_P^2$ (HP)")
-    ax_r.semilogy(n_vals, R_nc, color=C_PURPLE, ls="-.", lw=1.15, alpha=0.85, zorder=3,
-                  label=r"$|R(0)|/M_P^2$ (NC)")
-    ax_r.axhline(1.0, color=C_CRIMSON, ls=":", lw=1.0, zorder=2)
+    ax_r.semilogy(n_vals, R_tz, color=C_SLATE, ls="-.", lw=1.10, alpha=0.82, zorder=3,
+                  label=r"$|R(0)|/M_P^2$ (TZ/MPP)")
+    ax_r.axhline(1.0, color=C_CRIMSON, ls=":", lw=0.95, zorder=2)
 
-    ax.axvspan(1, 11.5, color="#FEE2E2", alpha=0.30, zorder=0)
-    ax.annotate(r"$n_* = 14$ to $16$" "\n" r"matches $S_{\mathrm{inst}}(n)$",
-                xy=(15.0, 180.0), xytext=(12.2, 275.0), color=C_NAVY, fontsize=6.4, ha="center", va="center",
-                bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CBD5E0", alpha=0.95),
-                arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.85, shrinkA=2, shrinkB=4), zorder=6)
+    ax.axvspan(1, 12.5, color="#FEE2E2", alpha=0.28, zorder=0)
+    ax.annotate(r"$n_* = 14$ (MPP), $15$ (HP), $17$ (TZ)",
+                xy=(15.5, 180.0), xytext=(15.2, 290.0), color=C_NAVY, fontsize=6.1, ha="center", va="center",
+                bbox=dict(boxstyle="round,pad=0.23", fc="white", ec="#CBD5E0", alpha=0.95),
+                arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.82, shrinkA=2, shrinkB=4), zorder=6)
 
     ax.set_xlim(1, 25)
     ax.set_ylim(0, 345)
-    ax_r.set_ylim(0.25, 45.0)
+    ax_r.set_ylim(0.25, 85.0)
     ax.set_xlabel(r"Wormhole flux charge $n$ ($\Delta(B-L) = 2n$)")
     ax.set_ylabel(r"RG-improved half-action $S_{\mathrm{half}}^{\mathrm{RG}}$")
     ax_r.set_ylabel(r"Throat curvature ($M_P^2$ units)", color=C_CRIMSON)
     ax_r.tick_params(axis="y", colors=C_CRIMSON)
-    ax.set_title(r"(a) RG-improved wormholes vs. charge-$n$ DM action", pad=5)
+    ax.set_title(r"(a) RG-improved wormholes vs. master formula & DM", pad=5)
     ax.grid(True, ls=":", lw=0.45, alpha=0.55)
 
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax_r.get_legend_handles_labels()
-    ax.legend(h1 + h2, l1 + l2, loc="upper left", fontsize=5.4, labelspacing=0.18,
-              frameon=True, framealpha=0.94, edgecolor="#CBD5E0")
+    leg_a = ax_r.legend(h1 + h2, l1 + l2, loc="upper left", fontsize=4.95, labelspacing=0.15,
+                        frameon=True, framealpha=0.96, edgecolor="#CBD5E0")
+    leg_a.set_zorder(10)
 
-    # --- Panel (b): Dense smooth RG-improved radial profiles rho(tau) and a(tau) (HP, n=1 & n=14) ---
+    # --- Panel (b): Dense smooth RG-improved radial profiles rho(tau) and a(tau) (HP, n=1 & n_*=15) ---
     ax = fig.add_subplot(gs[0, 1])
     ax_r = ax.twinx()
     pr1 = p2_rg["HP"]["rows"][0]["profile"]
-    pr14 = p2_rg["HP"]["rows"][13]["profile"]
+    pr15 = p2_rg["HP"]["rows"][14]["profile"]
     f_hat_hp = p2_rg["HP"]["f_sigma_GeV"] / 2.43532e18
 
     tau1 = np.array(pr1["tau_lP"])
-    tau14 = np.array(pr14["tau_lP"])
+    tau15 = np.array(pr15["tau_lP"])
 
     ax.loglog(tau1, pr1["rho_MPl"], color=C_CRIMSON, lw=1.6, label=r"$\rho(\tau)/\bar{M}_{\mathrm{Pl}}$ ($n=1$)")
-    ax.loglog(tau14, pr14["rho_MPl"], color=C_NAVY, lw=1.75, label=r"$\rho(\tau)/\bar{M}_{\mathrm{Pl}}$ ($n_*=14$)")
-    ax.axhline(f_hat_hp, color=C_SLATE, ls=":", lw=0.95, label=r"Vacuum $f_\sigma/\bar{M}_{\mathrm{Pl}}$")
+    ax.loglog(tau15, pr15["rho_MPl"], color=C_NAVY, lw=1.75, label=r"$\rho(\tau)/\bar{M}_{\mathrm{Pl}}$ ($n_*=15$)")
+    ax.axhline(f_hat_hp, color=C_SLATE, ls=":", lw=0.95, label=r"Vacuum $f_\sigma/\bar{M}_{\mathrm{Pl}}$ (TZ/HP)")
 
     ax_r.loglog(tau1, pr1["a_lP"], color=C_CRIMSON, ls="--", lw=1.2, alpha=0.8, label=r"$a(\tau)/\ell_P$ ($n=1$)")
-    ax_r.loglog(tau14, pr14["a_lP"], color=C_TEAL, ls="--", lw=1.35, alpha=0.9, label=r"$a(\tau)/\ell_P$ ($n_*=14$)")
+    ax_r.loglog(tau15, pr15["a_lP"], color=C_TEAL, ls="--", lw=1.35, alpha=0.9, label=r"$a(\tau)/\ell_P$ ($n_*=15$)")
 
-    ax.text(2.0e-2, 2.35, r"Throat $\rho_0 \simeq 1.59$ to $1.89\,\bar{M}_{\mathrm{Pl}}$", fontsize=6.6, color=C_NAVY)
-    ax.text(3.2e5, 2.7e-5, r"Asymptotic $\rho \to f_\sigma$", fontsize=6.5, color=C_SLATE, ha="right", va="bottom")
+    ax.text(2.0e-2, 2.35, r"Throat $\rho_0 \simeq 1.63$ to $1.90\,\bar{M}_{\mathrm{Pl}}$", fontsize=6.6, color=C_NAVY)
+    ax.text(3.4e5, 6.2e-5, r"Asymptotic $\rho \to f_\sigma$", fontsize=6.5, color=C_SLATE, ha="right", va="top")
 
-    ax.set_xlim(1.0e-2, 6.0e5)
-    ax.set_ylim(2.0e-5, 5.0)
-    ax_r.set_ylim(0.05, 1.5e6)
+    ax.set_xlim(1.0e-2, 4.0e5)
+    ax.set_ylim(3.0e-5, 5.0)
+    ax_r.set_ylim(0.05, 1.0e6)
     ax.set_xlabel(r"Euclidean proper distance $\tau / \ell_P$")
     ax.set_ylabel(r"Radial field $\rho(\tau) / \bar{M}_{\mathrm{Pl}}$")
     ax_r.set_ylabel(r"Scale factor $a(\tau) / \ell_P$", color=C_TEAL)
@@ -336,17 +371,19 @@ def make_fig2():
     ax_r.loglog(m_sc, r_10, color=C_AMBER, ls="--", lw=1.5, zorder=3, label=r"Isocurvature ceiling $r_{\max}$")
     ax_r.axhline(1.0e-3, color=C_AMBER, ls=":", lw=1.0, zorder=2)
 
-    # Mark self-consistent n_* (NC/HP) and n=1 reference (with explicit GeV units, m8!)
-    ns_nc = p3["bench_NC"]["n_star"]
+    ns_tz = p3["bench_TZ"]["n_star"]
+    ns_mpp = p3["bench_MPP"]["n_star"]
     ns_hp = p3["bench_HP"]["n_star"]
-    n1_nc = p3["bench_NC"]["n1_ref"]
-    ax.scatter([ns_nc["m_theta_eV"], ns_hp["m_theta_eV"]],
-               [ns_nc["f_eff_GeV"], ns_hp["f_eff_GeV"]],
-               marker="*", s=110, color=C_TEAL, edgecolor="black", lw=0.6, zorder=6,
-               label=r"Charge-$n_*$ ($f_{\mathrm{eff}} \simeq 7.7$ to $8.8\times 10^{12}\,\mathrm{GeV}$)")
-    ax.scatter([n1_nc["m_theta_eV"]], [n1_nc["f_eff_GeV"]],
-               marker="o", s=38, color="white", edgecolor=C_NAVY, lw=1.2, zorder=6,
-               label=r"$n=1$ ref. ($f_\sigma = 1.24 \times 10^{14}\,\mathrm{GeV}$)")
+    n1_tz = p3["bench_TZ"]["n1_ref"]
+
+    ax.scatter([ns_tz["m_theta_eV"]], [ns_tz["f_eff_GeV"]], marker="*", s=125, color=C_NAVY,
+               edgecolor="white", lw=0.6, zorder=7, label=r"TZ ($n_*=17$, $5.6\,\mu\mathrm{eV}$)")
+    ax.scatter([ns_hp["m_theta_eV"]], [ns_hp["f_eff_GeV"]], marker="s", s=44, color=C_TEAL,
+               edgecolor="white", lw=0.6, zorder=6, label=r"HP ($n_*=15$, $3.4\,\mu\mathrm{eV}$)")
+    ax.scatter([ns_mpp["m_theta_eV"]], [ns_mpp["f_eff_GeV"]], marker="^", s=58, color=C_PURPLE,
+               edgecolor="white", lw=0.6, zorder=7, label=r"MPP ($n_*=14$, $662\,\mu\mathrm{eV}$)")
+    ax.scatter([n1_tz["m_theta_eV"]], [n1_tz["f_eff_GeV"]], marker="o", s=38, color="white",
+               edgecolor=C_NAVY, lw=1.2, zorder=6, label=r"$n=1$ ref. ($f_\sigma = 2.01\times 10^{14}\,\mathrm{GeV}$)")
 
     ax.text(2.8e-21, 5.0e11, r"Ly-$\alpha$", color=C_CRIMSON, fontsize=6.5, rotation=90, ha="center", va="bottom")
     ax.text(2.2e-12, 3.5e11, r"Stellar BH SR", color=C_PURPLE, fontsize=6.3, rotation=90, ha="center", va="bottom")
@@ -365,7 +402,7 @@ def make_fig2():
 
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax_r.get_legend_handles_labels()
-    leg = ax_r.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=5.35, labelspacing=0.18,
+    leg = ax_r.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=5.15, labelspacing=0.17,
                       frameon=True, framealpha=0.96, edgecolor="#CBD5E0")
     leg.set_zorder(10)
 
@@ -376,123 +413,122 @@ def make_fig2():
 
 
 def make_fig3():
-    """Fig. 3: Two-flavor leptogenesis (M5/M6), Breit-Wigner thermalization (M3), viability map, and forecasts."""
+    """Fig. 3: Pure real-R two-flavor leptogenesis (B1, B2), BW radial-mass boundary, viability, and DUNE/DESI/LEGEND."""
     p3 = DATA["part3_majoron"]
     p4 = DATA["part4_leptogenesis"]
-    L1 = p4["bench_L1"]
-    L2 = p4["bench_L2"]
-    L3 = p4["bench_L3"]
-    L4 = p4["bench_L4"]
-    L5 = p4["bench_L5"]
+    B1 = p4["bench_B1"]
+    B2 = p4["bench_B2"]
 
     fig = plt.figure(figsize=(11.2, 6.85))
     gs = GridSpec(2, 2, figure=fig, wspace=0.33, hspace=0.38)
 
-    # --- Panel (a): Coupled 2-flavor Boltzmann evolution (legend moved to upper right, clear of z < 0.7!) ---
+    # --- Panel (a): Coupled two-flavor Boltzmann evolution for pure real-R B1 & B2 ---
     ax = fig.add_subplot(gs[0, 0])
-    tr2 = L2["boltzmann"]["traj"]
-    tr2_no = L2["boltzmann_no_dL1"]["traj"]
-    tr1 = L1["boltzmann"]["traj"]
-    z = np.array(tr2["z"])
+    tr1 = B1["boltzmann"]["traj"]
+    tr1_no = B1["boltzmann_no_dL1"]["traj"]
+    tr2 = B2["boltzmann"]["traj"]
+    z = np.array(tr1["z"])
 
     ax.axhspan(5.7e-10, 6.6e-10, color="#CCFBF1", alpha=0.65, zorder=0)
     ax.axhline(6.12e-10, color=C_TEAL, ls=":", lw=1.1, zorder=2)
 
-    ax.loglog(z, tr2["N1_eq"], color=C_SLATE, ls=":", lw=1.05, label=r"$N_{N_1}^{\mathrm{eq}}(z)$")
-    ax.loglog(z, np.maximum(tr2["N1_zero"], 1e-16), color=C_BLUE, ls="--", lw=1.25, label=r"$N_{N_1}(z)$ (zero init., L2)")
-    ax.loglog(z, np.maximum(tr2["etaB_2f_zero"], 1e-16), color=C_NAVY, lw=1.8, label=r"$|\eta_B^{(2\mathrm{f})}|$ L2 (full $\Delta L=1,2$)")
-    ax.loglog(z, np.maximum(tr2["etaB_2f_thermal"], 1e-16), color=C_TEAL, ls="-.", lw=1.3, label=r"$|\eta_B^{(2\mathrm{f})}|$ L2 (thermal init.)")
-    ax.loglog(z, np.maximum(tr2_no["etaB_2f_zero"], 1e-16), color=C_AMBER, ls="--", lw=1.15, label=r"$|\eta_B^{(2\mathrm{f})}|$ L2 (no $\Delta L=1$)")
-    ax.loglog(z, np.maximum(tr1["etaB_2f_zero"], 1e-16), color=C_PURPLE, lw=1.35, label=r"$|\eta_B^{(2\mathrm{f})}|$ L1 (real $R$, $1\mathrm{f}=0$)")
+    ax.loglog(z, tr1["N1_eq"], color=C_SLATE, ls=":", lw=1.05, label=r"$N_{N_1}^{\mathrm{eq}}(z)$")
+    ax.loglog(z, np.maximum(tr1["N1_zero"], 1e-16), color=C_BLUE, ls="--", lw=1.25, label=r"$N_{N_1}(z)$ (zero init., B1)")
+    ax.loglog(z, np.maximum(tr1["etaB_2f_zero"], 1e-16), color=C_NAVY, lw=1.85, label=r"$|\eta_B^{(2\mathrm{f})}|$ B1 (Dirac-270, zero)")
+    ax.loglog(z, np.maximum(tr1["etaB_2f_thermal"], 1e-16), color=C_TEAL, ls="-.", lw=1.30, label=r"$|\eta_B^{(2\mathrm{f})}|$ B1 (thermal init.)")
+    ax.loglog(z, np.maximum(tr1_no["etaB_2f_zero"], 1e-16), color=C_AMBER, ls="--", lw=1.15, label=r"$|\eta_B^{(2\mathrm{f})}|$ B1 (no $\Delta L=1$)")
+    ax.loglog(z, np.maximum(tr2["etaB_2f_zero"], 1e-16), color=C_PURPLE, lw=1.50, label=r"$|\eta_B^{(2\mathrm{f})}|$ B2 (PMNS-212, zero)")
 
-    ax.text(46.0, 2.2e-9, r"Planck $\eta_B = 6.12\times 10^{-10}$", color=C_TEAL, fontsize=6.3, ha="right", va="bottom",
+    ax.text(46.0, 2.4e-9, r"Planck $\eta_B = 6.12\times 10^{-10}$", color=C_TEAL, fontsize=6.3, ha="right", va="bottom",
             bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
     ax.set_xlim(0.05, 50.0)
     ax.set_ylim(2.0e-12, 4.0)
     ax.set_xlabel(r"Inverse temperature $z = M_1 / T$")
     ax.set_ylabel(r"Abundance $N_{N_1}$ and $|\eta_B(z)|$")
-    ax.set_title(r"(a) Two-flavor Boltzmann evolution ($C^\ell + C^H$, $\Delta L=1,2$)", pad=5)
+    ax.set_title(r"(a) Pure real-$R$ Boltzmann evolution ($C^\ell + C^H$, $\Delta L=1,2$)", pad=5)
     ax.grid(True, which="major", ls=":", lw=0.45, alpha=0.55)
-    ax.legend(loc="upper right", fontsize=5.25, labelspacing=0.18, frameon=True, framealpha=0.96, edgecolor="#CBD5E0")
+    ax.legend(loc="upper right", fontsize=5.2, labelspacing=0.18, frameon=True, framealpha=0.96, edgecolor="#CBD5E0")
 
-    # --- Panel (b): Full Breit-Wigner HH* <-> rho_sigma <-> JJ thermalization vs EFT and updated T_RH^max ---
+    # --- Panel (b): Full Breit-Wigner HH* <-> rho_sigma <-> JJ thermalization across MPP, TZ, HP ---
     ax = fig.add_subplot(gs[0, 1])
-    nc3 = p3["bench_NC"]
+    tz3 = p3["bench_TZ"]
+    mpp3 = p3["bench_MPP"]
     hp3 = p3["bench_HP"]
-    T_g = np.array(nc3["bw_curve"]["T_GeV"])
+    T_g = np.array(tz3["bw_curve"]["T_GeV"])
 
     ax.axhline(1.0, color=C_SLATE, ls="-", lw=0.95, zorder=2)
-    # Thermalization windows below updated T_RH^max(n_*)
-    ax.axvspan(nc3["T_dec_BW_2g_GeV"], nc3["n_star"]["T_RH_max_GeV"], color="#CCFBF1", alpha=0.55, zorder=0,
-               label=r"NC $\Delta N_{\mathrm{eff}}=0.027$ window")
-    ax.axvspan(hp3["T_dec_BW_2g_GeV"], hp3["n_star"]["T_RH_max_GeV"], color="#DBEAFE", alpha=0.48, zorder=0,
-               label=r"HP $\Delta N_{\mathrm{eff}}=0.027$ window")
+    ax.axvspan(mpp3["T_dec_BW_2g_GeV"], mpp3["n_star"]["T_RH_max_GeV"], color="#EDE9FE", alpha=0.65, zorder=0,
+               label=r"MPP $\Delta N_{\mathrm{eff}}=0.027$ ($3.3\times$)")
+    ax.axvspan(tz3["T_dec_BW_2g_GeV"], tz3["n_star"]["T_RH_max_GeV"], color="#CCFBF1", alpha=0.60, zorder=0,
+               label=r"TZ $\Delta N_{\mathrm{eff}}=0.027$ ($1.4\times$)")
 
-    ax.loglog(T_g, nc3["bw_curve"]["ratio_2g_BW"], color=C_NAVY, lw=1.8, zorder=4, label=r"Full BW $2\gamma/(n_J^{\mathrm{eq}}H)$ (NC)")
-    ax.loglog(T_g, hp3["bw_curve"]["ratio_2g_BW"], color=C_TEAL, lw=1.7, zorder=4, label=r"Full BW $2\gamma/(n_J^{\mathrm{eq}}H)$ (HP)")
-    ax.loglog(T_g, nc3["bw_curve"]["ratio_2g_EFT"], color=C_NAVY, ls=":", lw=1.1, alpha=0.8, zorder=3, label=r"Low-$T$ EFT limit (NC)")
-    ax.loglog(T_g, hp3["bw_curve"]["ratio_2g_EFT"], color=C_TEAL, ls=":", lw=1.1, alpha=0.8, zorder=3, label=r"Low-$T$ EFT limit (HP)")
+    ax.loglog(T_g, mpp3["bw_curve"]["ratio_2g_BW"], color=C_PURPLE, lw=1.70, zorder=4, label=r"Full BW (MPP, $m_{\rho_\sigma}=2.9\times 10^{13}$)")
+    ax.loglog(T_g, tz3["bw_curve"]["ratio_2g_BW"], color=C_NAVY, lw=1.80, zorder=4, label=r"Full BW (TZ, $m_{\rho_\sigma}=1.10\times 10^{14}$)")
+    ax.loglog(T_g, hp3["bw_curve"]["ratio_2g_BW"], color=C_TEAL, lw=1.65, zorder=4, label=r"Full BW (HP, $1.91\times 10^{14}$, closed)")
+    ax.loglog(T_g, tz3["bw_curve"]["ratio_2g_EFT"], color=C_NAVY, ls=":", lw=1.1, alpha=0.8, zorder=3, label=r"Low-$T$ EFT limit (TZ)")
 
-    ax.axvline(nc3["n_star"]["T_RH_max_GeV"], color=C_AMBER, ls="--", lw=1.25, zorder=3)
-    ax.axvline(nc3["T_rest_full_GeV"], color=C_CRIMSON, ls="-.", lw=1.2, zorder=3)
-    ax.text(nc3["n_star"]["T_RH_max_GeV"] * 0.88, 1.5e3, r"$T_{\mathrm{RH}}^{\max}(n_*)$", color=C_AMBER, fontsize=6.4, ha="right", va="top", rotation=90)
-    ax.text(nc3["T_rest_full_GeV"] * 0.88, 1.5e3, r"$T_{\mathrm{rest}}^{\mathrm{full}}$ (NC)", color=C_CRIMSON, fontsize=6.4, ha="right", va="top", rotation=90)
-    ax.text(1.35e12, 1.45, r"Equilibrium $\Gamma = H$", color=C_SLATE, fontsize=6.3, va="bottom")
+    ax.axvline(mpp3["n_star"]["T_RH_max_GeV"], color=C_PURPLE, ls="--", lw=1.05, alpha=0.85, zorder=3)
+    ax.axvline(tz3["n_star"]["T_RH_max_GeV"], color=C_AMBER, ls="--", lw=1.25, zorder=3)
+    ax.axvline(tz3["T_rest_full_GeV"], color=C_CRIMSON, ls="-.", lw=1.15, zorder=3)
+    ax.text(mpp3["n_star"]["T_RH_max_GeV"] * 0.88, 2.2e3, r"$T_{\mathrm{RH}}^{\max}(\mathrm{MPP})$", color=C_PURPLE, fontsize=6.0, ha="right", va="top", rotation=90)
+    ax.text(tz3["n_star"]["T_RH_max_GeV"] * 1.12, 2.2e3, r"$T_{\mathrm{RH}}^{\max}(\mathrm{TZ})$", color=C_AMBER, fontsize=6.1, ha="left", va="top", rotation=90)
+    ax.text(tz3["T_rest_full_GeV"] * 0.88, 2.2e3, r"$T_{\mathrm{rest}}^{\mathrm{full}}(\mathrm{TZ})$", color=C_CRIMSON, fontsize=6.1, ha="right", va="top", rotation=90)
+    ax.text(6.0e11, 1.45, r"Equilibrium $\Gamma = H$", color=C_SLATE, fontsize=6.2, va="bottom")
 
-    ax.set_xlim(1.1e12, 2.5e14)
-    ax.set_ylim(2.0e-5, 2.8e3)
+    ax.set_xlim(5.5e11, 3.3e14)
+    ax.set_ylim(2.0e-5, 3.5e3)
     ax.set_xlabel(r"Plasma temperature $T$ (GeV)")
     ax.set_ylabel(r"Thermalization ratio $2\gamma(HH^* \to JJ) / (n_J^{\mathrm{eq}} H)$")
-    ax.set_title(r"(b) Full Breit-Wigner Majoron thermalization vs. EFT", pad=5)
+    ax.set_title(r"(b) Breit-Wigner thermalization & $m_{\rho_\sigma}$ boundary", pad=5)
     ax.grid(True, which="major", ls=":", lw=0.45, alpha=0.55)
-    ax.legend(loc="lower right", fontsize=5.5, labelspacing=0.18, frameon=True, framealpha=0.95, edgecolor="#CBD5E0")
+    ax.legend(loc="lower right", fontsize=5.15, labelspacing=0.17, frameon=True, framealpha=0.95, edgecolor="#CBD5E0")
 
-    # --- Panel (c): Smooth 2D two-flavor leptogenesis viability map strictly inside M_1 <= 10^12 GeV ---
+    # --- Panel (c): Pure real-R two-flavor viability map inside M_1 in [1e10, 1e12] GeV ---
     ax = fig.add_subplot(gs[1, 0])
-    sc = p4["scan_2d"]
+    sc = p4["scan_2d_realR"]
     M1_g = np.array(sc["M1_GeV"])
     sm_g = np.array(sc["sum_m_nu_eV"])
-    E_g = np.array(sc["eta_max"])
+    E_g = np.array(sc["eta_2f_zero"])
 
     ax.contourf(M1_g, sm_g, np.log10(np.maximum(E_g, 1e-13)),
                 levels=[-13.0, math.log10(6.12e-10), -7.0],
-                colors=["#F8FAFC", "#D1FAE5"], alpha=0.82, zorder=0)
-    ax.contour(M1_g, sm_g, E_g, levels=[6.12e-10, 2.0e-9],
+                colors=["#F8FAFC", "#D1FAE5"], alpha=0.84, zorder=0)
+    ax.contour(M1_g, sm_g, E_g, levels=[6.12e-10, 1.2e-9],
                colors=[C_TEAL, C_NAVY], linewidths=[1.75, 1.15], linestyles=["-", "--"], zorder=3)
-    # Direct crisp labels without breaking contour lines!
-    ax.text(4.8e10, 0.088, r"$\eta_B = 6.12\times 10^{-10}$", color=C_TEAL, fontsize=6.3, ha="center", va="bottom", rotation=28)
-    ax.text(3.1e11, 0.058, r"$2\times 10^{-9}$", color=C_NAVY, fontsize=6.2, ha="center", va="bottom")
+    ax.text(1.7e11, 0.100, r"$\eta_B = 6.12\times 10^{-10}$", color=C_TEAL, fontsize=6.2, ha="center", va="bottom")
+    ax.text(1.75e11, 0.0805, r"$1.2\times 10^{-9}$", color=C_NAVY, fontsize=6.1, ha="center", va="bottom")
 
-    ax.axhspan(0.120, 0.23, color="#FEE2E2", alpha=0.50, zorder=1)
+    ax.axhspan(0.120, 0.21, color="#FEE2E2", alpha=0.50, zorder=1)
     ax.axhline(0.120, color=C_CRIMSON, ls="--", lw=1.1, zorder=2)
     ax.axhline(0.072, color=C_AMBER, ls=":", lw=1.1, zorder=2)
 
-    for lbl, b, mk, col, off in [
-        ("L1", L1, "D", C_PURPLE,  (0.76, 0.009)),
-        ("L2", L2, "*", C_NAVY,    (0.88, 0.005)),
-        ("L3", L3, "s", C_CRIMSON, (1.20, 0.006)),
-        ("L4", L4, "^", C_TEAL,    (0.88, 0.012)),
-        ("L5", L5, "v", C_AMBER,   (0.78, 0.005)),
-    ]:
-        ax.scatter([b["M_eigs_GeV"][0]], [b["sum_m_nu_eV"]], marker=mk, s=54 if mk != "*" else 95,
-                   color=col, edgecolor="white", lw=0.6, zorder=6)
-        ax.text(b["M_eigs_GeV"][0] * off[0], b["sum_m_nu_eV"] + off[1], lbl, color=col, fontsize=7.0, ha="left", va="bottom")
+    ax.scatter([B1["M_eigs_GeV"][0]], [B1["sum_m_nu_eV"]], marker="*", s=115, color=C_NAVY,
+               edgecolor="white", lw=0.6, zorder=6)
+    ax.annotate(r"B1 (Dirac-$270^\circ$)", xy=(B1["M_eigs_GeV"][0], B1["sum_m_nu_eV"]),
+                xytext=(5.2e11, 0.094), color=C_NAVY, fontsize=6.3, ha="center", va="center",
+                arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.75, shrinkA=2, shrinkB=5))
+
+    ax.scatter([B2["M_eigs_GeV"][0]], [B2["sum_m_nu_eV"]], marker="D", s=52, color=C_PURPLE,
+               edgecolor="white", lw=0.6, zorder=6)
+    ax.annotate(r"B2 (PMNS-$212^\circ$)", xy=(B2["M_eigs_GeV"][0], B2["sum_m_nu_eV"]),
+                xytext=(1.15e10, 0.095), color=C_PURPLE, fontsize=6.3, ha="left", va="center",
+                arrowprops=dict(arrowstyle="->", color=C_PURPLE, lw=0.75, shrinkA=1, shrinkB=4))
 
     ax.text(1.15e10, 0.126, r"Planck $\sum m_\nu < 0.12\,\mathrm{eV}$", color=C_CRIMSON, fontsize=6.4, va="bottom")
-    ax.text(1.15e10, 0.075, r"DESI 2024 ($0.072\,\mathrm{eV}$)", color=C_AMBER, fontsize=6.3, va="bottom")
-    ax.text(8.8e11, 0.165, r"$T_{\mathrm{RH}}^{\max}(n_*)=1.2\times 10^{13}\,\mathrm{GeV}$" "\n" r"($12\times$ above $2\mathrm{f}$ ceiling)",
-            color=C_PURPLE, fontsize=6.0, ha="right", va="center",
+    ax.text(1.15e10, 0.0745, r"DESI 2024 ($0.072\,\mathrm{eV}$)", color=C_AMBER, fontsize=6.2, va="bottom")
+    ax.text(8.9e11, 0.162, r"$T_{\mathrm{RH}}^{\max}(\mathrm{TZ}) = 1.5\times 10^{13}\,\mathrm{GeV}$" "\n" r"($107\text{ to }457\times$ above $M_1$)",
+            color=C_NAVY, fontsize=5.9, ha="right", va="center",
             bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#CBD5E0", alpha=0.94))
 
     ax.set_xscale("log")
     ax.set_xlim(1.0e10, 1.0e12)
-    ax.set_ylim(0.055, 0.215)
+    ax.set_ylim(0.055, 0.195)
     ax.set_xlabel(r"Lightest right-handed neutrino mass $M_1$ (GeV)")
     ax.set_ylabel(r"Sum of neutrino masses $\sum m_\nu$ (eV)")
-    ax.set_title(r"(c) Two-flavor viability ($M_1 \leq 10^{12}\,\mathrm{GeV}$, fixed $R$ slice)", pad=5)
+    ax.set_title(r"(c) Pure real-$R$ two-flavor viability ($M_1 \leq 10^{12}\,\mathrm{GeV}$)", pad=5)
     ax.grid(True, which="major", ls=":", lw=0.45, alpha=0.5)
 
-    # --- Panel (d): Normal Ordering (sum m_nu, m_beta_beta) forecasts + synchronized L1 inset ---
+    # --- Panel (d): Normal Ordering (sum m_nu, m_beta_beta) forecasts + pure real-R DUNE inset ---
     ax = fig.add_subplot(gs[1, 1])
     env = p4["mbb_envelope_NO"]
     se = np.array(env["sum_m_nu_eV"])
@@ -507,48 +543,36 @@ def make_fig3():
     ax.axvline(0.120, color=C_CRIMSON, ls="--", lw=1.1, label=r"Planck ($0.12\,\mathrm{eV}$)")
     ax.axvline(0.072, color=C_AMBER, ls=":", lw=1.1, label=r"DESI 2024 ($0.072\,\mathrm{eV}$)")
 
-    ax.scatter([L4["sum_m_nu_eV"]], [L4["m_beta_beta_meV"]], marker="^", s=54, color=C_TEAL, edgecolor="white", lw=0.6, zorder=6)
-    ax.annotate(r"L4 (Dirac, $270^\circ$)", xy=(L4["sum_m_nu_eV"], L4["m_beta_beta_meV"]),
-                xytext=(0.075, 8.8), color=C_TEAL, fontsize=6.1, ha="left", va="center",
-                arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=0.72, shrinkA=1, shrinkB=4))
+    ax.scatter([B1["sum_m_nu_eV"]], [B1["m_beta_beta_meV"]], marker="*", s=115, color=C_NAVY, edgecolor="white", lw=0.6, zorder=6)
+    ax.annotate(r"B1 (Dirac-$270^\circ$)", xy=(B1["sum_m_nu_eV"], B1["m_beta_beta_meV"]),
+                xytext=(0.078, 6.2), color=C_NAVY, fontsize=6.3, ha="left", va="center",
+                arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.75, shrinkA=1, shrinkB=4))
 
-    ax.scatter([L2["sum_m_nu_eV"]], [L2["m_beta_beta_meV"]], marker="*", s=95, color=C_NAVY, edgecolor="white", lw=0.6, zorder=6)
-    ax.annotate(r"L2 ($\delta=270^\circ$)", xy=(L2["sum_m_nu_eV"], L2["m_beta_beta_meV"]),
-                xytext=(0.075, 4.3), color=C_NAVY, fontsize=6.1, ha="left", va="center",
-                arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.72, shrinkA=1, shrinkB=4))
+    ax.scatter([B2["sum_m_nu_eV"]], [B2["m_beta_beta_meV"]], marker="D", s=50, color=C_PURPLE, edgecolor="white", lw=0.6, zorder=6)
+    ax.annotate(r"B2 (PMNS-$212^\circ$)", xy=(B2["sum_m_nu_eV"], B2["m_beta_beta_meV"]),
+                xytext=(0.078, 1.65), color=C_PURPLE, fontsize=6.4, ha="left", va="center",
+                arrowprops=dict(arrowstyle="->", color=C_PURPLE, lw=0.75, shrinkA=1, shrinkB=4))
 
-    ax.scatter([L5["sum_m_nu_eV"]], [L5["m_beta_beta_meV"]], marker="v", s=52, color=C_AMBER, edgecolor="white", lw=0.6, zorder=6)
-    ax.annotate(r"L5 (real $R$, $212^\circ$)", xy=(L5["sum_m_nu_eV"], L5["m_beta_beta_meV"]),
-                xytext=(0.075, 2.05), color=C_AMBER, fontsize=6.1, ha="left", va="center",
-                arrowprops=dict(arrowstyle="->", color=C_AMBER, lw=0.72, shrinkA=1, shrinkB=4))
-
-    ax.scatter([L1["sum_m_nu_eV"]], [L1["m_beta_beta_meV"]], marker="D", s=48, color=C_PURPLE, edgecolor="white", lw=0.6, zorder=6)
-    ax.annotate(r"L1 ($\delta=270^\circ$)", xy=(L1["sum_m_nu_eV"], L1["m_beta_beta_meV"]),
-                xytext=(0.075, 0.90), color=C_PURPLE, fontsize=6.1, ha="left", va="center",
-                arrowprops=dict(arrowstyle="->", color=C_PURPLE, lw=0.72, shrinkA=1, shrinkB=4))
-
-    # Place L3 label cleanly in the open upper-right space, clear of both legend and Planck dashed line!
-    ax.scatter([L3["sum_m_nu_eV"]], [L3["m_beta_beta_meV"]], marker="s", s=52, color=C_CRIMSON, edgecolor="white", lw=0.6, zorder=6)
-    ax.annotate(r"L3 ($\delta=195^\circ$)", xy=(L3["sum_m_nu_eV"], L3["m_beta_beta_meV"]),
-                xytext=(0.143, 50.0), color=C_CRIMSON, fontsize=6.5, ha="center", va="center",
-                arrowprops=dict(arrowstyle="->", color=C_CRIMSON, lw=0.75, shrinkA=1, shrinkB=4))
-
-    # Synchronized inset: signed eta_B(delta_CP) for real R at L1's exact alpha_21 = 210 deg (m7!)
-    ax_in = inset_axes(ax, width="41%", height="34%", loc="lower right",
+    # DUNE-testable pure real-R signed eta_B(delta_CP) inset: B1 (pure Dirac CP) + B2 (alpha_21=90)
+    ax_in = inset_axes(ax, width="43%", height="35%", loc="lower right",
                        bbox_to_anchor=(-0.02, 0.13, 1.0, 1.0), bbox_transform=ax.transAxes)
     rs = p4["realR_dcp_scan"]
-    ax_in.axhline(0.0, color=C_SLATE, lw=0.65)
+    dcp = rs["delta_CP_deg"]
+    ax_in.axhline(0.0, color=C_SLATE, lw=0.6)
     ax_in.axhline(6.12, color=C_TEAL, ls=":", lw=0.75)
-    ax_in.plot(rs["delta_CP_deg"], [v * 1e10 for v in rs["eta_2f_signed"]], color=C_PURPLE, lw=1.35)
-    ax_in.scatter([270.0], [L1["boltzmann"]["eta_2f_zero"] * 1e10], marker="D", s=22, color=C_PURPLE, edgecolor="white", lw=0.4, zorder=5)
+    ax_in.plot(dcp, [v * 1e10 for v in rs["eta_B1_dirac_signed"]], color=C_NAVY, lw=1.35, label=r"B1 ($\alpha=0$)")
+    ax_in.plot(dcp, [v * 1e10 for v in rs["eta_B2_pmns_signed"]], color=C_PURPLE, ls="--", lw=1.15, label=r"B2 ($\alpha_{21}=90^\circ$)")
+    ax_in.scatter([270.0], [B1["boltzmann"]["eta_2f_zero"] * 1e10], marker="*", s=34, color=C_NAVY, edgecolor="white", lw=0.4, zorder=5)
+    ax_in.scatter([212.0], [B2["boltzmann"]["eta_2f_zero"] * 1e10], marker="D", s=18, color=C_PURPLE, edgecolor="white", lw=0.4, zorder=5)
     ax_in.set_xlim(0, 360)
-    ax_in.set_ylim(-2.5, 7.6)
+    ax_in.set_ylim(-7.5, 8.2)
     ax_in.set_xticks([0, 90, 180, 270, 360])
-    ax_in.set_yticks([0, 3, 6])
-    ax_in.tick_params(labelsize=5.7, pad=1.5)
-    ax_in.set_xlabel(r"$\delta_{\mathrm{CP}}$ (deg, real $R$, $\alpha_{21}=210^\circ$)", fontsize=5.6, labelpad=1.5)
-    ax_in.set_ylabel(r"$10^{10}\,\eta_B$", fontsize=5.8, labelpad=1.5)
+    ax_in.set_yticks([-6, 0, 6])
+    ax_in.tick_params(labelsize=5.6, pad=1.5)
+    ax_in.set_xlabel(r"$\delta_{\mathrm{CP}}$ (deg, pure real $R$)", fontsize=5.6, labelpad=1.5)
+    ax_in.set_ylabel(r"$10^{10}\,\eta_B$", fontsize=5.8, labelpad=1.2)
     ax_in.grid(True, ls=":", lw=0.35, alpha=0.5)
+    ax_in.legend(loc="lower left", fontsize=4.8, labelspacing=0.12, handlelength=1.4, frameon=True, framealpha=0.92, edgecolor="#CBD5E0")
 
     ax.set_yscale("log")
     ax.set_xlim(0.056, 0.165)
@@ -569,7 +593,7 @@ def main():
     make_fig1()
     make_fig2()
     make_fig3()
-    print("All three vector PDF figures generated cleanly.")
+    print("All three vector PDF figures generated.")
 
 
 if __name__ == "__main__":

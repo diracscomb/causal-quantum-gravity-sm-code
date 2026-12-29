@@ -11,19 +11,12 @@ Verifies every analytical identity and numerical benchmark from scratch
 (zero external repository imports; standard NumPy only):
 
   PART 1 (Section 2): Minimal j = 1/2 Horizon Ensembles & Random-Walk Obstruction
-    - Exact LQG black-hole entropy benchmarks (ABCK, Dreyer, Meissner/DL,
-      Ghosh-Mitra/ENP in Casimir and Weyl spectra) vs minimal j = 1/2
-      horizon area-entropy lock gamma_0 = ln(2)/(2 pi) = 0.110318.
-    - Exact area-entropy overcounting S_single(J)/S_BH(J) = 2J for the
-      Kostant exterior-algebra face-shell model d_rho(j) = 2^{j(2j+1)} across
-      all Table 1b rows (j = 1/2, 1, 3/2, 9/2, 39/2, 199/2; exact K=8 singlet
-      loop weight 2^{-135} = 2.30e-41 at j = 9/2), unbounded grand-canonical
-      divergence witness, and 4D Dehn-Sommerville entropic shifts
-      Delta kappa_0^DS(j) = 2j(2j+1) ln 2 against the 4D CDT phase diagram.
+    - Standard spin-only LQG black-hole entropy benchmarks (ABCK, Meissner/DL
+      gamma_M = 0.237533, Ghosh-Mitra/ENP gamma_ENP = 0.274067 in Casimir and
+      Weyl area spectra).
     - Standard spin-only LQG horizon ensemble random-walk check (Meissner/DL
-      gamma_M = 0.2375 and Ghosh-Mitra/ENP gamma_ENP = 0.2741, WITHOUT Kostant
-      face shells): confirms p(j=1/2) = 54.9% / 45.0% and N^{0.51} random-walk
-      collapse independently of the Kostant shell model.
+      and Ghosh-Mitra/ENP): confirms p(j=1/2) = 54.9% / 45.0% and N^{0.51}
+      random-walk collapse with zero extra face-shell assumptions.
     - Exact Schur-Weyl decomposition of (C^2)^{\otimes N} (N = 1..64):
       unbiased (beta = 0) and singlet-glued random-walk collapse (~ N^{0.51},
       A/A_coh = 0.139 at N = 64) vs single-face Curie-Weiss threshold K_c = 2.0.
@@ -52,7 +45,7 @@ Verifies every analytical identity and numerical benchmark from scratch
       directly from sigma_theta^tet(N) (<= 0.25 rad at N_onset = 15;
       <= 0.10 rad at N_* = 99).
 
-  PART 3 (Section 4): Causal Projection, Palatini-Schur Theorem & Massless Gravitons
+  PART 3 (Section 4): Causal Projection, Palatini-Schur Identity & Massless Gravitons
     - Exact 4D Lorentzian (A_base, A_side) = (8, 3) 4-simplex orientation
       invariants (det N, Plebanski chi_Pleb = +-6 V_4, Engle boost alignment
       w_hat . n = +-1, signed volume Q_grp * Q_bdy), verified to lock into a
@@ -60,41 +53,29 @@ Verifies every analytical identity and numerical benchmark from scratch
     - Parameter-free hard causal projector Pi_Q = Theta(Q_grp * Q_hat) on base
       (8,8,8,8)lam and side (8,3,3,3)lam tetrahedra, and 21D boost integral
       across lam = 2..48: exact det(U_1..U_4) = c_det cosh(eta) sinh^3(eta),
-      sinh^8(eta) Haar suppression + exp(-0.329 lam) decay at eta = 0, order-6
+      sinh^8(eta) Haar suppression + exponential decay at eta = 0, order-6
       pure single-branch (C_- = 0) convergence to 9.23e-14 (lam >= 34) vs
       soft tanh(kappa eta) leakage exp(-2 kappa eta_0), and unitary/parity checks.
-    - Discrete Palatini-to-Metric Schur-Complement Theorem:
+    - Discrete Palatini-to-Metric Schur-Complement Identity:
       M_II^dyn(gamma) J_{A,l} = +i gamma J_{sum Theta, l} = -i gamma J_{eps, l},
-      verified across ALL FIVE gamma in {gamma_0, gamma_M, 0.5, 1.0, pi} on
+      verified across ALL FOUR gamma in {gamma_M = 0.2375, 0.5, 1.0, pi} on
       flat 4 -> 2, flat 5 -> 1 (with 4 exact full-10D diffeomorphism zero modes
       and metric-nonmetric off-shell Schur complement boundary), and curved
       4 -> 2 (nonzero deficits |eps| <= 0.061 rad, 7.4-9.9e12x mass suppression).
     - Curved K = 4 ring (eps = 0.20) 16-sector folded-spacetime audit, exact
       0-interior-edge boundary diagnosis (delta A_0 at fixed boundary is
-      non-metric), and dynamical intertwiner relaxation across gamma.
+      non-metric), and dynamical intertwiner relaxation across all four gamma.
     - Exact 114D analytic EPRL Hessian with exact algebraic closure projector
-      P_R (zero finite differences!): linearized 1/L^2 tensor graviton
+      P_R (zero finite differences): linearized 1/L^2 tensor graviton
       propagator across lam = 4, 16, 64, 256 (slope vs L = -2.000000000000,
-      spin-2 match & physical-area gamma-independence to 1e-14..1.3e-13 across
-      all five gamma in {gamma_0, gamma_M, 0.5, 1.0, pi}).
-
-  PART 4 (Section 5): Continuum 4D Regge Limit, Schlafli Identity & Convergence
-    - Exact 4D Schlafli identity A^T J_{Theta,l} = 0 (< 1e-14) on Lorentzian
-      and Euclidean 4-simplices and multi-simplex bulk complexes.
-    - Direct variational 1D spherically symmetry-reduced 4D Schwarzschild Regge
-      action: O(a^2) radial mesh convergence of M_ADM, gamma_PPN -> 1, 1PN
-      light bending c_1 -> 4, 2PN light bending c_2 -> 15 pi/4, and perihelion
-      precession across N_r = 32..256 and N_ext = 64, 128, 256, 512.
-    - Exact Euclidean 4D Kuhn T^4 cubic 3-graviton vertex convergence to
-      continuum Einstein-Hilbert across all three TT polarization triples.
+      spin-2 match & physical-area gamma-independence to 1.0e-14..6.2e-14 across
+      all four gamma in {gamma_M, 0.5, 1.0, pi}).
 
 Run cleanly under:
   python3 -W error anc/verify_jhalf_spinfoam.py
 """
 
-import cmath
 from collections import Counter
-from itertools import combinations, permutations
 import json
 import math
 import os
@@ -126,46 +107,6 @@ def _bisect_root(func, a, b, tol=1e-14, max_iter=200):
         else:
             lo, fa = mid, fm
     return 0.5 * (lo + hi)
-
-
-class _NotAKnotCubicSpline:
-    """Exact 1D not-a-knot cubic spline in pure NumPy."""
-
-    def __init__(self, x, y):
-        x = np.asarray(x, dtype=np.float64)
-        y = np.asarray(y, dtype=np.float64)
-        n = len(x)
-        h = np.diff(x)
-        div = np.diff(y) / h
-        # Tridiagonal system for slopes s_i = S'(x_i) with not-a-knot boundary conditions
-        A = np.zeros((n, n), dtype=np.float64)
-        rhs = np.zeros(n, dtype=np.float64)
-        for i in range(1, n - 1):
-            A[i, i - 1] = h[i]
-            A[i, i] = 2.0 * (h[i - 1] + h[i])
-            A[i, i + 1] = h[i - 1]
-            rhs[i] = 3.0 * (h[i] * div[i - 1] + h[i - 1] * div[i])
-        # Not-a-knot at x_0 and x_{n-1}
-        A[0, 0] = h[1]
-        A[0, 1] = h[0] + h[1]
-        rhs[0] = ((h[0] + 2.0 * (h[0] + h[1])) * h[1] * div[0] + (h[0] ** 2) * div[1]) / (h[0] + h[1])
-        A[-1, -2] = h[-2] + h[-1]
-        A[-1, -1] = h[-2]
-        rhs[-1] = ((h[-1] ** 2) * div[-2] + (2.0 * (h[-2] + h[-1]) + h[-1]) * h[-2] * div[-1]) / (h[-2] + h[-1])
-        s = np.linalg.solve(A, rhs)
-        self.x = x
-        self.y = y
-        self.h = h
-        self.c1 = s[:-1]
-        self.c2 = (3.0 * div - 2.0 * s[:-1] - s[1:]) / h
-        self.c3 = (s[:-1] + s[1:] - 2.0 * div) / (h * h)
-
-    def __call__(self, xv):
-        xv = float(xv)
-        idx = int(np.searchsorted(self.x, xv, side="right")) - 1
-        idx = max(0, min(len(self.h) - 1, idx))
-        dx = xv - self.x[idx]
-        return float(self.y[idx] + dx * (self.c1[idx] + dx * (self.c2[idx] + dx * self.c3[idx])))
 
 
 def _lm_least_squares(resid_fn, p0, max_iter=150, tol=1e-13):
@@ -233,7 +174,6 @@ linalg = _LinalgShim()
 
 PI = math.pi
 LN2 = math.log(2.0)
-GAMMA_0 = LN2 / (2.0 * PI)  # 0.11031780007632578
 
 ETA = np.diag([-1.0, 1.0, 1.0, 1.0])
 I2 = np.eye(2, dtype=np.complex128)
@@ -564,7 +504,7 @@ def analytic_area_and_theta_jacobians(l_vec, lorentzian=True):
 
 
 # ==============================================================================
-# PART 1: HORIZON ENTROPY COMPARISON, CDT CONSISTENCY, AND RANDOM-WALK COLLAPSE
+# PART 1: STANDARD LQG HORIZON ENSEMBLES AND RANDOM-WALK COLLAPSE
 # ==============================================================================
 
 def solve_lqg_partition_root(deg_mode, area_variant, j_max=2000):
@@ -578,71 +518,20 @@ def solve_lqg_partition_root(deg_mode, area_variant, j_max=2000):
 
 
 def part1_horizon_and_random_walk():
-    print("\n=== PART 1: Horizon Entropy Matching, CDT Consistency, and Random-Walk Obstruction ===")
-    # 1A. Standard LQG black-hole entropy benchmarks vs minimal j = 1/2 lock
+    print("\n=== PART 1: Standard LQG Horizon Ensembles and Random-Walk Obstruction ===")
+    # 1A. Standard spin-only LQG black-hole entropy benchmarks
     benchmarks = {
-        "gamma_0_jhalf_weyl": GAMMA_0,
         "ABCK_1998_casimir": LN2 / (PI * math.sqrt(3.0)),
-        "Dreyer_2003_j1_casimir": math.log(3.0) / (PI * math.sqrt(8.0)),
         "Meissner_DL_2004_casimir": solve_lqg_partition_root("DL_m_pm_j", "casimir"),
-        "GhoshMitra_ENP_casimir": solve_lqg_partition_root("GM_full_2j_plus_1", "casimir"),
         "DL_weyl_exact_ln2_over_pi": solve_lqg_partition_root("DL_m_pm_j", "weyl"),
+        "GhoshMitra_ENP_casimir": solve_lqg_partition_root("GM_full_2j_plus_1", "casimir"),
         "GM_weyl_exact": solve_lqg_partition_root("GM_full_2j_plus_1", "weyl"),
     }
     assert abs(benchmarks["Meissner_DL_2004_casimir"] - 0.2375329579659207) < 1e-12
     assert abs(benchmarks["DL_weyl_exact_ln2_over_pi"] - LN2 / PI) < 1e-14
+    assert abs(benchmarks["GhoshMitra_ENP_casimir"] - 0.274067) < 1e-5
 
-    # 1B. Area-entropy overcounting for single spin-J shell vs j = 1/2 tiling
-    A_lin_half = 8.0 * PI * GAMMA_0 * 1.0  # 4 ln 2 l_P^2
-    assert abs(A_lin_half - 4.0 * LN2) < 1e-14
-    tiling_rows = []
-    for Nf in (1, 2, 3, 5, 10, 20, 50, 100):
-        J = Nf - 0.5
-        A_macro = Nf * A_lin_half
-        S_BH = A_macro / 4.0
-        S_single = LN2 * J * (2.0 * J + 1.0)
-        S_tiled = Nf * LN2
-        assert abs(S_tiled / S_BH - 1.0) < 1e-14
-        assert abs(S_single / S_BH - (2 * Nf - 1)) < 1e-13
-        tiling_rows.append({
-            "N_f": Nf, "J_macro": J, "A_lP2": A_macro, "S_BH": S_BH,
-            "S_single": S_single, "ratio_single_over_BH": S_single / S_BH,
-            "S_tiled": S_tiled, "ratio_tiled_over_BH": S_tiled / S_BH,
-        })
-
-    # Grand-canonical divergence witness for unbounded quadratic-entropy shells
-    gc_witness = []
-    for g_val, j_probe in [(GAMMA_0, 5.0), (0.25, 5.0), (1.0, 10.0), (5.0, 46.0)]:
-        log_term = LN2 * j_probe * (2.0 * j_probe + 1.0) - 2.0 * PI * g_val * (j_probe + 0.5)
-        gc_witness.append({"gamma": g_val, "j_probe": j_probe, "log10_term": log_term / math.log(10.0)})
-        assert log_term > 20.0
-
-    # Singlet loop contractions d_rho^{-(K-2)/2} & 4D Dehn-Sommerville shifts Delta kappa_0^DS = 2 j (2j+1) ln 2
-    # Computed directly for EVERY row in Table 1b (j = 1/2, 1, 3/2, 9/2, 39/2, 199/2)
-    ds_rows = []
-    for d_j in (2, 3, 4, 10, 40, 200):
-        j_eff = 0.5 * (d_j - 1)
-        exp_bits = (d_j * (d_j - 1)) // 2
-        S_cut = exp_bits * LN2
-        dk0 = 2.0 * S_cut
-        k8_log10 = -3.0 * exp_bits * math.log10(2.0)
-        k8_weight = (2.0 ** (-3 * exp_bits)) if (3 * exp_bits <= 1000) else None
-        ds_rows.append({
-            "j": j_eff,
-            "d_j": d_j,
-            "N_f": int(round(j_eff + 0.5)) if (d_j % 2 == 0) else None,
-            "log2_d_rho": exp_bits,
-            "d_rho_exact": (1 << exp_bits) if exp_bits <= 60 else None,
-            "S_single": S_cut,
-            "ratio_single_over_BH": 2.0 * j_eff,
-            "Delta_kappa0_DS": dk0,
-            "K8_singlet_log10": k8_log10,
-            "K8_singlet_loop_weight": k8_weight,
-        })
-    assert abs(ds_rows[3]["K8_singlet_loop_weight"] - 2.0 ** (-135)) < 1e-55
-    assert abs(ds_rows[3]["K8_singlet_loop_weight"] - 2.2958874039497803e-41) < 1e-50
-
-    # 1C. Random-walk dispersion of uncorrelated & singlet-glued N-ribbon bundles
+    # 1B. Random-walk dispersion of uncorrelated & singlet-glued N-ribbon bundles
     NS = [1, 2, 4, 8, 16, 32, 64]
     rw_rows = []
     for N in NS:
@@ -690,7 +579,7 @@ def part1_horizon_and_random_walk():
         p /= np.sum(p)
         cw_scan.append({"K": K, "mean_m": float(np.sum(p * j_cw) / (0.5 * N_cw))})
 
-    # 1D. Standard spin-only LQG horizon puncture ensembles (NO Kostant shell, NO Weyl spectrum)
+    # 1C. Standard spin-only LQG horizon puncture ensembles (Casimir spectrum)
     two_js_lqg = np.arange(1, 200, dtype=np.float64)
     js_lqg = 0.5 * two_js_lqg
     f_cas_lqg = np.sqrt(js_lqg * (js_lqg + 1.0))
@@ -724,21 +613,16 @@ def part1_horizon_and_random_walk():
             "rw_points": rw_pts,
         }
 
-    print(f"  gamma_0 = {GAMMA_0:.6f} vs Meissner = {benchmarks['Meissner_DL_2004_casimir']:.6f} vs ENP = {benchmarks['GhoshMitra_ENP_casimir']:.6f}")
-    print(f"  Dehn-Sommerville shifts: j=1/2 -> {ds_rows[0]['Delta_kappa0_DS']:.4f}, j=1 -> {ds_rows[1]['Delta_kappa0_DS']:.4f}, j=3/2 -> {ds_rows[2]['Delta_kappa0_DS']:.4f}")
+    print(f"  Standard LQG gamma: ABCK = {benchmarks['ABCK_1998_casimir']:.6f}, Meissner = {benchmarks['Meissner_DL_2004_casimir']:.6f}, ENP = {benchmarks['GhoshMitra_ENP_casimir']:.6f}")
     print(f"  Random-walk area scaling: unbiased alpha={alpha_unb:.4f}, singlet alpha={alpha_sgl:.4f}, A/A_coh(64)={rw_rows[-1]['unbiased_A_over_Acoh']:.4f}")
-    print(f"  Standard LQG (no Kostant shell): Meissner slope={standard_lqg_rw['Meissner_DL_casimir']['random_walk_slope']:.4f} (p1/2={standard_lqg_rw['Meissner_DL_casimir']['p_j_half']:.3f}), ENP slope={standard_lqg_rw['GhoshMitra_ENP_casimir']['random_walk_slope']:.4f} (p1/2={standard_lqg_rw['GhoshMitra_ENP_casimir']['p_j_half']:.3f})")
+    print(f"  Standard LQG horizon ensembles: Meissner slope={standard_lqg_rw['Meissner_DL_casimir']['random_walk_slope']:.4f} (p1/2={standard_lqg_rw['Meissner_DL_casimir']['p_j_half']:.3f}), ENP slope={standard_lqg_rw['GhoshMitra_ENP_casimir']['random_walk_slope']:.4f} (p1/2={standard_lqg_rw['GhoshMitra_ENP_casimir']['p_j_half']:.3f})")
 
     return {
         "lqg_benchmarks": benchmarks,
-        "A_lin_jhalf_lP2": A_lin_half,
-        "tiling_vs_large_j": tiling_rows,
-        "grand_canonical_divergence": gc_witness,
-        "dehn_sommerville_cdt_shifts": ds_rows,
         "random_walk_rows": rw_rows,
         "unbiased_area_exponent": alpha_unb,
         "singlet_area_exponent": alpha_sgl,
-        "standard_lqg_without_kostant_shell": standard_lqg_rw,
+        "standard_lqg_horizon_rw": standard_lqg_rw,
         "curie_weiss_N64_scan": cw_scan,
         "curie_weiss_Kc": 2.0,
     }
@@ -1331,14 +1215,14 @@ def part2_volume_ferromagnetic_alignment():
     slope_vol_64_128 = math.log(ls_rows[7]["rel_sigma_vol"] / ls_rows[6]["rel_sigma_vol"]) / LN2
 
     gamma_M = solve_lqg_partition_root("DL_m_pm_j", "casimir")
-    # Equilateral triangle edge length a = sqrt(4 A / sqrt(3)) at N_* = 99
-    a_class_tiled_g0 = math.sqrt((4.0 / math.sqrt(3.0)) * n_class * (8.0 * PI * GAMMA_0 * 1.0))
-    a_class_coh_g0 = math.sqrt((4.0 / math.sqrt(3.0)) * (8.0 * PI * GAMMA_0 * (0.5 * n_class + 0.5)))
+    gamma_ENP = solve_lqg_partition_root("GM_full_2j_plus_1", "casimir")
+    # Equilateral triangle edge length a = sqrt(4 A / sqrt(3)) at N_* = 99 (Casimir LQG)
     a_class_coh_gM = math.sqrt((4.0 / math.sqrt(3.0)) * (8.0 * PI * gamma_M * math.sqrt(0.5 * n_class * (0.5 * n_class + 1.0))))
+    a_class_coh_gENP = math.sqrt((4.0 / math.sqrt(3.0)) * (8.0 * PI * gamma_ENP * math.sqrt(0.5 * n_class * (0.5 * n_class + 1.0))))
 
     print(f"  Mean-field Q^2: lam_tilde_c={lam_tilde_c:.2f}, x_c={x_c:.6f}, K_eff^MF={K_eff_MF:.2f} (4.15 K_c), spinodal={lam_tilde_spin:.2f}")
     print(f"  Exact SW N=32: lam_tilde_c={sw_rows[-1]['lam_tilde_c']:.2f}, jump {sw_rows[-1]['mean_x_0p9']:.3f}->{sw_rows[-1]['mean_x_1p1']:.4f}, MC hyst={mc_hyst['N_32']['gap']:.3f}")
-    print(f"  LS bundling (64->128 slopes): tet={slope_tet_64_128:.4f}, twist={slope_tw_64_128:.4f}, vol={slope_vol_64_128:.4f}; exact N_onset={n_onset} ({pt_15['sigma_theta_tet']:.4f} rad), N_*={n_class} ({pt_99['sigma_theta_tet']:.5f} rad)")
+    print(f"  LS bundling (64->128 slopes): tet={slope_tet_64_128:.4f}, twist={slope_tw_64_128:.4f}, vol={slope_vol_64_128:.4f}; exact N_onset={n_onset} ({pt_15['sigma_theta_tet']:.4f} rad), N_*={n_class} ({pt_99['sigma_theta_tet']:.5f} rad), a_*={a_class_coh_gM:.2f}..{a_class_coh_gENP:.2f} l_P")
 
     return {
         "M1_parallel_eig": lam_par, "M1_perp_eig": float(ev_M1[0]),
@@ -1372,9 +1256,8 @@ def part2_volume_ferromagnetic_alignment():
             "N_classical_0p10rad": n_class,
             "sigma_tet_at_N98": pt_98["sigma_theta_tet"],
             "sigma_tet_at_N99": pt_99["sigma_theta_tet"],
-            "a_class_weyl_tiled_g0_lP": a_class_tiled_g0,
-            "a_class_coh_weyl_g0_lP": a_class_coh_g0,
             "a_class_coh_casimir_gM_lP": a_class_coh_gM,
+            "a_class_coh_casimir_gENP_lP": a_class_coh_gENP,
         },
     }
 
@@ -2332,8 +2215,11 @@ def part3_causal_projector_and_graviton():
         P_21[6 * k + 3: 6 * k + 6, 0] = u_hats[k]
     P_21[24:, 1:] = np.eye(20, dtype=np.float64)
 
+    gamma_M = solve_lqg_partition_root("DL_m_pm_j", "casimir")
+    all_gammas_4 = [gamma_M, 0.5, 1.0, PI]
+
     proper_by_gamma = []
-    for gamma in (GAMMA_0, 0.5, 1.0):
+    for gamma in (gamma_M, 0.5, 1.0):
         _, _, Hp, Mp = exact_analytic_44_grad_hess(geom, xi, geom["g_plus"], z_plus, gamma)
         ev_21 = np.linalg.eigvals(-(P_21.T @ Hp @ P_21))
         C21 = complex(np.exp(
@@ -2420,7 +2306,7 @@ def part3_causal_projector_and_graviton():
         return (out_p[0] ** 4) * (out_p[1] ** 6)
 
     eta0_lams = np.array([2, 4, 8, 12, 16], dtype=float)
-    eta0_log_ratios = np.array([math.log(abs(_eval_F_eta(0.0, int(Lv), GAMMA_0)) / abs(_eval_F_eta(eta0, int(Lv), GAMMA_0))) for Lv in eta0_lams])
+    eta0_log_ratios = np.array([math.log(abs(_eval_F_eta(0.0, int(Lv), 0.5)) / abs(_eval_F_eta(eta0, int(Lv), 0.5))) for Lv in eta0_lams])
     eta0_decay_rate = float(-np.polyfit(eta0_lams, eta0_log_ratios, 1)[0])
 
     single_branch_conv = []
@@ -2454,7 +2340,7 @@ def part3_causal_projector_and_graviton():
         ck, *_ = np.linalg.lstsq(X2_o5, np.sqrt(lm12) * Ak[m12], rcond=None)
         soft_tanh_audit.append({"kappa": "inf_hard_Theta" if math.isinf(kap_s) else kap_s, "theory_exp_m2keta0": th_lk, "meas_Cm_over_Cp_ord5": float(abs(ck[6]) / abs(ck[0]))})
 
-    # Unitary adjoint law & joint 4D+3D parity covariance on exact KAK face amplitudes at gamma_0
+    # Unitary adjoint law & joint 4D+3D parity covariance on exact KAK face amplitudes at gamma_M
     def eval_face_kak(gab, bra, ket, J_val, gamma_v):
         xpy, xmy2, lnN = prep_kak(gab, bra, ket)
         qp, qc = np.ones_like(xpy), xpy.copy()
@@ -2465,17 +2351,17 @@ def part3_causal_projector_and_graviton():
     gp, gm = geom["g_plus"], geom["g_minus"]
     swap_errs, parity_errs = [], []
     for (a, b), J_val in [((0, 1), 16), ((1, 2), 6)]:
-        I_fwd = eval_face_kak(linalg.inv(gp[a]) @ gp[b], xi[(a, b)], J_spinor(xi[(b, a)]), J_val, GAMMA_0)
-        I_adj = eval_face_kak(linalg.inv(gp[b]) @ gp[a], J_spinor(xi[(b, a)]), xi[(a, b)], J_val, GAMMA_0)
-        I_par = eval_face_kak(linalg.inv(gm[a]) @ gm[b], J_spinor(xi[(a, b)]), -xi[(b, a)], J_val, GAMMA_0)
+        I_fwd = eval_face_kak(linalg.inv(gp[a]) @ gp[b], xi[(a, b)], J_spinor(xi[(b, a)]), J_val, gamma_M)
+        I_adj = eval_face_kak(linalg.inv(gp[b]) @ gp[a], J_spinor(xi[(b, a)]), xi[(a, b)], J_val, gamma_M)
+        I_par = eval_face_kak(linalg.inv(gm[a]) @ gm[b], J_spinor(xi[(a, b)]), -xi[(b, a)], J_val, gamma_M)
         swap_errs.append(float(abs(I_adj - np.conj(I_fwd)) / abs(I_fwd)))
         parity_errs.append(float(abs(I_par - I_fwd) / abs(I_fwd)))
     unitary_rev_err = max(swap_errs)
     joint_parity_err = max(parity_errs)
     assert unitary_rev_err < 1e-13 and joint_parity_err < 1e-13
 
-    # 3C. Curved K = 4 ring & 4D Lorentzian Pachner 4 -> 2 and 5 -> 1 masslessness audit
-    k4_res = analyze_curved_K4_ring(0.20, GAMMA_0)
+    # 3C. Curved K = 4 ring & 4D Lorentzian Pachner 4 -> 2 and 5 -> 1 masslessness audit (at gamma_M)
+    k4_res = analyze_curved_K4_ring(0.20, gamma_M)
 
     V_42 = np.array([
         [-0.041,  1.00,  1.00,  1.00], [-0.038,  1.00, -1.00, -1.00],
@@ -2484,8 +2370,8 @@ def part3_causal_projector_and_graviton():
     ], dtype=np.float64)
     simps_42A = [(1, 2, 3, 4, 5), (0, 2, 3, 4, 5), (0, 1, 3, 4, 5), (0, 1, 2, 4, 5)]
     simps_42B = [(0, 1, 2, 3, 4), (0, 1, 2, 3, 5)]
-    c4A = build_pachner_complex_hessian(V_42, simps_42A, GAMMA_0)
-    c2B = build_pachner_complex_hessian(V_42, simps_42B, GAMMA_0)
+    c4A = build_pachner_complex_hessian(V_42, simps_42A, gamma_M)
+    c2B = build_pachner_complex_hessian(V_42, simps_42B, gamma_M)
     S_diff_42 = abs(c4A["S_Regge_total"] - c2B["S_Regge_total"])
     assert S_diff_42 < 1e-12
 
@@ -2515,10 +2401,11 @@ def part3_causal_projector_and_graviton():
     V_51 = np.vstack([V0_51, (w_51 @ V0_51)[None, :]])
     simps_51A = [(1, 2, 3, 4, 5), (0, 2, 3, 4, 5), (0, 1, 3, 4, 5), (0, 1, 2, 4, 5), (0, 1, 2, 3, 5)]
     simps_51B = [(0, 1, 2, 3, 4)]
-    c5A = build_pachner_complex_hessian(V_51, simps_51A, GAMMA_0)
-    c1B = build_pachner_complex_hessian(V_51, simps_51B, GAMMA_0)
+    c5A = build_pachner_complex_hessian(V_51, simps_51A, gamma_M)
+    c1B = build_pachner_complex_hessian(V_51, simps_51B, gamma_M)
     S_diff_51 = abs(c5A["S_Regge_total"] - c1B["S_Regge_total"])
     assert S_diff_51 < 1e-12 and c5A["n_diff_zero"] == 4
+    assert c4A["max_bg_deficit"] < 1e-14 and c5A["max_bg_deficit"] < 1e-14
 
     J_Al_51 = np.zeros((10, 5), dtype=np.float64)
     for k, tr in enumerate(c5A["int_tris"]):
@@ -2584,7 +2471,7 @@ def part3_causal_projector_and_graviton():
     W_perp = P_R[10:, :]
     assert float(np.linalg.norm(P_R.T @ M_70_g0 @ P_R)) < 1e-13
 
-    _, _, H44_0, Mp_0, _, HxB_0, HBB_0 = exact_114_eprl_hessian(geom, xi, geom["g_plus"], z_plus, GAMMA_0)
+    _, _, H44_0, Mp_0, _, HxB_0, HBB_0 = exact_114_eprl_hessian(geom, xi, geom["g_plus"], z_plus, gamma_M)
     M_70 = HxB_0.T @ linalg.solve(H44_0, HxB_0) - HBB_0
     M_rc = P_R.T @ M_70 @ P_R
     M_54 = HxB_0[:, :10].T @ linalg.solve(H44_0, HxB_0[:, :10])
@@ -2592,7 +2479,7 @@ def part3_causal_projector_and_graviton():
 
     C_bnd_1 = 0.5 * np.diag(1.0 / A0)
     inv_AA = np.outer(1.0 / A0, 1.0 / A0)
-    G_Regge_1 = linalg.inv(C_bnd_1 + 1j * GAMMA_0 * M_Regge) * inv_AA
+    G_Regge_1 = linalg.inv(C_bnd_1 + 1j * gamma_M * M_Regge) * inv_AA
     G_rc_1 = linalg.inv(C_bnd_1 + M_rc) * inv_AA
     G_nf_1 = linalg.inv(C_bnd_1 + M_nf) * inv_AA
     rel_err_rc = float(np.linalg.norm(G_rc_1 - G_Regge_1) / np.linalg.norm(G_Regge_1))
@@ -2601,13 +2488,13 @@ def part3_causal_projector_and_graviton():
     s2_rel_err = float(abs(s2_rc - s2_reg) / abs(s2_reg))
     assert float(np.linalg.norm(M_rc.real)) < 1e-13 and rel_err_rc < 1e-12 and s2_rel_err < 1e-12
 
-    # End-to-end 1/lambda (~ 1/L^2) propagator scaling across lambda = 4, 16, 64, 256
+    # End-to-end 1/lambda (~ 1/L^2) propagator scaling across lambda = 4, 16, 64, 256 (at gamma_M)
     lam_prop = [4, 16, 64, 256]
     prop_frob_rc, prop_s2_abs_rc, prop_frob_nf = [], [], []
     for lam in lam_prop:
         g_lam = dict(geom)
         g_lam["A"] = {e: float(lam) * geom["A"][e] for e in FACES}
-        _, _, H44_l, _, _, HxB_l, HBB_l = exact_114_eprl_hessian(g_lam, xi, geom["g_plus"], z_plus, GAMMA_0)
+        _, _, H44_l, _, _, HxB_l, HBB_l = exact_114_eprl_hessian(g_lam, xi, geom["g_plus"], z_plus, gamma_M)
         M_70_l = HxB_l.T @ linalg.solve(H44_l, HxB_l) - HBB_l
         P_R_l = np.vstack([np.eye(10), W_perp / float(lam)])
         M_rc_l = P_R_l.T @ M_70_l @ P_R_l
@@ -2622,34 +2509,16 @@ def part3_causal_projector_and_graviton():
     prop_slope_L = float(np.polyfit(np.log(np.sqrt(lam_prop)), np.log(prop_s2_abs_rc), 1)[0])
     assert abs(prop_slope_L + 2.0) < 1e-12
 
-    # Explicit gamma-independence verification at Meissner gamma_M = 0.237533
-    gamma_M = solve_lqg_partition_root("DL_m_pm_j", "casimir")
-    k4_M = analyze_curved_K4_ring(0.20, gamma_M)
-    c4A_M = build_pachner_complex_hessian(V_42, simps_42A, gamma_M)
-    m42_dyn_M = complex(v_met_42 @ c4A_M["M_II_dyn"] @ v_met_42)
-    m42_frz_M = complex(v_met_42 @ c4A_M["M_II_froz"] @ v_met_42)
-    supp_42_M = float(m42_frz_M.real / abs(m42_dyn_M.real))
-    c5A_M = build_pachner_complex_hessian(V_51, simps_51A, gamma_M)
-    re_diff_dyn_M = np.linalg.eigvalsh((V_diff.T @ c5A_M["M_II_dyn"] @ V_diff).real)
-    re_diff_frz_M = np.linalg.eigvalsh((V_diff.T @ c5A_M["M_II_froz"] @ V_diff).real)
-    m51_met_dyn_M = complex(v_met_51 @ c5A_M["M_II_dyn"] @ v_met_51)
-    m51_met_frz_M = complex(v_met_51 @ c5A_M["M_II_froz"] @ v_met_51)
-    supp_51_M = float(m51_met_frz_M.real / abs(m51_met_dyn_M.real))
-    assert abs(m42_dyn_M.real) < 1e-10 and supp_42_M > 1e12
-    assert float(np.max(np.abs(re_diff_dyn_M))) < 1e-10 and abs(m51_met_dyn_M.real) < 1e-10 and supp_51_M > 1e12
-    assert c4A["max_bg_deficit"] < 1e-14 and c5A["max_bg_deficit"] < 1e-14
-
-    # Physical-area Immirzi gamma-cancellation across ALL FIVE gamma in {gamma_0, gamma_M, 0.5, 1.0, pi}
-    all_gammas_5 = [GAMMA_0, gamma_M, 0.5, 1.0, PI]
+    # Physical-area Immirzi gamma-cancellation across ALL FOUR gamma in {gamma_M, 0.5, 1.0, pi}
     G_phys_Regge = linalg.inv(C_bnd_1 + 1j * M_Regge) * inv_AA
-    G_phys_rc = GAMMA_0 * linalg.inv(GAMMA_0 * C_bnd_1 + M_rc) * inv_AA
-    G_phys_nf = GAMMA_0 * linalg.inv(GAMMA_0 * C_bnd_1 + M_nf) * inv_AA
+    G_phys_rc = gamma_M * linalg.inv(gamma_M * C_bnd_1 + M_rc) * inv_AA
+    G_phys_nf = gamma_M * linalg.inv(gamma_M * C_bnd_1 + M_nf) * inv_AA
     gamma_cancel_rc_err = float(np.linalg.norm(G_phys_rc - G_phys_Regge) / np.linalg.norm(G_phys_Regge))
     gamma_cancel_nf_err = float(np.linalg.norm(G_phys_nf - G_phys_Regge) / np.linalg.norm(G_phys_Regge))
     assert gamma_cancel_rc_err < 1e-12
 
-    single_simplex_5gamma = []
-    for g_val in all_gammas_5:
+    single_simplex_4gamma = []
+    for g_val in all_gammas_4:
         _, _, H44_g, _, _, HxB_g, HBB_g = exact_114_eprl_hessian(geom, xi, geom["g_plus"], z_plus, g_val)
         M_rc_g = P_R.T @ (HxB_g.T @ linalg.solve(H44_g, HxB_g) - HBB_g) @ P_R
         G_phys_g = g_val * linalg.inv(g_val * C_bnd_1 + M_rc_g) * inv_AA
@@ -2657,22 +2526,22 @@ def part3_causal_projector_and_graviton():
         err_Re_g = float(np.linalg.norm(M_rc_g.real))
         err_G_g = float(np.linalg.norm(G_phys_g - G_phys_Regge) / np.linalg.norm(G_phys_Regge))
         assert err_M_g < 1e-12 and err_Re_g < 1e-13 and err_G_g < 1e-12
-        single_simplex_5gamma.append({
+        single_simplex_4gamma.append({
             "gamma": g_val, "M_rc_vs_igamma_MRegge_rel_err": err_M_g,
             "Re_M_rc_norm": err_Re_g, "G_phys_gamma_indep_rel_err": err_G_g,
         })
-    gamma_cancel_rc_M_err = single_simplex_5gamma[1]["G_phys_gamma_indep_rel_err"]
 
-    # 3E. Discrete Palatini-to-Metric Schur-Complement Theorem:
+    # 3E. Discrete Palatini-to-Metric Schur-Complement Identity:
     # M_II^dyn(gamma) J_{A,l} = +i gamma J_{sum Theta,l} = -i gamma J_{eps,l}
-    # Verified across all 5 gammas on flat 4->2, flat 5->1, and curved 4->2, plus K=4 0-interior-edge boundary.
+    # Verified across all 4 gammas {gamma_M, 0.5, 1.0, pi} on flat 4->2, flat 5->1, and curved 4->2,
+    # plus K=4 0-interior-edge boundary.
     simps_42_flat = [lorentz_simplex_geometry(V_42[list(vt)].copy()) for vt in simps_42A]
     int_tris_42 = c4A["int_tris"]
     J_Al_42p, J_sumTh_42p, H_pal_42p, _, _ = compute_exact_complex_jacobians(simps_42_flat, simps_42A, [(4, 5)], int_tris_42)
     Q42p, _ = linalg.qr(J_Al_42p, mode="full")
     q_par_42p, Q_nm_42p = Q42p[:, :1], Q42p[:, 1:]
     palatini_flat_42 = []
-    for g_val in all_gammas_5:
+    for g_val in all_gammas_4:
         cg = build_general_complex_hessian_from_simps(simps_42_flat, simps_42A, g_val)
         M = cg["M_II_dyn"]
         targ = 1j * g_val * J_sumTh_42p
@@ -2701,7 +2570,7 @@ def part3_causal_projector_and_graviton():
     B_diff_51 = Q_par_51p.T @ V_diff
     B_br_51 = Q_par_51p.T @ v_met_51[:, None]
     palatini_flat_51 = []
-    for g_val in all_gammas_5:
+    for g_val in all_gammas_4:
         cg = build_general_complex_hessian_from_simps(simps_51_flat, simps_51A, g_val)
         M = cg["M_II_dyn"]
         targ = 1j * g_val * J_sumTh_51p
@@ -2735,7 +2604,7 @@ def part3_causal_projector_and_graviton():
     J_Al_42c, J_sumTh_42c, H_pal_42c, H_regge_42c, eps_bg_42c = compute_exact_complex_jacobians(simps_42_curv, simps_42A, [(4, 5)], int_tris_42)
     v_unit_42c = (J_Al_42c / np.linalg.norm(J_Al_42c))[:, 0]
     palatini_curved_42 = []
-    for g_val in (GAMMA_0, gamma_M, 1.0):
+    for g_val in all_gammas_4:
         cg = build_general_complex_hessian_from_simps(simps_42_curv, simps_42A, g_val)
         M, Mf = cg["M_II_dyn"], cg["M_II_froz"]
         targ = 1j * g_val * J_sumTh_42c
@@ -2764,16 +2633,16 @@ def part3_causal_projector_and_graviton():
     assert k4_n_int_edges == 0
     k4_by_gamma = [
         {"gamma": g_val, "M00_dyn_Re": rk["M00_dyn_Re"], "M00_dyn_Im": rk["M00_dyn_Im"], "suppression": rk["M00_re_suppression"]}
-        for g_val in (GAMMA_0, gamma_M, 0.5, 1.0)
+        for g_val in all_gammas_4
         for rk in [analyze_curved_K4_ring(0.20, g_val)]
     ]
 
     # One-loop Pachner measure scaling on 4 -> 2 and 5 -> 1 (rescaling coords by 2 -> Lambda = 4)
     ln_Lam = math.log(4.0)
-    c4A_2 = build_pachner_complex_hessian(2.0 * V_42, simps_42A, GAMMA_0)
-    c2B_2 = build_pachner_complex_hessian(2.0 * V_42, simps_42B, GAMMA_0)
-    c5A_2 = build_pachner_complex_hessian(2.0 * V_51, simps_51A, GAMMA_0)
-    c1B_2 = build_pachner_complex_hessian(2.0 * V_51, simps_51B, GAMMA_0)
+    c4A_2 = build_pachner_complex_hessian(2.0 * V_42, simps_42A, gamma_M)
+    c2B_2 = build_pachner_complex_hessian(2.0 * V_42, simps_42B, gamma_M)
+    c5A_2 = build_pachner_complex_hessian(2.0 * V_51, simps_51A, gamma_M)
+    c1B_2 = build_pachner_complex_hessian(2.0 * V_51, simps_51B, gamma_M)
 
     def pachner_oneloop(cA1, cB1, cA2, cB2, p_zero=0.0):
         eHA = (cA2["logdet_H"] - cA1["logdet_H"]) / ln_Lam
@@ -2792,35 +2661,14 @@ def part3_causal_projector_and_graviton():
     ol_51_fp = pachner_oneloop(c5A, c1B, c5A_2, c1B_2, p_zero=2.0)
     assert abs(ol_42["alpha_star"] - 3.625) < 1e-6 and abs(ol_51_area["alpha_star"] - 2.60) < 1e-6 and abs(ol_51_fp["alpha_star"] - 2.80) < 1e-6
 
-    # 1D Gaussian chain block-doubling RG illustration (L = 1..64; purely first-principles parameters)
-    k_regge_s2 = float(GAMMA_0 * (P_SPIN2.T @ M_Regge @ P_SPIN2)[0, 0])
-    k_frz_raw = float((P_SPIN2.T @ M_nf.real @ P_SPIN2)[0, 0])
-    k_frz_sc = k_frz_raw * k4_res["relax_factor"]
-
-    def rg_chain(k_deriv, k_mass):
-        a, b = complex(k_deriv + k_mass, -k_regge_s2), complex(-k_deriv, +k_regge_s2)
-        out = []
-        for step in range(7):
-            L = 1 << step
-            out.append({"L": L, "G_ratio": float(abs(-L * b) / k_regge_s2)})
-            a, b = a - (b * b) / (2.0 * a), -(b * b) / (2.0 * a)
-        return out
-
-    rg_frz_raw = rg_chain(0.0, k_frz_raw)
-    rg_frz_sc = rg_chain(0.0, k_frz_sc)
-    rg_dyn_pure = rg_chain(0.0, 0.0)
-    xi_raw = float(1.0 / abs(cmath.acosh(1.0 + 1j * k_frz_raw / k_regge_s2).real))
-    xi_sc = float(1.0 / abs(cmath.acosh(1.0 + 1j * k_frz_sc / k_regge_s2).real))
-    assert abs(rg_dyn_pure[-1]["G_ratio"] - 1.0) < 1e-13
-
-    print(f"  Causal projector (gamma_0={GAMMA_0:.4f}): ord-2 |C_-/C_+|={proper_by_gamma[0]['proper_fit']['C_minus_over_C_plus_nl']:.2e}; ord-6 pure 1-branch resid={single_branch_conv[-1]['pure_one_branch_rel_resid']:.2e} (40/40 random simplex lock)")
-    print(f"  Palatini Schur theorem (all 5 gammas): flat 4->2 err<={max(r['onesided_palatini_rel_err'] for r in palatini_flat_42):.2e}, flat 5->1 err<={max(r['onesided_palatini_rel_err'] for r in palatini_flat_51):.2e}, curved 4->2 err<={max(r['onesided_palatini_rel_err'] for r in palatini_curved_42):.2e} ({palatini_curved_42[0]['curved_suppression_ratio']:.2e}x)")
-    print(f"  4->2 metric mass (gamma_0): frozen={m42_frz.real:+.3f} -> dynamic={m42_dyn.real:+.2e} ({supp_42:.2e}x); (gamma_M): {supp_42_M:.2e}x")
-    print(f"  5->1 metric mass (gamma_0): frozen={m51_met_frz.real:+.3f} -> dynamic={m51_met_dyn.real:+.2e} ({supp_51:.2e}x), 4 diffeo < {float(np.max(np.abs(re_diff_dyn))):.2e}; (gamma_M): {supp_51_M:.2e}x")
-    print(f"  1/L^2 spin-2 graviton propagator (exact P_R): slope vs L = {prop_slope_L:.12f}, spin-2 rel err = {s2_rel_err:.2e}, 5-gamma cancel err in [{min(r['G_phys_gamma_indep_rel_err'] for r in single_simplex_5gamma):.2e}, {max(r['G_phys_gamma_indep_rel_err'] for r in single_simplex_5gamma):.2e}]")
-    print(f"  1D RG chain: xi_raw={xi_raw:.3f}, xi_sc={xi_sc:.3f} (k_regge={k_regge_s2:.5f}, k_frz_raw={k_frz_raw:.5f}, k_frz_sc={k_frz_sc:.5e})")
+    print(f"  Causal projector (gamma_M={gamma_M:.4f}): ord-2 |C_-/C_+|={proper_by_gamma[0]['proper_fit']['C_minus_over_C_plus_nl']:.2e}; ord-6 pure 1-branch resid={single_branch_conv[-1]['pure_one_branch_rel_resid']:.2e} (40/40 random simplex lock)")
+    print(f"  Palatini Schur identity (all 4 gammas): flat 4->2 err<={max(r['onesided_palatini_rel_err'] for r in palatini_flat_42):.2e}, flat 5->1 err<={max(r['onesided_palatini_rel_err'] for r in palatini_flat_51):.2e}, curved 4->2 err<={max(r['onesided_palatini_rel_err'] for r in palatini_curved_42):.2e} ({min(r['curved_suppression_ratio'] for r in palatini_curved_42):.2e}..{max(r['curved_suppression_ratio'] for r in palatini_curved_42):.2e}x)")
+    print(f"  4->2 metric mass (gamma_M): frozen={m42_frz.real:+.3f} -> dynamic={m42_dyn.real:+.2e} ({supp_42:.2e}x)")
+    print(f"  5->1 metric mass (gamma_M): frozen={m51_met_frz.real:+.3f} -> dynamic={m51_met_dyn.real:+.2e} ({supp_51:.2e}x), 4 diffeo < {float(np.max(np.abs(re_diff_dyn))):.2e}")
+    print(f"  1/L^2 spin-2 graviton propagator (exact P_R, gamma_M): slope vs L = {prop_slope_L:.12f}, spin-2 rel err = {s2_rel_err:.2e}, 4-gamma cancel err in [{min(r['G_phys_gamma_indep_rel_err'] for r in single_simplex_4gamma):.2e}, {max(r['G_phys_gamma_indep_rel_err'] for r in single_simplex_4gamma):.2e}]")
 
     return {
+        "gamma_M": gamma_M,
         "orientation_invariants": {
             "V4": geom["V4"], "S_Regge_Lor": S_regge,
             "det1234_plus": inv_p["det1234"], "det1234_minus": inv_m["det1234"],
@@ -2845,12 +2693,12 @@ def part3_causal_projector_and_graviton():
             "n_interior_edges": k4_n_int_edges,
             "by_gamma": k4_by_gamma,
         },
-        "palatini_schur_theorem": {
+        "palatini_schur_identity": {
             "flat_42_by_gamma": palatini_flat_42,
             "flat_51_by_gamma": palatini_flat_51,
             "flat_51_diffeo_geom_err": diffeo_geom_err,
             "curved_42_by_gamma": palatini_curved_42,
-            "single_simplex_114D_5gamma": single_simplex_5gamma,
+            "single_simplex_114D_4gamma": single_simplex_4gamma,
         },
         "pachner_42": {
             "S_Regge_diff": S_diff_42,
@@ -2872,445 +2720,16 @@ def part3_causal_projector_and_graviton():
             "smallest_4_sv_dyn": c5A["sv_II"][-4:].tolist(),
             "oneloop_area": ol_51_area, "oneloop_fp": ol_51_fp,
         },
-        "meissner_gamma_M_check": {
-            "gamma_M": gamma_M,
-            "K4_ring": {k: v for k, v in k4_M.items() if k != "simps"},
-            "pachner_42": {
-                "frozen_Re": m42_frz_M.real, "dynamic_Re": m42_dyn_M.real,
-                "dynamic_Im": m42_dyn_M.imag, "suppression_ratio": supp_42_M,
-            },
-            "pachner_51": {
-                "diff_4D_frz_Re": re_diff_frz_M.tolist(), "diff_4D_dyn_Re": re_diff_dyn_M.tolist(),
-                "metric_1D_frz_Re": m51_met_frz_M.real, "metric_1D_dyn_Re": m51_met_dyn_M.real,
-                "metric_1D_dyn_Im": m51_met_dyn_M.imag, "metric_1D_suppression": supp_51_M,
-            },
-            "propagator_gamma_cancel_err": gamma_cancel_rc_M_err,
-        },
         "propagator_1overL2": {
+            "gamma_M": gamma_M,
             "lambdas": lam_prop, "L_eff": [math.sqrt(l) for l in lam_prop],
             "spin2_abs_rc": prop_s2_abs_rc, "frob_rc": prop_frob_rc, "frob_nf": prop_frob_nf,
             "slope_vs_L": prop_slope_L, "regge_coherent_rel_err": rel_err_rc, "spin2_rel_err": s2_rel_err,
-            "gamma_cancel_rc_err": gamma_cancel_rc_err, "gamma_cancel_rc_M_err": gamma_cancel_rc_M_err,
+            "gamma_cancel_rc_err": gamma_cancel_rc_err,
             "gamma_cancel_nf_err": gamma_cancel_nf_err,
             "spin2_rc_lam1": {"re": s2_rc.real, "im": s2_rc.imag},
             "spin2_regge_lam1": {"re": s2_reg.real, "im": s2_reg.imag},
         },
-        "rg_chain_1D": {
-            "k_regge_spin2": k_regge_s2, "k_frz_raw": k_frz_raw, "k_frz_scaled": k_frz_sc,
-            "xi_raw": xi_raw, "xi_scaled": xi_sc,
-            "frozen_raw": rg_frz_raw, "frozen_scaled": rg_frz_sc,
-            "dynamic_pure": rg_dyn_pure,
-        },
-    }
-
-
-# ==============================================================================
-# PART 4: 4D SCHLAFLI IDENTITY, NONLINEAR SCHWARZSCHILD & CUBIC GRAVITON VERTEX
-# ==============================================================================
-
-def solve_regge_schwarzschild(r_nodes, M_bare):
-    """
-    Direct variational solver for the 1D spherically symmetry-reduced 4D
-    Schwarzschild Regge action (varying shell lapses and radial edge lengths
-    directly without assuming the continuum Schwarzschild metric).
-    """
-    N_r = len(r_nodes) - 1
-    dr = np.diff(r_nodes)
-    r_eff = r_nodes.copy()
-
-    def grad_hess(x):
-        N_v = np.empty(N_r + 1, dtype=np.float64)
-        N_v[:N_r], N_v[N_r] = x[:N_r], 1.0
-        ell = x[N_r:]
-        grad = np.zeros(2 * N_r, dtype=np.float64)
-        H = np.zeros((2 * N_r, 2 * N_r), dtype=np.float64)
-        grad[0] += (r_eff[0] - M_bare)
-        for k in range(N_r):
-            Nk, Nkp, rk, rkp, drk, lk = N_v[k], N_v[k + 1], r_eff[k], r_eff[k + 1], dr[k], ell[k]
-            il = 1.0 / lk
-            il2, il3 = il * il, il * il * il
-            grad[k] += 0.25 * (lk - drk * drk * il) - rk * drk * il
-            grad[N_r + k] += 0.25 * (Nk + Nkp) * (1.0 + drk * drk * il2) - (rkp * Nkp - rk * Nk) * drk * il2
-            h_Nkl = 0.25 * (1.0 + drk * drk * il2) + rk * drk * il2
-            h_Nkpl = 0.25 * (1.0 + drk * drk * il2) - rkp * drk * il2
-            h_ll = -0.5 * (Nk + Nkp) * drk * drk * il3 + 2.0 * (rkp * Nkp - rk * Nk) * drk * il3
-            H[k, N_r + k] += h_Nkl
-            H[N_r + k, k] += h_Nkl
-            H[N_r + k, N_r + k] += h_ll
-            if k + 1 < N_r:
-                grad[k + 1] += 0.25 * (lk - drk * drk * il) + rkp * drk * il
-                H[k + 1, N_r + k] += h_Nkpl
-                H[N_r + k, k + 1] += h_Nkpl
-        return grad, H
-
-    x = np.concatenate([np.ones(N_r, dtype=np.float64), dr.copy()])
-    tol = 1e-13 * max(1.0, float(r_nodes[-1]) / 40.0)
-    for _ in range(35):
-        g, H = grad_hess(x)
-        if float(np.max(np.abs(g))) < tol:
-            break
-        step = linalg.solve(H, g)
-        alpha = 1.0
-        while alpha > 1e-6:
-            xt = x - alpha * step
-            if np.all(xt[:N_r] > 0.05) and np.all(xt[N_r:] > 0.5 * dr):
-                x = xt
-                break
-            alpha *= 0.5
-    N_sol = np.concatenate([x[:N_r], [1.0]])
-    ell_sol = x[N_r:]
-    r_mid = 0.5 * (r_nodes[:-1] + r_nodes[1:])
-    inv_grr = (dr / ell_sol) ** 2
-    u1, u2, uo = 1.0 / r_mid[-2], 1.0 / r_mid[-1], 1.0 / r_nodes[-1]
-    inv_grr_out = inv_grr[-1] + (inv_grr[-1] - inv_grr[-2]) * (uo - u2) / (u2 - u1)
-    f_nodes = (N_sol ** 2) * inv_grr_out
-    rs_adm = float(r_mid[-1] * (1.0 - inv_grr[-1]))
-    sp_f_u = _NotAKnotCubicSpline((1.0 / r_nodes)[::-1], f_nodes[::-1])
-    sp_ig_u = _NotAKnotCubicSpline((1.0 / r_mid)[::-1], inv_grr[::-1])
-    return {
-        "r_mid": r_mid, "inv_grr": inv_grr, "f_nodes": f_nodes, "rs_adm": rs_adm,
-        "sp_f": lambda r, s=sp_f_u: float(s(1.0 / r)),
-        "sp_h": lambda r, s=sp_ig_u: 1.0 / float(s(1.0 / r)),
-    }
-
-
-def compute_light_deflection(f_fn, h_fn, r_min, r_max, n_quad=192):
-    f_min = f_fn(r_min)
-    th_low = math.asin(r_min / r_max)
-    xs, ws = np.polynomial.legendre.leggauss(n_quad)
-    thetas = 0.5 * (0.5 * PI - th_low) * xs + 0.5 * (0.5 * PI + th_low)
-    w_th = 0.5 * (0.5 * PI - th_low) * ws
-    tot = 0.0
-    for th, w in zip(thetas, w_th):
-        s, c = math.sin(th), math.cos(th)
-        r = r_min / s
-        tot += w * math.sqrt(h_fn(r) * (c * c) / ((f_min / f_fn(r)) - s * s))
-    b_phys = r_min / math.sqrt(f_min)
-    return b_phys, 2.0 * tot + 2.0 * math.asin(min(1.0, b_phys / r_max)) - PI
-
-
-def compute_perihelion(f_fn, h_fn, r_p, r_a, n_quad=192):
-    fp, fa = f_fn(r_p), f_fn(r_a)
-    E2, L2 = linalg.solve(np.array([[1.0 / fp, -1.0 / (r_p ** 2)], [1.0 / fa, -1.0 / (r_a ** 2)]]), np.array([1.0, 1.0]))
-    L = math.sqrt(L2)
-    r_avg, r_amp = 0.5 * (r_p + r_a), 0.5 * (r_a - r_p)
-    xs, ws = np.polynomial.legendre.leggauss(n_quad)
-    chis, w_chi = 0.5 * PI * (xs + 1.0), 0.5 * PI * ws
-    tot = 0.0
-    for chi, w in zip(chis, w_chi):
-        r = r_avg - r_amp * math.cos(chi)
-        tot += w * (L * math.sqrt(h_fn(r)) * r_amp * math.sin(chi)) / (r * r * math.sqrt(E2 / f_fn(r) - L2 / (r * r) - 1.0))
-    return 2.0 * tot - 2.0 * PI
-
-
-# 4D Kuhn triangulation helpers for cubic 3-graviton vertex
-PERMS_S4 = list(permutations(range(4)))
-KUHN_SIMP_OFFSETS = []
-for _p in PERMS_S4:
-    _v, _cur = [(0, 0, 0, 0)], [0, 0, 0, 0]
-    for _ax in _p:
-        _cur[_ax] += 1
-        _v.append(tuple(_cur))
-    KUHN_SIMP_OFFSETS.append(_v)
-
-KUHN_UNIQUE_TRIS = sorted({
-    (tuple(v1[m] - v0[m] for m in range(4)), tuple(v2[m] - v0[m] for m in range(4)))
-    for verts in KUHN_SIMP_OFFSETS for i, j, k in combinations(range(5), 3)
-    for v0, v1, v2 in [(verts[i], verts[j], verts[k])]
-})
-TRI_IDX = {k: i for i, k in enumerate(KUHN_UNIQUE_TRIS)}
-KUHN_EDGES = [(a, b, c, d) for a in (0, 1) for b in (0, 1) for c in (0, 1) for d in (0, 1) if (a, b, c, d) != (0, 0, 0, 0)]
-EDGE_IDX = {off: i for i, off in enumerate(KUHN_EDGES)}
-KUHN_SIMP_F = [
-    [(verts[tri[0]], TRI_IDX[(tuple(verts[tri[1]][m] - verts[tri[0]][m] for m in range(4)),
-                               tuple(verts[tri[2]][m] - verts[tri[0]][m] for m in range(4)))])
-     for a_i, b_i in FACES for tri in [[v for v in range(5) if v != a_i and v != b_i]]]
-    for verts in KUHN_SIMP_OFFSETS
-]
-KUHN_SIMP_E = [
-    [(verts[i], EDGE_IDX[tuple(verts[j][m] - verts[i][m] for m in range(4))]) for i, j in EDGES_V]
-    for verts in KUHN_SIMP_OFFSETS
-]
-KUHN_TRI_E = [
-    (((0, 0, 0, 0), EDGE_IDX[d1]), ((0, 0, 0, 0), EDGE_IDX[d2]), (d1, EDGE_IDX[tuple(d2[m] - d1[m] for m in range(4))]))
-    for d1, d2 in KUHN_UNIQUE_TRIS
-]
-
-
-def eval_continuum_EH_T4(ks, es, amps, n_grid=16, active_dims=2):
-    xs = np.linspace(0.0, 2.0 * PI, n_grid, endpoint=False)
-    mesh = np.meshgrid(*([xs] * active_dims), indexing="ij")
-    n_pts = n_grid ** active_dims
-    pts = np.zeros((n_pts, 4), dtype=np.float64)
-    for d in range(active_dims):
-        pts[:, d] = mesh[d].ravel()
-    g = np.broadcast_to(np.eye(4), (n_pts, 4, 4)).copy()
-    dg = np.zeros((n_pts, 4, 4, 4), dtype=np.float64)
-    d2g = np.zeros((n_pts, 4, 4, 4, 4), dtype=np.float64)
-    for I in range(3):
-        cI = amps[I]
-        if cI == 0.0:
-            continue
-        kI, eI = ks[I], es[I]
-        ph = pts @ kI
-        cs, sn = np.cos(ph), np.sin(ph)
-        g += (cI * cs)[:, None, None] * eI[None, :, :]
-        dg += (-cI * sn)[:, None, None, None] * kI[None, :, None, None] * eI[None, None, :, :]
-        d2g += (-cI * cs)[:, None, None, None, None] * np.outer(kI, kI)[None, :, :, None, None] * eI[None, None, None, :, :]
-    g_inv = np.linalg.inv(g)
-    sqrt_g = np.sqrt(np.linalg.det(g))
-    B = np.transpose(dg, (0, 2, 1, 3)) + np.transpose(dg, (0, 2, 3, 1)) - dg
-    Gamma = 0.5 * np.einsum("pad,pdbc->pabc", g_inv, B)
-    dg_inv = -np.einsum("pae,pref,pfd->prad", g_inv, dg, g_inv)
-    dB = np.transpose(d2g, (0, 1, 3, 2, 4)) + np.transpose(d2g, (0, 1, 3, 4, 2)) - d2g
-    dGamma = 0.5 * (np.einsum("prad,pdbc->prabc", dg_inv, B) + np.einsum("pad,prdbc->prabc", g_inv, dB))
-    Ric = np.einsum("pccbd->pbd", dGamma) - np.einsum("pdcbc->pbd", dGamma) + np.einsum("pe,pebd->pbd", np.einsum("pcce->pe", Gamma), Gamma) - np.einsum("pcde,pebc->pbd", Gamma, Gamma)
-    R_scal = np.einsum("pbd,pbd->p", g_inv, Ric)
-    return 0.5 * ((2.0 * PI) ** 4) * float(np.mean(sqrt_g * R_scal))
-
-
-def eval_kuhn_regge_T4(ks, es, amps, N_side, active_dims=2):
-    a = (2.0 * PI) / float(N_side)
-    gl_x, gl_w = np.polynomial.legendre.leggauss(5)
-    gl_s, gl_w = 0.5 * (gl_x + 1.0), 0.5 * gl_w
-    shape_act = (N_side,) * active_dims
-    n_cells = N_side ** active_dims
-    layer_fac = float(N_side ** (4 - active_dims))
-    idx_g = np.meshgrid(*([np.arange(N_side)] * active_dims), indexing="ij")
-    v_coords = np.zeros((n_cells, 4), dtype=np.float64)
-    for d in range(active_dims):
-        v_coords[:, d] = a * idx_g[d].ravel()
-    s_edges = np.zeros((n_cells, 15), dtype=np.float64)
-    eye4 = np.eye(4, dtype=np.float64)
-
-    def eval_gdg(pts):
-        n_p = pts.shape[0]
-        gp = np.broadcast_to(eye4, (n_p, 4, 4)).copy()
-        dgp = np.zeros((n_p, 4, 4, 4), dtype=np.float64)
-        for I in range(3):
-            if amps[I] == 0.0:
-                continue
-            ph = pts @ ks[I]
-            gp += (amps[I] * np.cos(ph))[:, None, None] * es[I][None, :, :]
-            dgp += (-amps[I] * np.sin(ph))[:, None, None, None] * ks[I][None, :, None, None] * es[I][None, None, :, :]
-        return gp, dgp
-
-    for e_i, off in enumerate(KUHN_EDGES):
-        dx = a * np.array(off, dtype=np.float64)
-        s_int = np.zeros(n_cells, dtype=np.float64)
-        for sp, wp in zip(gl_s, gl_w):
-            gs, _ = eval_gdg(v_coords + sp * dx[None, :])
-            s_int += wp * np.einsum("pmn,m,n->p", gs, dx, dx)
-        gm, dgm = eval_gdg(v_coords + 0.5 * dx[None, :])
-        A_cov = np.einsum("padb,a,b->pd", dgm, dx, dx) - 0.5 * np.einsum("pdab,a,b->pd", dgm, dx, dx)
-        s_edges[:, e_i] = s_int - (1.0 / 12.0) * np.einsum("pde,pd,pe->p", np.linalg.inv(gm), A_cov, A_cov)
-
-    s_grid = s_edges.reshape(shape_act + (15,))
-
-    def fetch(sh4, ei):
-        arr = s_grid[..., ei]
-        for d in range(active_dims):
-            if sh4[d] != 0:
-                arr = np.roll(arr, -sh4[d], axis=d)
-        return arr.ravel()
-
-    A_grid = np.zeros(shape_act + (50,), dtype=np.float64)
-    for ti, ((sh0, e0), (sh1, e1), (sh2, e2)) in enumerate(KUHN_TRI_E):
-        s0, s1, s2 = fetch(sh0, e0), fetch(sh1, e1), fetch(sh2, e2)
-        A_grid[..., ti] = (0.25 * np.sqrt(2.0 * (s0 * s1 + s1 * s2 + s2 * s0) - s0 * s0 - s1 * s1 - s2 * s2)).reshape(shape_act)
-
-    th_sum = np.zeros(shape_act + (50,), dtype=np.float64)
-    M_b = np.zeros((n_cells, 6, 6), dtype=np.float64)
-    M_b[:, 0, 1:] = 1.0
-    M_b[:, 1:, 0] = 1.0
-    for s_idx in range(24):
-        M_b[:, 1:, 1:] = 0.0
-        for le, (sh, ei) in enumerate(KUHN_SIMP_E[s_idx]):
-            i, j = EDGES_V[le]
-            sv = fetch(sh, ei)
-            M_b[:, 1 + i, 1 + j] = sv
-            M_b[:, 1 + j, 1 + i] = sv
-        Kb = np.linalg.inv(M_b)[:, 1:, 1:]
-        for fl, (ai, bi) in enumerate(FACES):
-            v0_sh, tg = KUHN_SIMP_F[s_idx][fl]
-            th = np.arccos(np.clip(Kb[:, ai, bi] / np.sqrt(Kb[:, ai, ai] * Kb[:, bi, bi]), -1.0, 1.0)).reshape(shape_act)
-            for d in range(active_dims):
-                if v0_sh[d] != 0:
-                    th = np.roll(th, +v0_sh[d], axis=d)
-            th_sum[..., tg] += th
-    return layer_fac * float(np.sum(A_grid * ((2.0 * PI) - th_sum)))
-
-
-def extract_V3_rich(eval_fn, eps1=4e-3, eps2=2e-3):
-    def v3(eps):
-        return sum(s1 * s2 * s3 * eval_fn((s1 * eps, s2 * eps, s3 * eps))
-                   for s1 in (-1.0, 1.0) for s2 in (-1.0, 1.0) for s3 in (-1.0, 1.0)) / (8.0 * (eps ** 3))
-    return (4.0 * v3(eps2) - v3(eps1)) / 3.0
-
-
-def part4_continuum_regge_and_schlafli():
-    print("\n=== PART 4: 4D Schlafli Identity, Nonlinear Schwarzschild & Cubic 3-Graviton Vertex ===")
-    # 4A. Exact 4D Schlafli identity A^T J_{Theta,l} = 0 on Lorentzian & Euclidean 4-simplices
-    V0, _ = build_benchmark_simplex()
-    l_lor0 = np.array([math.sqrt(mink_dot(V0[j] - V0[i], V0[j] - V0[i])) for i, j in EDGES_V], dtype=np.float64)
-    A_l0, _, _, _, J_Thl_l0 = analytic_area_and_theta_jacobians(l_lor0, lorentzian=True)
-    schlafli_bench = float(np.linalg.norm(A_l0 @ J_Thl_l0) / (np.linalg.norm(A_l0) * np.linalg.norm(J_Thl_l0)))
-    assert schlafli_bench < 1e-14
-
-    rng = np.random.default_rng(1858)
-    lor_errs, euc_errs = [], []
-    for _ in range(10):
-        V_p = V0 + rng.uniform(-0.05, 0.05, size=(5, 4))
-        l_pert = np.array([math.sqrt(mink_dot(V_p[j] - V_p[i], V_p[j] - V_p[i])) for i, j in EDGES_V], dtype=np.float64)
-        A_p, _, _, _, JT_p = analytic_area_and_theta_jacobians(l_pert, lorentzian=True)
-        lor_errs.append(float(np.linalg.norm(A_p @ JT_p) / (np.linalg.norm(A_p) * np.linalg.norm(JT_p))))
-        l_euc = np.ones(10) * (1.0 + rng.uniform(-0.08, 0.08, size=10))
-        A_e, _, _, _, JT_e = analytic_area_and_theta_jacobians(l_euc, lorentzian=False)
-        euc_errs.append(float(np.linalg.norm(A_e @ JT_e) / (np.linalg.norm(A_e) * np.linalg.norm(JT_e))))
-    assert max(lor_errs) < 1e-14 and max(euc_errs) < 1e-14
-
-    # Bulk multi-simplex Schlafli cancellation on curved K=4 ring
-    ring_simps = build_curved_K_ring(4, eps_target=0.20)
-    ring_schlafli_max = 0.0
-    for s in ring_simps:
-        Vs = s["V"]
-        ls = np.array([math.sqrt(mink_dot(Vs[j] - Vs[i], Vs[j] - Vs[i])) for i, j in EDGES_V])
-        As, _, _, _, JTs = analytic_area_and_theta_jacobians(ls, lorentzian=True)
-        ring_schlafli_max = max(ring_schlafli_max, float(np.linalg.norm(As @ JTs) / (np.linalg.norm(As) * np.linalg.norm(JTs))))
-    assert ring_schlafli_max < 1e-14
-
-    # 4B. Nonlinear 4D Schwarzschild Regge convergence (dyadic radial mesh N_ext = 64, 128, 256, 512)
-    r0, r_max_ext = 2.0, 1.0e7
-    M_bare = 2.0 - math.sqrt(2.0)
-    M_ADM_ex = M_bare - (M_bare ** 2) / (2.0 * r0)
-    rs_ex = 2.0 * M_ADM_ex
-    assert abs(rs_ex - 1.0) < 1e-15
-    target_c2 = 15.0 * PI / 4.0
-    f_ex = lambda r: 1.0 - rs_ex / r
-    h_ex = lambda r: 1.0 / (1.0 - rs_ex / r)
-    h_clk = lambda r: 1.0
-    perih_wf_ex = compute_perihelion(f_ex, h_ex, 80.0, 120.0)
-
-    asymp_rows = []
-    for N_ext in [64, 128, 256, 512]:
-        r_ext = np.geomspace(r0, r_max_ext, N_ext + 1)
-        met = solve_regge_schwarzschild(r_ext, M_bare)
-        M_meas = 0.5 * met["rs_adm"]
-        r_mins = [40.0, 65.0, 100.0, 160.0, 260.0, 420.0]
-        eps_b, dphis, dphis_clk = [], [], []
-        for rm in r_mins:
-            bp, dp = compute_light_deflection(met["sp_f"], met["sp_h"], rm, r_max_ext * 0.99)
-            _, dpc = compute_light_deflection(met["sp_f"], h_clk, rm, r_max_ext * 0.99)
-            eps_b.append(M_meas / bp)
-            dphis.append(dp)
-            dphis_clk.append(dpc)
-        eps_b = np.array(eps_b)
-        X = np.column_stack([eps_b, eps_b ** 2, eps_b ** 3, eps_b ** 4])
-        coef, *_ = np.linalg.lstsq(X, np.array(dphis), rcond=None)
-        coef_c, *_ = np.linalg.lstsq(X, np.array(dphis_clk), rcond=None)
-        perih_r = compute_perihelion(met["sp_f"], met["sp_h"], 80.0, 120.0)
-        perih_c = compute_perihelion(met["sp_f"], h_clk, 80.0, 120.0)
-        asymp_rows.append({
-            "N_ext": N_ext, "c1": float(coef[0]), "c1_rel_err": abs(float(coef[0]) - 4.0) / 4.0,
-            "c1_ratio_over_clk": float(coef[0] / coef_c[0]),
-            "c2": float(coef[1]), "c2_rel_err": abs(float(coef[1]) - target_c2) / target_c2,
-            "perih_rad": perih_r, "perih_ex_rad": perih_wf_ex,
-            "perih_rel_err": abs(perih_r - perih_wf_ex) / perih_wf_ex,
-            "perih_ratio_over_clk": perih_r / perih_c,
-        })
-
-    ns_e = np.array([r["N_ext"] for r in asymp_rows], dtype=float)
-    slope_c1 = float(np.polyfit(np.log(1.0 / ns_e), np.log([r["c1_rel_err"] for r in asymp_rows]), 1)[0])
-    slope_c2 = float(np.polyfit(np.log(1.0 / ns_e), np.log([r["c2_rel_err"] for r in asymp_rows]), 1)[0])
-    slope_pr = float(np.polyfit(np.log(1.0 / ns_e), np.log([r["perih_rel_err"] for r in asymp_rows]), 1)[0])
-    assert abs(slope_c1 - 2.0) < 0.05 and abs(slope_c2 - 2.0) < 0.15 and asymp_rows[-1]["c1_rel_err"] < 2e-4
-
-    # Uniform radial grid O(a^2) convergence check (N_r = 32, 64, 128, 256 on r in [2, 40])
-    perih_strong_ex = compute_perihelion(f_ex, h_ex, 8.0, 24.0)
-    perih_strong_clk = compute_perihelion(f_ex, h_clk, 8.0, 24.0)
-    unif_rows = []
-    for N_r in [32, 64, 128, 256]:
-        r_u = np.linspace(r0, 40.0, N_r + 1)
-        met_u = solve_regge_schwarzschild(r_u, M_bare)
-        i_idx = np.where((r_u[1:-1] >= 2.5) & (r_u[1:-1] <= 39.5))[0] + 1
-        g_ppn = float(np.mean(-((np.log(1.0 / met_u["inv_grr"][i_idx]) - np.log(1.0 / met_u["inv_grr"][i_idx - 1]))
-                                / (0.5 * (np.log(met_u["f_nodes"][i_idx + 1]) - np.log(met_u["f_nodes"][i_idx - 1]))))))
-        per_s = compute_perihelion(met_u["sp_f"], met_u["sp_h"], 8.0, 24.0)
-        unif_rows.append({
-            "N_r": N_r, "a_dr": float(r_u[1] - r_u[0]),
-            "M_ADM_rel_err": abs(0.5 * met_u["rs_adm"] - M_ADM_ex) / M_ADM_ex,
-            "gamma_PPN": g_ppn, "gamma_PPN_err": abs(g_ppn - 1.0),
-            "perih_strong_rad": per_s, "perih_strong_rel_err": abs(per_s - perih_strong_ex) / perih_strong_ex,
-        })
-    gamma_ppn = unif_rows[-1]["gamma_PPN"]
-    assert abs(gamma_ppn - 1.0) < 2e-4
-
-    # 4C. Kuhn T^4 cubic 3-graviton vertex convergence across 3 TT polarization triples
-    k1, k2, k3 = np.array([1.0, 0, 0, 0]), np.array([0, 1.0, 0, 0]), np.array([-1.0, -1.0, 0, 0])
-    u3 = np.array([1.0, -1.0, 0, 0]) / math.sqrt(2.0)
-    e2v, e3v = np.array([0, 0, 1.0, 0]), np.array([0, 0, 0, 1.0])
-    e1_I, e2_I = np.diag([0.0, 2.0, -1.0, -1.0]), np.diag([2.0, 0.0, -1.0, -1.0])
-    e3_I = 2.0 * np.outer(u3, u3) - np.outer(e2v, e2v) - np.outer(e3v, e3v)
-    e1_II = np.zeros((4, 4)); e1_II[1, 2] = e1_II[2, 1] = 1.0
-    e2_II = np.zeros((4, 4)); e2_II[0, 2] = e2_II[2, 0] = 1.0
-    k1_3, k2_3, k3_3 = np.array([1.0, 0, 0, 0]), np.array([0, 1.0, -1.0, 0]), np.array([-1.0, -1.0, 1.0, 0])
-    u2_b = np.array([0, 1.0, 1.0, 0]) / math.sqrt(2.0)
-    u3_b = np.array([1.0, 1.0, 2.0, 0]) / math.sqrt(6.0)
-    e2_III = np.diag([2.0, 0, 0, 0]) - np.outer(u2_b, u2_b) - np.outer(e3v, e3v)
-    e3_III = 2.0 * np.outer(e3v, e3v) - np.outer(u3, u3) - np.outer(u3_b, u3_b)
-
-    triples = [
-        ("Triple_I_DiagTT", [k1, k2, k3], [e1_I, e2_I, e3_I], 2, [4, 6, 8, 12, 16, 24]),
-        ("Triple_II_ShearTT", [k1, k2, k3], [e1_II, e2_II, e3_I], 2, [4, 6, 8, 12, 16, 24]),
-        ("Triple_III_Full3D", [k1_3, k2_3, k3_3], [e1_I, e2_III, e3_III], 3, [4, 6, 8, 10]),
-    ]
-    cubic_res = {}
-    for name, ks, es, adim, ns_list in triples:
-        v3_eh = extract_V3_rich(lambda a: eval_continuum_EH_T4(ks, es, a, n_grid=16, active_dims=adim))
-        rows_t = []
-        for N_s in ns_list:
-            v3_r = extract_V3_rich(lambda a: eval_kuhn_regge_T4(ks, es, a, N_s, active_dims=adim))
-            rows_t.append({"N": N_s, "a": 2.0 * PI / N_s, "V3_regge": v3_r, "rel_err": abs(v3_r - v3_eh) / abs(v3_eh)})
-        a_arr = np.array([r["a"] for r in rows_t[-2:]])
-        e_arr = np.array([r["rel_err"] for r in rows_t[-2:]])
-        sl_v3 = float(np.polyfit(np.log(a_arr), np.log(e_arr), 1)[0])
-        # Richardson O(a^2) extrapolation from finest two lattices
-        r_hi, r_lo = rows_t[-1], rows_t[-2]
-        fac = (r_lo["a"] / r_hi["a"]) ** 2
-        v3_rich = (fac * r_hi["V3_regge"] - r_lo["V3_regge"]) / (fac - 1.0)
-        rich_err = abs(v3_rich - v3_eh) / abs(v3_eh)
-        cubic_res[name] = {
-            "V3_EH": v3_eh,
-            "V3_richardson": v3_rich,
-            "V3_finest": rows_t[-1]["V3_regge"],
-            "N_side_finest": rows_t[-1]["N"],
-            "k3_a_finest": float(np.linalg.norm(ks[2]) * rows_t[-1]["a"]),
-            "slope_V3": sl_v3,
-            "V3_richardson_err": rich_err,
-            "rows": rows_t,
-        }
-
-    print(f"  4D Schlafli residuals: bench={schlafli_bench:.2e}, max_lor10={max(lor_errs):.2e}, max_euc10={max(euc_errs):.2e}, K4_ring={ring_schlafli_max:.2e}")
-    print(f"  Schwarzschild N_ext=512: c1={asymp_rows[-1]['c1']:.5f} (slope {slope_c1:.3f}), c2={asymp_rows[-1]['c2']:.4f} (slope {slope_c2:.3f}), perih err={asymp_rows[-1]['perih_rel_err']:.2e}, gamma_PPN={gamma_ppn:.6f}")
-    print(f"  Kuhn T^4 cubic 3-graviton Rich. errs: I={cubic_res['Triple_I_DiagTT']['V3_richardson_err']:.2e}, II={cubic_res['Triple_II_ShearTT']['V3_richardson_err']:.2e}, III={cubic_res['Triple_III_Full3D']['V3_richardson_err']:.2e}")
-
-    return {
-        "schlafli_4d": {
-            "benchmark_lorentz_err": schlafli_bench,
-            "random_10_lorentz_max_err": max(lor_errs),
-            "random_10_euclidean_max_err": max(euc_errs),
-            "curved_K4_ring_max_err": ring_schlafli_max,
-        },
-        "schwarzschild_regge": {
-            "gamma_PPN_N256": gamma_ppn,
-            "perih_strong_GR_rad": perih_strong_ex,
-            "perih_strong_clock_rad": perih_strong_clk,
-            "slope_c1": slope_c1, "slope_c2": slope_c2, "slope_perih": slope_pr,
-            "target_c2_15pi_over_4": target_c2,
-            "uniform_rows": unif_rows,
-            "asymptotic_rows": asymp_rows,
-        },
-        "kuhn_T4_cubic_graviton": cubic_res,
     }
 
 
@@ -3322,7 +2741,6 @@ def main():
     p1 = part1_horizon_and_random_walk()
     p2 = part2_volume_ferromagnetic_alignment()
     p3 = part3_causal_projector_and_graviton()
-    p4 = part4_continuum_regge_and_schlafli()
     elapsed = time.time() - t0
     out = {
         "script": "verify_jhalf_spinfoam.py",
@@ -3330,7 +2748,6 @@ def main():
         "part1_horizon_and_random_walk": p1,
         "part2_volume_ferromagnetic_alignment": p2,
         "part3_causal_projector_and_graviton": p3,
-        "part4_continuum_regge_and_schlafli": p4,
     }
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)

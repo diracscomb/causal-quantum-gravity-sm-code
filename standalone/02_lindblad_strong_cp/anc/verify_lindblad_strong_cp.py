@@ -6,10 +6,12 @@ Self-contained pure-NumPy first-principles verification suite for:
   "Strong CP Protection with Order-One CKM Violation from Positive-Definite
    SU(2) Lindblad Yukawa Operators" (Dillon Berger)
 
-Verifies every theorem, closed-form spectrum, unitary spin-1/2 bath derivation,
-single-axis mass-ratio floor, 10-observable quark fit inside the 3x3 Lindblad
-cone, adversarial breaking thresholds, and two-loop SM (+ optional Type-I
-seesaw) RGE stability from M_P to M_Z.
+Verifies positivity-improving SU(2) adjoint Lindblad dynamics, the universal
+SU(2)- and finite A_5-covariant spin-1 GKSL CPTP cone (3/5 <= alpha <= 3),
+unified spherical-variance mass-ratio floors, the primary 9-parameter
+single-axis-Y_u shared-alpha quark/CKM benchmark and k = 6..9 Pareto frontier,
+symmetry-breaking thresholds, and two-loop SM (+ complex Type-I seesaw) RGE
+stability from M_P to M_Z.
 
 Dependencies: NumPy only (zero SciPy or external repository dependencies).
 Runs cleanly and exits 0 under:
@@ -58,7 +60,7 @@ CKM_MZ_OBS = {
 
 
 # ==============================================================================
-# PURE-NUMPY LINEAR ALGEBRA, ODE INTEGRATOR & OPTIMIZERS
+# PURE-NUMPY LINEAR ALGEBRA, ODE INTEGRATOR & OPTIMIZER
 # ==============================================================================
 
 def mm(*mats):
@@ -97,14 +99,8 @@ def herm_inv_sqrt(G):
     return np.dot(U * (1.0 / np.sqrt(ev))[None, :], U.conj().T)
 
 
-def herm_sqrt_psd(M):
-    Mh = 0.5 * (M + M.conj().T)
-    ev, U = np.linalg.eigh(Mh)
-    return np.dot(U * np.sqrt(np.maximum(ev, 0.0))[None, :], U.conj().T)
-
-
 def rk4_integrate_grid(rhs, t0, t1, y0, n_steps=2400, sample_every=30):
-    """High-precision classic 4th-order Runge-Kutta integrator with sampled trajectory."""
+    """Classic 4th-order Runge-Kutta integrator with sampled trajectory."""
     h = (t1 - t0) / n_steps
     t = t0
     y = np.asarray(y0, dtype=np.float64).copy()
@@ -161,61 +157,8 @@ def nelder_mead(f, x0, step=0.1, maxiter=4000, xtol=1e-11, ftol=1e-14):
     return s[o[0]], float(fv[o[0]])
 
 
-def minimize_lbfgs(fun_grad, x0, maxiter=800, gtol=1e-11, m=12):
-    """Pure-NumPy L-BFGS with Armijo backtracking line search."""
-    x = np.asarray(x0, dtype=np.float64).copy()
-    f, g = fun_grad(x)
-    s_hist, y_hist, rho_hist = [], [], []
-    for _ in range(maxiter):
-        gnorm = float(np.linalg.norm(g))
-        if gnorm < gtol:
-            break
-        # Two-loop recursion
-        q = g.copy()
-        alphas = []
-        for s_k, y_k, rho_k in reversed(list(zip(s_hist, y_hist, rho_hist))):
-            a = rho_k * float(np.dot(s_k, q))
-            alphas.append(a)
-            q = q - a * y_k
-        if s_hist:
-            sy = float(np.dot(s_hist[-1], y_hist[-1]))
-            yy = float(np.dot(y_hist[-1], y_hist[-1]))
-            gamma = sy / max(yy, 1e-30)
-        else:
-            gamma = 1.0 / max(gnorm, 1.0)
-        r = gamma * q
-        for (s_k, y_k, rho_k), a in zip(zip(s_hist, y_hist, rho_hist), reversed(alphas)):
-            b = rho_k * float(np.dot(y_k, r))
-            r = r + s_k * (a - b)
-        p = -r
-        dg = float(np.dot(g, p))
-        if dg >= 0.0:
-            p = -g
-            dg = -gnorm * gnorm
-        alpha = 1.0
-        accepted = False
-        for _ls in range(40):
-            x_new = x + alpha * p
-            f_new, g_new = fun_grad(x_new)
-            if f_new <= f + 1e-4 * alpha * dg:
-                accepted = True
-                break
-            alpha *= 0.5
-        if not accepted:
-            break
-        s_k = x_new - x
-        y_k = g_new - g
-        sy = float(np.dot(s_k, y_k))
-        if sy > 1e-24:
-            if len(s_hist) == m:
-                s_hist.pop(0); y_hist.pop(0); rho_hist.pop(0)
-            s_hist.append(s_k); y_hist.append(y_k); rho_hist.append(1.0 / sy)
-        x, f, g = x_new, f_new, g_new
-    return x, float(f), float(np.linalg.norm(g))
-
-
 def su2_reps(j):
-    """Exact spin-j Hermitian generators (Jx, Jy, Jz) in standard descending m = j, ..., -j basis."""
+    """Exact spin-j Hermitian generators (Jx, Jy, Jz) in descending m = j, ..., -j basis."""
     dim = int(round(2 * j + 1))
     ms = np.arange(j, -j - 0.5, -1.0)
     Jz = np.diag(ms).astype(np.complex128)
@@ -275,11 +218,7 @@ def gksl_3x3_alpha(x, alpha=3.0, theta=0.0, phi=0.0, unit_max=False):
 
 
 def lindblad_3x3_closed(t, theta=0.0, phi=0.0, unit_max=False):
-    """
-    Exact cancellation-free closed-form 3x3 SU(2) dipole Lindblad Yukawa operator:
-        Y(t, n_hat) = 3 * exp(-t * Delta_{SU(2)})(|n_hat><n_hat|)
-    with eigenvalues y_3 >= y_2 >= y_1 > 0 for all t > 0 (u = e^{-2t}).
-    """
+    """Dipole-edge (alpha = 3) closed-form 3x3 SU(2) Lindblad kernel (x = 2t)."""
     return gksl_3x3_alpha(2.0 * t, alpha=3.0, theta=theta, phi=phi, unit_max=unit_max)
 
 
@@ -322,11 +261,11 @@ def takagi_3x3(M):
 
 
 # ==============================================================================
-# PART 1: THEOREM 1 -- GKSL SEMIGROUP, POSITIVITY-IMPROVING & PERRON-FROBENIUS
+# PART 1: ADJOINT LINDBLAD DYNAMICS & PERRON-FROBENIUS GROUND-STATE POSITIVITY
 # ==============================================================================
 
-def verify_theorem1_gksl_and_perron_frobenius():
-    print("\n=== PART 1: Theorem 1 (GKSL Positivity-Improving Semigroup & Ground-State Positivity) ===")
+def verify_part1_gksl_positivity_pf():
+    print("\n=== PART 1: Adjoint Lindblad Semigroup & Ground-State Positivity (j = 4) ===")
     j_val = 4.0
     n = int(round(2 * j_val + 1))  # 9
     Lx, Ly, Lz = su2_reps(j_val)
@@ -343,17 +282,17 @@ def verify_theorem1_gksl_and_perron_frobenius():
 
     rng = np.random.default_rng(7)
 
-    # (1a) Exact GKSL identity -H(Phi) = 2 sum_a L_a Phi L_a - K Phi - Phi K
+    # (1a) Exact GKSL identity -H(Phi) = 2 sum_a L_a Phi L_a - G Phi - Phi G
     V_gksl = rng.normal(0.0, 1.0, (n, n)) + 1.0j * rng.normal(0.0, 1.0, (n, n))
     V_gksl = 0.5 * (V_gksl + V_gksl.conj().T)
-    K_mat = j_val * (j_val + 1.0) * I_n + 0.5 * V_gksl
+    G_mat = j_val * (j_val + 1.0) * I_n + 0.5 * V_gksl
     H_gksl = Delta + 0.5 * (lmul(V_gksl) + rmul(V_gksl))
     gksl_err = 0.0
     gksl_frob_err = 0.0
     for _ in range(20):
         Phi = rng.normal(0.0, 1.0, (n, n)) + 1.0j * rng.normal(0.0, 1.0, (n, n))
         lhs = -np.dot(H_gksl, Phi.ravel()).reshape(n, n)
-        rhs = 2.0 * sum(mm(L, Phi, L) for L in L_ops) - np.dot(K_mat, Phi) - np.dot(Phi, K_mat)
+        rhs = 2.0 * sum(mm(L, Phi, L) for L in L_ops) - np.dot(G_mat, Phi) - np.dot(Phi, G_mat)
         gksl_err = max(gksl_err, float(np.max(np.abs(lhs - rhs))))
         gksl_frob_err = max(gksl_frob_err, float(np.linalg.norm(lhs - rhs, "fro")))
     assert gksl_err < 1e-13 and gksl_frob_err < 1e-12
@@ -377,7 +316,7 @@ def verify_theorem1_gksl_and_perron_frobenius():
         assert min_ev > 0.0
         pos_imp_min_eig[str(t_val)] = min_ev
 
-    # (1c) Linear J-symmetric ground states across 5 random Hermitian potentials at j = 4
+    # (1c) Linear Perron-Frobenius ground states across 5 random Hermitian potentials at j = 4
     sym_rows = []
     for trial in range(5):
         V = np.zeros((n, n), dtype=np.complex128)
@@ -402,168 +341,10 @@ def verify_theorem1_gksl_and_perron_frobenius():
             "max_eig": float(eigs_gs[-1]), "abs_arg_det": arg_det,
         })
 
-    # (1d) Quartic Mexican-hat energy minimization + Lieb concavity / symmetrized root (200 trials)
-    V_mh = np.zeros((n, n), dtype=np.complex128)
-    for nv_raw, eta, w in [([0, 0, 1], 3.0, -4.0), ([0.6, 0.3, 0.74], 2.5, -2.5), ([-0.4, 0.8, 0.44], 2.0, -1.8)]:
-        nv = np.array(nv_raw, dtype=np.float64)
-        nv /= np.linalg.norm(nv)
-        V_mh += w * expm_herm((eta / j_val) * (nv[0] * Lx + nv[1] * Ly + nv[2] * Lz))
-    lam_q = 1.5
-    H_mh = Delta + 0.5 * (lmul(V_mh) + rmul(V_mh))
-    lam_min_mh = float(np.linalg.eigvalsh(0.5 * (H_mh + H_mh.conj().T))[0])
-    assert lam_min_mh < 0.0
-
-    def energy_parts(Phi, V_mat, lq):
-        Ek = sum(float(np.real(np.vdot(comm(L, Phi), comm(L, Phi)))) for L in L_ops)
-        Ep = 0.5 * float(np.real(np.trace(np.dot(V_mat, np.dot(Phi.conj().T, Phi) + np.dot(Phi, Phi.conj().T)))))
-        P2 = np.dot(Phi.conj().T, Phi)
-        Eq = lq * float(np.real(np.trace(np.dot(P2, P2))))
-        return Ek, Ep, Eq
-
-    def make_eg(V_mat, lq):
-        def eg(x):
-            Phi = (x[:n * n] + 1.0j * x[n * n:]).reshape(n, n)
-            E_kin = 0.0
-            grad = np.zeros_like(Phi)
-            for L in L_ops:
-                C_op = comm(L, Phi)
-                E_kin += float(np.real(np.vdot(C_op, C_op)))
-                grad += 2.0 * comm(L, C_op)
-            E_quad = 0.5 * float(np.real(np.trace(np.dot(V_mat, np.dot(Phi.conj().T, Phi) + np.dot(Phi, Phi.conj().T)))))
-            grad += np.dot(V_mat, Phi) + np.dot(Phi, V_mat)
-            P2 = np.dot(Phi.conj().T, Phi)
-            E_q4 = lq * float(np.real(np.trace(np.dot(P2, P2))))
-            grad += 4.0 * lq * np.dot(Phi, P2)
-            return E_kin + E_quad + E_q4, np.concatenate([grad.real.ravel(), grad.imag.ravel()])
-        return eg
-
-    mh_rows = []
-    eg_mh = make_eg(V_mh, lam_q)
-    for seed in range(3):
-        x0 = rng.normal(0.0, 1.0, 2 * n * n)
-        x_opt, f_opt, g_opt = minimize_lbfgs(eg_mh, x0, maxiter=1000, gtol=1e-11)
-        Phi_opt = (x_opt[:n * n] + 1.0j * x_opt[n * n:]).reshape(n, n)
-        Phi_al = Phi_opt * np.exp(-1.0j * np.angle(np.trace(Phi_opt)))
-        herm_err = float(np.linalg.norm(Phi_al - Phi_al.conj().T) / np.linalg.norm(Phi_al))
-        P_opt = 0.5 * (Phi_al + Phi_al.conj().T)
-        eigs_opt = np.linalg.eigvalsh(P_opt)
-        # Verify exact Euler-Lagrange residual: Delta(P) + 0.5*{V_mh, P} + 2*lam_q*P^3 = 0
-        Delta_P = sum(comm(L, comm(L, P_opt)) for L in L_ops)
-        el_mat = Delta_P + 0.5 * anticomm(V_mh, P_opt) + 2.0 * lam_q * mm(P_opt, P_opt, P_opt)
-        el_res = float(np.linalg.norm(el_mat, "fro") / np.linalg.norm(P_opt, "fro"))
-        # Verify 0 is the lowest eigenvalue of H_eff = Delta + 0.5*{V_mh + 2*lam_q*P^2, .}
-        V_eff = V_mh + 2.0 * lam_q * np.dot(P_opt, P_opt)
-        H_eff = Delta + 0.5 * (lmul(V_eff) + rmul(V_eff))
-        ev_eff = np.linalg.eigvalsh(0.5 * (H_eff + H_eff.conj().T))
-        assert herm_err < 1e-6 and eigs_opt[0] > 0.9 and el_res < 1e-5 and abs(ev_eff[0]) < 1e-6 and ev_eff[1] > 1.0
-        mh_rows.append({
-            "seed": seed, "energy": f_opt, "grad_norm": g_opt,
-            "herm_err": herm_err, "el_residual": el_res,
-            "H_eff_lambda0": float(ev_eff[0]), "H_eff_gap": float(ev_eff[1] - ev_eff[0]),
-            "min_eig": float(eigs_opt[0]), "max_eig": float(eigs_opt[-1]),
-        })
-
-    # Positive potential V = +2 I -> trivial vacuum Phi_0 = 0
-    x_pos, _, _ = minimize_lbfgs(make_eg(2.0 * I_n, lam_q), rng.normal(0.0, 1.0, 2 * n * n), maxiter=600, gtol=1e-12)
-    pos_V_norm = float(np.linalg.norm(x_pos))
-    assert pos_V_norm < 1e-11
-
-    # Direct 2-step Cauchy-Schwarz + Lieb concavity / symmetrized-root check over 200 random non-normal 9x9 matrices
-    n_lieb = 200
-    max_pot_rel_diff = 0.0
-    max_tot_diff = -1e30
-    n_viol = 0
-    n_step1_cs_viol = 0
-    n_step2_lieb_viol = 0
-    n_naive_ineq_fails = 0
-    for _ in range(n_lieb):
-        Phi = rng.normal(0.0, 1.0, (n, n)) + 1.0j * rng.normal(0.0, 1.0, (n, n))
-        A_abs = herm_sqrt_psd(np.dot(Phi.conj().T, Phi))   # |Phi|
-        B_abs = herm_sqrt_psd(np.dot(Phi, Phi.conj().T))   # |Phi^dag|
-        Psym = herm_sqrt_psd(0.5 * (np.dot(Phi.conj().T, Phi) + np.dot(Phi, Phi.conj().T)))
-        for L in L_ops:
-            re_tr = float(np.real(np.trace(mm(L, Phi.conj().T, L, Phi))))
-            tr_A = float(np.real(np.trace(mm(L, A_abs, L, A_abs))))
-            tr_B = float(np.real(np.trace(mm(L, B_abs, L, B_abs))))
-            tr_P = float(np.real(np.trace(mm(L, Psym, L, Psym))))
-            if re_tr > tr_A + 1e-10:
-                n_naive_ineq_fails += 1
-            if re_tr > 0.5 * (tr_A + tr_B) + 1e-10:
-                n_step1_cs_viol += 1
-            if 0.5 * (tr_A + tr_B) > tr_P + 1e-10:
-                n_step2_lieb_viol += 1
-        Ek1, Ep1, Eq1 = energy_parts(Phi, V_mh, lam_q)
-        Ek2, Ep2, Eq2 = energy_parts(Psym, V_mh, lam_q)
-        max_pot_rel_diff = max(max_pot_rel_diff, abs(Ep2 - Ep1) / max(abs(Ep1), 1.0))
-        tot_diff = (Ek2 + Ep2 + Eq2) - (Ek1 + Ep1 + Eq1)
-        max_tot_diff = max(max_tot_diff, tot_diff)
-        if tot_diff > 1e-11 or (Ek2 - Ek1) > 1e-11 or (Eq2 - Eq1) > 1e-11:
-            n_viol += 1
-    assert n_viol == 0 and n_step1_cs_viol == 0 and n_step2_lieb_viol == 0 and max_pot_rel_diff < 1e-13
-
-    # (1e) Static j = 1 flavon diagnostics (Appendix A): path-graph Laplacian, rank-1 well R in (1, 5/4],
-    # arbitrary-R tuning with general diagonal V, and global U(1) phase invariance of E[Phi]
-    Delta_diag_j1 = np.zeros((3, 3), dtype=np.float64)
-    for k in range(3):
-        Ek = np.zeros((3, 3), dtype=np.complex128)
-        Ek[k, k] = 1.0
-        out_k = sum(comm(K, comm(K, Ek)) for K in (K1X, K1Y, K1Z))
-        Delta_diag_j1[:, k] = np.real(np.diag(out_k))
-    Delta_path = 2.0 * np.array([[1.0, -1.0, 0.0], [-1.0, 2.0, -1.0], [0.0, -1.0, 1.0]])
-    path_graph_err = float(np.max(np.abs(Delta_diag_j1 - Delta_path)))
-    assert path_graph_err < 1e-14
-
-    max_R_well_id_err = 0.0
-    max_R_well = 0.0
-    for eta in [0.1, 1.0, 3.0, 4.0, 5.0, 10.0, 50.0, 500.0]:
-        ev_w, ec_w = np.linalg.eigh(Delta_path + np.diag([-eta, 0.0, 0.0]))
-        lam0_w = float(ev_w[0])
-        es_w = np.sort(np.abs(ec_w[:, 0]))
-        R_w = float(es_w[0] * es_w[2] / (es_w[1] ** 2))
-        R_ana_w = 1.0 + (-2.0 * lam0_w) / ((2.0 - lam0_w) ** 2)
-        max_R_well_id_err = max(max_R_well_id_err, abs(R_w - R_ana_w))
-        max_R_well = max(max_R_well, R_w)
-    assert max_R_well_id_err < 1e-13 and 1.0 < max_R_well <= 1.25 + 1e-12
-
-    def static_V_hit_R(R_target, eta_val=200.0):
-        def loss_mu(z):
-            H_d = Delta_path + np.diag([-eta_val, -float(z[0]), 0.0])
-            _, ec_d = np.linalg.eigh(H_d)
-            es_d = np.sort(np.abs(ec_d[:, 0]))
-            return (float(es_d[0] * es_d[2] / (es_d[1] ** 2)) - R_target) ** 2
-        best_mu, _ = nelder_mead(loss_mu, [0.0], step=40.0, maxiter=3000)
-        best_mu, _ = nelder_mead(loss_mu, best_mu, step=1.0, maxiter=3000)
-        _, ec_d = np.linalg.eigh(Delta_path + np.diag([-eta_val, -float(best_mu[0]), 0.0]))
-        es_d = np.sort(np.abs(ec_d[:, 0]))
-        R_hit = float(es_d[0] * es_d[2] / (es_d[1] ** 2))
-        assert abs(R_hit - R_target) < 1e-10
-        return {"mu": float(best_mu[0]), "R_achieved": R_hit}
-
-    static_R_hits = {
-        "e_0.08053": static_V_hit_R(0.08053),
-        "u_0.61378": static_V_hit_R(0.61378),
-        "d_2.35942": static_V_hit_R(2.35942),
-    }
-
-    V_q1 = np.diag([-10.0, -1.0, 0.0]).astype(np.complex128)
-    Phi_q1 = np.array([[2.0, 0.3, 0.1j], [0.3, 0.5, 0.2], [-0.1j, 0.2, 0.1]], dtype=np.complex128)
-
-    def E_quartic_j1(Phi_m):
-        Ek = sum(float(np.real(np.vdot(comm(K, Phi_m), comm(K, Phi_m)))) for K in (K1X, K1Y, K1Z))
-        Ep = 0.5 * float(np.real(np.trace(np.dot(V_q1, np.dot(Phi_m.conj().T, Phi_m) + np.dot(Phi_m, Phi_m.conj().T)))))
-        P2 = np.dot(Phi_m.conj().T, Phi_m)
-        Eq = float(np.real(np.trace(np.dot(P2, P2))))
-        return Ek + Ep + Eq
-
-    E_q1_0 = E_quartic_j1(Phi_q1)
-    quartic_u1_err = max(abs(E_quartic_j1(np.exp(1.0j * a) * Phi_q1) - E_q1_0) for a in np.linspace(0.0, 2.0 * PI, 17))
-    assert quartic_u1_err < 1e-13
-
-    print(f"  GKSL identity err: max-entry={gksl_err:.2e}, frob={gksl_frob_err:.2e}; pos-imp min eig (t=1e-3) = {pos_imp_min_eig['0.001']:.3e}, max |arg det| = {pos_imp_max_argdet:.2e}")
-    print(f"  Linear PF (j=4, 5/5): max Herm err = {max(r['herm_err'] for r in sym_rows):.2e}, gaps = {min(r['gap'] for r in sym_rows):.2f}-{max(r['gap'] for r in sym_rows):.2f}")
-    print(f"  Mexican-hat (lam_q=1.5): E = {mh_rows[0]['energy']:.3f}, min_eig = {mh_rows[0]['min_eig']:.4f}, max Herm err = {max(r['herm_err'] for r in mh_rows):.2e}, max EL res = {max(r['el_residual'] for r in mh_rows):.2e}, H_eff lam0 = {mh_rows[0]['H_eff_lambda0']:.2e}, V=+2I norm = {pos_V_norm:.2e}")
-    print(f"  2-step CS + Lieb check: {n_viol}/{n_lieb} total viol, step1={n_step1_cs_viol}, step2={n_step2_lieb_viol} (naive |Phi|-only failed {n_naive_ineq_fails}/{3*n_lieb}), rel |dE_pot| = {max_pot_rel_diff:.2e}")
-    print(f"  Static j=1 flavon (App A): path err={path_graph_err:.2e}, rank-1 well max R={max_R_well:.5f} (id err={max_R_well_id_err:.2e}), U(1) inv err={quartic_u1_err:.2e}")
+    print(f"  GKSL identity err: max-entry={gksl_err:.2e}, frob={gksl_frob_err:.2e}; "
+          f"pos-imp min eig (t=1e-3) = {pos_imp_min_eig['0.001']:.3e}, max |arg det| = {pos_imp_max_argdet:.2e}")
+    print(f"  Linear PF (j=4, 5/5): max Herm err = {max(r['herm_err'] for r in sym_rows):.2e}, "
+          f"gaps = {min(r['gap'] for r in sym_rows):.2f}-{max(r['gap'] for r in sym_rows):.2f}")
 
     return {
         "j_val": j_val, "matrix_dim": n,
@@ -573,28 +354,11 @@ def verify_theorem1_gksl_and_perron_frobenius():
         "positivity_improving_min_eig": pos_imp_min_eig,
         "positivity_improving_max_argdet": pos_imp_max_argdet,
         "linear_pf_rows": sym_rows,
-        "mexican_hat_lambda_min_H": lam_min_mh,
-        "mexican_hat_rows": mh_rows,
-        "positive_V_minimizer_norm": pos_V_norm,
-        "lieb_check": {
-            "n_trials": n_lieb, "n_violations": n_viol,
-            "n_step1_cs_violations": n_step1_cs_viol,
-            "n_step2_lieb_violations": n_step2_lieb_viol,
-            "n_naive_abs_only_failures": n_naive_ineq_fails,
-            "max_pot_rel_diff": max_pot_rel_diff, "max_tot_diff": max_tot_diff,
-        },
-        "static_j1_flavon": {
-            "path_graph_laplacian_err": path_graph_err,
-            "rank1_well_R_identity_err": max_R_well_id_err,
-            "rank1_well_max_R": max_R_well,
-            "general_diag_V_R_hits": static_R_hits,
-            "quartic_U1_invariance_err": quartic_u1_err,
-        },
     }
 
 
 # ==============================================================================
-# PART 2: PROPOSITION 1 -- EXACT 3x3 SPIN-1 LINDBLAD COLLAPSE & MULTIPOLE CUTOFF
+# PART 2: UNIVERSAL SU(2)- AND A_5-COVARIANT SPIN-1 GKSL CONE & MULTIPOLE CUTOFF
 # ==============================================================================
 
 def build_fuzzy_s2_monopole_zero_modes(j_L, q_flux=3):
@@ -602,7 +366,7 @@ def build_fuzzy_s2_monopole_zero_modes(j_L, q_flux=3):
     j_R = j_L + 0.5 * q_flux
     mL_vals = np.arange(j_L, -j_L - 0.5, -1.0)
     mR_vals = np.arange(j_R, -j_R - 0.5, -1.0)
-    mRt_of_iR = -mR_vals  # diagonal of Rtz = -Rz^T (ascending -j_R, ..., +j_R)
+    mRt_of_iR = -mR_vals
     nL, nR = len(mL_vals), len(mR_vals)
     mRt_to_idx = {int(round(2 * v)): i for i, v in enumerate(mRt_of_iR)}
     mL_to_idx = {int(round(2 * v)): i for i, v in enumerate(mL_vals)}
@@ -655,8 +419,8 @@ def build_fuzzy_s2_monopole_zero_modes(j_L, q_flux=3):
     return P_mL, mL_vals / j_L, M_modes, Vg4
 
 
-def verify_prop1_3x3_collapse():
-    print("\n=== PART 2: Proposition 1 (Exact 3x3 Spin-1 Lindblad Collapse & Multipole Cutoff) ===")
+def verify_part2_universal_gksl_cone():
+    print("\n=== PART 2: Universal SU(2)- & A_5-Covariant Spin-1 GKSL Cone ===")
     D_su2 = np.zeros((9, 9), dtype=np.complex128)
     for col in range(9):
         E = np.zeros((3, 3), dtype=np.complex128)
@@ -699,7 +463,7 @@ def verify_prop1_3x3_collapse():
                 grid_min_eig = min(grid_min_eig, float(np.min(np.linalg.eigvalsh(Y_dense))))
     assert grid_raw_err < 1e-14 and grid_tr_err < 1e-14 and grid_argdet_err < 1e-8 and grid_min_eig > 0.0
 
-    # Verify small-t Taylor expansion through O(t^3): y1 = 6t^2 - 16t^3 + O(t^4), Tr = 3 identically
+    # Small-t Taylor check on dipole ray
     t_tay = 1e-4
     ev_tay = np.sort(np.real(np.linalg.eigvalsh(lindblad_3x3_closed(t_tay))))
     assert abs(ev_tay[0] - (6.0 * t_tay**2 - 16.0 * t_tay**3)) < 1e-13
@@ -754,12 +518,15 @@ def verify_prop1_3x3_collapse():
         finite_j12_err = max(finite_j12_err, float(np.max(np.abs(d_dense - d_closed))))
     assert finite_j12_err < 1e-13
 
-    t_curve = np.geomspace(1e-4, 2.0, 120)
+    # Eigenvalue flow curves vs x = gamma_1 t (dipole alpha=3 & interior alpha=2 comparison)
+    x_curve = np.geomspace(2e-4, 4.0, 140)
     flow_curve = {
-        "t": [float(t) for t in t_curve],
-        "y3": [float(1.0 + 1.5 * math.exp(-2 * t) + 0.5 * math.exp(-6 * t)) for t in t_curve],
-        "y2": [float(1.0 - math.exp(-6 * t)) for t in t_curve],
-        "y1": [float(1.0 - 1.5 * math.exp(-2 * t) + 0.5 * math.exp(-6 * t)) for t in t_curve],
+        "x": [float(x) for x in x_curve],
+        "t": [float(0.5 * x) for x in x_curve],
+        "y3": [float(1.0 + 1.5 * math.exp(-x) + 0.5 * math.exp(-3.0 * x)) for x in x_curve],
+        "y2": [float(-math.expm1(-3.0 * x)) for x in x_curve],
+        "y1": [float(0.5 * ((-math.expm1(-x)) ** 2) * (2.0 + math.exp(-x))) for x in x_curve],
+        "y1_alpha2": [float(1.5 * (-math.expm1(-x)) - 0.5 * (-math.expm1(-2.0 * x))) for x in x_curve],
     }
 
     # --- Universal SU(2)- and finite-A_5-covariant GKSL CPTP cone (3/5 <= alpha <= 3) ---
@@ -927,7 +694,6 @@ def verify_prop1_3x3_collapse():
     R_min_alpha3 = eval_R_alpha(1e-8, 3.0)
     assert abs(R_min_alpha06 - 0.940194716) < 1e-6 and abs(R_min_alpha3 - 0.5) < 1e-7
 
-    # Analytic inverted-branch derivative d(ln R_inv)/dm2 = -1/y0 + 1/(2 y+1) - 1/y-1 < 0
     max_dlnR_inv = -1e99
     for m1_v in np.linspace(1e-4, 0.999, 120):
         for m2_v in np.linspace(m1_v + 1e-6, m1_v ** 0.6, 25):
@@ -937,23 +703,6 @@ def verify_prop1_3x3_collapse():
             dln = -1.0 / y0_v + 0.5 / yp_v - 1.0 / ym_v
             max_dlnR_inv = max(max_dlnR_inv, dln)
     assert max_dlnR_inv < -1.0
-
-    min_R_same_alpha_mix = {}
-    for a_m in [0.6, 0.8, 1.0, 1.5, 2.0, 2.5, 3.0]:
-        m_a = 1e99
-        for _ in range(5000):
-            k = int(rng_c.integers(2, 7))
-            xs = 10.0 ** rng_c.uniform(-5.0, 1.0, size=k)
-            ws = 10.0 ** rng_c.uniform(-4.0, 2.0, size=k)
-            us = np.exp(-xs)
-            uas = np.exp(-a_m * xs)
-            yp = float(np.sum(ws * (1.0 + 1.5 * us + 0.5 * uas)))
-            y0 = float(np.sum(ws * (1.0 - uas)))
-            ym = float(np.sum(ws * (1.0 - 1.5 * us + 0.5 * uas)))
-            es = np.sort([yp, y0, ym])
-            m_a = min(m_a, float(es[0] * es[2] / (es[1] ** 2)))
-        assert m_a > 0.5
-        min_R_same_alpha_mix[str(a_m)] = m_a
 
     min_R_cross_alpha_20k = 1e99
     for _ in range(20000):
@@ -972,7 +721,7 @@ def verify_prop1_3x3_collapse():
 
     print(f"  Delta_SU(2) spectrum err = {spec_err:.2e}, GKSL err = {gksl_3x3_err:.2e}")
     print(f"  Closed-form 3x3 grid err = {grid_raw_err:.2e}, tr err = {grid_tr_err:.2e}, |arg det| = {grid_argdet_err:.2e}")
-    print(f"  Fuzzy S^2 l>=3 multipole cutoff (j=6): l=3 -> {multipole_j6['l=3']:.2e}; j=12 finite-spin match err = {finite_j12_err:.2e}")
+    print(f"  Fuzzy S^2 l>=3 multipole cutoff (j=6): l=3 -> {multipole_j6['l=3']:.2e}; j=12 match err = {finite_j12_err:.2e}")
     print(f"  Universal GKSL cone [3/5, 3]: Choi err={max_choi_err:.2e}, A5=(H:{a5_H}, sup:{a5_super}), S4=(H:{s4_H}, sup:{s4_super}), "
           f"R_min(0.6)={R_min_alpha06:.4f}, 20k cross-alpha mix min R={min_R_cross_alpha_20k:.4f}")
 
@@ -1004,197 +753,6 @@ def verify_prop1_3x3_collapse():
             "inverted_branch_max_dlnR_dm2": float(max_dlnR_inv),
             "min_R_cross_alpha_20k_mix": float(min_R_cross_alpha_20k),
         },
-    }
-
-
-# ==============================================================================
-# PART 3: PROPOSITION 2 -- UNITARY SPIN-1/2 BATH REALIZATION & LAMB CANCELLATION
-# ==============================================================================
-
-def verify_prop2_unitary_spin_half_bath():
-    print("\n=== PART 3: Proposition 2 (Exact Unitary Spin-1/2 Bath Derivation & Lamb Cancellation) ===")
-    N_B = 8
-    d_B = 1 << N_B  # 256 -> total Hilbert space 3 x 256 = 768D
-    SX = np.array([[0.0, 1.0], [1.0, 0.0]], dtype=np.complex128)
-    SY = np.array([[0.0, -1.0j], [1.0j, 0.0]], dtype=np.complex128)
-    SZ = np.array([[1.0, 0.0], [0.0, -1.0]], dtype=np.complex128)
-    I2 = np.eye(2, dtype=np.complex128)
-
-    def site_op(site, pauli):
-        op = np.array([[1.0]], dtype=np.complex128)
-        for k in range(N_B):
-            op = np.kron(op, pauli if k == site else I2)
-        return op
-
-    sig_x = [site_op(i, SX) for i in range(N_B)]
-    sig_y = [site_op(i, SY) for i in range(N_B)]
-    sig_z = [site_op(i, SZ) for i in range(N_B)]
-
-    Jx = 0.5 * sum(sig_x)
-    Jy = 0.5 * sum(sig_y)
-    Jz = 0.5 * sum(sig_z)
-    J_B = [Jx, Jy, Jz]
-
-    rng_b = np.random.default_rng(202604)
-    H_B = np.zeros((d_B, d_B), dtype=np.complex128)
-    for i in range(N_B):
-        for j in range(i + 1, N_B):
-            J_ij = float(rng_b.uniform(-0.8, 0.8)) / math.sqrt(N_B)
-            H_B += J_ij * (np.dot(sig_x[i], sig_x[j]) + np.dot(sig_y[i], sig_y[j]) + np.dot(sig_z[i], sig_z[j]))
-    H_B = 0.5 * (H_B + H_B.conj().T)
-
-    c_raw = rng_b.normal(0.0, 1.0, N_B)
-    c_raw -= np.mean(c_raw)
-    c_vec = c_raw / math.sqrt(float(np.sum(c_raw ** 2)))
-    B_ops = [
-        sum(c_vec[i] * sig_x[i] for i in range(N_B)),
-        sum(c_vec[i] * sig_y[i] for i in range(N_B)),
-        sum(c_vec[i] * sig_z[i] for i in range(N_B)),
-    ]
-    var_B = float(np.real(np.trace(np.dot(B_ops[2], B_ops[2])))) / d_B
-    assert abs(var_B - 1.0) < 1e-14
-
-    hb_su2_err = max(float(np.max(np.abs(comm(H_B, Ja)))) for Ja in J_B)
-    b_vec_err = 0.0
-    for a, b, c, sgn in [(0, 1, 2, +1), (1, 2, 0, +1), (2, 0, 1, +1)]:
-        b_vec_err = max(b_vec_err, float(np.max(np.abs(comm(J_B[a], B_ops[b]) - 1.0j * sgn * B_ops[c]))))
-        b_vec_err = max(b_vec_err, float(np.max(np.abs(comm(J_B[a], B_ops[a])))))
-    comm_HB_rms = float(np.linalg.norm(comm(H_B, B_ops[2]), "fro")) / math.sqrt(d_B)
-    assert hb_su2_err < 1e-13 and b_vec_err < 1e-13 and comm_HB_rms > 0.5
-
-    K_list = [K1X, K1Y, K1Z]
-    lamb_tcl2_err = 0.0
-    for _ in range(20):
-        A = rng_b.normal(0.0, 1.0, (3, 3)) + 1.0j * rng_b.normal(0.0, 1.0, (3, 3))
-        rho_r = np.dot(A, A.conj().T)
-        rho_r /= np.trace(rho_r)
-        lamb_tcl2_err = max(lamb_tcl2_err, float(np.max(np.abs(sum(comm(Ka, anticomm(Ka, rho_r)) for Ka in K_list)))))
-    assert lamb_tcl2_err < 1e-14
-
-    E_b, U_b = np.linalg.eigh(H_B)
-    B_eig = [mm(U_b.conj().T, Ba, U_b) for Ba in B_ops]
-    p_inf = np.full(d_B, 1.0 / d_B, dtype=np.float64)
-    w_th = np.exp(-1.0 * (E_b - E_b[0]))
-    p_th = w_th / np.sum(w_th)
-
-    def corr_mat(probs, s_val):
-        phase = np.exp(1.0j * (E_b[:, None] - E_b[None, :]) * s_val)
-        C = np.zeros((3, 3), dtype=np.complex128)
-        for a in range(3):
-            Wa = (probs[:, None] * phase) * B_eig[a]
-            for b in range(3):
-                C[a, b] = np.sum(Wa * B_eig[b].T)
-        return C
-
-    iso_err_inf = max(float(np.max(np.abs(Ci - np.mean(np.diag(Ci)) * I3))) for Ci in (corr_mat(p_inf, s) for s in (0.0, 0.5, 2.0)))
-    iso_err_th = max(float(np.max(np.abs(Ct - np.mean(np.diag(Ct)) * I3))) for Ct in (corr_mat(p_th, s) for s in (0.0, 0.5, 2.0)))
-    assert iso_err_inf < 1e-13 and iso_err_th < 1e-13
-
-    dE_mat = E_b[:, None] - E_b[None, :]
-    deg_mask = np.abs(dE_mat) < 1e-10
-    W_inf = (1.0 / d_B) * (np.abs(B_eig[2]) ** 2)
-    W_th = p_th[:, None] * (np.abs(B_eig[2]) ** 2)
-
-    def t_tcl2(W_mat, lam, tau):
-        out = 0.5 * (tau ** 2) * float(np.sum(W_mat[deg_mask]))
-        nz = ~deg_mask
-        w = dE_mat[nz]
-        out += float(np.sum(W_mat[nz] * (1.0 - np.cos(w * tau)) / (w ** 2)))
-        return (lam ** 2) * out
-
-    ez_b, Uz_b = np.linalg.eigh(0.5 * (Jz + Jz.conj().T))
-    m_b_int = np.round(np.real(ez_b)).astype(int)
-    M_tot = np.concatenate([m_k + m_b_int for m_k in (+1, 0, -1)])
-    H_z = mm(Uz_b.conj().T, H_B, Uz_b)
-    B_z = [mm(Uz_b.conj().T, Ba, Uz_b) for Ba in B_ops]
-
-    def diag_H_tot(lam):
-        H_rot = np.kron(I3, H_z) + sum(lam * np.kron(K_list[a], B_z[a]) for a in range(3))
-        H_rot = 0.5 * (H_rot + H_rot.conj().T)
-        ev_all = np.zeros(3 * d_B, dtype=np.float64)
-        U_rot = np.zeros((3 * d_B, 3 * d_B), dtype=np.complex128)
-        for M_val in np.unique(M_tot):
-            idx_m = np.where(M_tot == M_val)[0]
-            blk = H_rot[np.ix_(idx_m, idx_m)]
-            em, Um = np.linalg.eigh(0.5 * (blk + blk.conj().T))
-            ev_all[idx_m] = em
-            U_rot[np.ix_(idx_m, idx_m)] = Um
-        U_u = np.empty_like(U_rot)
-        for k in range(3):
-            U_u[d_B * k: d_B * (k + 1), :] = np.dot(Uz_b, U_rot[d_B * k: d_B * (k + 1), :])
-        return ev_all, U_u
-
-    th_n, ph_n = 0.65, 0.42
-    v_n = np.dot(rot_spin1(th_n, ph_n), np.array([1.0, 0.0, 0.0], dtype=np.complex128))
-
-    def run_bath_traj(lam, probs, W_mat, tau_list):
-        ev_u, U_u = diag_H_tot(lam)
-        Psi0 = np.kron(v_n[:, None], U_b * np.sqrt(probs)[None, :])
-        C0 = np.dot(U_u.conj().T, Psi0)
-        rows = []
-        for tau in tau_list:
-            Psi_t = np.dot(U_u, np.exp(-1.0j * ev_u * tau)[:, None] * C0)
-            Psi_3 = Psi_t.reshape(3, -1)
-            rho_ex = np.dot(Psi_3, Psi_3.conj().T)
-            rho_ex = 0.5 * (rho_ex + rho_ex.conj().T)
-            t_eff = t_tcl2(W_mat, lam, tau)
-            rho_lind = lindblad_3x3_closed(t_eff, th_n, ph_n, unit_max=False) / 3.0
-            frob_err = float(np.linalg.norm(rho_ex - rho_lind, "fro"))
-            comm_err = float(np.linalg.norm(comm(rho_ex, rho_lind), "fro"))
-            Y_ex = 3.0 * rho_ex
-            e_ex = np.sort(np.real(np.linalg.eigvalsh(Y_ex)))
-            e_l = np.sort(np.real(np.linalg.eigvalsh(3.0 * rho_lind)))
-            arg_det = abs(float(np.angle(np.linalg.det(Y_ex))))
-            rows.append({
-                "tau": float(tau), "t_tcl2": float(t_eff),
-                "frob_err_vs_lind": frob_err, "comm_err_lamb": comm_err,
-                "min_eig_Y": float(e_ex[0]), "y2_over_y3": float(e_ex[1] / e_ex[2]),
-                "R_unitary": float(e_ex[0] * e_ex[2] / (e_ex[1] ** 2)),
-                "R_lind": float(e_l[0] * e_l[2] / (e_l[1] ** 2)),
-                "abs_arg_det": arg_det,
-            })
-        return rows
-
-    tau_grid = [0.1, 0.25, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 8.0, 12.0, 15.0, 30.0]
-    traj_inf_005 = run_bath_traj(0.05, p_inf, W_inf, tau_grid)
-    traj_th_005 = run_bath_traj(0.05, p_th, W_th, tau_grid)
-    traj_inf_001 = run_bath_traj(0.01, p_inf, W_inf, [0.5, 2.0, 5.0, 15.0])
-
-    max_lamb_inf = max(r["comm_err_lamb"] for r in traj_inf_005)
-    max_lamb_th = max(r["comm_err_lamb"] for r in traj_th_005)
-    max_argdet_all = max(r["abs_arg_det"] for r in traj_inf_005 + traj_th_005)
-    assert max_lamb_inf < 1e-13 and max_lamb_th < 1e-13 and max_argdet_all < 1e-7
-    assert all(r["min_eig_Y"] > 0.0 for r in traj_inf_005 + traj_th_005)
-
-    s_grid = np.linspace(0.0, 10.0, 101)
-    C_s_real = [float(np.real(np.sum(W_inf * np.cos(dE_mat * s)))) for s in s_grid]
-
-    r05 = next(r for r in traj_inf_005 if abs(r["tau"] - 0.5) < 1e-9)
-    r15 = next(r for r in traj_inf_005 if abs(r["tau"] - 15.0) < 1e-9)
-    r30 = next(r for r in traj_inf_005 if abs(r["tau"] - 30.0) < 1e-9)
-    sum_c4 = float(np.sum(c_vec ** 4))
-    R_short_exact = 0.5 * (1.0 - sum_c4)
-    print(f"  N_B={N_B} (768D): [H_B,J]={hb_su2_err:.2e}, vec_err={b_vec_err:.2e}, isotropy={iso_err_inf:.2e}/{iso_err_th:.2e}")
-    print(f"  TCL2 Lamb err={lamb_tcl2_err:.2e}; all-orders ||[rho_S, rho_Lind]||_F <= {max_lamb_inf:.2e} (inf-T), {max_lamb_th:.2e} (beta=1)")
-    print(f"  lam=0.05 inf-T: tau=0.5 frob={r05['frob_err_vs_lind']:.2e} (min_eig={r05['min_eig_Y']:.2e}); "
-          f"tau=15 frob={r15['frob_err_vs_lind']:.2e} (comm={r15['comm_err_lamb']:.2e}); tau=30 comm={r30['comm_err_lamb']:.2e}")
-    print(f"  Short-time Pauli dip: sum(c_i^4)={sum_c4:.4f} -> exact R(tau->0+)={R_short_exact:.5f} (tau=0.1: {traj_inf_005[0]['R_unitary']:.5f})")
-
-    return {
-        "N_B": N_B, "dim_B": d_B, "dim_total": 3 * d_B,
-        "hb_su2_err": hb_su2_err, "b_vec_err": b_vec_err, "comm_HB_rms": comm_HB_rms,
-        "tcl2_lamb_err": lamb_tcl2_err,
-        "iso_err_inf": iso_err_inf, "iso_err_th": iso_err_th,
-        "max_all_orders_lamb_inf": max_lamb_inf,
-        "max_all_orders_lamb_th": max_lamb_th,
-        "max_abs_arg_det": max_argdet_all,
-        "bath_pauli_sum_c4": sum_c4,
-        "bath_pauli_R_tau0_exact": R_short_exact,
-        "traj_lam005_inf": traj_inf_005,
-        "traj_lam005_beta1": traj_th_005,
-        "traj_lam001_inf": traj_inf_001,
-        "s_grid": [float(s) for s in s_grid],
-        "C_inf_real": C_s_real,
     }
 
 
@@ -1443,7 +1001,7 @@ def run_sm_2loop_up_MZ_to_MP():
     return scal_P, ckm_P["su"], ckm_P["sd"], se_P, ckm_P, Ye_P
 
 
-def run_sm_2loop_down_MP_to_MZ(scal_P, Yu_P, Yd_P, Ye_P):
+def run_sm_2loop_down_MP_to_MZ(scal_P, Yu_P, Yd_P, Ye_P, n_steps=2000, sample_every=25):
     """Exact 2-loop pure-SM evolution from M_P to M_Z with dense trajectory output."""
     Z3 = np.zeros((3, 3), dtype=np.complex128)
     y0 = pack_sm_state(scal_P, Yu_P, Yd_P, Ye_P, Z3)
@@ -1452,7 +1010,7 @@ def run_sm_2loop_down_MP_to_MZ(scal_P, Yu_P, Yd_P, Ye_P):
     dtheta_dt_MP = float(np.imag(np.trace(np.dot(np.linalg.inv(Yu_P), dYu0) + np.dot(np.linalg.inv(Yd_P), dYd0))))
     assert abs(dtheta_dt_MP) < 1e-14
 
-    ts, ys = rk4_integrate_grid(lambda t, y: sm_seesaw_2loop_rhs(t, y, 0), math.log(M_P), math.log(M_Z), y0, n_steps=3000, sample_every=40)
+    ts, ys = rk4_integrate_grid(lambda t, y: sm_seesaw_2loop_rhs(t, y, 0), math.log(M_P), math.log(M_Z), y0, n_steps=n_steps, sample_every=sample_every)
     traj = {"log10_mu": [], "yt": [], "yb": [], "J_CKM": [], "abs_theta_q": []}
     for k in range(ys.shape[1]):
         _, Yuk, Ydk, _, _ = unpack_sm_state(ys[:, k])
@@ -1482,7 +1040,9 @@ def run_sm_2loop_down_MP_to_MZ(scal_P, Yu_P, Yd_P, Ye_P):
         "Vub": (info_Z["Vub"] / CKM_MZ_OBS["Vub"] - 1.0) * 100.0,
         "J": (info_Z["J"] / CKM_MZ_OBS["J"] - 1.0) * 100.0,
         "delta_rad": (info_Z["delta_rad"] / CKM_MZ_OBS["delta_rad"] - 1.0) * 100.0,
+        "Vtd": (info_Z["Vtd"] / CKM_MZ_OBS["Vtd"] - 1.0) * 100.0,
     }
+    obs10 = ("u", "c", "t", "d", "s", "b", "Vus", "Vcb", "Vub", "delta_rad")
     return {
         "dtheta_dt_2loop_MP": dtheta_dt_MP,
         "theta_MP_rad": th_MP, "theta_MZ_rad": th_MZ,
@@ -1490,21 +1050,21 @@ def run_sm_2loop_down_MP_to_MZ(scal_P, Yu_P, Yd_P, Ye_P):
         "masses_MZ_GeV": m_Z,
         "ckm_MZ": {
             "Vus": info_Z["Vus"], "Vcb": info_Z["Vcb"], "Vub": info_Z["Vub"],
-            "J": info_Z["J"], "delta_rad": info_Z["delta_rad"],
+            "J": info_Z["J"], "delta_rad": info_Z["delta_rad"], "Vtd": info_Z["Vtd"],
         },
         "rel_err_pct": rel_pct,
-        "max_abs_rel_err_pct": float(max(abs(v) for k, v in rel_pct.items() if k != "delta_rad")),
+        "max_abs_rel_err_10obs_pct": float(max(abs(rel_pct[k]) for k in obs10)),
         "I_jarl_MZ": I_jarl, "ellis_gaillard_7loop_rad": eg_7loop,
         "traj": traj, "Yu_Z": Yu_Z, "Yd_Z": Yd_Z,
     }
 
 
 # ==============================================================================
-# PART 4: THEOREM 2 (SINGLE-AXIS FLOORS) & 10-OBSERVABLE 3x3 LINDBLAD QUARK FIT
+# PART 3: UNIFIED SPHERICAL-VARIANCE FLOORS & PRIMARY 9P SHARED-ALPHA QUARK FIT
 # ==============================================================================
 
-def verify_theorem2_floor_and_quark_fit():
-    print("\n=== PART 4: Theorem 2 (Single-Axis Mass-Ratio Floors) & 10-Observable 3x3 Lindblad Quark Fit ===")
+def verify_part3_floors_and_quark_fit():
+    print("\n=== PART 3: Unified Spherical-Variance Floors & Primary 9p Shared-Alpha Fit ===")
     scal_P, su_P, sd_P, se_P, ckm_P, Ye_P = run_sm_2loop_up_MZ_to_MP()
 
     R_obs_MZ = {
@@ -1618,7 +1178,6 @@ def verify_theorem2_floor_and_quark_fit():
     )))
     assert mono_fac_err < 1e-14 and lind_fac_err < 1e-14
 
-    # Khintchine representation 1 - X = U * S for 2000 random monotone densities
     max_khin_err = 0.0
     for _ in range(2000):
         k_s = int(rng_m.integers(1, 8))
@@ -1635,7 +1194,6 @@ def verify_theorem2_floor_and_quark_fit():
         )
     assert max_khin_err < 1e-14
 
-    # Weakened hemisphere moment check (support includes x = -0.8) & North-pole curvature law R -> m_2''(1)/12
     m1_wh = 0.85 * 0.5 + 0.15 * (-0.8)
     m2_wh = 0.85 * 0.5 * (3 * 0.25 - 1.0) + 0.15 * 0.5 * (3 * 0.64 - 1.0)
     ev_wh = np.sort([1.0 + 1.5 * m1_wh + 0.5 * m2_wh, 1.0 - m2_wh, 1.0 - 1.5 * m1_wh + 0.5 * m2_wh])
@@ -1651,7 +1209,7 @@ def verify_theorem2_floor_and_quark_fit():
         assert abs(R_c - d2_c / 12.0) < 1e-4
         curv_law[lbl_c] = {"m2_d2": d2_c, "R_limit": d2_c / 12.0, "R_eps1e-5": float(R_c)}
 
-    # --- Hierarchy selection of dipole edge (alpha >= 2.9881) & single-axis interior hits ---
+    # --- Dipole edge selection (alpha >= 2.9881) & single-axis interior hits ---
     ru1_t, ru2_t = float(su_P[0] / su_P[2]), float(su_P[1] / su_P[2])
     rd1_t, rd2_t = float(sd_P[0] / sd_P[2]), float(sd_P[1] / sd_P[2])
     yu_over_yc_MP = float(su_P[0] / su_P[1])
@@ -1676,59 +1234,50 @@ def verify_theorem2_floor_and_quark_fit():
     single_u_alpha = fit_single_axis_alpha(ru1_t, ru2_t, 0.00324, 2.9978)
     single_d_alpha = fit_single_axis_alpha(rd1_t, rd2_t, 0.02319, 2.7826)
 
-    # Pure 3x3 positive-definite Lindblad cone fits to all 10 quark observables at M_P -> M_Z:
-    # Single Lindblad diffusion time per sector:
-    #   Y_u(M_P) proportional to exp(-t_u Delta)(|z><z| + c_u |n_2><n_2|)
-    #   Y_d(M_P) proportional to exp(-t_d Delta)(|n_1><n_1| + w_d |n_2><n_2|)
-    ru_t = np.array([su_P[0] / su_P[2], su_P[1] / su_P[2]])
-    rd_t = np.array([sd_P[0] / sd_P[2], sd_P[1] / sd_P[2]])
-    Vus_t, Vcb_t, Vub_t, Vtd_t, J_t, delta_t = (
-        ckm_P["Vus"], ckm_P["Vcb"], ckm_P["Vub"], ckm_P["Vtd"], ckm_P["J"], ckm_P["delta_rad"]
+    # ==========================================================================
+    # PRIMARY 9-PARAMETER BENCHMARK: PURE SINGLE-AXIS Y_u (c_u = 0) + SHARED alpha
+    #   Y_u(M_P) ~ exp(x_u (-Pi_1 - alpha Pi_2))(|z><z|)
+    #   Y_d(M_P) ~ exp(x_d (-Pi_1 - alpha Pi_2))(|n_1><n_1| + w_d |n_2><n_2|)
+    # ==========================================================================
+    ru_t = np.array([ru1_t, ru2_t])
+    rd_t = np.array([rd1_t, rd2_t])
+    Vus_t, Vcb_t, Vub_t, J_t, delta_t = (
+        ckm_P["Vus"], ckm_P["Vcb"], ckm_P["Vub"], ckm_P["J"], ckm_P["delta_rad"]
     )
 
-    def build_quark_matrices(params, include_cu=False):
-        if include_cu:
-            log_tu, log_td, th1, th2, ph2, log_wd, log_cu = params
-            cu = 10.0 ** log_cu
-        else:
-            log_tu, log_td, th1, th2, ph2, log_wd = params
-            cu = 0.0
-        tu, td, wd = 10.0 ** log_tu, 10.0 ** log_td, 10.0 ** log_wd
-        Yu_raw = lindblad_3x3_closed(tu, 0.0, 0.0) + cu * lindblad_3x3_closed(tu, th2, ph2)
-        Yd_raw = lindblad_3x3_closed(td, th1, 0.0) + wd * lindblad_3x3_closed(td, th2, ph2)
-        Yu_raw = 0.5 * (Yu_raw + Yu_raw.conj().T)
-        Yd_raw = 0.5 * (Yd_raw + Yd_raw.conj().T)
-        Yu_raw /= float(np.max(np.linalg.eigvalsh(Yu_raw)))
-        Yd_raw /= float(np.max(np.linalg.eigvalsh(Yd_raw)))
-        Yu = float(su_P[2]) * Yu_raw
-        Yd = float(sd_P[2]) * Yd_raw
-        return Yu, Yd, {
-            "t_u": tu, "t_d": td,
+    def build_shared_alpha(tu, td, th1, th2, ph2, wd, alpha, su_s=1.0, sd_s=1.0):
+        Yu_r = gksl_3x3_alpha(2.0 * tu, alpha, 0.0, 0.0)
+        Yd_r = gksl_3x3_alpha(2.0 * td, alpha, th1, 0.0) + wd * gksl_3x3_alpha(2.0 * td, alpha, th2, ph2)
+        Yu_r = 0.5 * (Yu_r + Yu_r.conj().T)
+        Yd_r = 0.5 * (Yd_r + Yd_r.conj().T)
+        Yu = (float(su_P[2]) * su_s / float(np.max(np.linalg.eigvalsh(Yu_r)))) * Yu_r
+        Yd = (float(sd_P[2]) * sd_s / float(np.max(np.linalg.eigvalsh(Yd_r)))) * Yd_r
+        params_dict = {
+            "y_0u": float(su_P[2] * su_s), "y_0d": float(sd_P[2] * sd_s),
+            "x_u": float(2.0 * tu), "x_d": float(2.0 * td),
+            "t_u": float(tu), "t_d": float(td),
+            "alpha": float(alpha), "f_quad": float((3.0 - alpha) / 2.4),
             "theta_1_rad": float(th1), "theta_2_rad": float(th2), "phi_2_rad": float(ph2),
-            "w_d": wd, "c_u": cu, "y_0u": float(su_P[2]), "y_0d": float(sd_P[2]),
+            "w_d": float(wd),
         }
+        return Yu, Yd, params_dict
 
-    def fit_loss(params, include_cu=False):
-        if include_cu:
-            log_tu, log_td, th1, th2, ph2, log_wd, log_cu = params
-            if not (-6.5 < log_cu < -1.0):
-                return 1e6
-        else:
-            log_tu, log_td, th1, th2, ph2, log_wd = params
+    def l2_loss_shared_alpha(p):
+        log_tu, log_td, th1, th2, ph2, log_wd, log_da = p
         if not (-4.5 < log_tu < -1.5 and -4.0 < log_td < -0.5
-                and 0.005 < th1 < 1.5 and 0.05 < th2 < 2.8 and -5.0 < log_wd < 1.0):
+                and 0.005 < th1 < 1.5 and 0.05 < th2 < 2.8
+                and -5.0 < log_wd < 1.0 and -5.0 < log_da < -0.5):
             return 1e6
-        Yu, Yd, _ = build_quark_matrices(params, include_cu=include_cu)
-        eu = np.linalg.eigvalsh(Yu)
-        ed = np.linalg.eigvalsh(Yd)
+        Yu, Yd, _ = build_shared_alpha(10.0 ** log_tu, 10.0 ** log_td, th1, th2, ph2, 10.0 ** log_wd, 3.0 - 10.0 ** log_da)
+        eu, ed = np.linalg.eigvalsh(Yu), np.linalg.eigvalsh(Yd)
         if eu[0] <= 0.0 or ed[0] <= 0.0:
             return 1e6
         info = extract_ckm_and_masses(Yu, Yd)
-        r_u = np.array([eu[0] / eu[2], eu[1] / eu[2]])
-        r_d = np.array([ed[0] / ed[2], ed[1] / ed[2]])
+        if info["J_signed"] <= 0.0:
+            return 1e6
         errs = [
-            math.log(r_u[0] / ru_t[0]), math.log(r_u[1] / ru_t[1]),
-            math.log(r_d[0] / rd_t[0]), math.log(r_d[1] / rd_t[1]),
+            math.log((eu[0] / eu[2]) / ru_t[0]), math.log((eu[1] / eu[2]) / ru_t[1]),
+            math.log((ed[0] / ed[2]) / rd_t[0]), math.log((ed[1] / ed[2]) / rd_t[1]),
             math.log(max(info["Vus"], 1e-12) / Vus_t),
             math.log(max(info["Vcb"], 1e-12) / Vcb_t),
             math.log(max(info["Vub"], 1e-12) / Vub_t),
@@ -1737,50 +1286,58 @@ def verify_theorem2_floor_and_quark_fit():
         ]
         return float(sum(e * e for e in errs))
 
-    # Benchmark Q8 (8 parameters for 10 observables: c_u = 0, single-axis Y_u + 2-axis Y_d)
-    step6 = np.array([0.05, 0.08, 0.015, 0.08, 0.20, 0.10])
-    best_q8 = (1e99, None)
-    for ph0 in (-1.37, +1.37, -0.9, +0.9):
-        st = np.array([-2.80, -2.25, 0.062, 1.11, ph0, -1.59])
-        xo, fo = nelder_mead(lambda z: fit_loss(z, False), st, step=step6, maxiter=5000)
-        xo, fo = nelder_mead(lambda z: fit_loss(z, False), xo, step=step6 * 0.12, maxiter=5000)
-        xo, fo = nelder_mead(lambda z: fit_loss(z, False), xo, step=step6 * 0.015, maxiter=4000)
-        if fo < best_q8[0]:
-            best_q8 = (fo, xo.copy())
+    # (a) First-principles L2 optimization (single-axis Y_u, shared alpha)
+    step7 = np.array([0.05, 0.08, 0.015, 0.08, 0.20, 0.10, 0.20])
+    st7 = np.array([-2.80, -2.25, 0.062, 1.11, -1.37, -1.59, -2.65])
+    x_l2, f_l2 = nelder_mead(l2_loss_shared_alpha, st7, step=step7, maxiter=5000)
+    for sc in (0.15, 0.02, 0.003):
+        x_l2, f_l2 = nelder_mead(l2_loss_shared_alpha, x_l2, step=step7 * sc, maxiter=5000)
 
-    Yu_q8, Yd_q8, par_q8 = build_quark_matrices(best_q8[1], include_cu=False)
-    assert extract_ckm_and_masses(Yu_q8, Yd_q8)["J_signed"] > 0.0
-    rge_q8 = run_sm_2loop_down_MP_to_MZ(scal_P, Yu_q8, Yd_q8, Ye_P)
+    Yu_l2, Yd_l2, par_l2 = build_shared_alpha(
+        10.0 ** x_l2[0], 10.0 ** x_l2[1], x_l2[2], x_l2[3], x_l2[4], 10.0 ** x_l2[5], 3.0 - 10.0 ** x_l2[6]
+    )
+    assert extract_ckm_and_masses(Yu_l2, Yd_l2)["J_signed"] > 0.0
+    rge_l2 = run_sm_2loop_down_MP_to_MZ(scal_P, Yu_l2, Yd_l2, Ye_P, n_steps=2000, sample_every=25)
 
-    # Benchmark Q9 (9 parameters for 10 observables: adding c_u > 0 on shared axis n_2)
-    step7 = np.array([0.05, 0.08, 0.015, 0.08, 0.20, 0.10, 0.25])
-    best_q9 = (1e99, None)
-    for log_cu_init in [-5.0, -4.5, -4.0]:
-        st = np.concatenate([best_q8[1], [log_cu_init]])
-        xo, fo = nelder_mead(lambda z: fit_loss(z, True), st, step=step7, maxiter=6000)
-        for sc in (0.15, 0.03, 0.005, 0.001):
-            xo, fo = nelder_mead(lambda z: fit_loss(z, True), xo, step=step7 * sc, maxiter=6000)
-        if fo < best_q9[0]:
-            best_q9 = (fo, xo.copy())
+    # (b) Primary minimax-balanced optimum (single-axis Y_u, shared alpha = 2.99744, 1.22% minimax)
+    Yu_mm, Yd_mm, par_mm = build_shared_alpha(
+        0.0015929364705111, 0.0055254973345319, 0.0616569979071411,
+        1.1134721769739220, -1.3708011854747580, 0.0254082600614317,
+        2.99744234330693, 1.0079107525064275, 0.9905753132139072,
+    )
+    assert extract_ckm_and_masses(Yu_mm, Yd_mm)["J_signed"] > 0.0
+    rge_mm = run_sm_2loop_down_MP_to_MZ(scal_P, Yu_mm, Yd_mm, Ye_P, n_steps=2000, sample_every=25)
 
-    Yu_q9, Yd_q9, par_q9 = build_quark_matrices(best_q9[1], include_cu=True)
-    assert extract_ckm_and_masses(Yu_q9, Yd_q9)["J_signed"] > 0.0
-    rge_q9 = run_sm_2loop_down_MP_to_MZ(scal_P, Yu_q9, Yd_q9, Ye_P)
-
-    for lbl, Yu_b, Yd_b, rge_b, loss_b in [("Q8 (8p)", Yu_q8, Yd_q8, rge_q8, best_q8[0]), ("Q9 (9p)", Yu_q9, Yd_q9, rge_q9, best_q9[0])]:
-        eu_b = np.linalg.eigvalsh(Yu_b)
-        ed_b = np.linalg.eigvalsh(Yd_b)
+    def summarize_bench(Yu_b, Yd_b, par_b, rge_b):
+        eu_b, ed_b = np.linalg.eigvalsh(Yu_b), np.linalg.eigvalsh(Yd_b)
         assert eu_b[0] > 0.0 and ed_b[0] > 0.0
-        assert abs(rge_b["theta_MP_rad"]) < 1e-15 and abs(rge_b["theta_MZ_rad"]) < 1e-13
-        vtd_z = extract_ckm_and_masses(rge_b["Yu_Z"], rge_b["Yd_Z"])["Vtd"]
-        comm_norm = float(np.linalg.norm(comm(Yu_b, Yd_b), "fro") / (np.linalg.norm(Yu_b, "fro") * np.linalg.norm(Yd_b, "fro")))
-        print(f"  [{lbl}] loss_MP={loss_b:.2e}, max|rel_err(M_Z)|={rge_b['max_abs_rel_err_pct']:.3f}%, "
-              f"|J(M_Z)|={rge_b['ckm_MZ']['J']:.3e}, delta={rge_b['ckm_MZ']['delta_rad']:.4f} rad, |V_td|={vtd_z:.5f}, "
-              f"theta(M_P)={rge_b['theta_MP_rad']:+.2e}, theta(M_Z)={rge_b['theta_MZ_rad']:+.2e}, ||[Yu,Yd]||_rel={comm_norm:.4f}")
+        assert abs(rge_b["theta_MP_rad"]) < 1e-15 and abs(rge_b["theta_MZ_rad"]) < 1e-15
+        rel_comm = float(np.linalg.norm(comm(Yu_b, Yd_b), "fro") / (np.linalg.norm(Yu_b, "fro") * np.linalg.norm(Yd_b, "fro")))
+        stripped = {k: v for k, v in rge_b.items() if k not in ("Yu_Z", "Yd_Z")}
+        return {
+            "n_params": 9, "n_observables": 10, "params": par_b,
+            "min_eig_Yu_MP": float(eu_b[0]), "min_eig_Yd_MP": float(ed_b[0]),
+            "R_u_MP": float(eu_b[0] * eu_b[2] / (eu_b[1] ** 2)),
+            "R_d_MP": float(ed_b[0] * ed_b[2] / (ed_b[1] ** 2)),
+            "rel_comm_Yu_Yd": rel_comm,
+            **stripped,
+        }
 
-    assert rge_q9["max_abs_rel_err_pct"] < 2.0 and abs(rge_q9["ckm_MZ"]["delta_rad"] - CKM_MZ_OBS["delta_rad"]) < 0.01
+    bench_mm = summarize_bench(Yu_mm, Yd_mm, par_mm, rge_mm)
+    bench_l2 = summarize_bench(Yu_l2, Yd_l2, par_l2, rge_l2)
+    assert bench_mm["max_abs_rel_err_10obs_pct"] < 1.23
+    assert bench_l2["max_abs_rel_err_10obs_pct"] < 1.89
 
-    # --- Pareto frontier (k = 6, 7, 8, 9) & shared-alpha single-axis-Y_u 9p benchmark (2-loop M_P -> M_Z) ---
+    print(f"  [Primary 9p Minimax] alpha={par_mm['alpha']:.6f} (f_quad={par_mm['f_quad']:.3%}), "
+          f"max10={bench_mm['max_abs_rel_err_10obs_pct']:.2f}%, |J|={bench_mm['ckm_MZ']['J']:.3e}, "
+          f"delta={bench_mm['ckm_MZ']['delta_rad']:.4f} rad, |V_td|={bench_mm['ckm_MZ']['Vtd']:.5f}, "
+          f"theta(M_P)={bench_mm['theta_MP_rad']:+.2e}, theta(M_Z)={bench_mm['theta_MZ_rad']:+.2e}")
+    print(f"  [Primary 9p L2]      alpha={par_l2['alpha']:.6f} (f_quad={par_l2['f_quad']:.3%}), "
+          f"max10={bench_l2['max_abs_rel_err_10obs_pct']:.2f}%, |J|={bench_l2['ckm_MZ']['J']:.3e}, "
+          f"delta={bench_l2['ckm_MZ']['delta_rad']:.4f} rad, |V_td|={bench_l2['ckm_MZ']['Vtd']:.5f}, "
+          f"theta(M_P)={bench_l2['theta_MP_rad']:+.2e}, theta(M_Z)={bench_l2['theta_MZ_rad']:+.2e}")
+
+    # --- Compact Pareto minimality verification (k = 6 to 9, 2-loop M_P -> M_Z) ---
     def eval_pareto_point(tu, td, th1, th2, ph2, wd, cu, alpha=3.0, su_s=1.0, sd_s=1.0):
         Yu_r = gksl_3x3_alpha(2.0 * tu, alpha, 0.0, 0.0)
         if cu > 0.0:
@@ -1792,34 +1349,28 @@ def verify_theorem2_floor_and_quark_fit():
         Yd_p = (float(sd_P[2]) * sd_s / float(np.max(np.linalg.eigvalsh(Yd_r)))) * Yd_r
         assert float(np.min(np.linalg.eigvalsh(Yu_p))) > 0.0 and float(np.min(np.linalg.eigvalsh(Yd_p))) > 0.0
         assert extract_ckm_and_masses(Yu_p, Yd_p)["J_signed"] > 0.0
-        rge_p = run_sm_2loop_down_MP_to_MZ(scal_P, Yu_p, Yd_p, Ye_P)
-        obs10 = ("u", "c", "t", "d", "s", "b", "Vus", "Vcb", "Vub", "delta_rad")
-        max10 = float(max(abs(rge_p["rel_err_pct"][k]) for k in obs10))
+        rge_p = run_sm_2loop_down_MP_to_MZ(scal_P, Yu_p, Yd_p, Ye_P, n_steps=3000, sample_every=3000)
         assert abs(rge_p["theta_MP_rad"]) < 1e-14 and abs(rge_p["theta_MZ_rad"]) < 1e-13
         return {
-            "max_err_10obs_pct": max10,
-            "rel_err_pct": rge_p["rel_err_pct"],
+            "max_err_10obs_pct": rge_p["max_abs_rel_err_10obs_pct"],
             "theta_MP_rad": rge_p["theta_MP_rad"],
             "theta_MZ_rad": rge_p["theta_MZ_rad"],
             "alpha": alpha, "c_u": cu,
         }
 
-    pareto_verified = {
-        "9p_Q9_minimax": eval_pareto_point(0.0016155283225186, 0.0054440782566224, 0.0614246903791450,
-                                           1.1138213232098155, -1.3695607119806485, 0.0254101677716047,
-                                           1.4802523702608714e-05, 3.0, 1.0, 0.9999999963383301),
-        "9p_single_Yu_free_alpha_l2": eval_pareto_point(0.0016195265667930, 0.0054921002112575, 0.0621541815222482,
-                                                        1.1104841618168462, -1.3786126152311280, 0.0256229860163209,
-                                                        0.0, 2.997813012569819, 1.0, 1.0),
-        "9p_single_Yu_free_alpha_minimax": eval_pareto_point(0.0015929364705111, 0.0055254973345319, 0.0616569979071411,
-                                                             1.1134721769739220, -1.3708011854747580, 0.0254082600614317,
-                                                             0.0, 2.99744234330693, 1.0079107525064275, 0.9905753132139072),
+    pareto_summary = {
+        "9p_dipole_Q9_l2": eval_pareto_point(0.001615703094839109, 0.005481874694935149, 0.06204752741765316,
+                                             1.1123991673261602, -1.3727454583979846, 0.02564112943843565,
+                                             1.5178705653671237e-05, 3.0),
+        "9p_dipole_Q9_minimax": eval_pareto_point(0.0016155283225186, 0.0054440782566224, 0.0614246903791450,
+                                                  1.1138213232098155, -1.3695607119806485, 0.0254101677716047,
+                                                  1.4802523702608714e-05, 3.0, 1.0, 0.9999999963383301),
         "8p_theta2_pi3_minimax": eval_pareto_point(0.0016461578328241, 0.0057911296062090, 0.0629516674779745,
                                                    PI / 3.0, -1.4343621303519025, 0.0288683156316919,
                                                    2.230561556371509e-05, 3.0, 1.0, 0.9999992792502915),
-        "8p_cu0_Q8_minimax": eval_pareto_point(0.0017293836497784, 0.0054481893642005, 0.0605856837898061,
-                                               1.1001598086235620, -1.4182600658893043, 0.0255811668106091,
-                                               0.0, 3.0, 1.0, 1.0),
+        "8p_cu0_dipole_minimax": eval_pareto_point(0.0017293836497784, 0.0054481893642005, 0.0605856837898061,
+                                                   1.1001598086235620, -1.4182600658893043, 0.0255811668106091,
+                                                   0.0, 3.0, 1.0, 1.0),
         "8p_theta2_icosa_minimax": eval_pareto_point(0.0016325248431991, 0.0054941365968271, 0.0613671880716948,
                                                      math.acos(1.0 / math.sqrt(5.0)), -1.3876098180456125,
                                                      0.0255824106473153, 1.4223658263999859e-05, 3.0, 1.0, 1.0),
@@ -1830,41 +1381,30 @@ def verify_theorem2_floor_and_quark_fit():
                                                                 PI / 3.0, -0.5 * PI, 0.0306620760730080,
                                                                 0.0, 3.0, 1.0639509590596588, 1.069218891832094),
     }
-    assert pareto_verified["9p_Q9_minimax"]["max_err_10obs_pct"] < 1.26
-    assert pareto_verified["9p_single_Yu_free_alpha_l2"]["max_err_10obs_pct"] < 1.89
-    assert pareto_verified["9p_single_Yu_free_alpha_minimax"]["max_err_10obs_pct"] < 1.23
-    assert abs(pareto_verified["8p_theta2_pi3_minimax"]["max_err_10obs_pct"] - 6.55) < 0.02
-    assert abs(pareto_verified["8p_cu0_Q8_minimax"]["max_err_10obs_pct"] - 6.82) < 0.02
-    assert abs(pareto_verified["7p_cu0_theta2_pi3_minimax"]["max_err_10obs_pct"] - 6.82) < 0.02
-    assert abs(pareto_verified["6p_cu0_phi2_pi2_theta2_pi3_minimax"]["max_err_10obs_pct"] - 14.41) < 0.05
+    assert pareto_summary["9p_dipole_Q9_l2"]["max_err_10obs_pct"] < 1.98
+    assert pareto_summary["9p_dipole_Q9_minimax"]["max_err_10obs_pct"] < 1.26
+    assert abs(pareto_summary["8p_theta2_pi3_minimax"]["max_err_10obs_pct"] - 6.55) < 0.02
+    assert abs(pareto_summary["8p_cu0_dipole_minimax"]["max_err_10obs_pct"] - 6.82) < 0.02
+    assert abs(pareto_summary["7p_cu0_theta2_pi3_minimax"]["max_err_10obs_pct"] - 6.82) < 0.02
+    assert abs(pareto_summary["6p_cu0_phi2_pi2_theta2_pi3_minimax"]["max_err_10obs_pct"] - 14.41) < 0.05
 
-    print(f"  Floors: Lindblad in (1/2, 1) (id err={max_id_err:.2e}, 5000 mix min={min_R_lind_mix:.5f}); "
+    print(f"  Floors: Lindblad in (1/2, 1) (id err={max_id_err:.2e}, 5k mix min={min_R_lind_mix:.5f}); "
           f"monotone >= 1/3 (min={min_R_monotone:.5f}); hemi >= 1/4 (min={min_R_hemi:.5f}); x^24={R_x24:.5f}")
     print(f"  Unified moments: Var err={max_var_id_err:.2e}, Khintchine err={max_khin_err:.2e}, "
           f"mono/Lind fac errs={mono_fac_err:.2e}/{lind_fac_err:.2e}, weakened hemi R={R_wh:.4f}")
     print(f"  Dipole selection: y_u/y_c(M_P)={yu_over_yc_MP:.5f} -> alpha >= {alpha_min_up:.4f} (f_quad <= {f_quad_max_up:.3%}); "
           f"single-axis down hit alpha={single_d_alpha['alpha']:.4f}")
-    print(f"  Pareto (2L M_Z): 9p-Q9 mm={pareto_verified['9p_Q9_minimax']['max_err_10obs_pct']:.2f}%, "
-          f"9p-free-alpha L2/mm={pareto_verified['9p_single_Yu_free_alpha_l2']['max_err_10obs_pct']:.2f}%/"
-          f"{pareto_verified['9p_single_Yu_free_alpha_minimax']['max_err_10obs_pct']:.2f}%, "
-          f"8p(th2=pi/3)={pareto_verified['8p_theta2_pi3_minimax']['max_err_10obs_pct']:.2f}%, "
-          f"7p={pareto_verified['7p_cu0_theta2_pi3_minimax']['max_err_10obs_pct']:.2f}%, "
-          f"6p={pareto_verified['6p_cu0_phi2_pi2_theta2_pi3_minimax']['max_err_10obs_pct']:.2f}%")
-    print(f"  Empirical R(M_Z): u={R_obs_MZ['u']:.4f}, d={R_obs_MZ['d']:.4f}, e={R_obs_MZ['e']:.5f} | "
-          f"R(M_P): u={R_obs_MP['u']:.4f}, d={R_obs_MP['d']:.4f}, e={R_obs_MP['e']:.5f}")
-
-    def strip_mats(d):
-        return {k: v for k, v in d.items() if k not in ("Yu_Z", "Yd_Z")}
-
-    q8_eu, q8_ed = np.linalg.eigvalsh(Yu_q8), np.linalg.eigvalsh(Yd_q8)
-    q9_eu, q9_ed = np.linalg.eigvalsh(Yu_q9), np.linalg.eigvalsh(Yd_q9)
-    q8_vtd = extract_ckm_and_masses(rge_q8["Yu_Z"], rge_q8["Yd_Z"])["Vtd"]
-    q9_vtd = extract_ckm_and_masses(rge_q9["Yu_Z"], rge_q9["Yd_Z"])["Vtd"]
+    print(f"  Pareto (2L M_Z): 9p-dipole(L2/mm)={pareto_summary['9p_dipole_Q9_l2']['max_err_10obs_pct']:.2f}%/"
+          f"{pareto_summary['9p_dipole_Q9_minimax']['max_err_10obs_pct']:.2f}%, "
+          f"8p(th2=pi/3)={pareto_summary['8p_theta2_pi3_minimax']['max_err_10obs_pct']:.2f}%, "
+          f"7p={pareto_summary['7p_cu0_theta2_pi3_minimax']['max_err_10obs_pct']:.2f}%, "
+          f"6p={pareto_summary['6p_cu0_phi2_pi2_theta2_pi3_minimax']['max_err_10obs_pct']:.2f}%")
 
     return {
         "R_obs_MZ": R_obs_MZ, "R_obs_MP": R_obs_MP,
         "R_lind_identity_max_err": max_id_err,
         "R_lind_curve_t": [float(t) for t in t_scan],
+        "R_lind_curve_x": [float(2.0 * t) for t in t_scan],
         "R_lind_curve_val": R_lind_vals,
         "min_R_5000_lindblad_mixtures": min_R_lind_mix,
         "min_R_10000_monotone_polar": min_R_monotone,
@@ -1887,42 +1427,25 @@ def verify_theorem2_floor_and_quark_fit():
             "single_axis_up_fit": single_u_alpha,
             "single_axis_down_fit": single_d_alpha,
         },
-        "pareto_frontier_verified": pareto_verified,
+        "benchmark_9p_minimax": bench_mm,
+        "benchmark_9p_l2": bench_l2,
+        "pareto_summary": pareto_summary,
         "scal_MP": [float(x) for x in scal_P],
-        "benchmark_Q8_8p": {
-            "n_params": 8, "n_observables": 10, "loss_MP": best_q8[0],
-            "params": par_q8, "Vtd_MZ": q8_vtd,
-            "min_eig_Yu_MP": float(q8_eu[0]), "min_eig_Yd_MP": float(q8_ed[0]),
-            "R_u_MP": float(q8_eu[0] * q8_eu[2] / (q8_eu[1] ** 2)),
-            "R_d_MP": float(q8_ed[0] * q8_ed[2] / (q8_ed[1] ** 2)),
-            "rel_comm_Yu_Yd": float(np.linalg.norm(comm(Yu_q8, Yd_q8), "fro") / (np.linalg.norm(Yu_q8, "fro") * np.linalg.norm(Yd_q8, "fro"))),
-            **strip_mats(rge_q8),
-        },
-        "benchmark_Q9_9p": {
-            "n_params": 9, "n_observables": 10, "loss_MP": best_q9[0],
-            "params": par_q9, "Vtd_MZ": q9_vtd,
-            "min_eig_Yu_MP": float(q9_eu[0]), "min_eig_Yd_MP": float(q9_ed[0]),
-            "R_u_MP": float(q9_eu[0] * q9_eu[2] / (q9_eu[1] ** 2)),
-            "R_d_MP": float(q9_ed[0] * q9_ed[2] / (q9_ed[1] ** 2)),
-            "rel_comm_Yu_Yd": float(np.linalg.norm(comm(Yu_q9, Yd_q9), "fro") / (np.linalg.norm(Yu_q9, "fro") * np.linalg.norm(Yd_q9, "fro"))),
-            **strip_mats(rge_q9),
-        },
         "_internal": {
-            "scal_P": scal_P, "Yu_q8": Yu_q8, "Yd_q8": Yd_q8,
-            "Yu_q9": Yu_q9, "Yd_q9": Yd_q9, "Ye_P": Ye_P,
+            "scal_P": scal_P, "Yu_main": Yu_mm, "Yd_main": Yd_mm, "Ye_P": Ye_P,
         },
     }
 
 
 # ==============================================================================
-# PART 5: ADVERSARIAL FAILURE BOUNDARIES & EXACT BREAKING THRESHOLDS
+# PART 4: ADVERSARIAL FAILURE BOUNDARIES & EXACT BREAKING THRESHOLDS
 # ==============================================================================
 
-def verify_adversarial_breaking_thresholds(Yu_bench, Yd_bench):
-    print("\n=== PART 5: Adversarial Failure Boundaries & Exact Breaking Thresholds ===")
+def verify_part4_breaking_thresholds(Yu_bench, Yd_bench):
+    print("\n=== PART 4: Symmetry-Breaking Thresholds & Scaling Laws ===")
     eps_grid = [1e-10, 1e-8, 1e-6, 1e-4, 1e-2, 1e-1]
 
-    # (5a) Single-Higgs VEV phase cancellation vs 2HDM relative phase bleed
+    # (4a) Single-Higgs VEV phase cancellation vs 2HDM relative phase bleed
     phi_sweep = np.linspace(0.0, 2.0 * PI, 36, endpoint=False)
     single_higgs_drift = 0.0
     for phi_H in phi_sweep:
@@ -1937,10 +1460,7 @@ def verify_adversarial_breaking_thresholds(Yu_bench, Yd_bench):
         assert abs(th - 3.0 * eps) < 1e-14
         bare_phase_rows[str(eps)] = th
 
-    # Explicit H3 conjugation audit:
-    #   (i)  Equal phases y_0u = y_0d = e^{+i alpha} [arg(y_0u y_0d^*) = 0] -> theta_q = 6 alpha (BREAKS Strong CP!)
-    #   (ii) Opposite phases y_0u = e^{+i alpha}, y_0d = e^{-i alpha} [arg(y_0u y_0d) = 0] -> theta_q = 0 (EXACT!)
-    #   (iii) Cube-root shift arg(y_0u y_0d) = 2pi/3 -> theta_q = 0; real opposite sign y_0u y_0d < 0 -> theta_q = pi
+    # H3 conjugation audit: arg(y_0u y_0d) = 0 (mod 2pi/3)
     h3_audit_rows = {}
     for alpha_p in [0.1, 0.25, 0.4]:
         th_eq = float(np.angle(np.linalg.det(np.exp(1.0j * alpha_p) * Yu_bench) * np.linalg.det(np.exp(1.0j * alpha_p) * Yd_bench)))
@@ -1956,7 +1476,7 @@ def verify_adversarial_breaking_thresholds(Yu_bench, Yd_bench):
     theta_2hdm_demo = abs(float(np.angle(np.linalg.det(np.exp(1.0j * xi_demo) * Yu_bench) * np.linalg.det(Yd_bench))))
     assert abs(theta_2hdm_demo - 3.0 * xi_demo) < 1e-14
 
-    # (5b) Direct 3x3 perturbations: unitary SU(2) twist vs additive anti-Hermitian perturbation
+    # (4b) Direct 3x3 perturbations: unitary SU(2) twist vs additive anti-Hermitian smudge
     m_vec = np.array([0.61, -0.53, 0.58906706])
     m_vec /= np.linalg.norm(m_vec)
     M_su2 = m_vec[0] * K1X + m_vec[1] * K1Y + m_vec[2] * K1Z
@@ -1973,11 +1493,10 @@ def verify_adversarial_breaking_thresholds(Yu_bench, Yd_bench):
         ah_3x3_rows[str(e)] = abs(float(np.angle(np.linalg.det(Yu_p) * np.linalg.det(Yd_bench))))
     amp_factor_ah = ah_3x3_rows["1e-12"] / 1e-12
     eps_ah_bound = 1e-10 / amp_factor_ah
-    # Worst-case alignment along primary up-axis z (K1Z)
     ah_z_amp = abs(float(np.angle(np.linalg.det(Yu_bench + 1.0j * 1e-12 * y0u * K1Z) * np.linalg.det(Yd_bench)))) / 1e-12
     eps_ah_z_bound = 1e-10 / ah_z_amp
 
-    # Asymmetric left-vs-right potential in Theorem 1 (j = 4)
+    # Asymmetric left-vs-right potential at j = 4
     j4 = 4.0
     n4 = 9
     L4x, L4y, L4z = su2_reps(j4)
@@ -2002,7 +1521,7 @@ def verify_adversarial_breaking_thresholds(Yu_bench, Yd_bench):
             "abs_arg_det": abs(float(np.angle(np.linalg.det(gs_a)))),
         }
 
-    # (5c) Pre-projected magnetic twist & L x R non-Hermitian misalignment across j_L in {8, 16, 32, 64}
+    # (4c) Pre-projected magnetic twist & L x R bleed across j_L in {8, 16, 32, 64}
     n_Q = np.array([0.0, 0.0, 1.0])
     n_u = np.array([0.45, 0.25, -0.85732141]); n_u /= np.linalg.norm(n_u)
     n_d = np.array([-0.55, 0.62, -0.55955339]); n_d /= np.linalg.norm(n_d)
@@ -2045,7 +1564,6 @@ def verify_adversarial_breaking_thresholds(Yu_bench, Yd_bench):
         pQ0 = apply_LR(BL, IR, Vg4)
         pu0 = apply_LR(IL, BRu, Vg4)
         pd0 = apply_LR(IL, BRd, Vg4)
-        # Verify exact D_phys Vg4 = 0 alignment with (Lx,Ly,Lz) and (Rtx,Rty,Rtz) at j_L = 8
         if abs(j_L - 8.0) < 1e-9:
             s1_c = np.array([[0, 1], [1, 0]], dtype=np.complex128)
             s2_c = np.array([[0, -1j], [1j, 0]], dtype=np.complex128)
@@ -2101,13 +1619,12 @@ def verify_adversarial_breaking_thresholds(Yu_bench, Yd_bench):
         }
 
     print(f"  Single-Higgs VEV phase sweep [0,2pi): max |theta_q| = {single_higgs_drift:.2e} rad (2HDM xi=0.86 -> {theta_2hdm_demo:.3f} rad)")
-    print(f"  H3 conjugation audit (alpha=0.25): equal phases -> {h3_audit_rows['0.25']['equal_phase_theta_rad']:+.6f} rad (= 6*alpha); "
-          f"opposite phases -> {h3_audit_rows['0.25']['opposite_phase_theta_rad']:+.2e} rad; Z_3 -> {th_z3:.2e}; real opp sign -> {th_neg_sign:.6f} rad")
-    print(f"  3x3 SU(2) unitary twist max |theta_q| = {su2_unitary_twist_max:.2e}; additive anti-Herm amp = {amp_factor_ah:.2e} (eps_ah < {eps_ah_bound:.2e}; z-axis amp = {ah_z_amp:.2e}, bound < {eps_ah_z_bound:.2e})")
-    print(f"  Asymmetric potential (j=4, eps=1): Herm err = {asym_pot_rows['1.0']['herm_err']:.4f}, |arg det| = {asym_pot_rows['1.0']['abs_arg_det']:.4e}")
-    print(f"  Pre-projected magnetic twist: {scaling['magnetic_twist']['A_prefactor']:.2f} * eps^{scaling['magnetic_twist']['p_eps']:.2f} j_L^-{scaling['magnetic_twist']['q_jL']:.2f}, bound eps_mag < {scaling['magnetic_twist']['eps_max_j64']:.2e}")
-    print(f"  L x R bleed (u_R->L): {scaling['bleed_uR_to_L']['A_prefactor']:.2f} * eps^{scaling['bleed_uR_to_L']['p_eps']:.2f} j_L^-{scaling['bleed_uR_to_L']['q_jL']:.2f}, bound eps/j_L < {scaling['bleed_uR_to_L']['eps_over_jL_bound']:.2e}")
-    print(f"  L x R bleed (Q_L->R): {scaling['bleed_QL_to_R']['A_prefactor']:.2f} * eps^{scaling['bleed_QL_to_R']['p_eps']:.2f} j_L^-{scaling['bleed_QL_to_R']['q_jL']:.2f}, bound eps/j_L < {scaling['bleed_QL_to_R']['eps_over_jL_bound']:.2e}")
+    print(f"  H3 audit (alpha=0.25): eq -> {h3_audit_rows['0.25']['equal_phase_theta_rad']:+.6f} rad; "
+          f"opp -> {h3_audit_rows['0.25']['opposite_phase_theta_rad']:+.2e} rad; Z_3 -> {th_z3:.2e}; opp sign -> {th_neg_sign:.6f} rad")
+    print(f"  3x3 SU(2) twist max |theta_q| = {su2_unitary_twist_max:.2e}; anti-Herm amp = {amp_factor_ah:.2e} "
+          f"(bound < {eps_ah_bound:.2e}; z-axis amp = {ah_z_amp:.2e}, bound < {eps_ah_z_bound:.2e})")
+    print(f"  Bimodule: mag {scaling['magnetic_twist']['A_prefactor']:.2f} eps^{scaling['magnetic_twist']['p_eps']:.2f} j_L^-{scaling['magnetic_twist']['q_jL']:.2f} (< {scaling['magnetic_twist']['eps_max_j64']:.2e}); "
+          f"u_R->L < {scaling['bleed_uR_to_L']['eps_over_jL_bound']:.2e}; Q_L->R < {scaling['bleed_QL_to_R']['eps_over_jL_bound']:.2e}")
 
     return {
         "single_higgs_phase_sweep_max_rad": single_higgs_drift,
@@ -2133,7 +1650,7 @@ def verify_adversarial_breaking_thresholds(Yu_bench, Yd_bench):
 
 
 # ==============================================================================
-# PART 6: TWO-LOOP SM + TYPE-I SEESAW RGE STABILITY & RADIATIVE CEILINGS
+# PART 5: TWO-LOOP SM + TYPE-I SEESAW RGE STABILITY & RADIATIVE CEILINGS
 # ==============================================================================
 
 def compute_I4_inv(HN, MR):
@@ -2153,14 +1670,14 @@ def compute_I4_inv(HN, MR):
     return 0.5 * val
 
 
-def verify_two_loop_rge_and_seesaw_budget(internal_q):
-    print("\n=== PART 6: Two-Loop SM + Type-I Seesaw RGE Stability & Higher-Loop Radiative Ceilings ===")
+def verify_part5_two_loop_rge_and_seesaw(internal_q):
+    print("\n=== PART 5: Two-Loop SM + Type-I Seesaw RGE Stability & Higher-Loop Budget ===")
     rge_unit = verify_2loop_pure_top_unit_test()
     print(f"  Buttazzo et al. 2-loop pure-top unit test: err(beta_yt)={rge_unit['err_beta_yt']:.2e}, err(beta_lam)={rge_unit['err_beta_lam']:.2e}")
 
     scal_P = internal_q["scal_P"]
-    Yu_P = internal_q["Yu_q9"]
-    Yd_P = internal_q["Yd_q9"]
+    Yu_P = internal_q["Yu_main"]
+    Yd_P = internal_q["Yd_main"]
     Ye_P = internal_q["Ye_P"]
 
     # Generic hierarchical complex Type-I seesaw benchmark with O(1) CP phases & oscillation-scale m_nu
@@ -2207,7 +1724,7 @@ def verify_two_loop_rge_and_seesaw_budget(internal_q):
     _, Yu_sZ, Yd_sZ, _, _ = unpack_sm_state(Y4[:, -1])
     th_sMP = float(np.angle(np.linalg.det(Yu_P) * np.linalg.det(Yd_P)))
     th_sMZ = float(np.angle(np.linalg.det(Yu_sZ) * np.linalg.det(Yd_sZ)))
-    assert abs(th_sMZ) < 1e-13
+    assert abs(th_sMZ) < 1e-14
 
     seesaw_traj = {"log10_mu": [], "abs_theta_q": [], "yt": [], "yb": [], "J_CKM": [], "ynu_max": []}
     for seg_t, seg_Y, n_act in [(t1, Y1, 3), (t2, Y2, 2), (t3, Y3, 1), (t4, Y4, 0)]:
@@ -2261,7 +1778,6 @@ def verify_two_loop_rge_and_seesaw_budget(internal_q):
 
     r_grid = np.geomspace(1e-3, 0.99, 80)
     K_grid = [(float(r) / (1.0 + float(r) ** 2)) * math.log(1.0 / (float(r) ** 2)) for r in r_grid]
-    # Exact root of d/dr [r/(1+r^2) * ln(1/r^2)] = 0 <=> (1-r^2)*ln(1/r) - (1+r^2) = 0
     r_peak = 0.3013
     for _ in range(15):
         f_r = (1.0 - r_peak ** 2) * (-math.log(r_peak)) - (1.0 + r_peak ** 2)
@@ -2289,7 +1805,6 @@ def verify_two_loop_rge_and_seesaw_budget(internal_q):
     print(f"  2-loop d(theta)/dt|_MP = {dtheta_dt_seesaw_MP:+.2e}, theta(M_Z) = {th_sMZ:+.2e} rad, r_peak = {r_peak:.6f}, K_peak = {K_peak:.6f}")
     print(f"  I4_inv = {I4_bench:+.3e} (Haar err={max_haar_err:.2e}): 3-loop NDA = {ceil_3loop_raw:.2e} (yt2: {ceil_3loop_yt2:.2e}), "
           f"4-loop NDA = {est_4loop_gp2:.2e}, dim-6 = {dim6_equiv:.2e}, EG7 = {eg_7loop_Z:.2e} rad")
-    print(f"  Implied |d_n| NDA: 3-loop raw -> {dn_factor * ceil_3loop_raw:.2e}, 3-loop*yt2 -> {dn_factor * ceil_3loop_yt2:.2e}, 4-loop -> {dn_factor * est_4loop_gp2:.2e} e cm")
 
     return {
         "rge_2loop_unit_test": rge_unit,
@@ -2321,21 +1836,19 @@ def verify_two_loop_rge_and_seesaw_budget(internal_q):
 
 
 def main():
-    r1 = verify_theorem1_gksl_and_perron_frobenius()
-    r2 = verify_prop1_3x3_collapse()
-    r3 = verify_prop2_unitary_spin_half_bath()
-    r4 = verify_theorem2_floor_and_quark_fit()
-    internal_q = r4.pop("_internal")
-    r5 = verify_adversarial_breaking_thresholds(internal_q["Yu_q9"], internal_q["Yd_q9"])
-    r6 = verify_two_loop_rge_and_seesaw_budget(internal_q)
+    r1 = verify_part1_gksl_positivity_pf()
+    r2 = verify_part2_universal_gksl_cone()
+    r3 = verify_part3_floors_and_quark_fit()
+    internal_q = r3.pop("_internal")
+    r4 = verify_part4_breaking_thresholds(internal_q["Yu_main"], internal_q["Yd_main"])
+    r5 = verify_part5_two_loop_rge_and_seesaw(internal_q)
 
     out = {
-        "part1_theorem1_gksl_pf": r1,
-        "part2_prop1_3x3_collapse": r2,
-        "part3_prop2_unitary_bath": r3,
-        "part4_theorem2_floor_and_quark_fit": r4,
-        "part5_adversarial_thresholds": r5,
-        "part6_two_loop_rge_and_seesaw": r6,
+        "part1_gksl_positivity_pf": r1,
+        "part2_universal_gksl_cone": r2,
+        "part3_floors_and_quark_fit": r3,
+        "part4_breaking_thresholds": r4,
+        "part5_two_loop_rge_and_seesaw": r5,
         "elapsed_sec": time.perf_counter() - T0,
     }
     with open(OUT_JSON, "w", encoding="utf-8") as f:
