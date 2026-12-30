@@ -106,6 +106,12 @@ The client-side visualizer at **[diracscomb.github.io/causal-quantum-gravity-sm-
 
 ---
 
+## AI-Assistance Statement
+
+The author's core background is in theoretical high-energy physics. Large language model assistants (Google Gemini / Antigravity) were used during the preparation of these drafts and codebases to help bridge into adjacent mathematical-physics formalisms (finite noncommutative geometry, open-system Lindblad semigroups, and discrete spin-foam / Regge calculus), isolate each problem to its core ingredients, assist with algebraic derivations and Python verification scripts, and edit the LaTeX exposition. All mathematical statements, finite-dimensional proofs, numerical solutions, and scripts were reviewed by the author and can be checked from the texts and accompanying code.
+
+---
+
 ## Contact & License
 
 - **Author:** Dillon Berger (New York, NY, USA; Ph.D., University of California, Irvine)
