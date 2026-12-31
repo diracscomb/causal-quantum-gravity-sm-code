@@ -508,12 +508,6 @@ def make_figure2(data):
         arrowprops=dict(arrowstyle="-", color=TEAL, lw=0.72, shrinkA=1.5, shrinkB=4.5),
     )
 
-    # Parity-shifted 72:67:45 (0.900, 0.450): open navy ring framing PDG M_P star
-    ax_b.scatter(
-        [0.900], [0.450], marker="o", s=118, facecolor="none", edgecolor=NAVY,
-        linewidth=1.25, zorder=7,
-    )
-
     # PDG (M_{Pl,red}) open circle + clean callout above-left
     ax_b.scatter(
         [u_mr], [v_mr], marker="o", s=22, facecolor="white", edgecolor=NAVY,
@@ -526,19 +520,19 @@ def make_figure2(data):
         arrowprops=dict(arrowstyle="-", color=NAVY, lw=0.65, shrinkA=1.5, shrinkB=3.2),
     )
 
-    # Exact 2-loop PDG 2024 M_P star inside open 72:67:45 ring + callout below
+    # Exact 2-loop PDG 2024 M_P star + callout below
     ax_b.scatter(
         [u_mp], [v_mp], marker="*", s=64, facecolor=CRIMSON, edgecolor="white",
         linewidth=0.35, zorder=9,
     )
-    ax_b.plot([u_mp, u_mp], [0.402, 0.355], color=CRIMSON, lw=0.75, zorder=6)
+    ax_b.plot([u_mp, u_mp], [0.422, 0.355], color=CRIMSON, lw=0.75, zorder=6)
     ax_b.text(
         0.918, 0.315, rf"PDG $M_P\;({u_mp:.3f}, {v_mp:.3f})$",
         color=CRIMSON, fontsize=6.8, ha="center", va="center", zorder=7,
     )
     ax_b.text(
-        0.918, 0.252, rf"$c_{{pf}}/c_{{ff}} = {cpf_cff:.5f}$; ring: $72:67:45$",
-        color=NAVY, fontsize=6.3, ha="center", va="center", zorder=7,
+        0.918, 0.252, rf"$c_{{pf}}/c_{{ff}} = {cpf_cff:.5f}\;(-0.11\%)$",
+        color=NAVY, fontsize=6.5, ha="center", va="center", zorder=7,
     )
 
     # Region & envelope annotations
