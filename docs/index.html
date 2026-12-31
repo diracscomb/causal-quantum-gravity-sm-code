@@ -359,11 +359,13 @@
       </div>
       <nav class="header-links" aria-label="Preprints, code, and author contact">
         <a class="hlink" href="https://arxiv.org/abs/2612.16548" target="_blank" rel="noopener">arXiv:2612.16548</a>
+        <a class="hlink" href="https://doi.org/10.5281/zenodo.25793075" target="_blank" rel="noopener">de Sitter Clocks (Zenodo)</a>
         <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/S1_Finite_Spectral_Triples_Oriented_4Simplex.pdf" target="_blank" rel="noopener">S1: 4-Simplex Spectral Triple (Preprint Draft)</a>
         <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/S3_SpinHalf_Causal_4Simplex_Gravity.pdf" target="_blank" rel="noopener">S3: Spin-1/2 Gravity (Preprint Draft)</a>
         <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/S2_Lindblad_Strong_CP_Protection.pdf" target="_blank" rel="noopener">S2: Strong CP (Preprint Draft)</a>
         <a class="hlink" href="https://diracscomb.github.io/causal-quantum-gravity-sm-code/papers/S4_Majoron_Wormhole_Leptogenesis.pdf" target="_blank" rel="noopener">S4: Majoron &amp; Leptogenesis (Preprint Draft)</a>
         <a class="hlink" href="https://github.com/diracscomb/causal-quantum-gravity-sm-code" target="_blank" rel="noopener">GitHub Code</a>
+        <a class="hlink" href="https://orcid.org/0009-0001-2513-7156" target="_blank" rel="noopener">ORCID</a>
         <a class="hlink contact" href="mailto:dillonberger9@gmail.com">Dillon Berger &middot; dillonberger9@gmail.com</a>
       </nav>
     </header>
@@ -10604,14 +10606,14 @@
       pillTR.textContent = `u = m t = ${st.u.toFixed(1)} | w = ${st.w.toFixed(2)} | \u03B8\u2080 = ${kgLastTheta0.toFixed(2)}`;
       setMath(infoHeading, isGuided ? "Step 6: Finite Horizon Dark Energy & Majoron Dark Matter" : "Horizon Dark Energy & Majoron Dark Matter");
       setMath(infoBody, String.raw`Zoom all the way out to the cosmic energy budget. Counting minimal area patches on the cosmic horizon ($N_{\mathrm{hor}} \approx 3.09 \times 10^{61}$) matches the $68.5\%$ dark-energy fraction ($\Omega_\Lambda = 0.6847$); the circular phase of the complex seesaw scalar (a singlet Majoron) rolls down its tilted Mexican-hat trough like a damped pendulum to behave as cold dark matter ($26.5\%$); and heavy right-handed neutrino decays in two-flavor thermal leptogenesis produce the $4.9\%$ ordinary matter.`);
-      setMath(infoCallout, String.raw`Outer violet shell: $N_{\mathrm{hor}} \approx 3.09 \times 10^{61}$ horizon patches ($\Omega_\Lambda = 0.6847$). Green wavepacket solves the damped pendulum $\theta'' + \frac{3}{2u}\theta' + \sin\theta = 0$ at $f_\sigma = 1.225 \times 10^{14}\,\mathrm{GeV}$, yielding cold dark matter ($26.5\%$; $m_\theta = 4.05 \times 10^{-10}\,\mathrm{eV}$ for the single-period $n = 1$ benchmark plotted here).`);
+      setMath(infoCallout, String.raw`Outer violet shell: $N_{\mathrm{hor}} \approx 3.09 \times 10^{61}$ horizon patches ($\Omega_\Lambda = 0.6847$). Green wavepacket solves the damped misalignment pendulum $\phi'' + \frac{3}{2u}\phi' + \sin\phi = 0$ ($\phi = n\theta$) for S4's backreacted charge-$n$ wormholes ($f_\sigma \simeq 0.5\text{ to }2.5 \times 10^{14}\,\mathrm{GeV}$, $n_* = 14\text{ to }17$, $f_{\mathrm{eff}} = f_\sigma/n$), yielding cold dark matter ($26.5\%$) at $m_\theta \simeq 3.4 \times 10^{-6}\text{ to }6.6 \times 10^{-4}\,\mathrm{eV}$.`);
       setMath(infoSub, isGuided
-        ? String.raw`Try this: click Explore Ribbon Space above (or open Cosmic History to drag Init Angle $\theta_0$ near $\pi$ and observe hilltop delay). Falsifiable test: primordial tensor modes at $r \ge 10^{-3}$ (CMB-S4 / LiteBIRD) would rule out this Majoron benchmark ($r < 1.7 \times 10^{-10}$).`
-        : String.raw`Try this: slide Init Angle $\theta_0$ near $\pi$ to observe hilltop delay, or scrub ODE Time $u$ across $w: -1 \to 0$. Falsifiable test: primordial tensor modes at $r \ge 10^{-3}$ (CMB-S4 / LiteBIRD) would rule out this benchmark ($r < 1.7 \times 10^{-10}$).`);
+        ? String.raw`Try this: click Explore Ribbon Space above (or open Cosmic History to drag Init Angle $\theta_0$ near $\pi$ and observe hilltop delay). Falsifiable test: primordial tensor modes at $r \ge 10^{-3}$ (CMB-S4 / LiteBIRD) would rule out this S4 Majoron window ($r < 2.0 \times 10^{-12}$); resonant thermalization also opens a $\Delta N_{\mathrm{eff}} = 0.0268$ target.`
+        : String.raw`Try this: slide Init Angle $\theta_0$ near $\pi$ to observe hilltop delay, or scrub ODE Time $u$ across $w: -1 \to 0$. Falsifiable test: primordial tensor modes at $r \ge 10^{-3}$ (CMB-S4 / LiteBIRD) would rule out this S4 window ($r < 2.0 \times 10^{-12}$, alongside $\Delta N_{\mathrm{eff}} = 0.0268$).`);
       setMath(k1, String.raw`ODE Time $u$`); m1.textContent = st.u.toFixed(2);
       setMath(k2, String.raw`Eq. of State $w$`); m2.textContent = `${st.w >= 0 ? "+" : ""}${st.w.toFixed(3)}`;
-      setMath(k3, String.raw`Mass ($\theta_0 = 1$)`); m3.textContent = "4.05e-10 eV";
-      setMath(k4, String.raw`GW Ceiling ($\theta_0 = 1$)`); m4.textContent = "r < 1.7e-10";
+      setMath(k3, String.raw`S4 Mass ($n_* = 14\text{ to }17$)`); m3.textContent = "3.4e-6 to 6.6e-4 eV";
+      setMath(k4, String.raw`S4 GW Ceiling`); m4.textContent = "r < 2.0e-12";
       setVisualKey("majoron", [
         ["var(--violet)", String.raw`Outer cosmic horizon shell ($68.5\%$ dark energy, $N_{\mathrm{hor}} = 3.09 \times 10^{61}$)`],
         ["var(--mint)", String.raw`Majoron wavepacket, trough, & RK4 $\theta(u)$ ($26.5\%$ cold dark matter)`],
