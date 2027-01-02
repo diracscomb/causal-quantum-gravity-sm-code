@@ -1,6 +1,6 @@
 {
   "script": "verify_jhalf_spinfoam.py",
-  "elapsed_s": 4.386965036392212,
+  "elapsed_s": 7.15721583366394,
   "part1_horizon_and_random_walk": {
     "lqg_benchmarks": {
       "ABCK_1998_casimir": 0.12738402314094804,

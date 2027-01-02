@@ -3,8 +3,8 @@
 verify_majoron_wormhole_leptogenesis.py
 ================================================================================
 Self-contained first-principles numerical verification for:
-  "Higgs-Stability-Locked Singlet Majoron Dark Matter, Backreacted Euclidean
-   Wormholes, and Thermal Leptogenesis" (Dillon Berger)
+  "Majoron Dark Matter and Leptogenesis from Higgs Vacuum Stability"
+  (Dillon Berger)
 
 Computes and cross-checks all four sectors directly from PDG 2024 inputs,
 NuFIT 6.0 neutrino parameters, and the self-consistent atmospheric Type-I
@@ -1563,14 +1563,14 @@ def run_part3_majoron_cosmology(p1, p2):
     def nJ_eq(T):
         return (ZETA3 / (PI * PI)) * (T ** 3)
 
-    def rho_sigma_widths(lp, ls, f_sig, m_rho, M_Ns=(1.42e11, 5.40e12, 1.625e14)):
+    def rho_sigma_widths(lp, ls, f_sig, m_rho, M_Ns=(4.76e11, 5.40e12, 1.625e14)):
         G_JJ = (m_rho ** 3) / (32.0 * PI * f_sig * f_sig)
         G_HH = (lp * lp * f_sig * f_sig) / (8.0 * PI * m_rho)
         G_NN = sum(((Mi / f_sig) ** 2 * m_rho / (16.0 * PI)) * ((1.0 - 4.0 * (Mi / m_rho) ** 2) ** 1.5)
                    for Mi in M_Ns if m_rho > 2.0 * Mi)
         return G_JJ + G_HH + G_NN, G_JJ, G_HH, G_NN
 
-    def gamma_BW_HH_to_JJ(T, lp, ls, f_sig, m_rho, M_Ns=(1.42e11, 5.40e12, 1.625e14)):
+    def gamma_BW_HH_to_JJ(T, lp, ls, f_sig, m_rho, M_Ns=(4.76e11, 5.40e12, 1.625e14)):
         G_tot, _, _, _ = rho_sigma_widths(lp, ls, f_sig, m_rho, M_Ns)
         m2 = m_rho * m_rho
         mG = m_rho * G_tot
@@ -1607,14 +1607,14 @@ def run_part3_majoron_cosmology(p1, p2):
     # Low-T EFT limit check on TZ benchmark
     tz_b = p1["bench_TZ"]
     _g_bw_low = gamma_BW_HH_to_JJ(1.0e11, tz_b["lam_p_mrho"], tz_b["lam_s_mrho"], tz_b["f_sigma_GeV"], tz_b["m_rho_GeV"],
-                                  (1.42e11, 5.40e12, tz_b["M_3_GeV"]))
+                                  (4.76e11, 5.40e12, tz_b["M_3_GeV"]))
     _g_eft_low = (3.0 / (2.0 * (PI ** 5))) * (tz_b["lam_p_mrho"] ** 2) * ((1.0e11) ** 8) / (tz_b["m_rho_GeV"] ** 4)
     bw_lowT_err = abs(_g_bw_low - _g_eft_low) / _g_eft_low
     assert bw_lowT_err < 1.0e-3
 
     def solve_Tdec_BW_robust(lp, ls, f_s, mult=2.0, M3=1.625e14):
         m_r = math.sqrt(2.0 * ls) * f_s
-        M_Ns = (1.42e11, 5.40e12, M3)
+        M_Ns = (4.76e11, 5.40e12, M3)
         def ratio(lT):
             T = 10.0 ** lT
             return mult * gamma_BW_HH_to_JJ(T, lp, ls, f_s, m_r, M_Ns) / (nJ_eq(T) * H_rad(T))
@@ -1641,7 +1641,7 @@ def run_part3_majoron_cosmology(p1, p2):
         ls_R = b_rge["lam_s_mrho"]
         ynu_R = b_rge["ynu_M3"]
         yM_R = b_rge["yM_M3"]
-        M_Ns = (1.42e11, 5.40e12, M3_v)
+        M_Ns = (4.76e11, 5.40e12, M3_v)
 
         T_rest_H = math.sqrt(6.0 * ls_R / lp_R) * f_sig
         T_rest_full = math.sqrt(ls_R / (lp_R / 6.0 + ls_R / 3.0 + (yM_R ** 2) / 12.0)) * f_sig
@@ -2226,7 +2226,8 @@ def solve_boltzmann_2f_full(M_eigs, Y_nu_fl, m_nu_eV, yt_M1=0.5105, include_dL1=
     eps1_2 = flavored_eps(0, [0, 1])
 
     z_eval = np.geomspace(0.04, 50.0, 240) if return_traj else None
-    w_pref = 0.186 * (M1 / 1.0e10) * (m_bar_sq / (0.05 ** 2))
+    # Exact BDP (2004) Delta L = 2 rate: (6 / pi^2) (M_1 m_bar^2 / (v_h^2 m_*)) = 0.186 * (M_1/1e10) * (m_bar/1 eV)^2
+    w_pref = 0.186 * (M1 / 1.0e10) * m_bar_sq
     rtol_use = 1e-7 if fast_2f_only else 1e-9
     atol_use = 1e-16 if fast_2f_only else 1e-18
 
@@ -2268,7 +2269,7 @@ def solve_boltzmann_2f_full(M_eigs, Y_nu_fl, m_nu_eV, yt_M1=0.5105, include_dL1=
         return (float(sol.y[1, -1]), sol.y[0], sol.y[1]) if keep_traj else float(sol.y[1, -1])
 
     def run_2f(M_i, K_tot, eps_2, eps_tau, K_2, K_tau, N_init, keep_traj=False):
-        wp_i = 0.186 * (M_i / 1.0e10) * (m_bar_sq / (0.05 ** 2))
+        wp_i = 0.186 * (M_i / 1.0e10) * m_bar_sq
         f2, ftau = K_2 / max(K_tot, 1e-30), K_tau / max(K_tot, 1e-30)
         m00, m01 = float(M_wash[0, 0]), float(M_wash[0, 1])
         m10, m11 = float(M_wash[1, 0]), float(M_wash[1, 1])
@@ -2557,15 +2558,15 @@ def run_part4_leptogenesis(p1, p3):
         return out
 
     bench_B1 = build_realR_locked_bench(
-        "B1 (R-Dirac-270: pure real R, a21=a31=0, dCP=270)",
-        m1=0.0036, dcp=270.0, a21=0.0, a31=0.0, M1_init=1.4e11, M2=5.4e12, w12=0.014, w13=0.192, w23=0.120,
+        "B1 (Dirac-270: pure real R, a21=a31=0, dCP=270)",
+        m1=0.0036, dcp=270.0, a21=0.0, a31=0.0, M1_init=4.7e11, M2=5.4e12, w12=-0.10, w13=0.60, w23=0.00,
     )
     bench_B2 = build_realR_locked_bench(
-        "B2 (R-PMNS-212: pure real R, NuFIT 6.0 dCP=212, a21=90)",
-        m1=0.0010, dcp=212.0, a21=90.0, a31=0.0, M1_init=6.0e10, M2=2.5e12, w12=1.55, w13=-0.42, w23=-0.26,
+        "B2 (PMNS-212: pure real R, NuFIT 6.0 dCP=212, a21=90)",
+        m1=0.0010, dcp=212.0, a21=90.0, a31=0.0, M1_init=8.7e10, M2=2.5e12, w12=1.50, w13=0.05, w23=-0.65,
     )
 
-    # Spectral-norm bound check illustrating why self-consistent M_3 ~ 1.7-2.1e14 GeV unlocks pure real-R locking
+    # Spectral-norm bound check illustrating why self-consistent M_3 ~ 1.7-2.4e14 GeV unlocks pure real-R locking
     ynu3_tz = p1["bench_TZ"]["ynu_M3"]
     M3_min_realR_m1_0 = ((V_H * ynu3_tz) ** 2) / (math.sqrt(NUFIT6["dm31_sq"]) * 1.0e-9)
     spectral_norm_bound = {
@@ -2584,11 +2585,11 @@ def run_part4_leptogenesis(p1, p3):
     eta_B2_grid = np.zeros((len(m1_grid), len(M1_grid)), dtype=float)
     for im, m1_v in enumerate(m1_grid):
         m3_v = math.sqrt(m1_v * m1_v + NUFIT6["dm31_sq"])
-        M3_v = ((V_H * bench_B2["ynu3_TZ_RGE"]) ** 2) / (m3_v * 1.0e-9)
+        M3_v = bench_B2["M_eigs_GeV"][2] * (bench_B2["m_nu_eV"][2] / m3_v)
         for jM, M1_v in enumerate(M1_grid):
             M2_v = max(2.5e12, 8.0 * float(M1_v))
             r = eval_realR_casas_ibarra(float(m1_v), 212.0, 90.0, 0.0, [float(M1_v), M2_v, M3_v],
-                                        1.55, -0.42, -0.26, yt_M1=yt_M1_ref, include_dL1=True, fast_2f_only=True)
+                                        1.50, 0.05, -0.65, yt_M1=yt_M1_ref, include_dL1=True, fast_2f_only=True)
             eta_B2_grid[im, jM] = float(r["boltzmann"]["eta_2f_zero"])
 
     # Normal Ordering (sum m_nu, m_beta_beta) min/max envelope across Majorana phases
@@ -2610,9 +2611,9 @@ def run_part4_leptogenesis(p1, p3):
     eta_B1_dcp, eta_B2_dcp = [], []
     for dv in dcp_scan:
         r1 = eval_realR_casas_ibarra(0.0036, float(dv), 0.0, 0.0, bench_B1["M_eigs_GeV"],
-                                     0.014, 0.192, 0.120, yt_M1=bench_B1["yt_M1"], fast_2f_only=True)
+                                     -0.10, 0.60, 0.00, yt_M1=bench_B1["yt_M1"], fast_2f_only=True)
         r2 = eval_realR_casas_ibarra(0.0010, float(dv), 90.0, 0.0, bench_B2["M_eigs_GeV"],
-                                     1.55, -0.42, -0.26, yt_M1=bench_B2["yt_M1"], fast_2f_only=True)
+                                     1.50, 0.05, -0.65, yt_M1=bench_B2["yt_M1"], fast_2f_only=True)
         eta_B1_dcp.append(float(r1["boltzmann"]["eta_2f_zero"]))
         eta_B2_dcp.append(float(r2["boltzmann"]["eta_2f_zero"]))
 

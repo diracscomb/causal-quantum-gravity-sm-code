@@ -3,8 +3,8 @@
 make_figures.py
 ================================================================================
 Generates the three publication-grade white-background vector PDF figures for:
-  "Higgs-Stability-Locked Singlet Majoron Dark Matter, Backreacted Euclidean
-   Wormholes, and Thermal Leptogenesis" (Dillon Berger)
+  "Majoron Dark Matter and Leptogenesis from Higgs Vacuum Stability"
+  (Dillon Berger)
 
 Reads directly from anc/majoron_results.json (zero hardcoded mock data, zero
 external repository dependencies, 100% native Computer Modern typography).
@@ -472,7 +472,7 @@ def make_fig3():
     ax.axvline(tz3["T_rest_full_GeV"], color=C_CRIMSON, ls="-.", lw=1.15, zorder=3)
     ax.text(mpp3["n_star"]["T_RH_max_GeV"] * 0.88, 2.2e3, r"$T_{\mathrm{RH}}^{\max}(\mathrm{MPP})$", color=C_PURPLE, fontsize=6.0, ha="right", va="top", rotation=90)
     ax.text(tz3["n_star"]["T_RH_max_GeV"] * 1.12, 2.2e3, r"$T_{\mathrm{RH}}^{\max}(\mathrm{TZ})$", color=C_AMBER, fontsize=6.1, ha="left", va="top", rotation=90)
-    ax.text(tz3["T_rest_full_GeV"] * 0.88, 2.2e3, r"$T_{\mathrm{rest}}^{\mathrm{full}}(\mathrm{TZ})$", color=C_CRIMSON, fontsize=6.1, ha="right", va="top", rotation=90)
+    ax.text(tz3["T_rest_full_GeV"] * 0.88, 2.2e3, r"$T_{\mathrm{rest}}(\mathrm{TZ})$", color=C_CRIMSON, fontsize=6.1, ha="right", va="top", rotation=90)
     ax.text(6.0e11, 1.45, r"Equilibrium $\Gamma = H$", color=C_SLATE, fontsize=6.2, va="bottom")
 
     ax.set_xlim(5.5e11, 3.3e14)
@@ -495,8 +495,8 @@ def make_fig3():
                 colors=["#F8FAFC", "#D1FAE5"], alpha=0.84, zorder=0)
     ax.contour(M1_g, sm_g, E_g, levels=[6.12e-10, 1.2e-9],
                colors=[C_TEAL, C_NAVY], linewidths=[1.75, 1.15], linestyles=["-", "--"], zorder=3)
-    ax.text(1.7e11, 0.100, r"$\eta_B = 6.12\times 10^{-10}$", color=C_TEAL, fontsize=6.2, ha="center", va="bottom")
-    ax.text(1.75e11, 0.0805, r"$1.2\times 10^{-9}$", color=C_NAVY, fontsize=6.1, ha="center", va="bottom")
+    ax.text(9.0e10, 0.145, r"$\eta_B = 6.12\times 10^{-10}$", color=C_TEAL, fontsize=6.2, ha="right", va="bottom")
+    ax.text(1.75e11, 0.098, r"$1.2\times 10^{-9}$", color=C_NAVY, fontsize=6.1, ha="left", va="bottom")
 
     ax.axhspan(0.120, 0.21, color="#FEE2E2", alpha=0.50, zorder=1)
     ax.axhline(0.120, color=C_CRIMSON, ls="--", lw=1.1, zorder=2)
@@ -516,8 +516,11 @@ def make_fig3():
 
     ax.text(1.15e10, 0.126, r"Planck $\sum m_\nu < 0.12\,\mathrm{eV}$", color=C_CRIMSON, fontsize=6.4, va="bottom")
     ax.text(1.15e10, 0.0745, r"DESI 2024 ($0.072\,\mathrm{eV}$)", color=C_AMBER, fontsize=6.2, va="bottom")
-    ax.text(8.9e11, 0.162, r"$T_{\mathrm{RH}}^{\max}(\mathrm{TZ}) = 1.5\times 10^{13}\,\mathrm{GeV}$" "\n" r"($107\text{ to }457\times$ above $M_1$)",
-            color=C_NAVY, fontsize=5.9, ha="right", va="center",
+    r_lo = int(round(min(B1["TRH_over_M1"], B2["TRH_over_M1"])))
+    r_hi = int(round(max(B1["TRH_over_M1"], B2["TRH_over_M1"])))
+    ax.text(8.9e11, 0.162, r"$T_{\mathrm{RH}}^{\max}(\mathrm{B1,B2}) \simeq 1.8\times 10^{13}\,\mathrm{GeV}$" "\n"
+            + rf"(${r_lo}\text{{ to }}{r_hi}\times$ above $M_1$)",
+            color=C_NAVY, fontsize=5.8, ha="right", va="center",
             bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#CBD5E0", alpha=0.94))
 
     ax.set_xscale("log")
@@ -565,7 +568,7 @@ def make_fig3():
     ax_in.scatter([270.0], [B1["boltzmann"]["eta_2f_zero"] * 1e10], marker="*", s=34, color=C_NAVY, edgecolor="white", lw=0.4, zorder=5)
     ax_in.scatter([212.0], [B2["boltzmann"]["eta_2f_zero"] * 1e10], marker="D", s=18, color=C_PURPLE, edgecolor="white", lw=0.4, zorder=5)
     ax_in.set_xlim(0, 360)
-    ax_in.set_ylim(-7.5, 8.2)
+    ax_in.set_ylim(-7.5, 9.6)
     ax_in.set_xticks([0, 90, 180, 270, 360])
     ax_in.set_yticks([-6, 0, 6])
     ax_in.tick_params(labelsize=5.6, pad=1.5)
